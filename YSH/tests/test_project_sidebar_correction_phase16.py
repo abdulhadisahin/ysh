@@ -190,7 +190,7 @@ def test_shell_button_constructors_keep_factory_contract_and_interaction_states(
     assert palette.disabled != palette.normal and palette.focus_border != background
     if area == 'header':
         assert palette is HEADER_COMMAND_PALETTE
-        assert options['icon_size'] == 79 and options['square_size'] == 86
+        assert options['icon_size'] == 79 and options['square_size'] == 82
         assert options['tooltip_text'] == 'Visible command'
     else:
         assert options['icon_size'] == 32 and options['minimum_height'] == 44

@@ -157,6 +157,9 @@ def test_legacy_manual_project_without_fluid_still_calculates(shell):
     w=shell;assert w._create_project('Legacy '+str(uuid4()),'','','fuel')
     page=w._pages['discharge_head_loss']
     assert w._system_context.fluid is None
+    # A later project starts in library-source mode (a material must be chosen); this legacy
+    # case is a manual one, so say so explicitly instead of relying on test order.
+    page._source_mode='manual';page._source.set(w._translate('message.manual_source'));page._set_source_mode(reset_value=False)
     for key,value in dict(d='100',q='20',nu='4',l='10',k='.015',h='2').items():page._fields[key].set(value)
     page._calculate()
     assert page._last_result
