@@ -70,6 +70,6 @@ def test_each_result_value_links_to_its_own_step() -> None:
 
 
 def test_label_is_turkish_first_and_in_both_catalogs() -> None:
-    assert TR["action.step_by_step"] == "Adım adım hesap"
-    assert EN["action.step_by_step"]
+    assert TR["action.step_by_step"] == "Formül"
+    assert EN["action.step_by_step"] == "Formula"
     assert set(TR) == set(EN)

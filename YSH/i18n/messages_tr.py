@@ -1226,4 +1226,4 @@ MESSAGES.update({
 })
 
 MESSAGES.update({'engineering.fluid_required': 'Bu proje için uyumlu bir akışkan seçin.'})
-MESSAGES.update({'action.step_by_step': 'Adım adım hesap'})
+MESSAGES.update({'action.step_by_step': 'Formül'})
