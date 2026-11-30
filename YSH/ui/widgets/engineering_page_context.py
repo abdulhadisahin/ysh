@@ -30,16 +30,36 @@ class EngineeringPageContext(ttk.Frame):
         self.override_button=ttk.Button(self,command=lambda:controller.open_module_context(module))
         self.override_button.grid(row=1,column=2,sticky='e',padx=(8,0))
         self.surface=ttk.Label(self,style='Info.TLabel',wraplength=650);self.surface.grid(row=2,column=0,columnspan=3,sticky='w')
-        self.summary=ttk.Label(self,style='Info.TLabel',wraplength=650);self.summary.grid(row=3,column=0,columnspan=3,sticky='ew')
-        self.rules=ttk.Label(self,style='Info.TLabel',wraplength=650)
-        self.rules.grid(row=4,column=0,columnspan=3,sticky='ew')
+        # Sources, limits and catalogue values are kept one click away so the band
+        # stays short; the one-line state above always remains visible.
+        self.details_toggle=ttk.Button(self,command=self._toggle_details)
+        self.details_toggle.grid(row=3,column=0,sticky='w',pady=(2,0))
+        self.details=ttk.Frame(self);self.details.columnconfigure(0,weight=1)
+        self._details_open=False
+        self.summary=ttk.Label(self.details,style='Info.TLabel',wraplength=650);self.summary.grid(row=0,column=0,sticky='ew')
+        self.rules=ttk.Label(self.details,style='Info.TLabel',wraplength=650)
+        self.rules.grid(row=1,column=0,sticky='ew')
         if module in ('discharge_head_loss','suction_npsh'):
             self._build_fluid_controls()
         self.bind('<Configure>',self._fit)
         self._initial_texts()
 
+    def _toggle_details(self):
+        self._details_open=not self._details_open
+        if self._details_open:self.details.grid(row=4,column=0,columnspan=3,sticky='ew')
+        else:self.details.grid_remove()
+        self._refresh_details_toggle()
+
+    def _refresh_details_toggle(self):
+        try:
+            tr=self.controller.window._translate
+            self.details_toggle.configure(text=tr('engineering.details_hide' if self._details_open else 'engineering.details_show'))
+        except Exception:
+            pass
+
     def _initial_texts(self):
         """Label the band even before any project exists; refresh() takes over once a context loads."""
+        self._refresh_details_toggle()
         try:
             tr=self.controller.window._translate
             self.fluid_label.configure(text=tr('engineering.select.fluid'))
@@ -123,6 +143,7 @@ class EngineeringPageContext(ttk.Frame):
         c=self.controller;tr=c.window._translate;context=c.context_for(self.module)
         surface=next((r for r in c.catalog.surface_records if r.id==context.surface_profile_id),None)
         self.fluid_label.configure(text=tr('engineering.select.fluid'))
+        self._refresh_details_toggle()
         if hasattr(self,'average_check'):self.average_check.configure(text=tr('engineering.use_averages'));self.average_var.set(self.controller.use_averages)
         self.material_label.configure(text=tr('engineering.select.material'))
         fluids=c.catalog.project_fluids(c.family()) if hasattr(self,'operating') else c.catalog.fluid_records
@@ -181,7 +202,11 @@ class EngineeringPageContext(ttk.Frame):
                     if rule.verification!='SOURCE_REQUIRED' and any(v is not None for v in (
                         rule.hard_min,rule.hard_max,rule.recommended_min,rule.recommended_max)):
                         details.append(rule_summary(rule,tr))
-            self.rules.configure(text='\n'.join(details));self.rules.grid()
+            self.rules.configure(text='\n'.join(details));self.rules.grid(row=1,column=0,sticky='ew')
         else:self.rules.grid_remove()
         self.project_button.configure(text=tr('engineering.edit_project'),state='normal' if c.family() else 'disabled')
         self.override_button.configure(text=tr('engineering.edit_module'))
+        has_details=bool(str(self.summary.cget('text')).strip() or (self.rules.winfo_manager() and str(self.rules.cget('text')).strip()))
+        if has_details:self.details_toggle.grid()
+        else:
+            self.details_toggle.grid_remove();self.details.grid_remove();self._details_open=False

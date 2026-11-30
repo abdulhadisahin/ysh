@@ -1214,3 +1214,4 @@ MESSAGES['engineering.status.OVERRIDE'] = 'Bu hesap için özel ayar'
 
 # Flow-regime and surface-condition display names.
 MESSAGES.update({'regime.Laminar': 'Laminer', 'regime.Transitional': 'Geçiş', 'regime.Turbulent': 'Türbülanslı'})
+MESSAGES.update({'engineering.details_show': 'Ayrıntıları göster ▸', 'engineering.details_hide': 'Ayrıntıları gizle ▾'})

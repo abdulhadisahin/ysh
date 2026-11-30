@@ -1201,3 +1201,4 @@ MESSAGES.update({
 MESSAGES['engineering.status.OVERRIDE'] = 'Custom setting for this calculation'
 
 MESSAGES.update({'regime.Laminar': 'Laminar', 'regime.Transitional': 'Transitional', 'regime.Turbulent': 'Turbulent'})
+MESSAGES.update({'engineering.details_show': 'Show details ▸', 'engineering.details_hide': 'Hide details ▾'})
