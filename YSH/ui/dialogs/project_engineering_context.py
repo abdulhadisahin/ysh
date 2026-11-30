@@ -39,6 +39,15 @@ class ProjectEngineeringContextDialog:
         actions=ttk.Frame(self.window,padding=8);actions.grid(row=2,column=0,sticky='new')
         ttk.Button(actions,text=self.tr('common.close'),command=self.window.destroy).pack(side='right')
         ttk.Label(self.window,text=self.tr('engineering.scope_notice'),style='Info.TLabel',wraplength=890).grid(row=3,column=0,sticky='w',padx=12,pady=5)
+        # The dialog has no taskbar button, so keep it modal and in front: the main
+        # window cannot hide it and every error box is parented to it.
+        self.window.bind('<Escape>',lambda _e:self.window.destroy())
+        self.window.after_idle(self._bring_to_front)
+    def _bring_to_front(self):
+        try:
+            if not self.window.winfo_exists():return
+            self.window.lift();self.window.focus_force();self.window.grab_set()
+        except tk.TclError:pass
     def apply(self):
         try:updated=self.selection.value()
         except ValueError:
@@ -48,6 +57,9 @@ class ProjectEngineeringContextDialog:
         surface=next((r for r in self.catalog.surface_records if r.id==updated.surface_profile_id),None)
         updated=updated.changed(material_id=mechanical.id if mechanical else surface.material_id if surface else None,
             applicability_scope=self.choices['applicability'].get(self.variables['applicability'].get(),self.variables['applicability'].get()))
-        self.controller.apply(updated)
+        try:self.controller.apply(updated)
+        except ValueError:
+            messagebox.showerror(self.tr('engineering.context_title'),self.tr('engineering.action_unavailable'),parent=self.window)
+            self._bring_to_front()
     def reload(self):
         self.catalog.reload();self.selection.load(self.owner._system_context);self.controller.observe()
