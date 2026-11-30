@@ -60,32 +60,6 @@ def test_library_summary_name_is_compact_without_changing_record(library):
 
 
 @pytest.mark.parametrize('language',['tr','en'])
-def test_hw_applied_source_and_update_keep_visibility(live,language):
-    from .test_fire_phase5_live_ui import selection
-    root,page,_,_=live;view=page.views['hw']
-    view.tr=Translator(language).translate;view.refresh_texts()
-    buttons={key.rsplit('.',1)[-1]:button for button,key in view.link_buttons}
-    assert not visible(buttons['update']) and not visible(buttons['keep'])
-    item=selection();page.sources.publish(item);view.sync();view.pipe_action('link')
-    assert not visible(buttons['update']) and not visible(buttons['keep'])
-    assert view.tr('selection.applied') in view.pipe_status.cget('text')
-    assert 'Di ' in view.pipe_status.cget('text') and 'Q ' in view.pipe_status.cget('text')
-    applied=page.model.pipe.snapshot
-    updated=revise_selection(item,replace(item,flow_rate_m3_h=item.flow_rate_m3_h+1))
-    page.sources.publish(updated);page.model.observe(updated);view.sync()
-    assert page.model.pipe.snapshot==applied
-    assert visible(buttons['update']) and visible(buttons['keep'])
-    assert view._pipe_action_hints['update']._text==view.tr('selection.pipe_update')
-    assert view._pipe_action_hints['keep']._text==view.tr('selection.keep')
-    view.pipe_action('keep')
-    assert page.model.pipe.snapshot==applied and visible(buttons['keep'])
-    view.pipe_action('update')
-    assert page.model.pipe.snapshot.source_revision==updated.revision
-    assert not visible(buttons['update']) and not visible(buttons['keep'])
-    assert str(item.selection_id) not in view.pipe_status.cget('text')
-
-
-@pytest.mark.parametrize('language',['tr','en'])
 def test_pipe_summary_feeds_and_stale_applied_revision(shell,language):
     from .test_ui_consistency_phase7 import review_language
     w=shell;root=w._root;old=w._localization.language

@@ -202,6 +202,8 @@ class FireCalculatorPage(ttk.Frame):
             button=ttk.Button(buttons,command=lambda a=action:self.pipe_action(a),style='Compact.Fire.Secondary.TButton');button.grid(row=0,column=col,padx=(0,6),pady=6);self.link_buttons.append((button,'fire.ui.'+action))
             if action in ('update','keep'):self._pipe_action_hints[action]=Tooltip(button,'',wraplength=280)
         self.pipe_status=ttk.Label(self.link,style='Fire.TLabel',wraplength=540);self.pipe_status.grid(row=4,column=0,columnspan=2,sticky='ew',pady=4)
+        # The Hazen-Williams page takes its flow/diameter by hand; service and pipe-link choices are not shown.
+        self.link.grid_remove()
 
     def _edit(self,name):
         if self.loading:return
@@ -351,6 +353,8 @@ class FireCalculatorPage(ttk.Frame):
             self.status.configure(text='\n'.join(messages) or self.tr('fire.ui.calculated'))
         if self.kind=='hw':
             previous=self.loading;self.loading=True
+            if self.model.mode is PipeInputMode.LINKED:
+                self.model.mode=PipeInputMode.MANUAL;self.model.pipe=self.model.pipe.to_manual()
             self.service_var.set(next(k for k,v in self.service_choices.items() if v==self.model.service))
             self.mode_var.set(next(k for k,v in self.mode_choices.items() if v==self.model.mode))
             readonly=self.model.mode is PipeInputMode.LINKED

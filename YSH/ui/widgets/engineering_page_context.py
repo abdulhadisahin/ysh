@@ -105,7 +105,13 @@ class EngineeringPageContext(ttk.Frame):
         try:record=self.controller.catalog.references(context).get('density') or {}
         except Exception:return ''
         low,high=record.get('source_min'),record.get('source_max')
-        if low is None and high is None:return ''
+        if low is None and high is None:
+            # Water has no recorded specification range: show the commonly quoted reference value with its source.
+            profile=self.controller.catalog.completion.profiles.get(context.fluid_id)
+            kind=getattr(profile,'classification','')
+            if kind=='SEA_WATER':return tr('engineering.density_hint_seawater')
+            if kind=='FRESH_WATER':return tr('engineering.density_hint_freshwater')
+            return ''
         temperature=record.get('reference_temperature_c')
         g=lambda v:None if v is None else format(float(v),'g')
         low,high,temperature=g(low),g(high),g(temperature)
