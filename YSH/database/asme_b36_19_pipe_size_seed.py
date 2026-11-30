@@ -2,9 +2,8 @@
 
 Source of the values: the D243 pipe-diameter workbook table (SCH 5s / SCH 10s columns),
 cross-checked against ASME B36.19M. Outside diameters of DN10-DN250 are the
-workbook's. DN125 is kept at the workbook's 139.7 mm; ASME B36.19M lists NPS 5 as
-141.3 mm, so confirm which one the project should use. DN300 and larger use the
-standard ASME values.
+workbook's. DN125 (NPS 5) uses the ASME B36.19M outside diameter 141.3 mm (the
+EN 10220 / ISO 4200 series has 139.7 mm). DN300 and larger use the standard ASME values.
 """
 from __future__ import annotations
 
@@ -31,7 +30,7 @@ _ROWS: tuple[tuple[str, float, float, float], ...] = (
     ("DN80", 88.9, 2.108, 3.048),
     ("DN90", 101.6, 2.108, 3.048),
     ("DN100", 114.3, 2.108, 3.048),
-    ("DN125", 139.7, 2.769, 3.404),
+    ("DN125", 141.3, 2.769, 3.404),
     ("DN150", 168.3, 2.769, 3.404),
     ("DN200", 219.1, 2.769, 3.759),
     ("DN250", 273.05, 3.404, 4.191),
