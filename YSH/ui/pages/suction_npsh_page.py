@@ -291,12 +291,10 @@ class SuctionNPSHPage(ttk.Frame):
         self._actions_card = CalculationCard(self, self._translate("common.calculations"))
         actions = self._actions_card
         actions.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(12, 0))
-        self._calculate_loss_button = create_rounded_button(actions, self._translate("calculation.calculate"), self._calculate_suction_loss, style="SuctionRoundedPrimary.TButton", palette=SUCTION_PRIMARY_PALETTE, primary=True)
+        self._calculate_loss_button = create_rounded_button(actions, self._translate("calculation.calculate"), self._calculate_all, style="SuctionRoundedPrimary.TButton", palette=SUCTION_PRIMARY_PALETTE, primary=True)
         self._calculate_loss_button.grid(row=0, column=0, sticky="w")
-        self._calculate_enpy_button = create_rounded_button(actions, self._translate("action.calculate_enpy"), self._calculate_enpy, style="SuctionRoundedPrimary.TButton", palette=SUCTION_PRIMARY_PALETTE, primary=True)
-        self._calculate_enpy_button.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self._clear_button = create_rounded_button(actions, self._translate("common.clear"), self._clear, style="RoundedNeutral.TButton", palette=NEUTRAL_BUTTON_PALETTE)
-        self._clear_button.grid(row=0, column=2, sticky="w", padx=(8, 0))
+        self._clear_button.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self._formula_panel = FormulaReferencePanel(self, self._formula_sections, self._translate, self._create_formula_toggle, lambda: hasattr(self, "_last_loss") or hasattr(self, "_last_enpy"), step_provider=self._formula_steps, separate_window=True, module_key="suction_npsh")
         self._formula_panel.grid(
             row=4, column=0, columnspan=3, sticky="ew", pady=(12, 0)
@@ -395,7 +393,6 @@ class SuctionNPSHPage(ttk.Frame):
         """Keep localized calculation actions inside their card instead of clipping."""
         buttons = (
             self._calculate_loss_button,
-            self._calculate_enpy_button,
             self._clear_button,
         )
         required_width = sum(button.winfo_reqwidth() for button in buttons) + 16
@@ -449,7 +446,6 @@ class SuctionNPSHPage(ttk.Frame):
         for button, text_key in self._loss_buttons:
             button.configure(text=self._translate(text_key))
         self._calculate_loss_button.configure(text=self._translate("calculation.calculate"))
-        self._calculate_enpy_button.configure(text=self._translate("action.calculate_enpy"))
         self._clear_button.configure(text=self._translate("common.clear"))
         self._details_title.configure(text=self._translate("section.calculation_details"))
         for label, key in self._detail_labels:
@@ -666,6 +662,12 @@ class SuctionNPSHPage(ttk.Frame):
 
         from services.snapshot_events import notify_success
         notify_success(self,"hydraulics",result)
+
+    def _calculate_all(self) -> None:
+        """Single Calculate action: suction-line loss first, then ENPY."""
+        self._calculate_suction_loss()
+        if getattr(self, "_last_loss", None) is not None:
+            self._calculate_enpy()
 
     def _calculate_enpy(self) -> None:
         if hasattr(self,'_fluid_preflight') and not self._fluid_preflight():return

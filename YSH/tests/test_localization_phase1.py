@@ -123,7 +123,7 @@ def test_runtime_page_refresh_contract_covers_dynamic_tables_and_results() -> No
         "pipe_design_page.py": ("_update_diameter_summary", "pipe.warning.no_suitable_dn"),
         "transfer_pump_page.py": ("_render_estimate", "field.ship_name"),
         "discharge_head_loss_page.py": ("_render_result", "table.quantity_times_k"),
-        "suction_npsh_page.py": ("_render_current_results", "action.calculate_enpy"),
+        "suction_npsh_page.py": ("_render_current_results", "calculation.calculate"),
     }
     for name, required in expected.items():
         source = (ROOT / "ui/pages" / name).read_text(encoding="utf-8")
