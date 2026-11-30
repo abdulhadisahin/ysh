@@ -50,8 +50,8 @@ def test_sidebar_reflows_and_two_toolbar_groups_fit(shell,size,language):
             assert group.winfo_rootx()+group.winfo_width()<=w._shell_header.winfo_rootx()+w._shell_header.winfo_width()
             for button in commands.winfo_children():
                 is_library=commands is w._ribbon_library
-                assert button._square_size==(70 if is_library else 62)
-                assert button._icon_size==(64 if is_library else 56)
+                assert button._square_size==(94 if is_library else 82)
+                assert button._icon_size==(91 if is_library else 79)
                 assert button._icon_only and ttk.Button.cget(button,'text')==''
                 assert button.winfo_viewable() and button.cget('command')
         for button in (w._toolbar_materials,w._toolbar_fluids,w._toolbar_constants,w._toolbar_standards):

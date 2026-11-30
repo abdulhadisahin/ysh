@@ -25,7 +25,7 @@ def test_sidebar_fixed_columns_preserve_geometry(shell,size,language):
         heights={button.winfo_height() for button in buttons}
         assert len(heights)==1
         for index,button in enumerate(buttons):
-            assert button._square_size==62 and button._icon_size==56
+            assert button._square_size==82 and button._icon_size==79
             assert button._icon_only and button.cget('text')==''
             assert button.cget('command')
             if index:assert button.winfo_rootx()>buttons[index-1].winfo_rootx()

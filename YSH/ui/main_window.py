@@ -362,8 +362,8 @@ class MainWindow:
             icon_only=True,
             tooltip_text=text,
             # Fit the complete approved Library artwork at 115% (nearest pixel).
-            icon_size=round(56 * 1.15) if library_icon else 56,
-            square_size=70 if library_icon else 62,
+            icon_size=round(79 * 1.15) if library_icon else 79,
+            square_size=94 if library_icon else 82,
         )
 
     def _add_sidebar_logo(self, parent: ttk.Frame) -> None:
