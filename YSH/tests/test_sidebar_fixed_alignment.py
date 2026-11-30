@@ -19,13 +19,13 @@ def test_sidebar_fixed_columns_preserve_geometry(shell,size,language):
         from .test_toolbar_sidebar_cleanup import assert_compact_sidebar
         assert_compact_sidebar(w)
         buttons=(w._toolbar_new,w._toolbar_open,w._toolbar_save,w._toolbar_save_as,w._toolbar_delete)
-        assert w._sidebar.winfo_width()==300
+        assert w._sidebar.winfo_width()==220
         widths=[button.winfo_width() for button in buttons]
         assert max(widths)-min(widths)<=1
         heights={button.winfo_height() for button in buttons}
         assert len(heights)==1
         for index,button in enumerate(buttons):
-            assert button._square_size==86 and button._icon_size==79
+            assert button._square_size==62 and button._icon_size==56
             assert button._icon_only and button.cget('text')==''
             assert button.cget('command')
             if index:assert button.winfo_rootx()>buttons[index-1].winfo_rootx()

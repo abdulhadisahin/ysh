@@ -81,7 +81,7 @@ from YSH.product import PRODUCT_FULL_NAME, PRODUCT_SHORT_NAME
 LOGGER = logging.getLogger(__name__)
 
 SIDEBAR_LOGO_TARGET_SIZE = 176
-SIDEBAR_WIDTH = 300
+SIDEBAR_WIDTH = 220
 
 FILE_MENU_INDEX = {
     "new": 0,
@@ -170,7 +170,7 @@ class MainWindow:
         self._root.rowconfigure(1, weight=1)
         self._create_menu_bar()
 
-        header = ttk.Frame(self._root, style="Header.TFrame", padding=(MD, SM, MD, SM))
+        header = ttk.Frame(self._root, style="Header.TFrame", padding=(MD, SM // 2, MD, SM // 2))
         header.grid(row=0, column=1, sticky="ew")
         self._shell_header = header
         header.columnconfigure(0, weight=1)
@@ -362,8 +362,8 @@ class MainWindow:
             icon_only=True,
             tooltip_text=text,
             # Fit the complete approved Library artwork at 115% (nearest pixel).
-            icon_size=round(79 * 1.15) if library_icon else 79,
-            square_size=98 if library_icon else 86,
+            icon_size=round(56 * 1.15) if library_icon else 56,
+            square_size=70 if library_icon else 62,
         )
 
     def _add_sidebar_logo(self, parent: ttk.Frame) -> None:
@@ -514,8 +514,9 @@ class MainWindow:
         """Create one compact ribbon group using an existing command callback."""
         group = ttk.Frame(parent, style="CommandGroup.TFrame", padding=(0, 0))
         group.pack(side="left", padx=(0, LG), fill="y")
+        # Group captions (PROJE / VERİ KÜTÜPHANESİ) are not shown; the label object
+        # stays only so language refresh code keeps working.
         label = ttk.Label(group, text=self._translate(title_key), style="CommandGroupTitle.TLabel")
-        label.pack(anchor="w", pady=(0, SM // 2))
         commands = ttk.Frame(group, style="CommandGroupCommands.TFrame")
         commands.pack(anchor="w")
         group._ribbon_title_key = title_key  # type: ignore[attr-defined]
