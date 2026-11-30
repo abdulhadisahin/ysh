@@ -15,7 +15,8 @@ from ui.widgets.rounded_button import TRANSFER_PRIMARY_PALETTE,NEUTRAL_BUTTON_PA
 
 class TransferDischargeScenario(ttk.LabelFrame):
     def __init__(self,parent,translate,changed):
-        super().__init__(parent,padding=12)
+        # Same white card surface as the page's other sections (default TLabelframe is grey).
+        super().__init__(parent,padding=12,style='InputCard.TLabelframe')
         self.tr=translate;self.changed=changed;self._suppress=False;self.result=None
         self.fields={key:tk.StringVar(self) for key in ('volume','nominal')}
         self.flow=tk.StringVar(self,value='—');self.duration=tk.StringVar(self,value='—')
@@ -29,12 +30,12 @@ class TransferDischargeScenario(ttk.LabelFrame):
             label=ttk.Label(self.form);label.grid(row=row,column=0,sticky='w',pady=4);self.labels[key]=label
             pair,entry=numeric_pair(self.form,textvariable=self.fields[key],unit=unit)
             pair.grid(row=row,column=1,sticky='w',padx=8,pady=4);self.entries[key]=entry
-        actions=ttk.Frame(self);actions.grid(row=2,column=0,columnspan=3,sticky='w',pady=(8,0))
+        actions=ttk.Frame(self);actions.grid(row=2,column=0,sticky='nw',pady=(8,0))
         self.calculate_button=calculation_button(actions,'',self.calculate,primary=True,style='TransferRoundedPrimary.TButton',palette=TRANSFER_PRIMARY_PALETTE,icon_name='calculate')
         self.calculate_button.grid(row=0,column=0,sticky='w')
         self.clear_button=calculation_button(actions,'',self.clear,style='RoundedNeutral.TButton',palette=NEUTRAL_BUTTON_PALETTE,icon_name='clear')
         self.clear_button.grid(row=0,column=1,sticky='w',padx=8)
-        self.result_card=ResultCard(self,'');self.result_card.grid(row=1,column=1,sticky='nw')
+        self.result_card=ResultCard(self,'');self.result_card.grid(row=1,column=1,rowspan=2,sticky='nw')
         self.flow_metric=ResultMetric(self.result_card,'',self.flow,'',normal_style_prefix='TransferResultMetric')
         self.flow_metric.grid(row=0,column=0,sticky='w')
         self.time_metric=ResultMetric(self.result_card,'',self.duration,'',normal_style_prefix='TransferSecondaryMetric')

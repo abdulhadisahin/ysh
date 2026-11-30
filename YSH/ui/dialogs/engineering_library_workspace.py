@@ -207,6 +207,9 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
         try:
             if category in HIDDEN_LIBRARY_CATEGORIES:
                 category = CATEGORY_BY_CODE[category].parent
+            # Same rule as show_category: a requested category outside the project
+            # family (e.g. corrosion in a fuel project) opens with "show all".
+            if self._family and not category_visible(self._family,CATEGORY_BY_CODE[category]):self._show_all.set(True)
             self._controller.browse(category)
             self.refresh_texts()
         except LibraryError:

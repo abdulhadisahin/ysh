@@ -242,6 +242,22 @@ class FormulaReferencePanel(ttk.Frame):
             self._content.grid_remove()
             self._toggle.configure(text=self._translate("common.show_formula"))
 
+    def open_step(self, step_id: str) -> None:
+        """Open the explanation (if closed) and show the step with ``step_id``.
+
+        An unknown id leaves the current or first step selected; nothing is recalculated.
+        """
+        if not self._expanded:
+            self.toggle()
+        elif self._dialog is not None:
+            self._dialog.deiconify()
+            self._dialog.lift()
+        if self._dialog is not None:
+            self._dialog.focus_set()
+        ids = tuple(step.step_id for step in self._steps)
+        if step_id in ids:
+            self._select_step(ids.index(step_id))
+
     def _configure_toggle_stable_texts(self) -> None:
         """Reserve stable width for the current language's Show and Hide labels."""
         set_stable_texts = getattr(self._toggle, "set_stable_texts", None)

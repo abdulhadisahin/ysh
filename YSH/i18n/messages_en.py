@@ -1213,3 +1213,4 @@ MESSAGES.update({
 })
 
 MESSAGES.update({'engineering.fluid_required': 'Select a compatible fluid for this project.'})
+MESSAGES.update({'action.step_by_step': 'Step-by-step calculation'})

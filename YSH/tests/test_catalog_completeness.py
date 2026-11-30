@@ -45,7 +45,15 @@ def test_v7_additive_migration_preserves_all_old_rows_and_aliases(tmp_path):
         for table,rows in before.items():
             actual=tuple(tuple(r) for r in connection.execute('SELECT * FROM '+table))
             assert all(row in actual for row in rows)
-            if table!='fluids':assert actual==rows
+            if table not in ('fluids','pipe_standards','pipe_sizes'):assert actual==rows
+        # v13 adds only the factory ASME B36.19M standards and their sizes.
+        asme=('ASME_B36_19_SCH10S','ASME_B36_19_SCH5S')
+        added_standards=connection.execute('SELECT code FROM pipe_standards WHERE id NOT IN (%s)'%','.join('?'*len(before['pipe_standards'])),
+                                           [r[0] for r in before['pipe_standards']]).fetchall()
+        assert sorted(r[0] for r in added_standards)==sorted(asme)
+        old_size_ids={r[0] for r in before['pipe_sizes']}
+        added_sizes=[r for r in connection.execute('SELECT s.id,s.is_system,p.code FROM pipe_sizes s JOIN pipe_standards p ON p.id=s.standard_id') if r[0] not in old_size_ids]
+        assert added_sizes and all(r[1]==1 and r[2] in asme for r in added_sizes)
         dump=tuple(connection.iterdump())
     upgraded.initialize()
     with upgraded.connection() as connection:

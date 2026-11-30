@@ -75,6 +75,128 @@ def shot(root: tk.Tk, name: str) -> None:
     log(f"OK   {path.name}")
 
 
+def find_scroll_canvas(widget: tk.Misc) -> tk.Canvas | None:
+    """Return the page's scrolling canvas (first ScrollableFrame below ``widget``).
+
+    Matched by class name: the app imports ``ui.widgets`` and this tool ``YSH.ui.widgets``,
+    which Python treats as two different classes.
+    """
+    pending = [widget]
+    while pending:
+        current = pending.pop(0)
+        if type(current).__name__ == "ScrollableFrame":
+            return current.canvas
+        pending.extend(current.winfo_children())
+    return None
+
+
+def shot_page(root: tk.Tk, host: tk.Misc, tab: str, name: str) -> None:
+    """Save the top of the page and, when it scrolls, its bottom as ``*_alt``."""
+    shot(root, name)
+    canvas = find_scroll_canvas(tab if isinstance(tab, tk.Misc) else host.nametowidget(tab))
+    if canvas is None or canvas.yview() == (0.0, 1.0):
+        return
+    canvas.yview_moveto(1.0)
+    shot(root, f"{name}_alt")
+    canvas.yview_moveto(0.0)
+
+
+def _toplevels(root: tk.Tk) -> list[tk.Misc]:
+    return [w for w in root.winfo_children() if w.winfo_class() == "Toplevel" and w.winfo_exists()]
+
+
+def shot_dialog(root: tk.Tk, name: str, opener, close: bool = True, target=None) -> None:  # noqa: ANN001
+    """Open a dialog, save a PNG of the new window and close it.
+
+    The capture is scheduled before ``opener`` runs, so modal dialogs that wait
+    inside their constructor are photographed and released as well. ``target``
+    returns the window to capture when it is not a new child of ``root``.
+    """
+    global _failures
+    before = {str(w) for w in _toplevels(root)}
+    done: list[bool] = []
+
+    def capture() -> None:
+        global _failures
+        if target is not None:
+            window = target()
+            new = [window] if window is not None and window.winfo_viewable() else []
+        else:
+            new = [w for w in _toplevels(root) if str(w) not in before and w.winfo_viewable()]
+        if not new:
+            if len(done) < 10:  # wait up to ~3 s for slow dialogs
+                done.append(False)
+                root.after(300, capture)
+                return
+            _failures += 1
+            log(f"FAIL {name} (pencere acilmadi)")
+            return
+        dialog = new[-1]
+        try:
+            dialog.attributes("-topmost", True)
+            dialog.lift()
+            shot(dialog, name)
+        except Exception:
+            _failures += 1
+            log(f"FAIL {name}\n{traceback.format_exc()}")
+        if close:
+            for window in new:
+                window.destroy()
+        done.append(True)
+
+    root.after(700, capture)
+    try:
+        opener()
+    except Exception:
+        _failures += 1
+        log(f"FAIL {name} (acilis)\n{traceback.format_exc()}")
+    # Non-modal dialogs: keep the event loop running until the capture ran.
+    deadline = time.time() + 6
+    while not (done and done[-1]) and time.time() < deadline and len(done) <= 10:
+        root.update()
+        time.sleep(0.05)
+
+
+def run_dialog_tour(app: YSHApplication) -> None:
+    """Pipe formula view (from the result cards) and the main dialogs, using a fuel project."""
+    window = app._main_window
+    root = app._root
+    window._create_project("Deneme diyalog", "", "", "fuel")
+    window._show_family("fuel")
+    host = window._page_host
+    host.select(host._page_keys["pipe_design"])
+    root.update()
+    page = window._pipe_design_page
+    page._fields["q"].set("20")
+    page._fields["v"].set("1,5")
+    page._calculate_diameter()
+    page._source.set("manual")
+    for key, value in (("da", "60,3"), ("pc", "10"), ("rp", "180"), ("c", "1")):
+        page._fields[key].set(value)
+    page._calculate_wall()
+    root.update()
+    shot(root, "10_boru_sonuc")
+    formula_dialog = lambda: page._formula_panel._dialog  # noqa: E731
+    shot_dialog(root, "11_boru_adim_adim_s", lambda: page._open_formula_step("pipe.wall"),
+                close=False, target=formula_dialog)
+    shot_dialog(root, "12_boru_adim_adim_D", lambda: page._open_formula_step("pipe.D"),
+                close=False, target=formula_dialog)
+    if page._formula_panel.expanded:
+        page._formula_panel._close_dialog()
+    for name, opener in (
+        ("20_kutuphane_malzemeler", window._open_material_library),
+        ("21_kutuphane_akiskanlar", window._open_fluid_library),
+        ("22_kutuphane_boru_standartlari", window._open_pipe_size_library),
+        ("23_kutuphane_sabitler", window._open_constants_library),
+        ("24_kutuphane_korozyon", window._open_corrosion_allowance_circuit_library),
+    ):
+        shot_dialog(root, name, opener)
+        window._library_window = None
+    shot_dialog(root, "30_proje_ayarlari", window._open_system_context)
+    shot_dialog(root, "31_gecmis", window._open_calculation_history)
+    shot_dialog(root, "32_uyari_merkezi", window._open_warning_center)
+
+
 def run_tour(app: YSHApplication) -> None:
     global _failures
     window = app._main_window
@@ -106,10 +228,15 @@ def run_tour(app: YSHApplication) -> None:
                     continue
                 host.select(tab)
                 root.update()
-                shot(root, name)
+                shot_page(root, host, tab, name)
             except Exception:
                 _failures += 1
                 log(f"FAIL {name}\n{traceback.format_exc()}")
+    try:
+        run_dialog_tour(app)
+    except Exception:
+        _failures += 1
+        log(f"FAIL diyalog turu\n{traceback.format_exc()}")
     log(f"\nBitti. Hata sayisi: {_failures}. Klasor: {OUT}")
     root.after(300, root.destroy)
 
@@ -128,7 +255,7 @@ def _patched_mainloop(self, *args, **kwargs):  # noqa: ANN001
             self.destroy()
 
     self.after(1500, start)
-    self.after(180_000, lambda: (log("ZAMAN ASIMI: 180 sn"), self.destroy()))
+    self.after(300_000, lambda: (log("ZAMAN ASIMI: 300 sn"), self.destroy()))
     return _original_mainloop(self, *args, **kwargs)
 
 

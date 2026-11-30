@@ -528,7 +528,20 @@ class PipeDesignPage(ttk.Frame):
             state="disabled",
         )
         self._use_recommended_pipe_button.grid(row=8, column=0, sticky="w", pady=(SM, 0))
-        self._pipe_result_metrics=(self._diameter_metric_label,self._diameter_metric_value,self._diameter_unit_label,self._diameter_standard_label,self._diameter_standard_value,self._diameter_dn_label,self._diameter_dn_value,self._recommended_outside_label,self._recommended_outside_value,self._use_recommended_pipe_button)
+        self._diameter_steps_button = calculation_button(
+            diameter_metrics,
+            text=self._translate("action.step_by_step"),
+            command=lambda: self._open_formula_step("pipe.D"),
+            style="PipeRoundedNeutral.TButton",
+            icon_name="formula",
+            state="disabled",
+        )
+        self._diameter_steps_button.grid(row=9, column=0, sticky="w", pady=(SM, 0))
+        self._bind_step_link("pipe.D", self._diameter_metric_label, self._diameter_metric_value, self._diameter_unit_label)
+        self._bind_step_link("pipe.Di", self._diameter_standard_label, self._diameter_standard_value,
+                             self._diameter_dn_label, self._diameter_dn_value,
+                             self._recommended_outside_label, self._recommended_outside_value)
+        self._pipe_result_metrics=(self._diameter_metric_label,self._diameter_metric_value,self._diameter_unit_label,self._diameter_standard_label,self._diameter_standard_value,self._diameter_dn_label,self._diameter_dn_value,self._recommended_outside_label,self._recommended_outside_value,self._use_recommended_pipe_button,self._diameter_steps_button)
         self._pipe_result_empty_state=EmptyState(diameter_metrics,"result",self._translate("guidance.empty.title"),self._translate("guidance.empty.pipe"),image_size=140);self._pipe_result_empty_state.grid(row=0,column=0,columnspan=2,sticky="nsew")
 
         self._wall_inputs = SurfaceCard(
@@ -802,16 +815,19 @@ class PipeDesignPage(ttk.Frame):
         self._wall_unit_label = ttk.Label(wall_metrics, text="mm", style="PipeMetricUnit.TLabel")
         self._wall_unit_label.grid(row=1, column=1, sticky="sw", padx=(SM, 0))
         self._wall_supporting_labels: list[ttk.Label] = []
-        for row, key, value in (
-            (2, "result.allowable_stress", self._wall_allowable),
-            (3, "result.base_wall_thickness", self._wall_base),
-            (4, "result.bend_allowance", self._wall_bend),
-            (5, "field.corrosion_allowance", self._wall_corrosion),
+        for row, key, value, step_id in (
+            (2, "result.allowable_stress", self._wall_allowable, "pipe.stress"),
+            (3, "result.base_wall_thickness", self._wall_base, "pipe.s0"),
+            (4, "result.bend_allowance", self._wall_bend, "pipe.b"),
+            (5, "field.corrosion_allowance", self._wall_corrosion, "pipe.c"),
         ):
             label = ttk.Label(wall_metrics, text=self._translate(key), style="PipeMetricLabel.TLabel")
             label.grid(row=row, column=0, sticky="w", pady=(SM if row == 2 else 2, 0))
-            ttk.Label(wall_metrics, textvariable=value, style="PipeSupportingValue.TLabel").grid(row=row, column=1, sticky="e", padx=(MD, 0))
+            value_label = ttk.Label(wall_metrics, textvariable=value, style="PipeSupportingValue.TLabel")
+            value_label.grid(row=row, column=1, sticky="e", padx=(MD, 0))
+            self._bind_step_link(step_id, label, value_label)
             self._wall_supporting_labels.append(label)
+        self._bind_step_link("pipe.wall", self._wall_metric_label, self._wall_metric_value, self._wall_unit_label)
 
         self._standard_wall_label=ttk.Label(wall_metrics,text=self._t('pipe.standard_wall'),style='PipeMetricLabel.TLabel',wraplength=250)
         self._standard_wall_label.configure(wraplength=190)
@@ -820,6 +836,10 @@ class PipeDesignPage(ttk.Frame):
         self._standard_wall_value.grid(row=1,column=2,sticky='w',padx=(MD,0))
         self._standard_wall_details=ttk.Label(wall_metrics,textvariable=self._wall_standard_text,style='PipeSupportingValue.TLabel',wraplength=380)
         self._standard_wall_details.grid(row=6,column=0,columnspan=3,sticky='w',pady=(SM,0))
+        self._wall_steps_button=calculation_button(wall_metrics,text=self._translate("action.step_by_step"),
+            command=lambda:self._open_formula_step("pipe.wall"),style="PipeRoundedNeutral.TButton",
+            icon_name="formula",state="disabled")
+        self._wall_steps_button.grid(row=7,column=0,columnspan=3,sticky='w',pady=(SM,0))
         self._wall_metric_widgets=tuple(wall_metrics.winfo_children())
         self._wall_empty_result=ttk.Label(wall_metrics,text=self._t('guidance.empty.pipe_wall'),style='PipeMetricLabel.TLabel',wraplength=250)
         self._wall_empty_result.grid(row=0,column=0,columnspan=3,sticky='w',pady=8)
@@ -1017,6 +1037,8 @@ class PipeDesignPage(ttk.Frame):
         self._use_recommended_pipe_button.configure(
             text=self._translate("action.use_recommended_pipe")
         )
+        self._diameter_steps_button.configure(text=self._translate("action.step_by_step"))
+        self._wall_steps_button.configure(text=self._translate("action.step_by_step"))
         self._wall_metric_label.configure(text=self._translate("result.required_wall_thickness"))
         for label, key in zip(
             self._wall_supporting_labels,
@@ -1381,6 +1403,7 @@ class PipeDesignPage(ttk.Frame):
         if not hasattr(self,"_pipe_result_metrics") or not hasattr(self,"_pipe_result_empty_state"):return
         has_result=bool(self._diameter_result)
         set_result_state(getattr(self,"_diameter_result_card",None),has_result)
+        if hasattr(self,"_diameter_steps_button"):self._diameter_steps_button.configure(state="normal" if has_result else "disabled")
         if hasattr(self,"_wall_empty_result"):self._update_wall_summary()
         has_error=hasattr(self,"_message") and self._message.get()!=self._t("message.ready")
         for widget in self._pipe_result_metrics:(widget.grid if has_result or has_error else widget.grid_remove)()
@@ -1526,6 +1549,18 @@ class PipeDesignPage(ttk.Frame):
             sections.append(FormulaSection("NOT", self._t("formula.bend_radius_convention_note"), bend_stage, "note"))
         return sections
 
+    def _bind_step_link(self, step_id: str, *widgets: tk.Misc) -> None:
+        """Let a result value open the formula view at the step that produced it."""
+        for widget in widgets:
+            widget.bind("<Button-1>", lambda _event: self._open_formula_step(step_id), add="+")
+            widget.bind("<Enter>", lambda _event, w=widget: w.configure(
+                cursor="hand2" if self._diameter_result or self._wall_result else ""), add="+")
+
+    def _open_formula_step(self, step_id: str) -> None:
+        """Open the existing formula view at the step behind the clicked result."""
+        if self._diameter_result or self._wall_result:
+            self._formula_panel.open_step(step_id)
+
     def _refresh_formula_panel(self) -> None:
         """Update an expanded formula reference after result-state changes."""
         if self._formula_panel.expanded:
@@ -1534,6 +1569,7 @@ class PipeDesignPage(ttk.Frame):
     def _update_wall_summary(self) -> None:
         """Render wall details from the stored authoritative wall result only."""
         set_result_state(getattr(self,"_wall_result_card",None),bool(getattr(self,"_wall_result",None)))
+        if hasattr(self,"_wall_steps_button"):self._wall_steps_button.configure(state="normal" if self._wall_result else "disabled")
         if hasattr(self,'_wall_empty_result'):
             self._wall_empty_result.configure(text=self._t('guidance.empty.pipe_wall'))
             for widget in self._wall_metric_widgets:(widget.grid if self._wall_result else widget.grid_remove)()

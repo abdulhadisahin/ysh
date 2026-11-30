@@ -160,6 +160,9 @@ def test_legacy_manual_project_without_fluid_still_calculates(shell):
     # A later project starts in library-source mode (a material must be chosen); this legacy
     # case is a manual one, so say so explicitly instead of relying on test order.
     page._source_mode='manual';page._source.set(w._translate('message.manual_source'));page._set_source_mode(reset_value=False)
+    # Earlier tests in the shared shell set the hidden seawater conditions (the app itself
+    # never does); a legacy manual project has none.
+    for variable in page._engineering_panel.conditions.values():variable.set('')
     for key,value in dict(d='100',q='20',nu='4',l='10',k='.015',h='2').items():page._fields[key].set(value)
     page._calculate()
     assert page._last_result
