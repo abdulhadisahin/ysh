@@ -6,7 +6,7 @@ from collections.abc import Iterator
 
 
 EN_10220_STANDARD_CODE = "EN_10220"
-EN_10220_STANDARD = "EN 10220"
+EN_10220_STANDARD = "EN 10220 / ISO 4200"
 EN_10220_DESCRIPTION = (
     "EN 10220 DN10–DN500 — Seamless and welded steel tubes – "
     "Dimensions and masses per unit length."
