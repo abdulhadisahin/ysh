@@ -558,7 +558,7 @@ class PipeDesignPage(ttk.Frame):
         wall_form.grid_anchor("w")
 
         material_group = ttk.Frame(wall_form, style="PipeGroup.TFrame")
-        design_group = ttk.Frame(wall_form, style="PipeSection.TFrame")
+        design_group = ttk.Frame(wall_form, style="PipeSection.TFrame", padding=(MD, SM))
         allowance_group = ttk.Frame(wall_form, style="PipeGroup.TFrame")
         self._wall_groups = (material_group, design_group, allowance_group)
         for column, group in enumerate(
@@ -567,10 +567,10 @@ class PipeDesignPage(ttk.Frame):
             group.grid(row=0, column=column, sticky="nsew", padx=(0, SM))
             group.columnconfigure(1, weight=1)
 
-        pipe_group = ttk.Frame(material_group, style="PipeSection.TFrame")
-        strength_group = ttk.Frame(material_group, style="PipeSection.TFrame")
-        corrosion_group = ttk.Frame(allowance_group, style="PipeSection.TFrame")
-        bend_group = ttk.Frame(allowance_group, style="PipeSection.TFrame")
+        pipe_group = ttk.Frame(material_group, style="PipeSection.TFrame", padding=(MD, SM))
+        strength_group = ttk.Frame(material_group, style="PipeSection.TFrame", padding=(MD, SM))
+        corrosion_group = ttk.Frame(allowance_group, style="PipeSection.TFrame", padding=(MD, SM))
+        bend_group = ttk.Frame(allowance_group, style="PipeSection.TFrame", padding=(MD, SM))
         self._semantic_groups = {
             "pipe": pipe_group, "material": strength_group, "safety": design_group,
             "corrosion": corrosion_group, "bend": bend_group,
