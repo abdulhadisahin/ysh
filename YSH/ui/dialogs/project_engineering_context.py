@@ -69,6 +69,7 @@ class ProjectEngineeringContextDialog:
         self.tree.delete(*self.tree.get_children());self.mapping={}
         for module,links in self.controller.links.items():
             for name,link in links.items():
+                if link.reference.get('default_value') is None and link.used_value is None:continue  # nothing in the library and nothing entered: not worth a row
                 key=self.tree.insert('','end',values=(self.tr(MODULE_LABELS[module]),self.tr('engineering.property.'+name),
                     link.reference.get('default_value') if link.reference.get('default_value') is not None else self.tr('engineering.status.SOURCE_REQUIRED'),
                     link.used_value if link.used_value is not None else self.tr('engineering.empty'),self.tr('engineering.status.'+link.status)),
