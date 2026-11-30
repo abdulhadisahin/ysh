@@ -10,8 +10,7 @@ def localize_guidance(page, module, translate):
                (page._field_labels['r'][0],'guidance.bend_radius')]
         empty=page._pipe_result_empty_state
     elif module=='transfer_design':
-        pairs=[(page._labels['target_time'],'guidance.transfer_time'),
-               (page._labels['pump_capacity'],'guidance.optional_capacity')]
+        pairs=[(page._labels['target_time'],'guidance.transfer_time')]
         empty=None
     elif module=='transfer_empirical':
         pairs=[(page._capacity_label,'guidance.capacity_unit')]

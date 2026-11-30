@@ -40,11 +40,13 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._inputs.workspace_surface_role="input"
         self._inputs.grid(row=0, column=0, sticky='new', padx=(0,8))
         self._labels = {}
-        for row,key in enumerate(self._fields):
+        # The optional selected-pump capacity is no longer asked for; the field
+        # variable stays only so older saved projects keep loading.
+        for row,key in enumerate(('volume','target_time')):
             label = ttk.Label(self._inputs)
             label.grid(row=row,column=0,sticky='w',pady=4)
             pair, entry = numeric_pair(self._inputs, textvariable=self._fields[key],
-                unit={'volume':'m³', 'target_time':'h', 'pump_capacity':'m³/h'}[key])
+                unit={'volume':'m³', 'target_time':'h'}[key])
             pair.grid(row=row, column=1, columnspan=2, sticky='w', padx=8, pady=4)
             self._labels[key] = label
         self._buttons = ttk.Frame(self._inputs)
@@ -99,7 +101,7 @@ class TransferPumpDesignPanel(ttk.Frame):
                     field_key=f'transfer.design.{key}', allow_empty=optional)
             self._last_result = self._service.calculate_v2(TransferPumpDesignInput(
                 transfer_volume_m3=number('volume'), target_transfer_time_h=number('target_time'),
-                selected_pump_capacity_m3_h=number('pump_capacity', True),
+                selected_pump_capacity_m3_h=None,
                 context=pump_context(self._state.context, getattr(self, "_project_context", None)), volume_source=self._state.volume_source,
                 target_time_source=self._state.target_time_source))
             self._error.set('')
@@ -137,7 +139,8 @@ class TransferPumpDesignPanel(ttk.Frame):
         result = getattr(self, '_last_result', None)
         set_result_state(self._results,result is not None)
         (self._empty_result.grid_remove if result else self._empty_result.grid)()
-        for metric in (self._flow_metric,self._time_metric):(metric.grid if result else metric.grid_remove)()
+        (self._flow_metric.grid if result else self._flow_metric.grid_remove)()
+        self._time_metric.grid_remove()
         self._flow.set(format_user_number(result.required_flow_m3_h) if result else '—')
         self._time.set(format_user_number(result.transfer_time_h) if result and result.transfer_time_h is not None else '—')
         status=self._translate(f'transfer.design.status.{result.status.value}') if result else ''
@@ -160,7 +163,5 @@ class TransferPumpDesignPanel(ttk.Frame):
             text = (f'Vtransfer = {format_user_number(result.input.transfer_volume_m3)} m³\n'
                     f'tdef = {format_user_number(result.input.target_transfer_time_h)} h\n'
                     f'Qgerekli = {format_user_number(result.required_flow_m3_h)} m³/h')
-            if result.transfer_time_h is not None:
-                text += f'\nQtulumba = {format_user_number(result.input.selected_pump_capacity_m3_h)} m³/h\nttransfer = {format_user_number(result.transfer_time_h)} h'
-        return [FormulaSection('FORMULA','Qgerekli = Vtransfer / tdef\nttransfer = Vtransfer / Qtulumba',self._translate('transfer.mode.DESIGN'),'formula'),
+        return [FormulaSection('FORMULA','Qgerekli = Vtransfer / tdef',self._translate('transfer.mode.DESIGN'),'formula'),
                 FormulaSection('RESULT',text,self._translate('transfer.mode.DESIGN'),'result')]

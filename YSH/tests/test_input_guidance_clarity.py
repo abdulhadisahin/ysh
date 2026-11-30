@@ -59,8 +59,6 @@ def test_helpers_empty_messages_and_geometry(shell,size,language):
                 elif key=='transfer_pump':
                     assert page._result_empty_state._body.cget('text')==catalogue['guidance.empty.transfer_empirical']
                     assert page._design_panel._empty_result.cget('text')==catalogue['guidance.empty.transfer_design']
-                    assert page._design_panel._labels['pump_capacity'].cget('text')==catalogue['transfer.design.pump_capacity.label']
-                    assert page._design_panel._labels['pump_capacity']._guidance_tooltip._text==catalogue['guidance.optional_capacity']
                 elif key=='discharge_head_loss':
                     assert page._result_empty_state._body.cget('text')==catalogue['guidance.empty.discharge']
                 elif key=='suction_npsh':

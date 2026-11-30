@@ -1202,3 +1202,9 @@ MESSAGES['engineering.status.OVERRIDE'] = 'Custom setting for this calculation'
 
 MESSAGES.update({'regime.Laminar': 'Laminar', 'regime.Transitional': 'Transitional', 'regime.Turbulent': 'Turbulent'})
 MESSAGES.update({'engineering.details_show': 'Show details ▸', 'engineering.details_hide': 'Hide details ▾'})
+MESSAGES.update({
+    'engineering.density_hint_range': 'The density of this fluid is between {low} and {high} kg/m³',
+    'engineering.density_hint_max': 'The density of this fluid is at most {high} kg/m³',
+    'engineering.density_hint_min': 'The density of this fluid is at least {low} kg/m³',
+    'engineering.density_hint_at': 'at {t} °C',
+})

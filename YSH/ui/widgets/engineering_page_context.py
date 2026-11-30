@@ -67,41 +67,55 @@ class EngineeringPageContext(ttk.Frame):
             self.project_button.configure(text=tr('engineering.edit_project'))
             self.override_button.configure(text=tr('engineering.edit_module'))
             if hasattr(self,'operating'):
-                for name,label in self.condition_labels.items():label.configure(text=tr('hydro.fluid.'+name))
-                self.apply_fluid.configure(text=tr('hydro.fluid.apply'))
                 self.project_fluid.configure(text=tr('engineering.use_project'))
-                self.atmosphere.configure(text=tr('hydro.fluid.atmosphere'))
         except Exception:
             return
 
     def _build_fluid_controls(self):
+        """Fluid choice only: the user enters density/viscosity; no temperature or pressure is asked."""
         from ui.widgets.numeric_input import numeric_entry
         self.fluid_box.configure(state='readonly')
         self.operating=ttk.Frame(self);self.operating.grid(row=5,column=0,columnspan=3,sticky='ew')
+        # Operating conditions are no longer asked for; the variables stay empty so
+        # a fluid is always applied without temperature, salinity or pressure.
         self.conditions={name:tk.StringVar(self) for name in ('temperature','salinity','pressure')}
         self._loading_conditions=False;self._shown_context=None
-        for variable in self.conditions.values():variable.trace_add('write',self._draft_changed)
-        self.fluid_box.bind('<<ComboboxSelected>>',self._draft_changed)
+        self.fluid_box.bind('<<ComboboxSelected>>',self._fluid_selected)
         self.controller.window._pages[self.module]._fluid_preflight=self._apply_fluid
-        self.condition_labels={};self.condition_entries={}
-        for row,name in enumerate(self.conditions):
-            label=ttk.Label(self.operating);label.grid(row=row,column=0,sticky='w')
-            entry=numeric_entry(self.operating,textvariable=self.conditions[name]);entry.grid(row=row,column=1,sticky='w',padx=6,pady=2)
-            self.condition_labels[name]=label;self.condition_entries[name]=entry
         self.average_var=tk.BooleanVar(self,value=getattr(self.controller,'use_averages',False))
         self.average_check=ttk.Checkbutton(self.operating,variable=self.average_var,command=lambda:self.controller.set_use_averages(self.average_var.get()))
-        self.average_check.grid(row=4,column=0,columnspan=3,sticky='w')
-        self.atmosphere=ttk.Button(self.operating,command=lambda:self.conditions['pressure'].set('0.101325'))
-        self.atmosphere.grid(row=2,column=2,sticky='w')
-        self.apply_fluid=ttk.Button(self.operating,command=self._apply_fluid);self.apply_fluid.grid(row=0,column=2,sticky='w')
-        self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=1,column=2,sticky='w')
+        self.average_check.grid(row=0,column=0,columnspan=3,sticky='w')
+        self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=1,column=0,sticky='w',pady=(2,0))
+        page=self.controller.window._pages[self.module]
+        self.density_hint=getattr(page,'_density_hint',None) or tk.StringVar(self)
+        page._density_hint=self.density_hint
         if self.module=='discharge_head_loss':
-            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=3,column=0,sticky='w')
-            numeric_entry(self.operating,textvariable=self.controller.window._pages[self.module]._fields['fluid_density']).grid(row=3,column=1,sticky='w',padx=6)
-        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=4,column=0,columnspan=3,sticky='w')
-        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=5,column=0,columnspan=3,sticky='w')
+            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=2,column=0,sticky='w',pady=(4,0))
+            numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=2,column=1,sticky='w',padx=6,pady=(4,0))
+            ttk.Label(self.operating,textvariable=self.density_hint,style='Info.TLabel',wraplength=420).grid(row=2,column=2,sticky='w',pady=(4,0))
+        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=3,column=0,columnspan=3,sticky='w')
+        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=4,column=0,columnspan=3,sticky='w')
         self.update_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('update'));self.update_fluid.pack(side='left')
         self.keep_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('keep'));self.keep_fluid.pack(side='left',padx=6)
+
+    def _fluid_selected(self,*_args):
+        self._draft_changed()
+        self._apply_fluid()
+
+    def _density_hint_text(self,context,tr):
+        """Information only: the recorded density range of the chosen fluid."""
+        if context.fluid_id is None:return ''
+        try:record=self.controller.catalog.references(context).get('density') or {}
+        except Exception:return ''
+        low,high=record.get('source_min'),record.get('source_max')
+        if low is None and high is None:return ''
+        temperature=record.get('reference_temperature_c')
+        g=lambda v:None if v is None else format(float(v),'g')
+        low,high,temperature=g(low),g(high),g(temperature)
+        at=' ('+tr('engineering.density_hint_at',t=temperature)+')' if temperature is not None else ''
+        if low is not None and high is not None:text=tr('engineering.density_hint_range',low=low,high=high)
+        else:text=tr('engineering.density_hint_max',high=high) if high is not None else tr('engineering.density_hint_min',low=low)
+        return text+at
 
     def _link_action(self,action):
         for name in ('density','kinematic_viscosity'):
@@ -155,15 +169,8 @@ class EngineeringPageContext(ttk.Frame):
         if changed:self.fluid_box.set(next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),context.fluid.name_tr if context.fluid else tr('engineering.none')))
         if hasattr(self,'operating'):
             self._loading_conditions=True
-            for name,key in (('temperature','fluid_temperature_c'),('salinity','fluid_salinity_g_kg'),('pressure','fluid_reference_pressure_mpa')):
-                value=getattr(context,key)
-                if changed:self.conditions[name].set('' if value is None else str(value))
-                self.condition_labels[name].configure(text=tr('hydro.fluid.'+name))
-            for widget in (self.condition_labels['salinity'],self.condition_entries['salinity']):
-                (widget.grid if c.family()=='seawater' else widget.grid_remove)()
-            self.apply_fluid.configure(text=tr('hydro.fluid.apply'),state='normal' if c.family() else 'disabled')
             self.project_fluid.configure(text=tr('engineering.use_project'))
-            self.atmosphere.configure(text=tr('hydro.fluid.atmosphere'))
+            self.density_hint.set(self._density_hint_text(context,tr))
             self.guidance.configure(text=tr('hydro.fluid.notice'))
             self.update_fluid.configure(text=tr('engineering.action.update'));self.keep_fluid.configure(text=tr('engineering.action.keep'))
             stale=any(link.stale for name,link in c.links.get(self.module,{}).items() if name in ('density','kinematic_viscosity'))

@@ -18,7 +18,6 @@ class EngineeringSelectionForm(ttk.Frame):
         seawater=context is not None and context.system is not None and context.system.code=='SEA_WATER'
         if seawater:
             if module is not None:fields+=('strength_material',)
-            fields+=('fluid_temperature_c','fluid_salinity_g_kg')
         for row,name in enumerate(fields):
             self.labels[name]=ttk.Label(self);self.labels[name].grid(row=row,column=0,sticky='w',padx=(0,10),pady=2)
             self.variables[name]=tk.StringVar()
@@ -79,5 +78,6 @@ class EngineeringSelectionForm(ttk.Frame):
             for name in ('fluid_temperature_c','fluid_salinity_g_kg'):
                 text=self.variables[name].get().strip()
                 optional[name]=parse_engineering_float(text,field_name=name) if text else None
+        optional.update(fluid_temperature_c=None,fluid_salinity_g_kg=None)
         return self.context.changed(fluid=ContextReference(id=fluid.id,code=fluid.code,name_tr=fluid.name_tr,name_en=fluid.name_en) if fluid else None,
             surface_profile_id=surface.id if surface else None,rule_set_id=chosen('profile'),**optional)

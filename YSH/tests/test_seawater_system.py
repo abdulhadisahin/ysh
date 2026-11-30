@@ -219,11 +219,10 @@ def test_seawater_dialog_shell_warning_center_and_reopen(shell,monkeypatch,size)
         settle_geometry(root,w._pages[module]._engineering_panel)
     dialog=ProjectEngineeringContextDialog(w)
     try:
-        assert 'fluid_temperature_c' in dialog.selection.variables
-        assert 'fluid_salinity_g_kg' in dialog.selection.variables
+        # Fluid temperature/salinity are no longer asked for in project settings.
+        assert 'fluid_temperature_c' not in dialog.selection.variables
+        assert 'fluid_salinity_g_kg' not in dialog.selection.variables
         assert str(dialog.selection.boxes['fluid']['state'])=='disabled'
-        dialog.selection.variables['fluid_temperature_c'].set('15')
-        dialog.selection.variables['fluid_salinity_g_kg'].set('35')
         dialog.apply()
     finally:dialog.window.destroy()
     saved=w._system_context;w._save_project();project=w._active_project
