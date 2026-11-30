@@ -438,7 +438,10 @@ class TransferPumpPage(ttk.LabelFrame):
         container: ttk.Frame, buttons: tuple[ttk.Button, ...]
     ) -> None:
         """Re-grid one action group while retaining original button callbacks."""
-        width = container.winfo_width()
+        # Measure the parent card, not the (content-sized) button frame itself:
+        # a frame that shrinks to its buttons can never be wider than they need,
+        # so it used to stack them and then stay stacked.
+        width = container.master.winfo_width()
         if width <= 1:
             return
         required = sum(button.winfo_reqwidth() for button in buttons) + 8 * (
@@ -602,7 +605,7 @@ class TransferPumpPage(ttk.LabelFrame):
             if not query or query in record.ship_name.casefold()
         ]
         for item in records:
-            self._tree.insert("", "end", iid=str(item.id), values=(item.ship_name, item.fuel_capacity_m3, item.pump_capacity_m3h, item.source))
+            self._tree.insert("", "end", iid=str(item.id), values=(item.ship_name, item.fuel_capacity_m3, item.pump_capacity_m3h, self._translate("library2.manual_user") if item.source in ("User", "USER_INPUT") else item.source))
         self._set_reference_empty_state(not records)
         if selected and self._tree.exists(selected[0]):
             self._tree.selection_set(selected[0])

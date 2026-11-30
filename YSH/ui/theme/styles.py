@@ -360,6 +360,9 @@ def apply_theme(root: tk.Misc) -> None:
         background=[("selected", colors.GOLD_SOFT)],
         foreground=[("selected", colors.NAVY_TEXT)],
     )
+    # Trees that use the default style (batch diameter table, local losses) would
+    # otherwise show clam's grey selection bar, which reads as a broken empty row.
+    style.map("Treeview", background=[("selected", colors.GOLD_SOFT)], foreground=[("selected", colors.NAVY_TEXT)])
     style.configure("Vertical.TScrollbar", background=colors.BORDER, troughcolor=colors.APP_BACKGROUND, arrowsize=12)
     style.configure("Horizontal.TScrollbar", background=colors.BORDER, troughcolor=colors.APP_BACKGROUND, arrowsize=12)
     style.configure("Status.TFrame", background=colors.NAVY)
@@ -377,13 +380,13 @@ def _configure_button(style: ttk.Style, name: str, background: str, active: str,
 
 
 def _configure_pipe_button_prototype(style: ttk.Style) -> None:
-    """Configure the isolated modern Pipe Design button-family prototype."""
+    """Configure the Pipe Design primary button (sea blue like every primary action)."""
     style.configure(
         "PipePrimary.TButton",
-        background=colors.PIPE,
-        foreground=colors.NAVY,
-        bordercolor=colors.PIPE_DEEP,
-        focuscolor=colors.PIPE_DEEP,
+        background=colors.SEA,
+        foreground=colors.WHITE,
+        bordercolor=colors.SEA_DARK,
+        focuscolor=colors.SEA_DARK,
         focusthickness=1,
         padding=(16, 8),
         font=typography.BODY_BOLD,
@@ -391,16 +394,8 @@ def _configure_pipe_button_prototype(style: ttk.Style) -> None:
     )
     style.map(
         "PipePrimary.TButton",
-        background=[
-            ("disabled", colors.PIPE_DISABLED),
-            ("pressed", colors.PIPE_DEEP),
-            ("active", colors.PIPE_DARK),
-        ],
-        bordercolor=[
-            ("disabled", colors.PIPE_DISABLED),
-            ("pressed", colors.PIPE_DEEP),
-            ("active", colors.PIPE_DARK),
-        ],
+        background=[("disabled", "#9DB9D6"), ("pressed", colors.NAVY), ("active", colors.SEA_DARK)],
+        bordercolor=[("disabled", "#9DB9D6"), ("pressed", colors.NAVY), ("active", colors.SEA_DARK)],
         foreground=[("disabled", "#F5F8FC")],
     )
 

@@ -1197,3 +1197,5 @@ MESSAGES.update({
     'engineering.mechanical_material': 'Mechanical Material', 'engineering.select.mechanical': 'Mechanical Material',
     'engineering.section.rules_scope': 'Rule scope',
 })
+# Plainer wording for the per-calculation override state.
+MESSAGES['engineering.status.OVERRIDE'] = 'Custom setting for this calculation'

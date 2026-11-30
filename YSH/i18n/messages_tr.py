@@ -1209,3 +1209,5 @@ MESSAGES.update({
     'engineering.mechanical_material': 'Mekanik Malzeme', 'engineering.select.mechanical': 'Mekanik Malzeme',
     'engineering.section.rules_scope': 'Kural kapsamı',
 })
+# Plainer wording for the per-calculation override state.
+MESSAGES['engineering.status.OVERRIDE'] = 'Bu hesap için özel ayar'

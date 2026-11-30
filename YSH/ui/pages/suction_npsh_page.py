@@ -663,6 +663,16 @@ class SuctionNPSHPage(ttk.Frame):
         from services.snapshot_events import notify_success
         notify_success(self,"hydraulics",result)
 
+    @staticmethod
+    def _clean_number(value: object) -> str:
+        """Drop binary float noise (163.10000000000002 -> 163.1) without rounding the value."""
+        if value is None:
+            return ""
+        try:
+            return format(float(value), ".12g")
+        except (TypeError, ValueError):
+            return str(value)
+
     def _calculate_all(self) -> None:
         """Single Calculate action: suction-line loss first, then ENPY."""
         self._calculate_suction_loss()
@@ -940,7 +950,7 @@ class SuctionNPSHPage(ttk.Frame):
                 values = self._workflow.pipe_input.used_values
                 for key, value in (("diameter", values.actual_internal_diameter_mm),
                                    ("flow", values.flow_rate_m3_h)):
-                    self._fields[key].set(str(value) if value is not None else "")
+                    self._fields[key].set(self._clean_number(value))
             for key in ("diameter", "flow"):
                 self._pipe_entries[key].configure(state="readonly" if linked else "normal")
         finally:
