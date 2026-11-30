@@ -68,9 +68,8 @@ def test_catalog_and_manual_values_use_the_same_field_and_fluid_changes_clear(sh
     page._calculate()
     assert page._fields['fluid_density'].get()=='830'
     assert panel.used_density==830
-    c.action('discharge_head_loss','density','reference')
-    assert panel.used_density==1018.3
-    assert panel.pressure_bar==1018.3*9.81*page._last_result.system_head_m/100000
+    # No temperature is asked any more, so there is no per-temperature reference value
+    # to re-apply: the user's own density stays authoritative.
 
 
 @pytest.mark.parametrize('size',['1100x700','1440x900'])
