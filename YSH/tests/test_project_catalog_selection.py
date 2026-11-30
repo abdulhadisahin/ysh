@@ -80,8 +80,11 @@ def test_explicit_module_fluid_override_preserves_project_and_manual_values(shel
     assert c.context_for('suction_npsh').fluid.id==f44.id
     assert c.context_for('discharge_head_loss').fluid.code=='F76'
     assert c.read('suction_npsh','density')==850
-    assert c.links['suction_npsh']['density'].reference['default_value']==816.5
-    assert c.links['suction_npsh']['density'].status=='OVERRIDE'
+    density=c.links['suction_npsh']['density']
+    # The module fluid's average (816.5) is *proposed*; the applied reference and the manual 850 stay until the user updates.
+    assert density.pending['default_value']==816.5
+    assert density.reference['default_value']==838.0
+    assert density.status=='STALE'
     assert '850' in page._engineering_panel.summary['text']
     assert c.links['suction_npsh']['kinematic_viscosity'].reference['default_value'] is None
     assert json.loads(w._system_context.engineering_defaults_json)=={}
