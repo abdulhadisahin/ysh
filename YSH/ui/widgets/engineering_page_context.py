@@ -82,19 +82,16 @@ class EngineeringPageContext(ttk.Frame):
         self._loading_conditions=False;self._shown_context=None
         self.fluid_box.bind('<<ComboboxSelected>>',self._fluid_selected)
         self.controller.window._pages[self.module]._fluid_preflight=self._apply_fluid
-        self.average_var=tk.BooleanVar(self,value=getattr(self.controller,'use_averages',False))
-        self.average_check=ttk.Checkbutton(self.operating,variable=self.average_var,command=lambda:self.controller.set_use_averages(self.average_var.get()))
-        self.average_check.grid(row=0,column=0,columnspan=3,sticky='w')
-        self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=1,column=0,sticky='w',pady=(2,0))
+        self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=0,column=0,sticky='w',pady=(2,0))
         page=self.controller.window._pages[self.module]
         self.density_hint=getattr(page,'_density_hint',None) or tk.StringVar(self)
         page._density_hint=self.density_hint
         if self.module=='discharge_head_loss':
-            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=2,column=0,sticky='w',pady=(4,0))
-            numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=2,column=1,sticky='w',padx=6,pady=(4,0))
-            ttk.Label(self.operating,textvariable=self.density_hint,style='Info.TLabel',wraplength=420).grid(row=2,column=2,sticky='w',pady=(4,0))
-        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=3,column=0,columnspan=3,sticky='w')
-        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=4,column=0,columnspan=3,sticky='w')
+            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=1,column=0,sticky='w',pady=(4,0))
+            numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=1,column=1,sticky='w',padx=6,pady=(4,0))
+            ttk.Label(self.operating,textvariable=self.density_hint,style='Info.TLabel',wraplength=420).grid(row=1,column=2,sticky='w',pady=(4,0))
+        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=2,column=0,columnspan=3,sticky='w')
+        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=3,column=0,columnspan=3,sticky='w')
         self.update_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('update'));self.update_fluid.pack(side='left')
         self.keep_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('keep'));self.keep_fluid.pack(side='left',padx=6)
 
@@ -158,7 +155,6 @@ class EngineeringPageContext(ttk.Frame):
         surface=next((r for r in c.catalog.surface_records if r.id==context.surface_profile_id),None)
         self.fluid_label.configure(text=tr('engineering.select.fluid'))
         self._refresh_details_toggle()
-        if hasattr(self,'average_check'):self.average_check.configure(text=tr('engineering.use_averages'));self.average_var.set(self.controller.use_averages)
         self.material_label.configure(text=tr('engineering.select.material'))
         fluids=c.catalog.project_fluids(c.family()) if hasattr(self,'operating') else c.catalog.fluid_records
         self.fluid_choices={catalog_text(tr,r.name_tr)+' · '+r.code:r.id for r in fluids}

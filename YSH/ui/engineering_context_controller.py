@@ -78,7 +78,7 @@ class EngineeringContextController:
         if payload and payload.get('version')!=1:raise ValueError('Unsupported engineering links')
         from engineering.system_context import SystemContext
         self.hydraulic_modules=set((payload or {}).get('hydraulic_modules',())) & set(FIELD_MAP)
-        self.use_averages=bool((payload or {}).get('use_averages',False))
+        self.use_averages=False  # averages are never substituted; older projects that stored the flag are ignored
         self.module_contexts={m:SystemContext.from_workspace({'system_context':c}) for m,c in (payload or {}).get('module_contexts',{}).items() if m in self.window._pages}
         self.links={m:{n:EngineeringValueLink.from_payload(v) for n,v in values.items()}
                     for m,values in (payload or {}).get('links',{}).items() if m in FIELD_MAP}
