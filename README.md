@@ -6,6 +6,7 @@ yürüten Windows masaüstü uygulamasıdır. Çalışma sırasında internet ge
 **Kabul edilen sürüm:** `D243-V2-FINAL` →
 `c9c8dfe8096a128302867d2ece630d9ebb3b5dd7`.
 Tam regresyon **2080 passed, 0 failed**; paket durumu **RELEASE_READY**.
+Sonraki geliştirme (`feature/visual-identity`) son Windows koşusunda 2515 test geçti.
 [Release özeti ve doğrulama kapsamı](docs/V2_FINAL_RELEASE.md).
 
 ## Başlatma ve temel akış
@@ -51,7 +52,14 @@ değildir; kaynak kararı olmadan etkinleştirilmez.
 ## Kütüphane ve kaynak durumları
 
 Kütüphane, kaynağı ve uygulanabilirliğiyle birlikte mühendislik kayıtlarını sunar.
-Kaydı görmek veya yenilemek değeri kendiliğinden hesaba uygulamaz. Seçili kayıt
+Kaydı görmek veya yenilemek değeri kendiliğinden hesaba uygulamaz.
+
+Boru standartları: **EN 10220 / ISO 4200**, **ASME B36.19M SCH 10S** ve
+**ASME B36.19M SCH 5S**. DN125 dış çapı EN 10220'de 139,7 mm, ASME'de 141,3 mm'dir.
+Paslanmaz malzemeler: AISI 304L Rp0,2 = 180 MPa (EN 10216-5), AISI 316L = 190 MPa
+(EN 10216-5 / EN 10217-7); ASTM A312 her ikisi için 170 MPa verir, boru hangi
+standarda göre alınıyorsa onun değerini kullanın. Seçilen malzemenin ve boru
+standardının kaynağı Formülü Göster'de ilgili adımın yanında görünür. Seçili kayıt
 özetini, hangi alanı beslediğini, kullanılan değeri ve varsa öneriyi kontrol edin.
 
 | Durum | Anlamı |

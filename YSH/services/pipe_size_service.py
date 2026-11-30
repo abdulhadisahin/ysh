@@ -49,12 +49,14 @@ class PipeSizeService:
         return self._repository.list_standards(active_only=True)
 
     def get_standard(self, standard_id: UUID) -> PipeStandard:
+        """Return the standard with this id or raise PipeStandardNotFoundError."""
         standard = self._repository.get_standard(standard_id)
         if standard is None:
             raise PipeStandardNotFoundError(ValidationIssue("pipe_standard_not_found"))
         return standard
 
     def get_standard_by_code(self, code: str) -> PipeStandard:
+        """Return the standard with this code or raise PipeStandardNotFoundError."""
         standard = self._repository.get_standard_by_code(code)
         if standard is None:
             raise PipeStandardNotFoundError(ValidationIssue("pipe_standard_not_found"))
@@ -110,12 +112,14 @@ class PipeSizeService:
             raise PipeSizeConflictError(ValidationIssue("pipe_size_duplicate")) from error
 
     def delete_pipe_size(self, item_id: UUID) -> None:
+        """Delete a library size or raise PipeSizeNotFoundError."""
         try:
             self._repository.delete(item_id)
         except KeyError as error:
             raise PipeSizeNotFoundError(ValidationIssue("pipe_size_not_found")) from error
 
     def get_pipe_size(self, item_id: UUID) -> PipeSize:
+        """Return the size with this id or raise PipeSizeNotFoundError."""
         item = self._repository.get(item_id)
         if item is None:
             raise PipeSizeNotFoundError(ValidationIssue("pipe_size_not_found"))

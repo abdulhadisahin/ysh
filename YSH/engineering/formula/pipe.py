@@ -7,14 +7,15 @@ from engineering.pipe_design.v2_models import PipeDesignV2Input, PipeSelection
 from engineering.provenance import SourceReference, SourceType, VerificationStatus
 
 
-def _standard_label(code):
+def _standard_label(code: str | None) -> str | None:
     """Readable standard name for a stored standard code (code itself when unknown)."""
     from database.asme_b36_19_pipe_size_seed import SCH10S_CODE, SCH10S_NAME, SCH5S_CODE, SCH5S_NAME
     from database.en_10220_pipe_size_seed import EN_10220_STANDARD, EN_10220_STANDARD_CODE
     return {SCH10S_CODE: SCH10S_NAME, SCH5S_CODE: SCH5S_NAME, EN_10220_STANDARD_CODE: EN_10220_STANDARD}.get(code, code)
 
 
-def _standard_note(code):
+def _standard_note(code: str | None) -> str | None:
+    """Note shown beside an ASME standard: DN125 uses the ASME outside diameter."""
     from database.asme_b36_19_pipe_size_seed import SCH10S_CODE, SCH5S_CODE
     return "NPS 5 / DN125: OD 141.3 mm" if code in (SCH10S_CODE, SCH5S_CODE) else None
 

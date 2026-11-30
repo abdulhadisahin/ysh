@@ -1,5 +1,15 @@
 # Changelog
 
+## D243 V2 — library v13–v15 and formula sources
+
+- Library v13: ASME B36.19M SCH 10S and SCH 5S pipe standards (DN10–DN600).
+- Library v14: 316L Rp0,2 190 MPa (EN 10216-5 / EN 10217-7); standards renamed
+  "EN 10220 / ISO 4200", "ASME B36.19M SCH 10S", "ASME B36.19M SCH 5S".
+- Library v15: 304L Rp0,2 180 MPa (EN 10216-5, ASTM A312 gives 170); ASME DN125
+  outside diameter 141.3 mm. Migrations touch untouched factory rows only.
+- Formula view shows the material strength source and the readable pipe standard
+  name; the Di step now follows D.
+
 ## D243 V2 — Phase 8A
 
 - Added an immutable, source-backed engineering-warning rule architecture with

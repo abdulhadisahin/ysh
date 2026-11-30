@@ -50,6 +50,25 @@ Layer, and Clean Architecture.
 
 ## Current status
 
-Documentation and development guardrails are in place. The next step is to
-review the existing project material and obtain the confirmed functional
-requirements before application implementation begins.
+The phases above are the original planning outline and are kept for reference.
+Implementation is complete for the V2 Final scope (release tag `D243-V2-FINAL`);
+work since then is on `feature/visual-identity`.
+
+Done since V2 Final:
+
+- [x] Visual identity, header/sidebar and result-panel polish.
+- [x] ASME B36.19M SCH 10S and SCH 5S pipe standards; standards renamed to
+  "EN 10220 / ISO 4200" and "ASME B36.19M SCH 10S / 5S" (legacy names still resolve).
+- [x] Library values with references: 304L 180 MPa and 316L 190 MPa (EN 10216-5),
+  ASME DN125 outside diameter 141.3 mm; sources shown in the formula view.
+- [x] Formula view lists D → Di → σallow → s0 → b → c → s.
+
+Open:
+
+- [ ] Independent verification of ASME B36.19M values for DN350–DN600 and of the
+  latest B36.19 edition; line-by-line check of the EN 10220 wall tables.
+- [ ] Excel-vs-application regression cases for tabs 1–4 (iterative tabs with a
+  stated tolerance).
+- [ ] "Formül" button on every calculation page (done for Pipe Design).
+- [ ] User manual built on the README.
+- [ ] Public docstrings: about 400 public classes/functions still have none.

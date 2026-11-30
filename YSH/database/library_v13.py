@@ -1,11 +1,13 @@
 """Data-only upgrade: add the ASME B36.19M SCH 10S and SCH 5S pipe standards (idempotent)."""
+import sqlite3
 from datetime import datetime, timezone
 from uuid import NAMESPACE_URL, uuid5
 
 from database.asme_b36_19_pipe_size_seed import SOURCE, STANDARDS
 
 
-def create_v13_schema(connection):
+def create_v13_schema(connection: sqlite3.Connection) -> None:
+    """Insert the ASME B36.19M SCH 10S / 5S standards and sizes; existing rows are left untouched."""
     now = datetime.now(timezone.utc).isoformat()
     for code, name, description, sizes in STANDARDS:
         connection.execute(

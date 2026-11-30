@@ -1,4 +1,6 @@
 """Data-only upgrade: 316L strength 190 MPa (EN 10216-5 / EN 10217-7) and clearer pipe-standard names."""
+import sqlite3
+
 from database.asme_b36_19_pipe_size_seed import SCH10S_CODE, SCH10S_NAME, SCH5S_CODE, SCH5S_NAME
 from database.en_10220_pipe_size_seed import EN_10220_STANDARD, EN_10220_STANDARD_CODE
 
@@ -12,7 +14,8 @@ _RENAMES = ((EN_10220_STANDARD_CODE, "EN 10220", EN_10220_STANDARD),
             (SCH5S_CODE, "ASME B36.19 SCH 5S", SCH5S_NAME))
 
 
-def create_v14_schema(connection):
+def create_v14_schema(connection: sqlite3.Connection) -> None:
+    """Set the untouched factory 316L to 190 MPa and rename the three factory pipe standards."""
     # Untouched factory row only: a user-edited 316L keeps its own value.
     connection.execute(
         "UPDATE materials SET yield_strength_mpa=?, source=?, "
