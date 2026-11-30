@@ -6,6 +6,7 @@ from engineering.rule_evaluation import applicable_rules,record_payload
 from engineering.catalog_seeds import identity
 
 class EngineeringCatalogService:
+    """In-memory cache of the active engineering library records, refreshed only on request."""
     def __init__(self,database):
         self.properties=FluidSpecificationRepository(database);self.surfaces=MaterialSurfaceRepository(database)
         self.rules=EngineeringRuleRepository(database);self.fluid_repository=FluidRepository(database);self.profile_repository=RuleSetRepository(database)
@@ -17,6 +18,7 @@ class EngineeringCatalogService:
         self.sources=SourceRepository(database)
         self.reload()
     def reload(self):
+        """Reload every cached record list from the repositories."""
         from services.catalog_completion_service import CatalogCompletionService
         self.completion=CatalogCompletionService(self.fluid_repository._database)
         self.fluid_records=self.fluid_repository.get_all(active_only=True)
@@ -46,6 +48,7 @@ class EngineeringCatalogService:
         return tuple(fluid for fluid in self.fluid_records
                      if groups.get(fluid.id) and groups[fluid.id]<=allowed)
     def references(self,context):
+        """Return the library reference values for the context's fluid, keyed by property name."""
         active_fluids={row.id for row in self.fluid_records}
         values={row.property_name:record_payload(row) for row in self.property_records if row.fluid_id==context.fluid_id and row.fluid_id in active_fluids}
         seawater=any(r.fluid_id==context.fluid_id and r.fluid_group=='SEA_WATER' for r in self.property_records)
@@ -139,6 +142,7 @@ class EngineeringCatalogService:
             if proof:values[name]['source_evidence']=proof
         return values
     def matching_rules(self,context,family,module):
+        """Return the engineering rules applicable to the context for a family and module."""
         group=next((r.fluid_group for r in self.property_records if r.fluid_id==context.fluid_id),'')
         material=next((r.material_name for r in self.surface_records if r.id==context.surface_profile_id),'')
         grade=next((r.designation for r in self.material_records if r.id==context.material_id),'')

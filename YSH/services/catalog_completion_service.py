@@ -11,12 +11,14 @@ from engineering.source_verification import BY_KEY
 
 
 def scoped_payload(row):
+    """Serialise a catalogue row together with its source evidence as plain JSON-safe data."""
     result=asdict(row)
     result['source_evidence']=BY_KEY[row.source_key].payload()
     return json.loads(json.dumps(result,default=str,ensure_ascii=False,allow_nan=False))
 
 
 class CatalogCompletionService:
+    """Read-only lookups over fluid aliases, operating properties and mechanical grades."""
     def __init__(self,database):
         self.database=database
         self.profiles=FluidCatalogProfileRepository(database)
@@ -25,6 +27,7 @@ class CatalogCompletionService:
         self.mechanics=MechanicalGradePropertyRepository(database)
 
     def aliases(self,fluid_id):
+        """Return the sorted aliases recorded for a fluid."""
         with self.database.connection() as db:
             return tuple(r[0] for r in db.execute('SELECT alias FROM fluid_aliases WHERE fluid_id=? ORDER BY alias',(str(fluid_id),)))
 
@@ -51,6 +54,7 @@ class CatalogCompletionService:
         return result
 
     def mechanical_properties(self,grade_id,*,thickness_mm):
+        """Return the verified active strength rows whose thickness range contains thickness_mm; empty for an invalid thickness."""
         if type(thickness_mm) not in (int,float) or not math.isfinite(thickness_mm) or thickness_mm<=0:return ()
         return tuple(scoped_payload(row) for row in self.mechanics.get_all() if row.grade_id==grade_id and row.is_active
             and row.thickness_above_mm<thickness_mm<=row.thickness_up_to_mm and row.verification=='VERIFIED')

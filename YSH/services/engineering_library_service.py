@@ -266,18 +266,21 @@ class EngineeringLibraryService:
 
     @readable_errors
     def fire_recommendations(self,parameter,context,service):
+        """Return the recommendable fire records of one parameter type that apply to the context and service."""
         return tuple(record for record in self.fire_records.get_all()
                      if record.parameter_type==parameter and record.recommendable
                      and record.applicable(context,service))
 
     @readable_errors
     def fire_records_for_context(self,context,service):
+        """Return every recommendable fire record applicable to the context and service, in a stable order."""
         return tuple(sorted((record for record in self.fire_records.get_all()
             if record.recommendable and record.applicable(context,service)),
             key=lambda record:(record.parameter_type.value,record.context,str(record.id))))
 
     @readable_errors
     def get_fire_record(self,identity):
+        """Return the fire record with this identity."""
         return self.fire_records.get(identity)
 
     def form_values(self, category: str, record: object) -> dict[str, object]:

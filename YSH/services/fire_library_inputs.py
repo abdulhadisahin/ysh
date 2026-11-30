@@ -3,6 +3,7 @@ from engineering.fire.library import FireEngineeringDataRecord, FIELD_PARAMETERS
 
 
 class FireLibraryInputs:
+    """Detached links from fire fields to library recommendations; history never resolves the library."""
     def __init__(self):
         self.contexts={'foam':'','hw':''}
         self.links={}
@@ -10,11 +11,13 @@ class FireLibraryInputs:
         self.kept={}
 
     def to_payload(self):
+        """Return the versioned persistence payload."""
         return {'version':1,'contexts':dict(self.contexts),
                 'links':{key:record.to_payload() for key,record in self.links.items()},'kept':dict(self.kept)}
 
     @classmethod
     def from_payload(cls,payload):
+        """Rebuild from a persisted payload; an invalid payload raises ValueError."""
         result=cls()
         if not payload:return result
         if payload.get('version')!=1 or set(payload['contexts'])!={'foam','hw'} or not all(isinstance(v,str) for v in payload['contexts'].values()):

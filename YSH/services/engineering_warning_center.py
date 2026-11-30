@@ -4,6 +4,7 @@ from enum import StrEnum
 
 
 class WarningStatus(StrEnum):
+    """Severity or state of an engineering warning."""
     INFO = 'INFO'
     WARNING = 'WARNING'
     SOURCE_REQUIRED = 'SOURCE_REQUIRED'
@@ -23,6 +24,7 @@ FAMILY_MODULES = {
 
 @dataclass(frozen=True)
 class EngineeringWarning:
+    """One warning raised by a module."""
     module_id: str
     severity: WarningStatus
     code: str
@@ -33,6 +35,7 @@ class EngineeringWarning:
 
 @dataclass(frozen=True)
 class ModuleWarningState:
+    """Warnings and completed-check count reported by one module."""
     module_id: str
     items: tuple[EngineeringWarning, ...] = ()
     completed_count: int = 0
@@ -40,22 +43,33 @@ class ModuleWarningState:
 
 @dataclass(frozen=True)
 class EngineeringWarningSummary:
+    """Deduplicated warnings of one project family with per-status counts."""
     items: tuple[EngineeringWarning, ...] = ()
     completed_count: int = 0
 
     def count(self, status):
+        """Number of warnings with this status."""
         return sum(item.severity == status for item in self.items)
 
     @property
-    def info_count(self): return self.count(WarningStatus.INFO)
+    def info_count(self):
+        """Number of INFO warnings."""
+        return self.count(WarningStatus.INFO)
     @property
-    def warning_count(self): return self.count(WarningStatus.WARNING)
+    def warning_count(self):
+        """Number of WARNING warnings."""
+        return self.count(WarningStatus.WARNING)
     @property
-    def stale_count(self): return self.count(WarningStatus.STALE)
+    def stale_count(self):
+        """Number of STALE warnings."""
+        return self.count(WarningStatus.STALE)
     @property
-    def source_required_count(self): return self.count(WarningStatus.SOURCE_REQUIRED)
+    def source_required_count(self):
+        """Number of SOURCE_REQUIRED warnings."""
+        return self.count(WarningStatus.SOURCE_REQUIRED)
     @property
     def error_count(self):
+        """Number of ERROR, BLOCKED, OUT_OF_RANGE and CRITICAL warnings."""
         return sum(self.count(status) for status in (WarningStatus.ERROR,WarningStatus.BLOCKED,WarningStatus.OUT_OF_RANGE,WarningStatus.CRITICAL))
 
 

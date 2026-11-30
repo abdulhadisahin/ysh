@@ -8,12 +8,14 @@ from engineering.validation import ValidationError, ValidationIssue
 
 @dataclass(frozen=True)
 class BatchDiameterResult:
+    """Outcome of one batch row: diameter and DN, or the validation issue that stopped it."""
     diameter_mm: float | None = None
     dn: str | None = None
     issue: ValidationIssue | None = None
 
 
 def calculate_rows(service, rows, standard_code):
+    """Calculate each (name, flow, velocity) row independently; a blank row gives an empty result and an invalid row its own issue."""
     results=[]
     for name,flow,velocity in rows:
         if not any(text.strip() for text in (name,flow,velocity)):

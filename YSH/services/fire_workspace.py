@@ -44,20 +44,24 @@ class FireWorkspace:
         self.snapshots = {'foam':None,'hw':None}
 
     def invalidate(self, kind):
+        """Discard the live result and snapshot of one calculation."""
         self.results[kind] = None
         self.snapshots[kind] = None
 
     def set_field(self, kind, name, value):
+        """Set a field's text and invalidate that calculation."""
         if name not in self.fields[kind] or not isinstance(value,str):raise ValueError('Invalid Fire field')
         self.fields[kind][name] = value
         self.invalidate(kind)
 
     def set_context(self, context):
+        """Replace the system context; a change invalidates every result."""
         if self.context != context:
             self.context=context
             for kind in self.results:self.invalidate(kind)
 
     def use_pipe(self, selection, action='link'):
+        """Link, update or keep a pipe selection for Hazen-Williams."""
         self.pipe = (self.pipe.update(selection) if action=='update' else
                      self.pipe.keep_current(selection) if action=='keep' else self.pipe.link_to(selection))
         self.mode=PipeInputMode.LINKED
@@ -65,6 +69,7 @@ class FireWorkspace:
         self.invalidate('hw')
 
     def observe(self, selection):
+        """Record the current pipe source and invalidate Hazen-Williams when it changed."""
         observed=self.pipe.observe(selection)
         if observed!=self.pipe:
             self.pipe=observed
@@ -77,6 +82,7 @@ class FireWorkspace:
             self.fields['hw']['flow_lpm']=repr(m3h_to_lpm(flow))
 
     def library_service(self,kind):
+        """Map the context fluid to the fire-library service name."""
         if kind=='foam':return 'foam'
         fluid=self.context.fluid.code.upper() if self.context.fluid else ''
         if fluid in ('SEAWATER','SEA_WATER'):return 'seawater'
@@ -85,12 +91,14 @@ class FireWorkspace:
         return self.service.value.lower()
 
     def set_library_context(self,kind,text):
+        """Set the library context text of a calculation; a change invalidates it."""
         if kind not in self.library_inputs.contexts or not isinstance(text,str):raise ValueError('Invalid context')
         if self.library_inputs.contexts[kind]!=text:
             self.library_inputs.contexts[kind]=text
             self.invalidate(kind)
 
     def link_library(self,kind,name,record,*,update=False):
+        """Link a field to an applicable library recommendation, optionally keeping the used value."""
         if (FIELD_PARAMETERS.get(name)!=record.parameter_type or not record.recommendable
             or not record.applicable(self.library_inputs.contexts[kind],self.library_service(kind))):
             raise ValueError('Fire Library record is not applicable')
@@ -109,17 +117,20 @@ class FireWorkspace:
         self.invalidate(kind)
 
     def manual_library(self,kind,name):
+        """Detach a field from the library and mark it a project assumption."""
         self.library_inputs.links.pop(name,None);self.library_inputs.stale.pop(name,None)
         self.library_inputs.kept.pop(name,None)
         self.metadata[kind][name].update(recommended='',reason='',status='USER_PROJECT_ASSUMPTION')
         self.invalidate(kind)
 
     def observe_library(self,resolver):
+        """Mark each link stale when its library record changed or disappeared."""
         for name,record in self.library_inputs.links.items():
             current=resolver(record.id)
             self.library_inputs.stale[name]=current is None or current.to_payload()!=record.to_payload()
 
     def keep_library(self,name):
+        """Keep the current value of a linked recommendation."""
         if name not in self.library_inputs.links:raise ValueError('No linked recommendation')
         self.library_inputs.kept[name]=True
 
@@ -160,6 +171,7 @@ class FireWorkspace:
         return ParameterProvenance(field_name=name,engineering_value=evidence,source_status=status)
 
     def calculate(self, kind, *, project_id=None):
+        """Build the provenance, run the foam or Hazen-Williams calculation and capture its snapshot."""
         self.invalidate(kind)
         if kind=='foam':
             params={name:self._parameter(kind,name) for name in FOAM_FIELDS}
@@ -199,6 +211,7 @@ class FireWorkspace:
         return result
 
     def export_state(self):
+        """Return a deep copy of the workspace for persistence."""
         import copy
         return copy.deepcopy({'version':1,'active':self.active,'fields':self.fields,'metadata':self.metadata,
                              'service':self.service.value,'mode':self.mode.value,'pipe':pipe_input_to_dict(self.pipe),
@@ -206,6 +219,7 @@ class FireWorkspace:
 
     @classmethod
     def from_state(cls, state):
+        """Rebuild a workspace from a persisted state; an unsupported version raises ValueError."""
         draft=cls()
         if not state:return draft
         if state.get('version')!=1:raise ValueError('Unsupported Fire workspace version')

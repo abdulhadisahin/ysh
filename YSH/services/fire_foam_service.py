@@ -23,6 +23,7 @@ class FoamCalculationService:
     """No state or external dependencies; repeated identical inputs give identical payloads."""
 
     def calculate(self, request: FoamWorkflowInput) -> FoamWorkflowResult:
+        """Validate the provenance-tagged inputs and calculate the foam solution, concentrate and water demand."""
         if not isinstance(request, FoamWorkflowInput):
             raise TypeError("request requires FoamWorkflowInput")
         evidence = []

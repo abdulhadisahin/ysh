@@ -95,6 +95,7 @@ from engineering.catalog import FluidSpecification,MaterialSurface,EngineeringRu
 from dataclasses import fields as model_fields
 
 def catalog_fields(model):
+    """Derive the editor field definitions of a catalogue model from its dataclass fields."""
     floats={'source_min','source_max','source_nominal','default_value','reference_temperature_c','reference_salinity_g_kg','roughness_mm',
             'recommended_min','recommended_max','hard_min','hard_max','yellow_fraction','critical_multiplier'}
     required={'code','name','fluid_id','fluid_group','property_name','unit','material_name','surface_condition',

@@ -14,9 +14,15 @@ from repositories.corrosion_allowance_circuit_repository import (
 )
 
 
-class CorrosionAllowanceCircuitValidationError(ValidationError): pass
-class CorrosionAllowanceCircuitConflictError(ValidationError): pass
-class CorrosionAllowanceCircuitNotFoundError(ValidationError, LookupError): pass
+class CorrosionAllowanceCircuitValidationError(ValidationError):
+    """Raised when a corrosion-allowance circuit fails validation."""
+    pass
+class CorrosionAllowanceCircuitConflictError(ValidationError):
+    """Raised when a circuit code already exists."""
+    pass
+class CorrosionAllowanceCircuitNotFoundError(ValidationError, LookupError):
+    """Raised when the requested circuit does not exist."""
+    pass
 
 
 class CorrosionAllowanceCircuitService:
@@ -28,18 +34,22 @@ class CorrosionAllowanceCircuitService:
         self._repository = repository
 
     def get_active_circuits(self) -> Sequence[CorrosionAllowanceCircuit]:
+        """Return the active circuits."""
         return self._repository.list(active_only=True)
 
     def get_all_circuits(self) -> Sequence[CorrosionAllowanceCircuit]:
+        """Return all circuits, including inactive ones."""
         return self._repository.list()
 
     def get_circuit_by_code(self, code: str) -> CorrosionAllowanceCircuit:
+        """Return the circuit with this code or raise CorrosionAllowanceCircuitNotFoundError."""
         item = self._repository.get_by_code(code)
         if item is None:
             raise CorrosionAllowanceCircuitNotFoundError(ValidationIssue("circuit_not_found"))
         return item
 
     def create_circuit(self, **values: object) -> CorrosionAllowanceCircuit:
+        """Validate and create a circuit; a duplicate code raises CorrosionAllowanceCircuitConflictError."""
         item = CorrosionAllowanceCircuit(**values)  # type: ignore[arg-type]
         self._normalise(item); self._validate(item)
         try: return self._repository.create(item)
@@ -47,6 +57,7 @@ class CorrosionAllowanceCircuitService:
             raise CorrosionAllowanceCircuitConflictError(ValidationIssue("circuit_duplicate")) from error
 
     def update_circuit(self, item: CorrosionAllowanceCircuit) -> CorrosionAllowanceCircuit:
+        """Validate and update a circuit, raising not-found or conflict errors as appropriate."""
         self._normalise(item); self._validate(item); item.touch()
         try: return self._repository.update(item)
         except KeyError as error: raise CorrosionAllowanceCircuitNotFoundError(ValidationIssue("circuit_not_found")) from error
@@ -54,6 +65,7 @@ class CorrosionAllowanceCircuitService:
             raise CorrosionAllowanceCircuitConflictError(ValidationIssue("circuit_duplicate")) from error
 
     def delete_circuit(self, item_id: UUID) -> None:
+        """Delete a circuit or raise CorrosionAllowanceCircuitNotFoundError."""
         try: self._repository.delete(item_id)
         except KeyError as error: raise CorrosionAllowanceCircuitNotFoundError(ValidationIssue("circuit_not_found")) from error
 

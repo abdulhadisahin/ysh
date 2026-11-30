@@ -23,6 +23,7 @@ INPUT_UNITS = MappingProxyType({"flow_lpm":"L/min", "inside_diameter_mm":"mm",
 
 
 class HWApplicabilityBlocked(FireCalculationBlocked):
+    """Raised when Hazen-Williams is requested for a service other than fresh water."""
     workflow_status = "BLOCKED_APPLICABILITY"
     calculation_validity = "NOT_CALCULATED"
 
@@ -33,7 +34,9 @@ class HWApplicabilityBlocked(FireCalculationBlocked):
 
 
 class HazenWilliamsCalculationService:
+    """Calculates Hazen-Williams friction loss for water service only."""
     def calculate(self, request: HazenWilliamsWorkflowInput) -> HazenWilliamsWorkflowResult:
+        """Validate the inputs and calculate the pressure loss; blocked services raise HWApplicabilityBlocked."""
         if not isinstance(request, HazenWilliamsWorkflowInput):
             raise TypeError("request requires HazenWilliamsWorkflowInput")
         # Gate before adapter/calculator execution; no numeric result for blocked services.

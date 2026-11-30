@@ -14,14 +14,17 @@ FLUID_CATEGORIES = frozenset({'fluids', 'fluid_properties', 'fluid_specification
 
 
 def scoped(family: str | None) -> bool:
+    """True when the project family has its own library scope."""
     return family in FAMILY_GROUPS
 
 
 def category_visible(family: str | None, category) -> bool:
+    """True when the category belongs to the family's groups."""
     return not scoped(family) or category.group in FAMILY_GROUPS[family]
 
 
 def visible_categories(family: str | None, categories) -> tuple:
+    """Return the categories visible to the family."""
     return tuple(c for c in categories if category_visible(family, c))
 
 
@@ -37,6 +40,7 @@ def allowed_fluid_ids(family: str | None, specifications) -> frozenset | None:
 
 
 def row_visible(family: str | None, category: str, row, fluid_ids) -> bool:
+    """True when a row belongs to the family (fluid groups and rule scope)."""
     if not scoped(family):
         return True
     if category in FLUID_CATEGORIES and fluid_ids is not None:
@@ -65,9 +69,11 @@ SCOPE_FAMILIES = {'TL_FFS': ('fire',), 'TL_LT500': ('seawater',)}
 
 
 def profile_relevant(family, name) -> bool:
+    """True when the rule profile applies to the family."""
     key = str(name or '').upper().replace('ENG_', '', 1)
     return not scoped(family) or key not in PROFILE_FAMILIES or family in PROFILE_FAMILIES[key]
 
 
 def scope_relevant(family, scope) -> bool:
+    """True when the applicability scope applies to the family."""
     return not scoped(family) or scope not in SCOPE_FAMILIES or family in SCOPE_FAMILIES[scope]

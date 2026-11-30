@@ -7,6 +7,7 @@ from engineering.provenance import SourceReference, SourceType, VerificationStat
 
 @dataclass(frozen=True, slots=True)
 class PropertyView:
+    """Read-only view of one material property."""
     id: UUID
     name_tr: str
     property_name: str
@@ -18,6 +19,7 @@ class PropertyView:
 
 @dataclass(frozen=True, slots=True)
 class SourceView:
+    """Read-only view of one source record."""
     id: UUID
     reference: SourceReference
     publication_date: str | None = None
