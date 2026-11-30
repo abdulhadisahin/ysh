@@ -1209,6 +1209,6 @@ MESSAGES.update({
     'engineering.density_hint_at': 'at {t} °C',
 })
 MESSAGES.update({
-    'engineering.density_hint_seawater': 'Average surface density of seawater is about 1025 kg/m³ (salinity about 35 g/kg). Source: Wikipedia “Seawater”; NASEM, Subsea Environmental Factors for Fastener Design.',
+    'engineering.density_hint_seawater': 'Average surface density of seawater is about 1025 kg/m³ (salinity about 35 g/kg). Source: NASEM, Subsea Environmental Factors for Fastener Design.',
     'engineering.density_hint_freshwater': 'Pure water is about 1000 kg/m³ at 4 °C (maximum 999.97 kg/m³) and about 998 kg/m³ at 20 °C. Source: Engineering ToolBox, Water – Thermophysical Properties; SUNY Buffalo State, Water Properties table.',
 })

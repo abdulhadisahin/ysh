@@ -1222,6 +1222,6 @@ MESSAGES.update({
     'engineering.density_hint_at': '{t} °C’de',
 })
 MESSAGES.update({
-    'engineering.density_hint_seawater': 'Deniz suyunun ortalama yüzey yoğunluğu yaklaşık 1025 kg/m³’tür (tuzluluk yaklaşık 35 g/kg). Kaynak: Wikipedia “Seawater”; NASEM, Subsea Environmental Factors for Fastener Design.',
+    'engineering.density_hint_seawater': 'Deniz suyunun ortalama yüzey yoğunluğu yaklaşık 1025 kg/m³’tür (tuzluluk yaklaşık 35 g/kg). Kaynak: NASEM, Subsea Environmental Factors for Fastener Design.',
     'engineering.density_hint_freshwater': 'Saf suyun yoğunluğu 4 °C’de yaklaşık 1000 kg/m³’tür (en yüksek değer 999,97 kg/m³); 20 °C’de yaklaşık 998 kg/m³. Kaynak: Engineering ToolBox, Water – Thermophysical Properties; SUNY Buffalo State, Water Properties tablosu.',
 })

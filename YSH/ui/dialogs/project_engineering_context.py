@@ -9,8 +9,8 @@ class ProjectEngineeringContextDialog:
     def __init__(self,window):
         self.owner=window;self.controller=window._engineering_context_controller;self.catalog=self.controller.catalog;self.tr=window._translate
         self.window=tk.Toplevel(window._root);self.window.title(self.tr('engineering.context_title'))
-        self.window.geometry('940x640');self.window.minsize(760,540);self.window.transient(window._root)
-        self.window.columnconfigure(0,weight=1);self.window.rowconfigure(2,weight=1)
+        self.window.geometry('940x420');self.window.minsize(760,360);self.window.transient(window._root)
+        self.window.columnconfigure(0,weight=1)
         context=window._system_context
         self.header=ttk.Label(self.window,text=window._active_project.name+' · '+self.tr('project.family.'+self.controller.family()),style='Info.TLabel')
         self.header.grid(row=0,column=0,sticky='w',padx=12,pady=6)
@@ -36,21 +36,9 @@ class ProjectEngineeringContextDialog:
         buttons=ttk.Frame(form);buttons.grid(row=1,column=0,columnspan=2,sticky='e',pady=(6,0))
         ttk.Button(buttons,text=self.tr('engineering.reload'),command=self.reload).pack(side='left',padx=4)
         ttk.Button(buttons,text=self.tr('engineering.apply'),command=self.apply).pack(side='left',padx=4)
-        body=ttk.LabelFrame(self.window,text=self.tr('engineering.section.values'),padding=6);body.grid(row=2,column=0,sticky='nsew',padx=12,pady=(4,0));body.rowconfigure(0,weight=1);body.columnconfigure(0,weight=1)
-        self.tree=ttk.Treeview(body,columns=('module','property','default','used','status'),show='headings',height=5)
-        for column,width in (('module',210),('property',160),('default',110),('used',110),('status',135)):
-            self.tree.heading(column,text=self.tr('engineering.'+column));self.tree.column(column,width=width,minwidth=70)
-        for status,colour in (('LINKED','#1b6e3c'),('OVERRIDE','#1f4f9a'),('STALE','#b00020'),('SOURCE_REQUIRED','#9a5b00')):
-            self.tree.tag_configure(status,foreground=colour)
-        self.tree.grid(row=0,column=0,sticky='nsew');scroll=ttk.Scrollbar(body,command=self.tree.yview);scroll.grid(row=0,column=1,sticky='ns');self.tree.configure(yscrollcommand=scroll.set)
-        self.detail=tk.Text(body,height=6,wrap='word',state='disabled',relief='flat',background='#f6f8fa');self.detail.grid(row=1,column=0,columnspan=2,sticky='ew',pady=(6,0))
-        self.tree.bind('<<TreeviewSelect>>',self.details)
-        actions=ttk.Frame(self.window,padding=8);actions.grid(row=3,column=0,sticky='ew')
-        for action in ('update','keep','reference','project'):
-            ttk.Button(actions,text=self.tr('engineering.action.'+action),command=lambda action=action:self.action(action)).pack(side='left',padx=3)
+        actions=ttk.Frame(self.window,padding=8);actions.grid(row=2,column=0,sticky='new')
         ttk.Button(actions,text=self.tr('common.close'),command=self.window.destroy).pack(side='right')
-        ttk.Label(self.window,text=self.tr('engineering.scope_notice'),style='Info.TLabel',wraplength=890).grid(row=4,column=0,sticky='w',padx=12,pady=5)
-        self.refresh()
+        ttk.Label(self.window,text=self.tr('engineering.scope_notice'),style='Info.TLabel',wraplength=890).grid(row=3,column=0,sticky='w',padx=12,pady=5)
     def apply(self):
         try:updated=self.selection.value()
         except ValueError:
@@ -60,37 +48,6 @@ class ProjectEngineeringContextDialog:
         surface=next((r for r in self.catalog.surface_records if r.id==updated.surface_profile_id),None)
         updated=updated.changed(material_id=mechanical.id if mechanical else surface.material_id if surface else None,
             applicability_scope=self.choices['applicability'].get(self.variables['applicability'].get(),self.variables['applicability'].get()))
-        self.controller.apply(updated);self.refresh()
+        self.controller.apply(updated)
     def reload(self):
-        self.catalog.reload();self.selection.load(self.owner._system_context);self.controller.observe();self.refresh()
-    def refresh(self):
-        from ui.warning_center_state import MODULE_LABELS
-        selected=self.tree.selection();chosen=self.mapping.get(selected[0]) if selected and hasattr(self,'mapping') else None
-        self.tree.delete(*self.tree.get_children());self.mapping={}
-        for module,links in self.controller.links.items():
-            for name,link in links.items():
-                if link.reference.get('default_value') is None and link.used_value is None:continue  # nothing in the library and nothing entered: not worth a row
-                key=self.tree.insert('','end',values=(self.tr(MODULE_LABELS[module]),self.tr('engineering.property.'+name),
-                    link.reference.get('default_value') if link.reference.get('default_value') is not None else self.tr('engineering.status.SOURCE_REQUIRED'),
-                    link.used_value if link.used_value is not None else self.tr('engineering.empty'),self.tr('engineering.status.'+link.status)),
-                    tags=(link.status,))
-                self.mapping[key]=(module,name)
-                if chosen==(module,name):self.tree.selection_set(key)
-        if not self.tree.selection() and self.mapping:self.tree.selection_set(next(iter(self.mapping)))
-        self.details()
-    def details(self,event=None):
-        from engineering.basis import basis_text
-        chosen=self.tree.selection();pair=self.mapping.get(chosen[0]) if chosen else None
-        text=self.tr('engineering.detail_hint')
-        if pair:
-            link=self.controller.links[pair[0]][pair[1]]
-            item=link.payload();item['status']=link.status
-            text=basis_text({'values':[item]},self.tr)
-            if link.pending:text+='\n'+self.tr('engineering.pending')+': '+str(link.pending.get('default_value'))+' '+link.pending.get('unit','')
-        self.detail.configure(state='normal');self.detail.delete('1.0','end');self.detail.insert('1.0',text);self.detail.configure(state='disabled')
-    def action(self,action):
-        selected=self.tree.selection();pair=self.mapping.get(selected[0]) if selected else None
-        if not pair:return
-        try:self.controller.action(*pair,action)
-        except ValueError as error:messagebox.showerror(self.tr('engineering.context_title'),self.tr('engineering.action_unavailable'),parent=self.window)
-        self.refresh()
+        self.catalog.reload();self.selection.load(self.owner._system_context);self.controller.observe()
