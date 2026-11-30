@@ -72,7 +72,10 @@ def test_context_dialog_geometry_and_localized_contract(shell,size,language):
             assert widget.winfo_x()+widget.winfo_width()<=dialog.window.winfo_width()
         assert dialog.window.winfo_width()<=size[0] and dialog.window.winfo_height()<=size[1]
         assert 'system_family' not in dialog.variables
-        assert len(dialog.tree.get_children())==6
+        visible=[link for links in c.controller_links().values() for link in links.values()] if hasattr(c,'controller_links') else [link for links in c.links.values() for link in links.values()]
+        # Rows with neither a library value nor an entered value are hidden.
+        visible=[link for link in visible if link.reference.get('default_value') is not None or link.used_value is not None]
+        assert len(dialog.tree.get_children())==len(visible)
     finally:
         if dialog:dialog.window.destroy()
         w._translate=old
