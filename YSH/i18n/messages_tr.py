@@ -1201,3 +1201,11 @@ MESSAGES['report.field.record_status'] = 'Hesap durumu'
 MESSAGES['report.field.rule_status'] = 'Kural kontrol durumu'
 MESSAGES.update({'report.field.calc_mode': 'Hesap modu', 'report.field.capacity_input': 'Kapasite giriş türü'})
 MESSAGES['word.source_detail'] = 'Ayrıntı'
+# Simpler vocabulary for the project settings dialog.
+MESSAGES.update({
+    'engineering.context_title': 'Proje Ayarları', 'context.open_editor': 'Proje ayarları…',
+    'engineering.apply': 'Kaydet', 'engineering.edit_project': 'Proje ayarları',
+    'engineering.use_project': 'Proje ayarlarını kullan',
+    'engineering.mechanical_material': 'Mekanik Malzeme', 'engineering.select.mechanical': 'Mekanik Malzeme',
+    'engineering.section.rules_scope': 'Kural kapsamı',
+})

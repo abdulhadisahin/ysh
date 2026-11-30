@@ -1189,3 +1189,11 @@ MESSAGES['report.field.record_status'] = 'Calculation status'
 MESSAGES['report.field.rule_status'] = 'Rule check status'
 MESSAGES.update({'report.field.calc_mode': 'Calculation mode', 'report.field.capacity_input': 'Capacity input type'})
 MESSAGES['word.source_detail'] = 'Detail'
+# Simpler vocabulary for the project settings dialog.
+MESSAGES.update({
+    'engineering.context_title': 'Project Settings', 'context.open_editor': 'Project settings…',
+    'engineering.apply': 'Save', 'engineering.edit_project': 'Project settings',
+    'engineering.use_project': 'Use project settings',
+    'engineering.mechanical_material': 'Mechanical Material', 'engineering.select.mechanical': 'Mechanical Material',
+    'engineering.section.rules_scope': 'Rule scope',
+})

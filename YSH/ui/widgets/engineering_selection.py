@@ -8,12 +8,13 @@ from services.library_scope import material_relevant,profile_relevant
 SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING','LUBE_OIL','BALLAST','BILGE')
 
 class EngineeringSelectionForm(ttk.Frame):
-    def __init__(self,parent,catalog,translate,context=None,*,module=None,family=None):
+    def __init__(self,parent,catalog,translate,context=None,*,module=None,family=None,mechanical_row=False):
         super().__init__(parent)
         self.catalog=catalog;self.tr=translate;self.variables={};self.boxes={};self.labels={};self.choices={};self.family=family
         self.columnconfigure(1,weight=1)
         fixed_line=module in ('discharge_head_loss','suction_npsh')
         fields=('fluid','material','surface','profile') if fixed_line else ('fluid','material','surface','service','profile')
+        if mechanical_row:fields=fields[:2]+('mechanical',)+fields[2:]  # right under the pipe material it belongs to
         seawater=context is not None and context.system is not None and context.system.code=='SEA_WATER'
         if seawater:
             if module is not None:fields+=('strength_material',)

@@ -19,7 +19,7 @@ class ProjectEngineeringContextDialog:
         from ui.widgets.engineering_selection import EngineeringSelectionForm
         family=self.controller.family()
         left=ttk.LabelFrame(form,text=self.tr('engineering.section.fluid_material'),padding=8);left.grid(row=0,column=0,sticky='nsew',padx=(0,6));left.columnconfigure(0,weight=1)
-        self.selection=EngineeringSelectionForm(left,self.catalog,self.tr,context,family=family)
+        self.selection=EngineeringSelectionForm(left,self.catalog,self.tr,context,family=family,mechanical_row=True)
         self.selection.grid(row=0,column=0,sticky='ew')
         self.variables=self.selection.variables;self.choices=self.selection.choices
         right=ttk.LabelFrame(form,text=self.tr('engineering.section.rules_scope'),padding=8);right.grid(row=0,column=1,sticky='nsew',padx=(6,0));right.columnconfigure(0,weight=1)
@@ -30,11 +30,9 @@ class ProjectEngineeringContextDialog:
         mechanical={self.tr('engineering.none'):None,**{r.designation:r for r in self.catalog.material_records if r.id==context.material_id or material_relevant(family,r.designation)}}
         self.choices['mechanical']=mechanical
         selected=next((label for label,record in mechanical.items() if record and record.id==context.material_id),next(iter(mechanical)))
-        self.variables['mechanical']=tk.StringVar(value=selected)
-        ttk.Label(right,text=self.tr('engineering.mechanical_material')).grid(row=0,column=0,sticky='w')
-        ttk.Combobox(right,textvariable=self.variables['mechanical'],values=tuple(mechanical),state='readonly',width=34).grid(row=1,column=0,sticky='ew',pady=(0,8))
-        ttk.Label(right,text=self.tr('engineering.applicability')).grid(row=2,column=0,sticky='w')
-        ttk.Combobox(right,textvariable=self.variables['applicability'],values=tuple(scopes),width=34).grid(row=3,column=0,sticky='ew')
+        self.variables['mechanical'].set(selected);self.selection.boxes['mechanical'].configure(values=tuple(mechanical))
+        ttk.Label(right,text=self.tr('engineering.applicability')).grid(row=0,column=0,sticky='w')
+        ttk.Combobox(right,textvariable=self.variables['applicability'],values=tuple(scopes),width=34).grid(row=1,column=0,sticky='ew')
         buttons=ttk.Frame(form);buttons.grid(row=1,column=0,columnspan=2,sticky='e',pady=(6,0))
         ttk.Button(buttons,text=self.tr('engineering.reload'),command=self.reload).pack(side='left',padx=4)
         ttk.Button(buttons,text=self.tr('engineering.apply'),command=self.apply).pack(side='left',padx=4)
