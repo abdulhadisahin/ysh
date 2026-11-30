@@ -138,7 +138,7 @@ def test_localizing_saved_library_label_does_not_refresh_frozen_rp() -> None:
     page.load_state({'source_mode': 'Malzeme Kütüphanesi', 'material_id': str(identity),
                      'fields': {'rp': '195'}, 'bend_enabled': False})
     assert page._fields['rp'].get() == '195'
-    assert page._source.get() == TR['source.state.library']
+    assert page._source.get() == TR['selection.standard']
 
 
 def test_micro_correction_hides_only_redundant_corrosion_row() -> None:

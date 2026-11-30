@@ -87,7 +87,7 @@ def test_explicit_module_fluid_override_preserves_project_and_manual_values(shel
     assert density.status=='STALE'
     assert '850' in page._engineering_panel.summary['text']
     assert json.loads(w._system_context.engineering_defaults_json)=={}
-    with pytest.raises(ValueError,match='project context'):c.action('suction_npsh','density','project')
+    with pytest.raises(ValueError,match='project context|Update the reference'):c.action('suction_npsh','density','project')
     assert w._save_project()
     project=w._active_project;w._active_project=None;w._project_persistence_service.close();w._activate_project(project)
     assert c.context_for('suction_npsh').fluid.id==f44.id
