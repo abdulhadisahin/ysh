@@ -1211,3 +1211,6 @@ MESSAGES.update({
 })
 # Plainer wording for the per-calculation override state.
 MESSAGES['engineering.status.OVERRIDE'] = 'Bu hesap için özel ayar'
+
+# Flow-regime and surface-condition display names.
+MESSAGES.update({'regime.Laminar': 'Laminer', 'regime.Transitional': 'Geçiş', 'regime.Turbulent': 'Türbülanslı'})

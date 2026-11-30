@@ -663,6 +663,11 @@ class SuctionNPSHPage(ttk.Frame):
         from services.snapshot_events import notify_success
         notify_success(self,"hydraulics",result)
 
+    def _regime_text(self, regime: object) -> str:
+        key = f"regime.{regime}"
+        shown = self._translate(key)
+        return str(regime) if shown == key else shown
+
     @staticmethod
     def _clean_number(value: object) -> str:
         """Drop binary float noise (163.10000000000002 -> 163.1) without rounding the value."""
@@ -793,7 +798,7 @@ class SuctionNPSHPage(ttk.Frame):
         value = format_user_number
         self._detail_values["flow_velocity"].set(f"{value(loss.flow_velocity_m_s)} m/s")
         self._detail_values["reynolds_number"].set(value(loss.reynolds_number))
-        self._detail_values["flow_regime"].set(str(loss.flow_regime))
+        self._detail_values["flow_regime"].set(self._regime_text(loss.flow_regime))
         self._detail_values["relative_roughness"].set(value(loss.relative_roughness))
         self._detail_values["friction_factor"].set(value(loss.friction_factor))
         self._detail_values["pipe_loss"].set(f"{value(loss.pipe_friction_loss_m)} m")
@@ -802,7 +807,7 @@ class SuctionNPSHPage(ttk.Frame):
         display = "\n".join((
             f"{self._translate('result.flow_velocity')}: {value(loss.flow_velocity_m_s)} m/s    "
             f"{self._translate('result.reynolds_number')}: {value(loss.reynolds_number)}    "
-            f"{self._translate('result.flow_regime')}: {loss.flow_regime}",
+            f"{self._translate('result.flow_regime')}: {self._regime_text(loss.flow_regime)}",
             f"{self._translate('result.relative_roughness')}: {value(loss.relative_roughness)}    "
             f"{self._translate('result.friction_factor')}: {value(loss.friction_factor)}",
             f"{self._translate('result.pipe_friction_loss')}: {value(loss.pipe_friction_loss_m)} m    "

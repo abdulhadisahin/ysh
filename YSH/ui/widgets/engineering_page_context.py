@@ -13,7 +13,7 @@ def rule_summary(rule,tr):
     from engineering.source_verification import record_evidence,evidence_rows
     proof=record_evidence(rule)
     metadata='\n'+' · '.join(label+': '+value for label,value in evidence_rows(proof.payload(),tr)) if proof else ''
-    return (rule.name+': '+bounds+' '+rule.unit+' · '+tr('engineering.nature.'+rule.rule_nature)+'\n'+
+    return (catalog_text(tr,rule.name)+': '+bounds+' '+rule.unit+' · '+tr('engineering.nature.'+rule.rule_nature)+'\n'+
             tr('engineering.source')+': '+(source or tr('engineering.status.SOURCE_REQUIRED'))+' · '+scope+' · '+
             tr('engineering.verification.'+rule.verification)+metadata)
 
@@ -149,12 +149,12 @@ class EngineeringPageContext(ttk.Frame):
             (self.fluid_actions.grid if stale else self.fluid_actions.grid_remove)()
             if self.module=='discharge_head_loss':self.density_label.configure(text=tr('hydro.fluid.density_reference'))
             self._loading_conditions=False;self._shown_context=context
-        self.material_box.set(surface.material_name if surface else tr('engineering.none'))
+        self.material_box.set(catalog_text(tr,surface.material_name) if surface else tr('engineering.none'))
         state=tr('engineering.status.OVERRIDE') if self.module in c.module_contexts else tr('engineering.status.LINKED') if context.fluid or surface else tr('engineering.status.MANUAL')
         surface_text=''
         if surface:
             epsilon=str(surface.roughness_mm)+' mm' if surface.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
-            surface_text=tr('engineering.select.surface')+': '+surface.surface_condition.replace('_',' ').title()+' · ε: '+epsilon+' · '
+            surface_text=tr('engineering.select.surface')+': '+(lambda raw,shown:shown if shown!=raw else raw.replace('_',' ').title())(surface.surface_condition,catalog_text(tr,surface.surface_condition))+' · ε: '+epsilon+' · '
         self.surface.configure(text=surface_text+state)
         if self.module=='discharge_head_loss':
             density=c.catalog.hydraulic_references(context).get('density')

@@ -1199,3 +1199,5 @@ MESSAGES.update({
 })
 # Plainer wording for the per-calculation override state.
 MESSAGES['engineering.status.OVERRIDE'] = 'Custom setting for this calculation'
+
+MESSAGES.update({'regime.Laminar': 'Laminar', 'regime.Transitional': 'Transitional', 'regime.Turbulent': 'Turbulent'})

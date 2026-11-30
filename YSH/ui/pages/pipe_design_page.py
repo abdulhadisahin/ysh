@@ -723,7 +723,8 @@ class PipeDesignPage(ttk.Frame):
         self._ab_source_status.grid(row=3, column=0, columnspan=2, sticky="w", pady=(SM, 0))
         self._design_temperature_label=ttk.Label(design_group,text=self._t('pipe.design_temperature'),style='PipeField.TLabel')
         self._design_temperature_label.grid(row=4,column=0,sticky='w',pady=(SM,0))
-        numeric_entry(design_group,textvariable=self._fields['temperature']).grid(row=4,column=1,sticky='w',pady=(SM,0))
+        self._design_temperature_entry=numeric_entry(design_group,textvariable=self._fields['temperature'])
+        self._design_temperature_entry.grid(row=4,column=1,sticky='w',pady=(SM,0))
         self._corrosion_source_note = ttk.Label(corrosion_group,
             text=self._translate("pipe.corrosion_source_note"), wraplength=270, style="PipeInfo.TLabel")
         self._corrosion_source_note.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -1276,6 +1277,11 @@ class PipeDesignPage(ttk.Frame):
         labels=[]
         family=getattr(self,'_wall_project_family',lambda:None)()
         self._wall_material_family=family
+        # A design temperature only matters for temperature-dependent allowable
+        # stress rules (seawater/CuNi); fuel systems never need it.
+        for widget in (getattr(self,'_design_temperature_label',None),getattr(self,'_design_temperature_entry',None)):
+            if widget is None:continue
+            (widget.grid_remove if family=='fuel' else widget.grid)()
         self._material_ids.clear()
         options={'system_family':family} if family=='seawater' else {}
         for material in self._service.get_all_materials(**options):
@@ -1388,7 +1394,7 @@ class PipeDesignPage(ttk.Frame):
             options={}
             family=getattr(self,'_wall_project_family',lambda:None)()
             if family is not None:options['system_family']=family
-            temperature=self._fields['temperature'].get().strip()
+            temperature=self._fields['temperature'].get().strip() if family!='fuel' else ''
             if temperature:options['design_temperature_c']=parse_engineering_float(temperature,field_name='Design temperature',field_key='pipe.design_temperature')
             strength=self._number('rp') if self._fields['rp'].get().strip() else None
             result=self._service.calculate(wall=WallThicknessInput(self._number("da"),self._number("pc"),strength,self._number("sf"),self._number("wf"),self._number("c"),self._bend.get(),self._number("r") if self._bend.get() else None),material_id=material_id,**options)
