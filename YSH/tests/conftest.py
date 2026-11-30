@@ -60,3 +60,30 @@ def engineering_constant_service(
 ) -> EngineeringConstantService:
     """Provide a seeded constants service using a temporary database."""
     return EngineeringConstantService(EngineeringConstantRepository(library_database))
+
+
+@pytest.fixture(autouse=True)
+def _nonblocking_message_boxes(monkeypatch):
+    """Never let a modal tkinter message box wait for a person during the suite.
+
+    Every call is recorded in ``messagebox_calls`` so a test can still assert on it;
+    tests that install their own stand-in simply override this one.
+    """
+    try:
+        from tkinter import messagebox
+    except ImportError:  # pragma: no cover - tkinter-less environments
+        yield []
+        return
+    calls: list[tuple[str, tuple, dict]] = []
+
+    def stand_in(name, answer):
+        def call(*args, **kwargs):
+            calls.append((name, args, kwargs))
+            return answer
+        return call
+
+    for name, answer in (('showinfo', 'ok'), ('showwarning', 'ok'), ('showerror', 'ok'),
+                         ('askyesno', False), ('askokcancel', False), ('askretrycancel', False),
+                         ('askquestion', 'no'), ('askyesnocancel', None)):
+        monkeypatch.setattr(messagebox, name, stand_in(name, answer))
+    yield calls

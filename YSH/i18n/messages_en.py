@@ -1211,3 +1211,5 @@ MESSAGES.update({
 MESSAGES.update({
     'engineering.density_hint_seawater': 'Average surface density of seawater is about 1025 kg/m³ (salinity about 35 g/kg). Source: Subsea Environmental Factors for Fastener Design.',
 })
+
+MESSAGES.update({'engineering.fluid_required': 'Select a compatible fluid for this project.'})

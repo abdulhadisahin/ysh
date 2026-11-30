@@ -58,8 +58,9 @@ class ProjectEngineeringContextDialog:
         updated=updated.changed(material_id=mechanical.id if mechanical else surface.material_id if surface else None,
             applicability_scope=self.choices['applicability'].get(self.variables['applicability'].get(),self.variables['applicability'].get()))
         try:self.controller.apply(updated)
-        except ValueError:
-            messagebox.showerror(self.tr('engineering.context_title'),self.tr('engineering.action_unavailable'),parent=self.window)
+        except ValueError as error:
+            key='engineering.fluid_required' if 'fluid' in str(error).lower() else 'engineering.action_unavailable'
+            messagebox.showerror(self.tr('engineering.context_title'),self.tr(key),parent=self.window)
             self._bring_to_front()
     def reload(self):
         self.catalog.reload();self.selection.load(self.owner._system_context);self.controller.observe()
