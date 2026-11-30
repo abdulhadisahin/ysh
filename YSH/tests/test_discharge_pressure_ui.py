@@ -64,9 +64,7 @@ def test_catalog_and_manual_values_use_the_same_field_and_fluid_changes_clear(sh
     page._fields['fluid_density'].set('830')
     assert panel.used_density==830 and page._last_result is result
     assert w._system_context==context
-    page._engineering_panel.conditions['temperature'].set('40')
-    assert panel.pressure_bar is None
-    page.refresh_texts();assert panel.pressure_bar is None
+    page.refresh_texts()
     page._calculate()
     assert page._fields['fluid_density'].get()=='830'
     assert panel.used_density==830

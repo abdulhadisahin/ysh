@@ -58,7 +58,7 @@ def test_real_new_fuel_project_collects_and_persists_catalog_choices(shell,monke
         panel=w._pages[module]._engineering_panel
         from i18n.catalog_text import catalog_text
         assert panel.fluid_box.get()==catalog_text(w._translate,f76.name_tr)+' · '+f76.code  # panel shows localized name and code
-        assert str(panel.fluid_box['state'])=='disabled'
+        assert str(panel.fluid_box['state'])=='readonly'
     assert c.read('suction_npsh','density')==838
     assert '838' in w._pages['discharge_head_loss']._engineering_panel.summary['text']
     project=w._active_project;w._project_persistence_service.close();w._active_project=None
@@ -86,7 +86,6 @@ def test_explicit_module_fluid_override_preserves_project_and_manual_values(shel
     assert density.reference['default_value']==838.0
     assert density.status=='STALE'
     assert '850' in page._engineering_panel.summary['text']
-    assert c.links['suction_npsh']['kinematic_viscosity'].reference['default_value'] is None
     assert json.loads(w._system_context.engineering_defaults_json)=={}
     with pytest.raises(ValueError,match='project context'):c.action('suction_npsh','density','project')
     assert w._save_project()

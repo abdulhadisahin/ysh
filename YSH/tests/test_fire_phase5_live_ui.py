@@ -169,9 +169,9 @@ def test_real_hw_widgets_service_and_linked_state(live):
     view.calculate();assert not saved and 'kapsam' in view.status['text']
     view.service_var.set(tr.translate('fire.value.WATER'));view._service();view.calculate()
     assert len(view.steps())==2 and saved[-1].formula_steps[-1].result_value==pytest.approx(2.3717829024660286)
-    page.sources.publish(selection());view.pipe_action('link')
-    assert str(view.entries['inside_diameter_mm']['state'])=='readonly'
-    assert '3' in view.pipe_status['text']
+    # The pipe-link block was removed from the Hazen-Williams page: values stay manual.
+    page.sources.publish(selection())
+    assert str(view.entries['inside_diameter_mm']['state'])=='normal'
     view.calculate();assert page.model.results['hw'] is not None
     view.service_var.set(tr.translate('fire.value.SEAWATER'));view._service();view.calculate()
     assert page.model.results['hw'] is None and str(view.pdf_button['state'])=='disabled'

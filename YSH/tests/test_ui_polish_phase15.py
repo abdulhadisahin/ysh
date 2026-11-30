@@ -174,6 +174,7 @@ def test_real_page_legacy_load_and_new_state_round_trip(state, mode, radius) -> 
         page._bend = _Value(False)
         page._source, page._material, page._message = _Value(), _Value(), _Value()
         page._material_ids = {}
+        page._translate = Translator('tr').translate
         page._batch_diameter = SimpleNamespace(load_inputs=lambda rows: None, export_inputs=lambda: [])
         page._t = Translator('tr').translate
         for name in ('_load_materials', '_select_pipe_standard', '_select_circuit', '_select_line_role',

@@ -58,6 +58,7 @@ def test_design_panel_constructor_uses_real_button_factory(monkeypatch, language
 
     monkeypatch.setattr(page.ttk.Frame, '__init__', frame_init)
     monkeypatch.setattr(page.ttk.Frame, 'columnconfigure', _DummyWidget.columnconfigure)
+    monkeypatch.setattr(page.ttk.Frame, 'grid', lambda self, *a, **k: None)
     for name in ('Label', 'Entry'):
         monkeypatch.setattr(page.ttk, name, Widget)
     for name in ('InputCard', 'ResultCard', 'ResultMetric'):

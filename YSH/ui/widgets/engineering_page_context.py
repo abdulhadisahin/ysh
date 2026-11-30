@@ -82,6 +82,7 @@ class EngineeringPageContext(ttk.Frame):
         self._loading_conditions=False;self._shown_context=None
         self.fluid_box.bind('<<ComboboxSelected>>',self._fluid_selected)
         self.controller.window._pages[self.module]._fluid_preflight=self._apply_fluid
+        self.operating.columnconfigure(2,weight=1)  # spare width goes to the hint, not between entry and hint
         self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=0,column=0,sticky='w',pady=(2,0))
         page=self.controller.window._pages[self.module]
         self.density_hint=getattr(page,'_density_hint',None) or tk.StringVar(self)

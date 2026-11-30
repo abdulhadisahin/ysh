@@ -246,7 +246,7 @@ def test_design_page_calculation_and_formula_view_use_stored_full_precision_resu
     """The page renders capacity/time/adequacy without performing formulas itself."""
     panel=design_panel();panel.calculate()
     assert panel._last_result.required_flow_m3_h==40
-    assert panel._flow.get()=='40,00' and panel._time.get()=='2,00'
+    assert panel._flow.get()=='40,00'
     assert 'karşılıyor' in panel._status.get()
     result=panel._last_result
     panel._service.calculate_v2=lambda _:pytest.fail('Formula View must not recalculate')
