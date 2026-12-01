@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 
 from database.base_database import BaseDatabase
 from database.library_database import LibraryDatabase
@@ -8,8 +9,9 @@ from database.project_database import ProjectDatabase
 def _library_at_version(path, version):
     """Build a real library, then step it back to an older version number (data stays valid)."""
     LibraryDatabase(path).initialize()
-    with sqlite3.connect(path) as c:
+    with closing(sqlite3.connect(path)) as c:
         c.execute("UPDATE schema_version SET version=?", (version,))
+        c.commit()
     return path
 
 
@@ -17,13 +19,14 @@ def test_older_library_is_retired_to_backups_and_replaced_by_a_new_one(tmp_path)
     path = tmp_path / "data" / "libraries.db"
     path.parent.mkdir()
     _library_at_version(path, 14)
-    with sqlite3.connect(path) as c:
+    with closing(sqlite3.connect(path)) as c:
         c.execute("INSERT INTO materials(id,name,designation,standard,yield_strength_mpa,roughness_mm,description,source,"
                   "is_system,created_at,modified_at) VALUES('m1','Eski','Eski','',190,0.015,'','user',0,'t','t')")
+        c.commit()
     LibraryDatabase(path).initialize()
     backups = list((tmp_path / "backups").glob("libraries-v14-*.db"))
     assert len(backups) == 1
-    with sqlite3.connect(backups[0]) as old, sqlite3.connect(path) as new:
+    with closing(sqlite3.connect(backups[0])) as old, closing(sqlite3.connect(path)) as new:
         assert old.execute("SELECT version FROM schema_version").fetchone()[0] == 14
         assert old.execute("SELECT name FROM materials").fetchone()[0] == "Eski"
         assert new.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION
@@ -34,12 +37,13 @@ def test_older_library_is_retired_to_backups_and_replaced_by_a_new_one(tmp_path)
 def test_unversioned_legacy_library_is_retired_too(tmp_path):
     path = tmp_path / "data" / "libraries.db"
     path.parent.mkdir()
-    with sqlite3.connect(path) as c:
+    with closing(sqlite3.connect(path)) as c:
         c.execute("CREATE TABLE materials (id TEXT)")
         c.execute("INSERT INTO materials VALUES ('x')")
+        c.commit()
     LibraryDatabase(path).initialize()
     assert len(list((tmp_path / "backups").glob("libraries-v0-*.db"))) == 1
-    with sqlite3.connect(path) as new:
+    with closing(sqlite3.connect(path)) as new:
         assert new.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION
 
 
@@ -64,7 +68,7 @@ def test_newer_library_is_rejected_and_left_in_place(tmp_path):
     else:
         raise AssertionError("a newer library must be rejected")
     assert not (tmp_path / "backups").exists()
-    with sqlite3.connect(path) as c:
+    with closing(sqlite3.connect(path)) as c:
         assert c.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION + 1
 
 
@@ -82,10 +86,11 @@ def test_only_the_newest_backups_are_kept(tmp_path):
     original = base.datetime
     try:
         for number in range(8):
-            with sqlite3.connect(path) as c:
+            with closing(sqlite3.connect(path)) as c:
                 c.execute("CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL)")
                 c.execute("DELETE FROM schema_version")
                 c.execute("INSERT INTO schema_version VALUES (1)")
+                c.commit()
 
             class Fake(original):  # distinct names: pretend each run happened at a different second
                 @classmethod

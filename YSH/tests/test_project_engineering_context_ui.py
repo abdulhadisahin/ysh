@@ -120,8 +120,11 @@ def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,
     assert roughness.source==EN['source.state.library']
     text=word_text(report)
     assert 'MIL-DTL-16884R' in text and '1.7' in text and '4.3' in text
-    assert EN['engineering.method.DERIVED_MIDPOINT'] in text
-    assert EN['engineering.status.STALE'] in text
+    from reporting.word_presentation import ReportLanguage
+    ui=ReportLanguage('en');unit=value['reference'].get('unit','')
+    # The Word report explains the derived midpoint and the used value in sentences instead of printing method/status codes.
+    assert ui.tr('word.explain.midpoint',default=ui.number(3),unit=unit) in text
+    assert ui.tr('word.explain.used',used=ui.number(4),unit=unit) in text
     assert any(v.source.source_type.value=='USER_INPUT' and not v.is_overridden for step in snapshot.formula_steps for v in step.used_values if v.symbol=='ν')
     frozen=snapshot.evidence_json
     c.catalog.property_records=tuple(replace(r,default_value=900,default_method='USER_DEFINED') if r.property_name=='density' else r for r in c.catalog.property_records)
