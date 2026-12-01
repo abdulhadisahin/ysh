@@ -403,6 +403,9 @@ PyInstaller-hooks-contrib 2026.8, eşleşen **Tcl/Tk 9.0.x** betikleri.
   -TclLibrary C:\BuildResources\tcl9.0 -TkLibrary C:\BuildResources\tk9.0
 ```
 
+`-SkipTests` eklenirse tam pytest atlanır; yalnızca **aynı commit'in tam testi zaten
+geçmişse** kullanın (yayın öncesi son sürümde atlamayın).
+
 Betik sırasıyla: tam pytest → PyInstaller → doğrulama klasörüne kopya ve
 **paket sondası** (`build/package_probe.py`; gerçek Tk, PNG/MathText/TkAgg,
 SQLite bütünlüğü, hesaplar, Kütüphane, Geçmiş) → sonda başarılıysa

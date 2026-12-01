@@ -2,7 +2,9 @@
 param(
     [string]$PythonPath = "",
     [string]$TclLibrary = "",
-    [string]$TkLibrary = ""
+    [string]$TkLibrary = "",
+    # Skip the full pytest run (25-30 min) when the same commit already passed it.
+    [switch]$SkipTests
 )
 $ErrorActionPreference = "Stop"
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -22,8 +24,12 @@ try {
     if ($TclLibrary) { $env:TCL_LIBRARY = (Resolve-Path -LiteralPath $TclLibrary).Path }
     if ($TkLibrary) { $env:TK_LIBRARY = (Resolve-Path -LiteralPath $TkLibrary).Path }
     $env:D243_BUILD_PROBE = "1"
-    & $python @pythonArguments -m pytest -q
-    if ($LASTEXITCODE -ne 0) { throw "Pytest failed; packaging stopped." }
+    if ($SkipTests) {
+        Write-Warning "Tests skipped (-SkipTests). Use only for a commit whose full test run already passed."
+    } else {
+        & $python @pythonArguments -m pytest -q
+        if ($LASTEXITCODE -ne 0) { throw "Pytest failed; packaging stopped." }
+    }
     & $python @pythonArguments -m PyInstaller .\build\ysh.spec --noconfirm --clean --workpath .\build\pyinstaller --distpath .\dist
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed." }
     $distribution = Join-Path $repositoryRoot "dist\D243"
