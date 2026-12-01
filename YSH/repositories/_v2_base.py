@@ -119,6 +119,7 @@ class _Repository(Generic[T]):
             raise RepositoryValidationError(f"{self._table}: invalid stored record") from error
 
     def create(self, item: T) -> T:
+        """Validate and insert a record; a duplicate raises RepositoryConflictError."""
         values = self._record_values(item)
         columns = ",".join(self._columns)
         placeholders = ",".join("?" for _ in self._columns)
@@ -127,12 +128,14 @@ class _Repository(Generic[T]):
         return item
 
     def get(self, identifier: UUID) -> T | None:
+        """Return the record with this key, or None."""
         _validate(self._key, identifier, UUID)
         with self._connection() as c:
             row = c.execute(f"SELECT * FROM {self._table} WHERE {self._key}=?", (str(identifier),)).fetchone()
             return self._map(row) if row else None
 
     def update(self, item: T) -> T:
+        """Validate and update a record; a missing record raises RepositoryNotFoundError."""
         values = dict(zip(self._columns, self._record_values(item)))
         columns = tuple(name for name in self._columns if name not in (self._key, "created_at"))
         assignments = ",".join(f"{name}=?" for name in columns)

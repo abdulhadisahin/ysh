@@ -6,6 +6,7 @@ from repositories.v2_models import EngineeringConstantMetadata
 
 
 class EngineeringConstantMetadataRepository(_Repository[EngineeringConstantMetadata]):
+    """Source, rule set, system and circuit metadata of engineering constants."""
     _table = "engineering_constant_metadata"
     _model = EngineeringConstantMetadata
     _key = "constant_id"

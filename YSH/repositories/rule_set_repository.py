@@ -8,6 +8,7 @@ from repositories.v2_models import RuleSet
 
 
 class RuleSetRepository(_Repository[RuleSet]):
+    """Persistence of rule sets; one code may have several revisions."""
     _table = "rule_sets"
     _model = RuleSet
 
@@ -17,4 +18,5 @@ class RuleSetRepository(_Repository[RuleSet]):
         return self._list("code=? COLLATE NOCASE AND " + _active_clause(active_only), (code,))
 
     def get_all(self, *, active_only: bool = False) -> tuple[RuleSet, ...]:
+        """Return the rule sets, optionally only the active ones."""
         return self._list(_active_clause(active_only))

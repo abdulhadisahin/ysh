@@ -8,6 +8,7 @@ from repositories.v2_models import FluidProperty
 
 
 class FluidPropertyRepository(_Repository[FluidProperty]):
+    """Fluid property values with their source and verification status."""
     _table = "fluid_properties"
     _model = FluidProperty
 

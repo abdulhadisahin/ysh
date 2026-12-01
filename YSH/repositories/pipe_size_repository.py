@@ -27,6 +27,7 @@ class PipeSizeRepository:
         self._database = database
 
     def create_standard(self, standard: PipeStandard) -> PipeStandard:
+        """Insert a pipe standard; a duplicate code or name raises the conflict error."""
         try:
             with self._database.connection() as connection:
                 connection.execute(
@@ -42,6 +43,7 @@ class PipeSizeRepository:
         return standard
 
     def list_standards(self, *, active_only: bool = False) -> Sequence[PipeStandard]:
+        """Return the pipe standards, optionally only the active ones."""
         query = "SELECT * FROM pipe_standards"
         if active_only:
             query += " WHERE is_active=1"
@@ -51,11 +53,13 @@ class PipeSizeRepository:
         return tuple(self._map_standard(row) for row in rows)
 
     def get_standard(self, standard_id: UUID) -> PipeStandard | None:
+        """Return the standard with this id, or None."""
         with self._database.connection() as connection:
             row = connection.execute("SELECT * FROM pipe_standards WHERE id=?", (str(standard_id),)).fetchone()
         return self._map_standard(row) if row else None
 
     def get_standard_by_code(self, code: str) -> PipeStandard | None:
+        """Return the standard with this code (case-insensitive), or None."""
         with self._database.connection() as connection:
             row = connection.execute(
                 "SELECT * FROM pipe_standards WHERE code=? COLLATE NOCASE", (code,)
@@ -63,6 +67,7 @@ class PipeSizeRepository:
         return self._map_standard(row) if row else None
 
     def get_standard_by_display_name(self, display_name: str) -> PipeStandard | None:
+        """Return the standard with this display name (case-insensitive), or None."""
         with self._database.connection() as connection:
             row = connection.execute(
                 "SELECT * FROM pipe_standards WHERE display_name=? COLLATE NOCASE", (display_name,)
@@ -70,6 +75,7 @@ class PipeSizeRepository:
         return self._map_standard(row) if row else None
 
     def create(self, item: PipeSize) -> PipeSize:
+        """Insert a pipe size; a duplicate raises the conflict error."""
         if item.standard_id is None:
             raise ValueError("A pipe size requires an explicit pipe-standard identity.")
         try:
@@ -89,16 +95,19 @@ class PipeSizeRepository:
         return item
 
     def get(self, item_id: UUID) -> PipeSize | None:
+        """Return the pipe size with this id, or None."""
         with self._database.connection() as connection:
             row = connection.execute(self._select_sql() + " WHERE p.id=?", (str(item_id),)).fetchone()
         return self._map(row) if row else None
 
     def get_all(self) -> Sequence[PipeSize]:
+        """Return every pipe size of every standard."""
         with self._database.connection() as connection:
             rows = connection.execute(self._select_sql() + self._ordering_sql()).fetchall()
         return tuple(self._map(row) for row in rows)
 
     def list_for_standard(self, standard_id: UUID) -> Sequence[PipeSize]:
+        """Return the sizes of one standard."""
         with self._database.connection() as connection:
             rows = connection.execute(
                 self._select_sql() + " WHERE p.standard_id=?" + self._ordering_sql(), (str(standard_id),)
@@ -113,6 +122,7 @@ class PipeSizeRepository:
         standard_id: UUID,
         excluded_id: UUID | None = None,
     ) -> bool:
+        """True when a size with the same DN, outside diameter and wall exists in the standard, ignoring excluded_id."""
         sql = (
             "SELECT 1 FROM pipe_sizes WHERE nominal_diameter=? COLLATE NOCASE "
             "AND outside_diameter_mm=? AND wall_thickness_mm=? AND standard_id=?"
@@ -127,6 +137,7 @@ class PipeSizeRepository:
             return connection.execute(sql, values).fetchone() is not None
 
     def update(self, item: PipeSize) -> PipeSize:
+        """Update a pipe size; a missing size raises KeyError and a duplicate the conflict error."""
         if item.standard_id is None:
             raise ValueError("A pipe size requires an explicit pipe-standard identity.")
         try:
@@ -146,6 +157,7 @@ class PipeSizeRepository:
         return item
 
     def delete(self, item_id: UUID) -> None:
+        """Delete a pipe size; a missing size raises KeyError."""
         with self._database.connection() as connection:
             cursor = connection.execute("DELETE FROM pipe_sizes WHERE id=?", (str(item_id),))
         if cursor.rowcount == 0:

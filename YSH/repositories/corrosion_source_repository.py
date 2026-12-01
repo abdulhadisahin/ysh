@@ -9,6 +9,7 @@ from repositories.v2_models import CorrosionSourceLink
 
 
 class CorrosionSourceRepository(_Repository[CorrosionSourceLink]):
+    """Links between corrosion circuits and their sources and rule sets."""
     _table = "corrosion_allowance_sources"
     _model = CorrosionSourceLink
     _key = "corrosion_circuit_id"

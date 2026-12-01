@@ -8,6 +8,7 @@ from repositories.v2_models import MaterialProperty
 
 
 class MaterialPropertyRepository(_Repository[MaterialProperty]):
+    """Material property values with their source, rule set and verification status."""
     _table = "material_properties"
     _model = MaterialProperty
 

@@ -16,10 +16,12 @@ class CorrosionAllowanceCircuitRepositoryConflictError(RuntimeError):
 
 
 class CorrosionAllowanceCircuitRepository:
+    """SQLite persistence of corrosion-allowance circuits."""
     def __init__(self, database: LibraryDatabase) -> None:
         self._database = database
 
     def create(self, item: CorrosionAllowanceCircuit) -> CorrosionAllowanceCircuit:
+        """Insert a circuit; a duplicate code raises the repository conflict error."""
         try:
             with self._database.connection() as connection:
                 connection.execute(
@@ -31,16 +33,19 @@ class CorrosionAllowanceCircuitRepository:
         return item
 
     def get(self, item_id: UUID) -> CorrosionAllowanceCircuit | None:
+        """Return the circuit with this id, or None."""
         with self._database.connection() as connection:
             row = connection.execute("SELECT * FROM corrosion_allowance_circuits WHERE id=?", (str(item_id),)).fetchone()
         return self._map(row) if row else None
 
     def get_by_code(self, code: str) -> CorrosionAllowanceCircuit | None:
+        """Return the circuit with this code, or None."""
         with self._database.connection() as connection:
             row = connection.execute("SELECT * FROM corrosion_allowance_circuits WHERE code=? COLLATE NOCASE", (code,)).fetchone()
         return self._map(row) if row else None
 
     def list(self, *, active_only: bool = False) -> Sequence[CorrosionAllowanceCircuit]:
+        """Return the circuits ordered by display name, optionally only the active ones."""
         query = "SELECT * FROM corrosion_allowance_circuits"
         if active_only:
             query += " WHERE is_active=1"
@@ -50,6 +55,7 @@ class CorrosionAllowanceCircuitRepository:
         return tuple(self._map(row) for row in rows)
 
     def update(self, item: CorrosionAllowanceCircuit) -> CorrosionAllowanceCircuit:
+        """Update a circuit; a missing circuit raises KeyError."""
         try:
             with self._database.connection() as connection:
                 cursor = connection.execute(
@@ -63,6 +69,7 @@ class CorrosionAllowanceCircuitRepository:
         return item
 
     def delete(self, item_id: UUID) -> None:
+        """Delete a circuit; a missing circuit raises KeyError."""
         with self._database.connection() as connection:
             cursor = connection.execute("DELETE FROM corrosion_allowance_circuits WHERE id=?", (str(item_id),))
         if cursor.rowcount == 0:

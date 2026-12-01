@@ -55,6 +55,7 @@ class SourceRepository(_Repository[SourceRecord]):
         organization: str | None = None, document: str | None = None,
         search: str | None = None,
     ) -> tuple[SourceRecord, ...]:
+        """Return the sources, optionally filtered by type, organisation, document or search text."""
         clauses = []
         values = []
         if source_type is not None:

@@ -15,6 +15,7 @@ FIRE_RECORD_PREFIX = 'FIRE.LIBRARY.'
 
 
 class FireLibraryRepository:
+    """Typed access to fire-library records stored as engineering constants."""
     def __init__(self,database):
         self.constants=EngineeringConstantRepository(database)
         self.sources=SourceRepository(database)
@@ -34,13 +35,16 @@ class FireLibraryRepository:
             return FireEngineeringDataRecord.from_payload(data)
 
     def get(self,identity):
+        """Return the fire record with this identity, or None when it is not a fire record."""
         row=self.constants.get(identity)
         return self._decode(row) if row and row.key.startswith(FIRE_RECORD_PREFIX) else None
 
     def get_all(self):
+        """Return all fire-library records."""
         return tuple(self._decode(row) for row in self.constants.get_all() if row.key.startswith(FIRE_RECORD_PREFIX))
 
     def save(self,record):
+        """Save a fire record with its source and an incremented revision."""
         source=self.sources.get(record.source_id) if record.source_id else None
         if record.source_id and source is None:raise ValueError('Unknown Fire source identity')
         record=replace(record,source=source.reference if source else None)
