@@ -18,16 +18,17 @@ ne yapılacağını anlatır. Programı geliştirecek kişiler için ayrı bir
 ## İçindekiler
 
 1. [Kurulum ve ilk açılış](#1-kurulum-ve-ilk-açılış)
-2. [Ekranı tanıyalım](#2-ekranı-tanıyalım)
-3. [Proje oluşturma ve kaydetme](#3-proje-oluşturma-ve-kaydetme)
-4. [Hesap modülleri](#4-hesap-modülleri)
-5. [Formül, Geçmiş ve Word raporu](#5-formül-geçmiş-ve-word-raporu)
-6. [Kütüphane](#6-kütüphane)
-7. [Kaynak durumları](#7-kaynak-durumları)
-8. [Kapsam dışı bırakılan hesaplar](#8-kapsam-dışı-bırakılan-hesaplar)
-9. [Verileriniz, yedekler ve günlük](#9-verileriniz-yedekler-ve-günlük)
-10. [Sorun giderme](#10-sorun-giderme)
-11. [Sürüm 3.0.0 notları](#11-sürüm-300-notları)
+2. [Hızlı başlangıç: ilk hesabınız](#2-hızlı-başlangıç-ilk-hesabınız)
+3. [Ekranı tanıyalım](#3-ekranı-tanıyalım)
+4. [Proje oluşturma, kaydetme ve proje ayarları](#4-proje-oluşturma-kaydetme-ve-proje-ayarları)
+5. [Hesap modülleri](#5-hesap-modülleri)
+6. [Formül, Geçmiş, Uyarılar ve Word raporu](#6-formül-geçmiş-uyarılar-ve-word-raporu)
+7. [Kütüphane](#7-kütüphane)
+8. [Kaynak durumları](#8-kaynak-durumları)
+9. [Programda bulunmayan hesaplar](#9-programda-bulunmayan-hesaplar)
+10. [Verileriniz, yedekler ve günlük](#10-verileriniz-yedekler-ve-günlük)
+11. [Sorun giderme](#11-sorun-giderme)
+12. [Sürüm 3.0.0 notları](#12-sürüm-300-notları)
 
 ---
 
@@ -48,70 +49,158 @@ seçeneğini kullanın. Bu uyarı programın hatalı olduğu anlamına gelmez.
 
 **Güncelleme.** Yeni sürümü eski sürümün yanına ayrı bir klasöre çıkarıp
 açabilirsiniz. Projeleriniz ve kütüphaneniz klasörün içinde değil, kullanıcı
-hesabınızın veri klasöründe durur (bkz. [9](#9-verileriniz-yedekler-ve-günlük)),
-bu yüzden sürüm değiştirince kaybolmaz. Yeni sürüm ilk açılışta veritabanını
-otomatik yükseltir ve yükseltmeden önce bir yedek alır.
+hesabınızın veri klasöründe durur (bkz. [10](#10-verileriniz-yedekler-ve-günlük)),
+bu yüzden sürüm değiştirince kaybolmaz.
+
+- **Projeler** yeni sürümde otomatik yükseltilir; yükseltmeden önce bir yedek alınır.
+- **Kütüphane (3.0.0 ile değişti).** 3.0.0'dan önceki bir sürümde oluşmuş
+  kütüphane dosyası yükseltilmez: silinmeden `backups` klasörüne taşınır ve
+  fabrika değerleriyle **yeni bir kütüphane** oluşturulur. Eski kütüphanede kendiniz
+  eklediğiniz ya da değiştirdiğiniz malzeme, akışkan ve sabitleri yeniden girmeniz
+  gerekir; yedek dosyadan değerlere bakabilirsiniz (bkz. [10](#10-verileriniz-yedekler-ve-günlük)).
+  3.0.0 ve sonrası sürümlerde kütüphaneniz olduğu gibi kalır.
 
 ---
 
-## 2. Ekranı tanıyalım
+## 2. Hızlı başlangıç: ilk hesabınız
 
-> *Ekran görüntüsü: ana pencere — `docs/ekranlar/01_ana_pencere.png`*
+Aşağıdaki örnek bir **yakıt hattının** boru çapını ve et kalınlığını bulur. Yaklaşık
+5 dakika sürer; rakamları kendi değerlerinizle değiştirebilirsiniz.
 
-**Menü çubuğu:** Dosya · Kütüphane · Proje · Yardım.
+**1. Proje açın.** **Dosya → Yeni Proje…** seçin. Proje adını yazın, **Sistem**
+olarak *Yakıt Sistemi*'ni, **Akışkan / Yakıt** olarak yakıtınızı seçin ve **Kaydet**'e
+basın.
 
-**Üst düğme şeridi:** Yeni · Aç · Kaydet · Farklı Kaydet · Sil · Boru
-Malzemeleri · Akışkanlar · Mühendislik Sabitleri · Standartlar.
-İlk beşi proje işlemleridir; sonraki dördü kütüphaneyi açar.
+![Yeni Proje penceresi](ekranlar/33_yeni_proje.png)
 
-**Sol kenar:** Logo, **Sistem** seçicisi, proje arama kutusu ve **Projeler**
-listesi. Bir projeyi listeden çift tıklayarak (ya da seçip Enter'a basarak)
-açarsınız; arama kutusu listeyi yazdığınıza göre süzer.
+**2. Boru Tasarımı sekmesini açın.** Proje açılınca Yakıt Sistemi'nin sekmeleri
+görünür; ilk sekme **Boru Tasarımı**'dır.
 
-**Orta alan:** Seçili sistem ailesinin hesap sekmeleri. Sekmelerin altında girdi
-alanları, sonuç kartları ve "Formül" düğmeleri vardır.
+![Yakıt projesi, Boru Tasarımı sekmesi](ekranlar/01_yakit_pipe_design.png)
+
+**3. Çapı bulun (Bölüm 1).** Debiyi **Q = 120 m³/h**, tasarım hızını **V = 2,0 m/s**
+yazın, boru standardı olarak **EN 10220 / ISO 4200**'ü seçin ve **Çapı Hesapla**'ya
+basın. Teorik çap 145,67 mm çıkar; program **DN150** (dış çap 168,3 mm, iç çap
+159,3 mm) önerir.
+
+**4. Et kalınlığını bulun (Bölüm 2).** Dış çap 168,3 mm, tasarım basıncı 16 bar,
+malzeme **AISI 316L**, emniyet katsayısı 1,80, kaynak faktörü 1,00, korozyon
+artımı 1,0 mm, bükme yarıçapı **3D** girin ve **Et Kalınlığını Hesapla**'ya basın.
+İzin verilen gerilme 105,56 MPa (190 / 1,8), temel et kalınlığı 1,27 mm, bükme
+ilavesi 0,17 mm ve korozyon artımı 1,00 mm olduğundan gereken et kalınlığı
+**2,43 mm** çıkar.
+
+![Et kalınlığı sonucu](ekranlar/10_boru_sonuc.png)
+
+**5. Hesabı kontrol edin.** Sonuç kartındaki **Formül** düğmesine basın: her adım
+formülüyle, kullanılan değerlerle ve kaynağıyla (örneğin malzeme dayanımının
+standardı) görünür.
+
+![Formül penceresi](ekranlar/11_boru_adim_adim_s.png)
+
+**6. Raporlayın ve kaydedin.** **Word Raporu** düğmesiyle düzenlenebilir bir `.docx`
+oluşturun, **Projeyi Kaydet** ile projenizi saklayın.
+
+Diğer modüller (tulumba, yük kaybı, ENPY, yangın) aynı mantıkla çalışır; ayrıntılar
+[5](#5-hesap-modülleri). Ekrandaki alanların altındaki kısa notlar ve renkli
+etiketler ([8](#8-kaynak-durumları)) değerin nereden geldiğini söyler.
+
+---
+
+## 3. Ekranı tanıyalım
+
+![Ana pencere](ekranlar/00_acilis.png)
+
+**Menü çubuğu**
+
+| Menü | Komutlar |
+| --- | --- |
+| **Dosya** | Yeni Proje… · Proje Aç… · Projeyi Kaydet · Farklı Kaydet… · Projeyi Kapat · Projeyi Sil… · Çıkış |
+| **Kütüphane** | Malzemeler… · Boru Ölçüleri… · Mühendislik Sabitleri… · Devre / Korozyon Artımı… · Akışkanlar / Yakıtlar · Mühendislik Kuralları · Malzeme / Yüzey Pürüzlülüğü |
+| **Proje** | Yenile · Hesap Geçmişi · Proje ayarları… |
+| **Yardım** | Hakkında |
+
+**Üst düğme şeridi:** Yeni · Aç · Kaydet · Farklı Kaydet · Sil · Boru Malzemeleri ·
+Akışkanlar · Mühendislik Sabitleri · Standartlar. İlk beşi proje işlemleridir,
+sonraki dördü kütüphaneyi açar. Düğmenin üzerine gelince açıklaması görünür.
+
+**Sol kenar:** Logo ve **PROJELER** listesi. Üstteki kutuya yazdıkça liste
+süzülür. Bir projeyi **çift tıklayarak** ya da seçip **Enter**'a basarak açarsınız;
+**Delete** tuşu seçili projeyi silmek için onay ister.
+
+**Orta alan:** Açık projenin sistem ailesine ait hesap sekmeleri. En üstte
+"Proje: *ad* · *sistem ailesi*" satırı vardır.
 
 **Alt çubuk:** Son işlemin durumunu yazar ("Proje başarıyla açıldı" gibi).
 
 ### Sistem aileleri
 
-Bir proje bir **sistem ailesine** aittir. Aile hangi hesap sekmelerinin
-görüneceğini belirler:
+Bir proje oluşturulurken bir **sistem ailesi** seçilir ve sonradan değiştirilemez.
+Aile hangi hesap sekmelerinin görüneceğini belirler:
 
 | Aile | Sekmeler |
 | --- | --- |
-| **Yakıt** | Boru Tasarımı · Yakıt Transfer Tulumbası · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
-| **Yangın** | Köpük Sistemi · Hazen-Williams |
-| **Deniz suyu** | Boru Tasarımı · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
+| **Yakıt Sistemi** | Boru Tasarımı · Yakıt Transfer Tulumbası · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
+| **Yangın Söndürme Sistemi** | Köpük Sistemi · Hazen-Williams |
+| **Yardımcı Deniz Suyu** | Boru Tasarımı · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
 
 Aile seçimi bir katsayıyı, akışkan özelliğini ya da standardı **kendiliğinden
 seçmez**. Bunları siz seçer ya da girersiniz.
 
 ---
 
-## 3. Proje oluşturma ve kaydetme
+## 4. Proje oluşturma, kaydetme ve proje ayarları
 
-1. **Dosya → Yeni Proje** (ya da **Yeni** düğmesi).
-2. Proje adını ve isteğe bağlı açıklamayı yazın.
-3. **Sistem ailesini** seçin.
-4. **Akışkanı** seçin. Listede yalnızca seçtiğiniz aileye uygun ve hidrolik
-   hesapta kullanılabilecek akışkanlar çıkar. (Yakıtlarda yoğunluk verisi
-   kayıtlı olmayanlar listede gösterilmez; bkz. [6](#6-kütüphane).)
-5. **Kaydet**. Proje listede görünür ve açık kalır.
+### Yeni proje
 
-**Kaydetmek.** Hesap sonuçlarınızın geçmişi, proje **kayıtlıyken** saklanır.
-Proje olmadan yaptığınız hesaplar yalnızca o oturumda kalır. Çalışmanızı sık
-sık **Kaydet** ile kaydedin. **Farklı Kaydet** projenin bir kopyasını yeni adla
-oluşturur. **Sil**, seçili projeyi siler; önce onay ister ve geri alınamaz.
+1. **Dosya → Yeni Proje…** (ya da **Yeni** düğmesi).
+2. **Proje Adı**'nı yazın (zorunlu).
+3. **Sistem** (aile) seçin.
+4. **Akışkan / Yakıt** seçin. Liste yalnızca seçtiğiniz aileye uygun ve hidrolik
+   hesapta kullanılabilecek akışkanları içerir. Yardımcı Deniz Suyu projesinde
+   akışkan *Deniz Suyu* olarak sabittir. Akışkanı sonradan Proje ayarları'ndan
+   değiştirebilirsiniz.
+5. İsterseniz **Açıklama (İsteğe Bağlı)** yazın ve **Kaydet**'e basın. Proje
+   listede görünür ve açık kalır.
 
-**Proje ayarları.** Hidrolik sekmelerinde **Proje ayarları** düğmesi projenin
-akışkanını ve ilgili bağlamını değiştirir. **Bu hesap için değiştir** yalnızca
-o sekmedeki hesabı etkiler. **Proje ayarlarını kullan** sekmeyi projenin
-ayarlarına geri döndürür.
+### Açma, kaydetme, kapatma, silme
+
+| İşlem | Nasıl |
+| --- | --- |
+| **Aç** | **Dosya → Proje Aç…** ya da soldaki listede çift tıklama. |
+| **Kaydet** | **Dosya → Projeyi Kaydet** ya da **Kaydet** düğmesi. Hesap geçmişi proje **kayıtlıyken** saklanır; çalışmanızı sık sık kaydedin. |
+| **Farklı Kaydet** | Projenin bir kopyasını yeni adla oluşturur. |
+| **Kapat** | **Dosya → Projeyi Kapat**. |
+| **Sil** | Seçili projeyi siler; önce onay ister ve **geri alınamaz**. |
+
+### Proje ayarları
+
+**Proje → Proje ayarları…** projenin akışkanını ve mühendislik bağlamını belirler.
+Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
+
+![Proje Ayarları penceresi](ekranlar/30_proje_ayarlari.png)
+
+| Alan | Anlamı |
+| --- | --- |
+| **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
+| **Boru Malzemesi** ve **Yüzey Durumu** | Pürüzlülük kaydını seçer (örneğin *Karbon Çelik* → *Yeni, ticari*). Önce malzeme, sonra yüzey durumu seçilir. |
+| **Mekanik Malzeme** | Et kalınlığında kullanılacak malzeme dayanımı (Rp0,2) kaynağı (örneğin AISI 316L). |
+| **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, yağlama yağı vb.) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
+| **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
+| **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |
+
+**Kütüphaneyi Yenile**, kütüphanede sonradan yaptığınız değişiklikleri bu pencereye
+getirir. **Kaydet** seçimleri projeye yazar. Penceredeki "Manuel değişiklik
+yalnızca bu hesap içindir" notu, hesap sekmelerinde yaptığınız tek seferlik
+değişikliklerin projeyi değiştirmediğini hatırlatır.
+
+Hidrolik sekmelerindeki **Proje ayarları** düğmesi aynı bağlamı sekmeye taşır.
+**Bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler. **Proje
+ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
 
 ---
 
-## 4. Hesap modülleri
+## 5. Hesap modülleri
 
 ### Girdi yazma kuralları
 
@@ -122,12 +211,14 @@ ayarlarına geri döndürür.
 - Alanların üzerine geldiğinizde ya da altındaki kısa notta açıklama bulursunuz.
 - Boş sonuç alanındaki kısa mesaj bir sonraki adımı söyler.
 - Bir girdiyi değiştirirseniz önceki sonuç geçersiz olabilir; yeniden hesaplayın.
+- Sayfa pencereye sığmazsa dikey kaydırma çubuğuyla aşağı inin; sonuç kartları
+  girdilerin altında yer alır.
 
-### 4.1 Boru Tasarımı (Yakıt ve Deniz suyu)
+### 5.1 Boru Tasarımı (Yakıt ve Deniz suyu)
 
 İki aşamalı çalışır: önce **çap**, sonra **et kalınlığı**.
 
-**Çap aşaması**
+**Çap aşaması (Bölüm 1)**
 
 - Girdiler: debi **Q** [m³/h], tasarım hızı **V** [m/s] ve **boru standardı**.
 - Teorik iç çap: **D = √(4·Q / (π·V))** (Q m³/s olarak alınır).
@@ -139,19 +230,27 @@ ayarlarına geri döndürür.
   **ASME B36.19M SCH 5S**. Standart seçimi sonucu etkiler: örneğin DN125 dış
   çapı EN 10220'de 139,7 mm, ASME B36.19M'de 141,3 mm'dir.
 
-**Et kalınlığı aşaması**
+![Boru Tasarımı sayfası (alt bölüm)](ekranlar/01_yakit_pipe_design_alt.png)
+
+**Et kalınlığı aşaması (Bölüm 2)**
 
 | Girdi | Anlamı |
 | --- | --- |
-| Malzeme | Kütüphaneden seçilir; akma dayanımı Rp0,2 ve kaynak bilgisi gelir. |
-| Emniyet katsayısı B | σ = Rp0,2 / B ile izin verilen gerilmeyi verir. |
+| Boru dış çapı da [mm] | Çap aşamasından alınabilir ya da elle yazılır. |
 | Tasarım basıncı pc [bar] | |
+| Malzeme (Rp0,2) | Kütüphaneden seçilir; akma dayanımı ve **kaynağı** gelir. Rp0,2 değerini değiştirebilirsiniz; kaynak bilgisi (Standart / kendi değeriniz) gösterilir. |
+| Emniyet katsayısı B | σ = Rp0,2 / B ile izin verilen gerilmeyi verir. **Emniyet katsayısı tablosu** düğmesi seçenekleri gösterir. |
 | Kaynak faktörü v | |
 | Korozyon artımı c [mm] | Kütüphanedeki devre varsayılanından gelir; değiştirilebilir. |
-| Bükme | Bükme payı kullanılacaksa bükme yarıçapı R (1,5D / 2D / 3D / 5D / 10D ya da elle). |
+| Bükme | Bükme payı kullanılacaksa bükme yarıçapı R (1,5D / 2D / 3D / 5D / 10D ya da elle). D243'te D, boru dış çapı olarak alınır. Bükme yoksa b = 0. |
 
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
-**s = s₀ + c + b**. Bükme kullanılmazsa b = 0.
+**s = s₀ + c + b**.
+
+Sonuç kartında gereken et kalınlığı, izin verilen gerilme, temel et kalınlığı,
+bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, standart
+tablodan seçilen ilk uygun et kalınlığı kaynağıyla ve ilgili TL kural notu
+yazılır.
 
 **Önemli ayrımlar.** *Teorik çap*, *DN* ve *gerçek iç çap* farklı şeylerdir;
 sonraki hesaplar gerçek seçilen boruyu kullanır. Program standart tabloda
@@ -159,12 +258,14 @@ olmayan bir ölçü ya da et kalınlığı **üretmez**; uygun et bulunamazsa an
 kendiliğinden büyütmez.
 
 **Formül düğmesi.** Çap ve et kalınlığı sonuç kartlarındaki **Formül** düğmesi
-hesabın adım adım açıklamasını açar; sonuç kartındaki her değere tıklayınca
+hesabın adım adım açıklamasını açar; kartın üzerindeki her değere tıklayınca
 formül penceresi o değerin adımına gider.
 
-> *Ekran görüntüsü: Boru Tasarımı sonuçları — `docs/ekranlar/10_boru_sonuc.png`*
+![Formül penceresi, çap adımı](ekranlar/12_boru_adim_adim_D.png)
 
-### 4.2 Yakıt Transfer Tulumbası (Yakıt)
+### 5.2 Yakıt Transfer Tulumbası (Yakıt)
+
+![Yakıt Transfer Tulumbası](ekranlar/01_yakit_transfer_pump.png)
 
 İki **ayrı** yöntem vardır; ikisini karıştırmayın:
 
@@ -179,29 +280,37 @@ Seçilen gerçek tulumba kapasitesini girmek isteğe bağlıdır; girdiğiniz de
 gerekli tasarım kapasitesinin **yerine geçmez**. Yöntem değiştirmek hesap
 yapmaz; hesabı siz başlatırsınız.
 
-### 4.3 Tulumba Basma Yük Kaybı (Yakıt ve Deniz suyu)
+### 5.3 Tulumba Basma Yük Kaybı (Yakıt ve Deniz suyu)
+
+![Tulumba Basma Yük Kaybı](ekranlar/01_yakit_discharge_head_loss.png)
 
 Basma hattının sürtünme ve lokal kayıplarını ve toplam basma yüksekliğini bulur;
 sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
 
-- **Akışkan ve yoğunluk.** Listeden akışkanı seçin. Yoğunluğu **siz** kg/m³ olarak
-  yazarsınız; seçili akışkanın kayıtlı yoğunluk aralığı varsa alanın yanında
-  bilgi olarak gösterilir (örneğin 800–876 kg/m³). Program akışkan sıcaklığını,
-  basıncını ya da tuzluluğunu **sormaz**.
+- **Akışkan ve yoğunluk.** Akışkan projenizin akışkanıyla başlar; sayfadaki
+  **Akışkan / Yakıt** listesinden bu hesap için değiştirebilirsiniz. Yoğunluğu **siz** kg/m³ olarak yazarsınız;
+  seçili akışkanın kayıtlı yoğunluk aralığı varsa alanın yanında bilgi olarak
+  gösterilir (örneğin 800–876 kg/m³). Program akışkan sıcaklığını, basıncını ya da
+  tuzluluğunu **sormaz**.
 - **Hidrolik girdiler:** boru iç çapı Di [mm], debi Q [m³/h], kinematik
   viskozite ν [cSt veya m²/s], boru uzunluğu L [m], pürüzlülük (malzemeden ya da
   elle ε [mm]) ve statik basma yüksekliği Hgeo [m].
 - **Boru kaynağı.** Boru çapını *Manuel* yazabilir ya da Boru Tasarımı
   sonucuna **bağlayabilirsiniz**. Bağlı değerler kopyalanır: kaynak sonradan
-  değişirse sonucunuz kendiliğinden değişmez, "Güncelle" ya da "Mevcut Değeri
+  değişirse sonucunuz kendiliğinden değişmez, "Bağlı Değerleri Güncelle" ya da "Mevcut Değeri
   Koru" ile siz karar verirsiniz.
 - **Lokal kayıplar.** Dirsek, vana, süzgeç vb. elemanları adet ve K katsayısıyla
   ekleyin. Hiç eleman eklenmezse lokal kayıp sıfır alınır, ekranda bu belirtilir.
 - **Hesap:** Darcy–Weisbach; sürtünme faktörü **Colebrook–White** ile bulunur.
   Sonuçta Reynolds sayısı, sürtünme faktörü, boru sürtünme kaybı hf, lokal kayıp
   hL, toplam hat kaybı ve **Hs = Hgeo + toplam kayıp** gösterilir.
+- **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve servis için
+  kayıtlı referans aralığın dışındaysa sonuç alanındaki [uyarı
+  paneli](#uyarılar)nde uyarı görünür; hesap yine de yapılır.
 
-### 4.4 Tulumba Emme Yük Kaybı ve ENPY (Yakıt ve Deniz suyu)
+### 5.4 Tulumba Emme Yük Kaybı ve ENPY (Yakıt ve Deniz suyu)
+
+![Tulumba Emme Yük Kaybı ve ENPY](ekranlar/01_yakit_suction_npsh.png)
 
 İki aşamalı: önce **emme hattı hidrolik kaybı** (Basma sekmesindeki gibi),
 sonra **mevcut ENPY** (NPSH):
@@ -218,10 +327,14 @@ sonra **mevcut ENPY** (NPSH):
 
 PE ve Pb **mutlak** basınç olmalıdır (bar veya Pa seçebilirsiniz). Gerekli ENPY
 (NPSHr) girmezseniz ENPY marjı hesaplanamaz ve program "uygun" ya da "yetersiz"
-demez; yalnızca mevcut ENPY'yi gösterir. Program kendiliğinden bir güvenlik
-payı eklemez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap ister.
+demez; yalnızca mevcut ENPY'yi gösterir. NPSHr girilmişse ve mevcut ENPY bunu
+karşılamıyorsa uyarı panelinde uyarı çıkar. Program kendiliğinden bir
+güvenlik payı eklemez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap
+ister.
 
-### 4.5 Köpük Sistemi (Yangın)
+### 5.5 Köpük Sistemi (Yangın)
+
+![Köpük Sistemi](ekranlar/02_yangin_foam.png)
 
 Korunan alan, uygulama yoğunluğu, uygulama süresi ve köpük konsantre oranıyla
 **çözelti**, **konsantre** ve **su** ihtiyacını hesaplar.
@@ -237,13 +350,15 @@ Korunan alan, uygulama yoğunluğu, uygulama süresi ve köpük konsantre oranı
   elle yazabilirsiniz. Kütüphane önerisinden farklı bir değer kullanırsanız
   gerekçe yazmanız istenebilir.
 
-### 4.6 Hazen-Williams (Yangın)
+### 5.6 Hazen-Williams (Yangın)
+
+![Hazen-Williams](ekranlar/02_yangin_hw.png)
 
 Yangın su hattının **sürtünme basınç kaybını** hesaplar.
 
 - Yalnızca **su** servisi ve onaylanmış su kapsamı için çalışır. Deniz suyu,
   yakıt/yağ ya da köpük konsantresi için hesap **yapılmaz** (bkz.
-  [8](#8-kapsam-dışı-bırakılan-hesaplar)).
+  [9](#9-programda-bulunmayan-hesaplar)).
 - Girdiler: debi [L/dk], iç çap [mm], boru uzunluğu [m] ve **C katsayısı**.
   C katsayısı kaynağı belli bir değer olarak girilmeli ya da kütüphaneden
   seçilmelidir; program varsayılan bir C önermez.
@@ -253,7 +368,7 @@ Yangın su hattının **sürtünme basınç kaybını** hesaplar.
 
 ---
 
-## 5. Formül, Geçmiş ve Word raporu
+## 6. Formül, Geçmiş, Uyarılar ve Word raporu
 
 ### Formül
 
@@ -264,20 +379,47 @@ Bu pencere hesabı yeniden yapmaz, kaydedilen adımları gösterir.
 
 ### Geçmiş
 
-**Geçmiş**, o projedeki önceki hesap kayıtlarını listeler. Güncel bir sonucunuz
-olmasa da açılabilir. Eski kayıtlar **salt okunurdur**; kütüphane sonradan
-değişse bile eski kayıtta o günkü değerler ve kaynaklar kalır.
+**Proje → Hesap Geçmişi**, o projedeki önceki hesap kayıtlarını listeler; modüle
+göre süzebilir ve kayıtlarda arama yapabilirsiniz. Güncel bir sonucunuz olmasa da
+açılabilir. Eski kayıtlar **salt okunurdur**; kütüphane sonradan değişse bile eski
+kayıtta o günkü değerler ve kaynaklar kalır. Pencereden eski bir kaydın **Word
+Raporu**'nu alabilirsiniz.
+
+![Hesap Geçmişi](ekranlar/31_gecmis.png)
+
+### Uyarılar
+
+Mühendislik uyarıları, ilgili hesabın **sonuç alanındaki uyarı panelinde** görünür
+(örneğin akış hızı referans aralığın dışındaysa ya da mevcut ENPY gerekli ENPY'yi
+karşılamıyorsa). Uyarılar hesabı **engellemez**; karar sizindir.
+
+| Durum | Anlamı |
+| --- | --- |
+| **Bilgi** | Bilgilendirme. |
+| **Uyarı** | Değer kayıtlı referans aralığın dışında ya da dikkat gerektiriyor. |
+| **Aralık dışı / Kırmızı**, **Kritik / Siyah** | Ciddi sapma; sonucu bu bilgiyle değerlendirin. |
+| **Güncel değil** | Girdiler değişti; önceki sonuç artık güncel değil. |
+| **Kaynak gerekli** | Değerin doğrulanmış kaynağı yok. |
+| **Hata**, **Engelli** | Hesap yapılamadı ya da bu koşulda yapılmıyor. |
+
+Word raporundaki **Mühendislik Uyarıları** bölümü bu bilgileri aktarır.
 
 ### Word raporu
 
-Sayfadaki **Word Raporu** düğmesi **güncel** sonuç için düzenlenebilir bir `.docx` raporu üretir. Girdileri
-değiştirdiyseniz eski sonuç güncelmiş gibi dışa aktarılmaz; önce yeniden
-hesaplayın. Eski bir kaydın raporunu **Geçmiş**'ten alabilirsiniz; bu rapor o
-kaydın donmuş değerlerini kullanır.
+Hesap sayfasındaki **Word Raporu** düğmesi **güncel** sonuç için düzenlenebilir bir
+A4 `.docx` raporu üretir; kaydedeceğiniz klasörü ve dosya adını sorar. Rapor
+şu bölümleri içerir: **Proje**, **Girdi Verileri**, **Kullanılan Katsayılar /
+Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühendislik
+Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
+alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz.
+
+Girdileri değiştirdiyseniz eski sonuç güncelmiş gibi dışa aktarılmaz; önce yeniden
+hesaplayın. Eski bir kaydın raporunu **Hesap Geçmişi**'nden alabilirsiniz; bu rapor
+o kaydın donmuş değerlerini kullanır.
 
 ---
 
-## 6. Kütüphane
+## 7. Kütüphane
 
 Üst şeritteki düğmeler ya da **Kütüphane** menüsü kayıtları açar. Kütüphane tüm
 projeler için ortaktır; bir kaydı görüntülemek ya da yenilemek hesabınızdaki
@@ -285,35 +427,53 @@ değeri **değiştirmez**.
 
 | Bölüm | İçerik |
 | --- | --- |
-| **Boru Malzemeleri** | Malzeme adı, akma dayanımı Rp0,2 [MPa], pürüzlülük [mm], açıklama ve **kaynak** |
-| **Akışkanlar** | Akışkanlar, yoğunluk ve viskozite aralıkları ve kaynakları |
+| **Malzemeler** (Boru Malzemeleri) | Malzeme adı, akma dayanımı Rp0,2 [MPa], pürüzlülük [mm], açıklama ve **kaynak** |
+| **Akışkanlar / Yakıtlar** | Akışkanlar, yoğunluk ve viskozite aralıkları ve kaynakları |
 | **Mühendislik Sabitleri** | Hesaplarda kullanılan sabitler (kaynaklarıyla) |
-| **Standartlar** | Boru standartları ve boyut tabloları; korozyon artımı devreleri |
+| **Boru Ölçüleri** (Standartlar) | Boru standartları ve boyut tabloları |
+| **Devre / Korozyon Artımı** | Devre başına varsayılan korozyon artımı (yakıt 1,0 mm; deniz suyu 3,0 mm; kazan blöf 1,5 mm) |
+| **Mühendislik Kuralları** | Hız gibi kriterlerin kural kayıtları, kaynakları ve doğrulama durumları |
+| **Malzeme / Yüzey Pürüzlülüğü** | Malzeme ve yüzey durumuna göre mutlak pürüzlülük kayıtları |
 
-**Fabrika kayıtları.** Programla gelen kayıtlar fabrika kaydıdır. Bir fabrika
-kaydını değiştirirseniz sizin değerinizdir ve sonraki sürüm yükseltmeleri
-**değiştirdiğiniz değerin üzerine yazmaz**; yalnızca hiç dokunmadığınız fabrika
-kayıtları güncellenir.
+![Kütüphane: Malzemeler](ekranlar/20_kutuphane_malzemeler.png)
+
+![Kütüphane: Akışkanlar](ekranlar/21_kutuphane_akiskanlar.png)
+
+![Kütüphane: Boru standartları ve ölçüleri](ekranlar/22_kutuphane_boru_standartlari.png)
+
+**Kayıt ekleme ve düzenleme.** Pencerelerde kayıt seçince ayrıntıları görürsünüz;
+değiştirmek için **Düzenle**, eklemek için **Yeni** düğmesini kullanın. Değerler
+yalnızca **Kaydet** ile yazılır. **Ara** kutusu ve **Filtreler** listeyi daraltır
+(örneğin kayıt sahipliğine göre).
+
+**Kayıt sahipliği.** Programla gelen kayıtlar **Fabrika Kaydı**dır; sizin
+eklediğiniz kayıtlar **Kullanıcı Kaydı**dır. Bazı kayıtlar (**Korunan Referans Kaydı**, **Uygulama Varsayılanı**) salt
+okunurdur. Bir fabrika kaydını değiştirirseniz sizin
+değerinizdir; programın sonraki sürümleri bu değeri yeniden yazmaz. Kütüphane
+değişikliği, açık projenin mevcut hesabını kendiliğinden değiştirmez; yeni değerleri
+almak için Proje ayarları'ndaki **Kütüphaneyi Yenile** düğmesini ve ilgili alandaki
+**Bağlı Değerleri Güncelle** düğmesini kullanın.
 
 **Bazı değerler (sürüm 3.0.0).**
 
 - **AISI 304L** Rp0,2 = **180 MPa** (EN 10216-5). **AISI 316L** = **190 MPa**
   (EN 10216-5 / EN 10217-7). Aynı çelikler için ASTM A312 daha düşük (170 MPa)
   verir. Boruyu hangi standarda göre alıyorsanız onun değerini kullanın;
-  gerekiyorsa kütüphanede kendi değerinizi girin.
+  gerekiyorsa kütüphanede kendi değerinizi girin. Ayrıca **ST37** (235 MPa),
+  **ST52** (355 MPa) ve **P235TR2** (235 MPa, EN 10216-1) tanımlıdır.
 - **Boru standartları:** EN 10220 / ISO 4200; ASME B36.19M SCH 10S; ASME
   B36.19M SCH 5S. DN125 dış çapı ASME'de 141,3 mm'dir.
 - Malzemenin ve boru standardının **kaynağı**, Formül penceresinde ilgili adımın
   yanında da görünür.
 
-**Yakıt akışkanları.** Yakıt ailesinde F-76, F-44, DMA, DMZ ve DMB bulunur. Ağır yakıt
-sınıfları (RMA 20, RME 180, RMG 380, RMK 500) yoğunluk verisi olmadığı için
+**Yakıt akışkanları.** Yakıt ailesinde **F-76, F-44, DMA, DMZ ve DMB** bulunur. Ağır
+yakıt sınıfları (RMA 20, RME 180, RMG 380, RMK 500) yoğunluk verisi olmadığı için
 programdan çıkarılmıştır; yoğunluğunu kendiniz girerek hesaplarınızı yapabileceğiniz
 bir yakıt gerekirse kütüphaneye **Yeni** ile kendi akışkanınızı ekleyin.
 
 ---
 
-## 7. Kaynak durumları
+## 8. Kaynak durumları
 
 Birçok alanda değerin nereden geldiğini gösteren bir durum etiketi görürsünüz:
 
@@ -326,7 +486,7 @@ Birçok alanda değerin nereden geldiğini gösteren bir durum etiketi görürs�
 | **Güncel değil** | Kaynak sonradan değişmiş ya da kaybolmuş; uygulanmış değer henüz yenilenmemiştir. |
 | **Kaynak gerekli** | Değer için doğrulanmış kaynak yok; hesap yapılabilir ama sonucu kaynak olmadan kullanmayın. |
 
-**Güncel değil** durumunda iki seçeneğiniz vardır: **Güncelle** (yeni değerleri
+**Güncel değil** durumunda iki seçeneğiniz vardır: **Bağlı Değerleri Güncelle** (yeni değerleri
 alır; etkilenen hesabı yeniden yapın) ya da **Mevcut Değeri Koru** (eski değerler
 kalır, durum "güncel değil" olarak sürer). Program kaynak değişimini fark eder
 ama değerlerinizi **sessizce değiştirmez**.
@@ -335,7 +495,7 @@ Bu etiketler kaynağın doğrulandığını ya da standarda uygunluğu **göster
 
 ---
 
-## 8. Programda bulunmayan hesaplar
+## 9. Programda bulunmayan hesaplar
 
 Aşağıdaki konular programda **yoktur**; güvenilir bir kaynak kararı olmadan sayı
 üretmemek için bilerek eklenmemiştir.
@@ -354,7 +514,7 @@ Bu alanlardaki hesaplarınızı program dışında yapın.
 
 ---
 
-## 9. Verileriniz, yedekler ve günlük
+## 10. Verileriniz, yedekler ve günlük
 
 Veriler programın klasöründe değil, **kullanıcı hesabınızın** yerel veri
 klasöründedir (`%LOCALAPPDATA%\YSH`; adres çubuğuna bu yolu yazarak açabilirsiniz):
@@ -364,19 +524,25 @@ klasöründedir (`%LOCALAPPDATA%\YSH`; adres çubuğuna bu yolu yazarak açabili
 | `data\projects.db` | Projeleriniz ve hesap geçmişi |
 | `data\libraries.db` | Kütüphane (malzeme, akışkan, standart, sabitler) |
 | `data\settings.json` | Dil ve arayüz tercihleri |
-| `backups\` | Sürüm yükseltmesinden önce otomatik alınan veritabanı yedekleri |
+| `backups\` | Sürüm yükseltmesinden önce alınan proje yedekleri ve yeni sürüme geçişte kenara alınan eski kütüphane dosyaları |
 | `logs\ysh.log` | Program günlüğü (hata ayıklama için) |
 
-**Yedekleme.** Program yeni bir sürümde veritabanını yükseltmeden önce eski
+**Yedekleme.** Program yeni bir sürümde proje veritabanını yükseltmeden önce eski
 veritabanının bir kopyasını `backups` klasörüne yazar (en yeni 5 kopya saklanır).
 Önemli projeleriniz için ayrıca `data` klasörünü düzenli olarak kopyalamanızı
 öneririz. Başka bir bilgisayara taşımak için programı kapatıp `data` klasörünü
 aynı yere kopyalayın.
 
-**Yedeği geri yükleme.** Programı kapatın, `backups` klasöründeki uygun dosyayı
-`data` klasörüne `projects.db` ya da `libraries.db` adıyla kopyalayın (mevcut
-dosyanın yerine). Dosyanın adındaki `v14` gibi sayı, o yedekteki veri sürümüdür.
-Eski bir yedeği geri yüklerseniz, program sonraki açılışta yeniden yükseltir.
+**Eski kütüphaneyi geri alma.** 3.0.0'a geçerken eski kütüphane dosyası
+`backups\libraries-v<sürüm>-<tarih>.db` adıyla kenara alınır. Kendi eklediğiniz
+değerlere bakmak için bu dosyayı bir SQLite görüntüleyiciyle açabilirsiniz. Dosyayı
+`data\libraries.db` yerine **kopyalamayın**: yeni program eski sürümlü kütüphaneyi
+tekrar kenara alır.
+
+**Proje yedeğini geri yükleme.** Programı kapatın, `backups` klasöründeki uygun
+`projects-v…` dosyasını `data` klasörüne `projects.db` adıyla kopyalayın (mevcut
+dosyanın yerine). Dosyanın adındaki sayı, o yedekteki veri sürümüdür. Eski bir
+yedeği geri yüklerseniz, program sonraki açılışta yeniden yükseltir.
 
 **Günlük.** `ysh.log` dosyası 1 MB'a ulaşınca yenilenir; en fazla dört dosya
 (toplam yaklaşık 4 MB) tutulur. Hata bildirirken bu dosyayı ekleyin. Günlük yalnızca
@@ -384,26 +550,29 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 
 ---
 
-## 10. Sorun giderme
+## 11. Sorun giderme
 
 | Belirti | Ne yapmalı |
 | --- | --- |
 | Program açılmıyor, "başlatılamadı" uyarısı çıkıyor | `%LOCALAPPDATA%\YSH\logs\ysh.log` dosyasının son satırlarına bakın; geliştiriciye gönderin. |
 | "Beklenmeyen hata" penceresi çıktı | Pencere kapanmaz ve çalışmanız açık kalır. Önce projenizi **Kaydet**, sonra programı yeniden başlatın. Ayrıntı günlüktedir. |
 | Windows uyarısı (SmartScreen) | [1](#1-kurulum-ve-ilk-açılış) numaralı bölüme bakın. |
-| Akışkan listesinde aradığım yakıt yok | Yoğunluğu kayıtlı olmayan yakıtlar listelenmez (bkz. [6](#6-kütüphane)). Yoğunluğu kaynağıyla birlikte kütüphaneye eklenmesini isteyin. |
+| Akışkan listesinde aradığım yakıt yok | Yoğunluğu kayıtlı olmayan yakıtlar listelenmez (bkz. [7](#7-kütüphane)). Yoğunluğu kaynağıyla birlikte kütüphaneye eklenmesini isteyin. |
+| Yeni sürümden sonra eklediğim malzeme/akışkan kayboldu | 3.0.0 eski kütüphaneyi yenisiyle değiştirir; eski dosya `backups` klasöründedir (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). Değerleri kütüphanede yeniden girin. |
 | "Kaynak gerekli" etiketi çıkıyor | Değerin doğrulanmış kaynağı yok; kendi kaynağınızı belgeleyerek girin ya da sonucu bu belirsizlikle değerlendirin. |
-| Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Geçmiş'ten alın. |
+| Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
+| Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
 | Hesap sonucum Excel'den biraz farklı | Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
-| Sürüm yükseltme sonrası veri eksik | Programı kapatın ve `backups` klasöründeki yedeği geri yükleyin (bkz. [9](#9-verileriniz-yedekler-ve-günlük)). |
+| Proje yükseltmesi sonrası veri eksik | Programı kapatın ve `backups` klasöründeki proje yedeğini geri yükleyin (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). |
 
 ---
 
-## 11. Sürüm 3.0.0 notları
+## 12. Sürüm 3.0.0 notları
 
+- **Kütüphane yenilendi.** Eski kütüphane dosyaları yükseltilmez; yedeğe alınıp
+  fabrika değerleriyle yeni bir kütüphane oluşturulur (bkz. [1](#1-kurulum-ve-ilk-açılış)).
 - **Yeni boru standartları:** ASME B36.19M SCH 10S ve SCH 5S (DN10–DN600).
-  Mevcut "EN 10220" standardı "EN 10220 / ISO 4200" adını aldı; eski projeler
-  çalışmaya devam eder.
+  Mevcut "EN 10220" standardı "EN 10220 / ISO 4200" adını aldı.
 - **Malzeme dayanımları kaynaklarıyla:** AISI 304L 180 MPa, AISI 316L 190 MPa
   (EN 10216-5). Kaynak, kütüphanede ve Formül penceresinde gösterilir.
 - **ASME DN125 dış çapı 141,3 mm.**
@@ -411,9 +580,12 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   formül sırası D → Di → σ → s₀ → b → c → s olarak düzeltildi.
 - **Akışkanlar:** Yoğunluk verisi olmayan dört ağır yakıt sınıfı (RMA 20, RME 180,
   RMG 380, RMK 500) programdan çıkarıldı; akışkan adında aynı bilgi iki kez
-  gösterilmez.
+  gösterilmez. Nozul stub'ı ve ona bağlı kalıntılar kaldırıldı.
+- **Raporlama:** Rapor yalnızca **Word (.docx)** olarak üretilir; PDF raporu
+  kaldırıldı.
+- **Arayüz:** Malzeme ve yüzey durumu listeleri Türkçe; Et kalınlığı sonuç kartı
+  girdilerin altında tam genişlikte; Proje ayarları'nda yakıt projesi için kural
+  kapsamı bölümü gizlendi; "Ortalama değerleri kullan" seçeneği kaldırıldı.
 - **Terim:** "Buhar basıncı", "**buharlaşma basıncı**" olarak değiştirildi.
 - **Veri güvenliği:** Sürüm yükseltmesinden önce otomatik yedek; beklenmeyen
   hatalarda program kapanmadan uyarı; günlük dosyası sınırlı büyüklükte.
-- Birçok arayüz düzeltmesi: sol kenar ve üst şerit boyutları, %115 bölümü,
-  Kütüphane → Korozyon payı devreleri açılışı.

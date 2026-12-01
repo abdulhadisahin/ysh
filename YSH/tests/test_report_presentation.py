@@ -141,11 +141,3 @@ def test_fire_current_and_history_export_share_the_same_frozen_identity(report_s
     assert len(persisted)==1 and model.snapshots['foam'] is persisted[0]
     assert adapt_snapshot(persisted[0]).project_name=='Frozen Fire Project'
     assert persisted[0].formula_steps==snapshot.formula_steps
-
-
-@pytest.mark.parametrize('language',['tr','en'])
-def test_report_export_success_uses_localized_line_break(language):
-    from i18n.translator import Translator
-    message = Translator(language).translate('report.export_success',path='report.pdf')
-    assert '\nreport.pdf' in message
-    assert '\\n' not in message

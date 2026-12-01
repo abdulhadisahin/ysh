@@ -20,3 +20,11 @@ def test_fresh_library_seeds_p235tr2_and_steel_yield(tmp_path):
     assert got['ST37'].yield_strength_mpa == 235 and got['ST52'].yield_strength_mpa == 355
     assert got['AISI 316L'].yield_strength_mpa == 190 and got['AISI 304L'].yield_strength_mpa == 180
     assert all(got[name].description and got[name].source for name in ('ST37', 'ST52', 'AISI 316L', 'AISI 304L'))
+
+
+def test_selection_lists_show_the_full_material_name():
+    from types import SimpleNamespace as R
+    from ui.material_labels import material_choice_label
+    assert material_choice_label(R(name='P235TR2', designation='TS EN 10216-1')) == 'P235TR2, TS EN 10216-1'
+    assert material_choice_label(R(name='ST37', designation='ST37')) == 'ST37'
+    assert material_choice_label(R(name='AISI 316L', designation='AISI316L')) == 'AISI316L'

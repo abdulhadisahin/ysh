@@ -59,7 +59,9 @@ verinizi etkilememek için o ortam değişkenini geçici bir klasöre yönlendir
 main.py                  Giriş noktası (YSH/ klasörünü import yoluna ekler)
 pyproject.toml           Sürüm, bağımlılıklar, pytest ayarı (testpaths = YSH/tests)
 build/                   PyInstaller spec, build_exe.ps1, sürüm bilgisi, kurulum betiği
-docs/                    Kullanıcı/geliştirici belgeleri, Yangın faz belgeleri
+docs/                    Kullanıcı/geliştirici kılavuzları, Yangın faz belgeleri
+  ekranlar/              Kılavuzun ekran görüntüleri (tools/ekran_goruntuleri.py üretir)
+  arsiv/                 Kaldırılan özelliklerin arşiv notları (PDF raporu, silinen akışkanlar)
 YSH/
   app.py                 Bileşim kökü (servisler, depolar, günlük, Tk yaşam döngüsü)
   product.py             Ürün adı ve PRODUCT_VERSION
@@ -74,7 +76,7 @@ YSH/
   reporting/             Word (.docx) rapor üretimi
   resources/             Logo, ikonlar, görseller
   tools/                 Yardımcı betikler (ekran görüntüsü, denetimler)
-  tests/                 Pytest paketi (2500+ test)
+  tests/                 Pytest paketi (yaklaşık 2490 test; rapor yardımcısı report_text.py)
 ```
 
 Dosya adlarının çoğunda aşama numaraları (`phase9`, `v3e` vb.) geçer; bunlar
@@ -131,7 +133,10 @@ dokunurken mümkünse okunur hâle getirin.
 
 ### 4.1 Çalıştırma
 
-Depo kökünden (pyproject `testpaths = YSH/tests`, `pythonpath = YSH`):
+Depo kökünden ya da `YSH` klasöründen çalıştırabilirsiniz. İki `pyproject.toml` vardır
+(kök ve `YSH/`); pytest çalıştığı klasöre en yakın olanı yapılandırma olarak seçer.
+İkisinde de `pythonpath` tanımlıdır, bu yüzden `import product` gibi içe aktarmalar her
+iki yerden de çalışır. Yeni bir yol ayarı gerekirse **ikisini birden** güncelleyin.
 
 ```powershell
 .\.venv314\Scripts\python -m pytest -q -p no:cacheprovider           # tamamı
@@ -139,7 +144,8 @@ Depo kökünden (pyproject `testpaths = YSH/tests`, `pythonpath = YSH`):
 .\.venv314\Scripts\python -m pytest YSH\tests -k "pipe_step" -q       # ada göre süz
 ```
 
-Tam paket (2500+ test) Windows'ta yaklaşık **25–30 dakika** sürer. Testlerin bir
+Tam paket (yaklaşık 2490 test) Windows'ta makineye göre **25 dakika ile 1,5 saat**
+arasında sürer; çalışırken uygulamayı ya da ağır başka işleri açık tutmayın. Testlerin bir
 bölümü gerçek Tk pencereleri açar; test çalışırken fareyi ve pencereyi bırakın.
 
 ### 4.2 Tk gerektirmeyen ortam
@@ -169,6 +175,13 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   yazın; plansız sapma bir hatadır.
 - Excel ile karşılaştırma gibi yineleme içeren hesaplarda sapmayı testte **açık
   bir toleransla** yazın.
+- Rapor içeriğini doğrulayan testler üretilen `.docx` dosyasını okur:
+  `tests/report_text.py` içindeki `docx_text(bytes)` (paragraflar ve tablo hücreleri
+  gövde sırasıyla) ve `word_text(report)` (`render_word` çıktısı) yardımcılarını
+  kullanın. Sayılar `ReportLanguage.number` biçimindedir (örn. `1,947`; `945,00`).
+- Bir testte SQLite bağlantısını bir dosyayı taşımadan/silmeden önce kullanıyorsanız
+  `contextlib.closing` ile **gerçekten kapatın**; `with sqlite3.connect(...)` bağlantıyı
+  kapatmaz ve Windows'ta dosyayı kilitli bırakır.
 
 ### 4.4 Yardımcı betikler
 
@@ -176,10 +189,34 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 
 | Betik | Ne yapar |
 | --- | --- |
-| `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. |
+| `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. Kılavuz görselleri için bkz. 4.5. |
 | `hizli_test.ps1` | Yalnızca kabuk/düzen/ekran testlerini süzerek koşar; takılan testi 60 sn sonra gösterir. |
 | `test_hatalari.ps1` | Belirli bir test dosyası grubunu koşup her hata için tek satır özet yazar (hata ayıklama yardımcısı; dosya listesi tarihsel). |
 | `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
+
+### 4.5 Kılavuz ekran görüntülerini güncelleme
+
+Kullanım Kılavuzu `docs/ekranlar/` altındaki PNG'lere bağlanır. Arayüz değiştiğinde
+görüntüleri yeniden üretin (Windows, Pillow, sanal ortam açık; çalışırken fareyi
+oynatmayın ve pencerenin üstünü kapatmayın, yaklaşık 1–2 dakika):
+
+```powershell
+python YSH\tools\ekran_goruntuleri.py docs\ekranlar
+```
+
+Betik her aile için sekmeleri (`01_yakit_*`, `02_yangin_*`, `03_deniz_suyu_*`), sayfa
+kaydırılıyorsa alt kısmı (`*_alt`), boru sonucunu ve formül adımlarını (`10_`–`12_`),
+kütüphane pencerelerini (`20_`–`24_`) ile proje ayarları, geçmiş ve yeni proje
+pencerelerini (`30_`, `31_`, `33_`) kaydeder. `rapor.txt` hangi görüntünün üretilemediğini
+yazar. Görüntüler gerçek kullanıcı verisi içermez (geçici veri klasörü kullanılır).
+Kılavuzdaki her `ekranlar/…png` bağlantısının
+dosyası olmalıdır; eksik bağlantıyı şöyle bulun:
+
+```powershell
+Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -AllMatches |
+  ForEach-Object { $_.Matches.Value } | Sort-Object -Unique |
+  Where-Object { -not (Test-Path ("docs\" + $_)) }
+```
 
 ---
 
@@ -282,6 +319,15 @@ step("pipe.Di", "Di", value, "mm", "formula2.standard_selection", (), 1,
   (`trace['material']['source']`), Di adımı `PIPE_STANDARD` kaynağını okunur ad
   (`_standard_label`) ve ASME için "NPS 5 / DN125: OD 141.3 mm" notuyla gösterir.
   CuNi sabit gerilmesi (`TL_RULE`/`PROJECT_CRITERION`) kendi kaynağını taşır.
+- **Word raporu.** `reporting/` tek rapor hattıdır (PDF hattı kaldırıldı; arşiv notu
+  `docs/arsiv/phase18_pdf_reports.md`). `reporting/presentation.py` donmuş kaydı rapor
+  modeline çevirir, `reporting/word_renderer.py::render_word` A4 `.docx` üretir
+  (`python-docx`), `reporting/word_export.py::export_word` dosyaya yazar,
+  `reporting/word_presentation.py::ReportLanguage` metin/sayı/durum biçimlendirir ve
+  yerel dosya yollarını (`redact`) rapordan çıkarır. Arayüz tarafı
+  `ui/dialogs/word_report.py::save_snapshot_word`; sayfalardaki `_pdf_button`,
+  `_pdf_snapshot`, `_pdf_is_current` adları tarihsel kalıntıdır, Word dışa aktarmasını
+  ifade eder. Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
 - Yeni bir hesap modülü ekliyorsanız: saf hesap `engineering/<modül>/` içinde,
   servis `services/` içinde, `FormulaStep` üretimi `engineering/formula/` içinde
   olur ve arayüz yalnızca bunları çağırır.
@@ -307,6 +353,12 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 - Düğme, kenar çubuğu ve şerit ölçüleri testlerle sabitlenmiştir
   (`test_project_sidebar_correction_phase16`, `test_ui_polish_phase15` …); ölçü
   değişikliğinde testleri bilinçli güncelleyin.
+- Kütüphane kayıtlarının (malzeme, yüzey durumu, akışkan, kural adı) İngilizce saklanan
+  metinlerini listelerde ve etiketlerde **ham göstermeyin**: etiketi
+  `i18n/catalog_text.py::catalog_text(translate, metin)` ile üretin, ama kayıt
+  değerini (karşılaştırma ve kaydetme için) ham metin olarak tutun. Aynı Türkçe etiketi
+  iki farklı ham metin üretirse çakışmayı ayırt edin. Yeni bir fabrika kaydı eklerken
+  Türkçe karşılığını `catalog_text.py::PAIRS` içine ekleyin.
 - Hesap sayfalarının birbirine benzemesi için `ui/widgets/` altındaki ortak
   bileşenleri (`engineering_page_context`, `engineering_selection`,
   `engineering_components`) kullanın.
@@ -367,9 +419,12 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
 2. Windows'ta **tam test paketi** temiz geçsin.
 3. `build_exe.ps1` ile paketi üretin; sonda başarılı olsun.
 4. **Eski veriyle yükseltme denemesi:** önceki sürümün gerçek `libraries.db` ve
-   `projects.db` kopyalarıyla yeni paketi açın; veri kaybı olmadığını, yedeğin
-   `backups\` klasöründe oluştuğunu ve fabrika dışı (kullanıcı) değerlerin
-   korunduğunu doğrulayın.
+   `projects.db` kopyalarıyla yeni paketi açın. Projelerin yükseldiğini ve yedeğin
+   `backups\` klasöründe oluştuğunu doğrulayın. Kütüphane için beklenen davranış:
+   şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
+   `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
+   (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
+   16 ve üstü sürümlü kütüphane aynen kalmalıdır.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -397,7 +452,7 @@ eski YSH adıyla yazılmıştır; kullanılacaksa D243 adı ve yeni sürümle g�
 | `user_root` | `%LOCALAPPDATA%\YSH` |
 | `data_directory` | `…\data` (`projects.db`, `libraries.db`, `settings.json`) |
 | `logs_directory` | `…\logs` (`ysh.log`) |
-| `backups_directory` | `…\backups` (geçiş öncesi yedekler) |
+| `backups_directory` | `…\backups` (proje yükseltme yedekleri ve kenara alınan eski kütüphane dosyaları) |
 | `resource_root` | Kaynakta depo, pakette paket içi kaynaklar |
 
 `app.py::configure_logging` **döndürmeli** günlük kullanır (`RotatingFileHandler`,
