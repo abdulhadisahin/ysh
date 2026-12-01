@@ -5,6 +5,7 @@ from uuid import UUID
 from core.material import Material
 from engineering.validation import ValidationError, ValidationIssue
 from repositories.material_repository import MaterialRepository, MaterialRepositoryConflictError
+from services.material_seed import STEEL_DESCRIPTIONS, p235tr2_material
 
 class MaterialValidationError(ValidationError):
     """Raised when material data is unsuitable for storage or use."""
@@ -47,16 +48,10 @@ class MaterialService:
         missing = [name for name in properties if getattr(material, name, None) is None]
         if missing: raise MaterialValidationError(ValidationIssue("material_property_missing"))
     def _seed(self) -> None:
-        from database.library_v12 import STEEL_DESCRIPTIONS
-        from database.library_v14 import SS316L_DESCRIPTION, SS316L_SOURCE
-        from database.library_v15 import SS304L_DESCRIPTION, SS304L_SOURCE
-        STEEL_DESCRIPTIONS = {**STEEL_DESCRIPTIONS, "AISI 316L": (SS316L_DESCRIPTION, SS316L_SOURCE),
-                              "AISI 304L": (SS304L_DESCRIPTION, SS304L_SOURCE)}
         for name, strength, roughness in (("AISI 304L",180.0,0.015),("AISI 316L",190.0,0.015),("ST37",235.0,0.045),("ST52",355.0,0.045)):
-            note = STEEL_DESCRIPTIONS.get(name)
+            description, source = STEEL_DESCRIPTIONS[name]
             self._repository.create(Material(name=name, designation=name, yield_strength_mpa=strength, roughness_mm=roughness,
-                                             description=note[0] if note else "", source=note[1] if note else "YSH Version 1 default", is_system=True))
-        from database.library_v11 import p235tr2_material
+                                             description=description, source=source, is_system=True))
         self._repository.create(p235tr2_material())
     @staticmethod
     def _normalise(item: Material) -> None:

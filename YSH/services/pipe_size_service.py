@@ -37,9 +37,6 @@ class PipeSizeService:
 
     CONSISTENCY_TOLERANCE_MM = 0.001
     DEFAULT_STANDARD_CODE = EN_10220_STANDARD_CODE
-    LEGACY_STANDARD_NAMES = {"en 10220": EN_10220_STANDARD_CODE,
-                             "asme b36.19 sch 10s": "ASME_B36_19_SCH10S",
-                             "asme b36.19 sch 5s": "ASME_B36_19_SCH5S"}
 
     def __init__(self, repository: PipeSizeRepository) -> None:
         self._repository = repository
@@ -141,8 +138,6 @@ class PipeSizeService:
         if standard is None or not standard.strip():
             return self.get_standard_by_code(self.DEFAULT_STANDARD_CODE)
         name = standard.strip()
-        # Names used before the standards were renamed still resolve (saved projects, imports).
-        name = self.LEGACY_STANDARD_NAMES.get(name.casefold(), name)
         candidate = self._repository.get_standard_by_code(name)
         candidate = candidate or self._repository.get_standard_by_display_name(name)
         if candidate is None:

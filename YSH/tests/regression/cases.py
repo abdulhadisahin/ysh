@@ -63,14 +63,14 @@ def scenarios(material_service, pipe_size_service, engineering_constant_service)
         return lambda: pipe.calculate(wall=WallThicknessInput(da, pc, rp, sf, wf, c, bend, radius)).wall_thickness
 
     cases: dict[str, Callable[[], Any]] = {
-        "pipe_diameter_q34_v2": lambda: pipe.calculate(diameter=PipeDiameterInput(34, 2.0), standard_code="EN 10220").diameter,
-        "pipe_diameter_q120_v1_5": lambda: pipe.calculate(diameter=PipeDiameterInput(120, 1.5), standard_code="EN 10220").diameter,
-        "pipe_diameter_q5_v0_8": lambda: pipe.calculate(diameter=PipeDiameterInput(5, 0.8), standard_code="EN 10220").diameter,
+        "pipe_diameter_q34_v2": lambda: pipe.calculate(diameter=PipeDiameterInput(34, 2.0), standard_code="EN_10220").diameter,
+        "pipe_diameter_q120_v1_5": lambda: pipe.calculate(diameter=PipeDiameterInput(120, 1.5), standard_code="EN_10220").diameter,
+        "pipe_diameter_q5_v0_8": lambda: pipe.calculate(diameter=PipeDiameterInput(5, 0.8), standard_code="EN_10220").diameter,
         "pipe_wall_straight": wall(88.9, 16, 195, 1.8, 0.85, 1.0),
         "pipe_wall_high_pressure": wall(168.3, 40, 235, 1.5, 1.0, 1.5),
         "pipe_wall_bend_3d": wall(88.9, 16, 195, 1.8, 0.85, 1.0, True, 266.7),
         "pipe_wall_bend_manual": wall(60.3, 10, 240, 1.6, 0.9, 0.5, True, 300.0),
-        "pipe_formula_steps_diameter": lambda: legacy_pipe_steps(pipe.calculate(diameter=PipeDiameterInput(34, 2.0), standard_code="EN 10220")),
+        "pipe_formula_steps_diameter": lambda: legacy_pipe_steps(pipe.calculate(diameter=PipeDiameterInput(34, 2.0), standard_code="EN_10220")),
         "pipe_formula_steps_wall": lambda: legacy_pipe_steps(pipe.calculate(wall=WallThicknessInput(88.9, 16, 195, 1.8, 0.85, 1.0, True, 266.7))),
         "discharge_basic": lambda: discharge.calculate(80.0, 45.0, 3.0e-6, 120.0, 0.045, 18.0, LOSSES),
         "discharge_low_flow_laminar": lambda: discharge.calculate(50.0, 1.0, 5.0e-6, 30.0, 0.045, 5.0, []),

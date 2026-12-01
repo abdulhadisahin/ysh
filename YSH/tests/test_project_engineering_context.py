@@ -133,52 +133,6 @@ def test_project_context_and_links_roundtrip_without_mutating_family(tmp_path,ca
     assert again['navigation']['active_system_family']=='fuel'
 
 
-def test_v5_migration_preserves_existing_rows_and_is_atomic(tmp_path,monkeypatch):
-    path=tmp_path/'v5.db'
-    with monkeypatch.context() as patch:
-        patch.setattr(LibraryDatabase,'SCHEMA_VERSION',5)
-        LibraryDatabase(path).initialize()
-    with sqlite3.connect(path) as c:
-        fluid_id=str(uuid4());c.execute('INSERT INTO fluids(id,code,name_tr,is_factory,is_active) VALUES(?,?,?,0,1)',(fluid_id,'CUSTOM','User fluid'))
-        before={name:c.execute('SELECT * FROM '+name).fetchall() for name in ('materials','engineering_constants','fluid_properties','pump_references')}
-    globals_=LibraryDatabase.create_schema.__globals__;original=globals_['create_v6_schema']
-    def fail(connection):
-        original(connection);connection.execute("UPDATE materials SET name='broken'");raise RuntimeError('rollback')
-    from database.migrations import MigrationError
-    with monkeypatch.context() as patch:
-        patch.setitem(globals_,'create_v6_schema',fail)
-        with pytest.raises(MigrationError):LibraryDatabase(path).initialize()
-    with sqlite3.connect(path) as c:
-        assert c.execute('SELECT version FROM schema_version').fetchone()[0]==5
-        assert not c.execute("SELECT name FROM sqlite_master WHERE name='engineering_rules'").fetchall()
-        for name,rows in before.items():assert c.execute('SELECT * FROM '+name).fetchall()==rows
-    database=LibraryDatabase(path);database.initialize();database.initialize()
-    with database.connection() as c:
-        assert c.execute('SELECT version FROM schema_version').fetchone()[0]==16
-        for name,rows in before.items():assert [tuple(row) for row in c.execute('SELECT * FROM '+name)]==rows
-        assert c.execute('SELECT name_tr FROM fluids WHERE id=?',(fluid_id,)).fetchone()[0]=='User fluid'
-        assert not c.execute('PRAGMA foreign_key_check').fetchall()
-        assert c.execute('SELECT count(*) FROM engineering_rules').fetchone()[0]==len(rule_seeds())
-
-def test_v6_profile_and_fluid_code_collisions_preserve_user_identity(tmp_path,monkeypatch):
-    path=tmp_path/'collision.db'
-    with monkeypatch.context() as patch:
-        patch.setattr(LibraryDatabase,'SCHEMA_VERSION',5)
-        LibraryDatabase(path).initialize()
-    fluid_id=str(uuid4());profile_id=str(uuid4())
-    with sqlite3.connect(path) as c:
-        c.execute('INSERT INTO fluids(id,code,name_tr,is_factory,is_active) VALUES(?,?,?,0,1)',(fluid_id,'F76','User F76'))
-        c.execute('INSERT INTO rule_sets(id,code,name,is_active,created_at,modified_at) VALUES(?,?,?,1,?,?)',(profile_id,'ENG_D243','User profile','2026-11-17T00:00:00+00:00','2026-11-17T00:00:00+00:00'))
-    database=LibraryDatabase(path);database.initialize()
-    service=EngineeringCatalogService(database)
-    assert str(next(r for r in service.fluid_records if r.code=='F76').id)==fluid_id
-    assert next(r for r in service.fluid_records if r.code=='F76').name_tr=='User F76'
-    rule=next(r for r in service.rule_records if r.code=='D243_FUEL_MAX')
-    assert str(rule.profile_id)==profile_id
-    assert rule in service.matching_rules(SystemContext(),'fuel','pipe_design')
-    with database.connection() as c:assert not c.execute('PRAGMA foreign_key_check').fetchall()
-
-
 def test_new_library_categories_support_user_records_without_editing_factory(catalog):
     from services.engineering_library_service import EngineeringLibraryService
     service=EngineeringLibraryService(catalog.rules._database)

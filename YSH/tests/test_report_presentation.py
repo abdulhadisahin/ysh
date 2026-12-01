@@ -1,18 +1,16 @@
 """Professional report presentation consumes frozen evidence across Fuel and Fire."""
 from dataclasses import replace
-from io import BytesIO
 from uuid import UUID
 import pytest
-from pypdf import PdfReader
 
 from reporting.context import freeze_report_context
 from reporting.models import adapt_snapshot, ReportWarning, ReportSource
-from reporting.renderer import render_pdf
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.formula.models import ordered_steps
 from engineering.snapshots.serialization import canonical
-from .test_pdf_reports_phase18 import representative_snapshots
-from .test_fire_phase4_snapshot_history_pdf import foam, hw
+from .report_text import word_text
+from .test_report_content import representative_snapshots
+from .test_fire_phase4_snapshot_history import foam, hw
 from engineering.snapshots.fire import build_fire_snapshot
 
 
@@ -22,7 +20,7 @@ def report_snapshots():
 
 
 def text_of(report):
-    return '\n'.join(page.extract_text() for page in PdfReader(BytesIO(render_pdf(report))).pages)
+    return word_text(report)
 
 
 @pytest.mark.parametrize('index',range(7))
@@ -44,13 +42,10 @@ def test_shared_report_hierarchy_identity_primary_inputs_and_sources(report_snap
     assert all(row.source for row in report.inputs)
     assert report.formulas == ordered_steps(frozen.formula_steps)
     text = text_of(report)
-    assert report.project_name in text and report.module.upper() in text
-    assert tr('project.family.'+family) in text
-    for key in ('title','context','inputs','primary','supporting','steps','warnings','provenance','approval'):
+    assert report.project_name in text and report.module in text
+    assert tr('word.family.'+family) in text
+    for key in ('title','project','inputs','primary','steps','provenance','approval','checked','signature','date'):
         assert tr('report.'+key) in text
-    for key in ('prepared','checked','approved','name','date','signature'):
-        assert tr('report.'+key) in text
-    assert 'Page 1 /' in text if language=='en' else 'Sayfa 1 /' in text
     assert snapshot.to_json() == before
 
 
@@ -90,27 +85,22 @@ def test_frozen_warning_taxonomy_and_source_required_without_live_center(report_
     monkeypatch.setattr(PipeDesignV2Calculator,'calculate',forbidden)
     monkeypatch.setattr(HazenWilliamsCalculationService,'calculate',forbidden)
     monkeypatch.setattr(MaterialRepository,'get_all',forbidden)
-    expected = render_pdf(report)
+    expected = text_of(report)
     detached = frozen.evidence;detached['findings'].clear();detached['facts'].clear()
-    assert render_pdf(adapt_snapshot(CalculationSnapshot.from_payload(frozen.to_payload()),'en')) == expected
-    assert 'SOURCE_REQUIRED' in text_of(fire)
+    assert text_of(adapt_snapshot(CalculationSnapshot.from_payload(frozen.to_payload()),'en')) == expected
+    from reporting.word_presentation import ReportLanguage
+    assert ReportLanguage('en').status('SOURCE_REQUIRED') in text_of(fire)
 
 
-def test_multipage_headers_page_totals_and_blank_approval(report_snapshots):
+def test_long_report_keeps_all_inputs_sources_and_blank_approval(report_snapshots):
     report = adapt_snapshot(report_snapshots[1],'en')
     long = replace(report,inputs=report.inputs*35,
         sources=(ReportSource((('Notes','Frozen long source note '*1000),)),),warning_items=())
-    reader = PdfReader(BytesIO(render_pdf(long)))
-    pages = [page.extract_text() for page in reader.pages]
-    assert len(pages)>4 and all(len(page)>50 for page in pages)
-    for index,page in enumerate(pages,1): assert f'Page {index} / {len(pages)}' in page
-    assert sum('Parameter' in page for page in pages)>2
-    approval_pages = [page for page in pages if 'Prepared by' in page]
-    assert len(approval_pages)==1
-    assert '8. Approval / Signatures' in approval_pages[0]
-    assert all(label in approval_pages[0] for label in ('Checked by','Approved by','Name','Date','Signature'))
-    assert 'No active engineering warnings were recorded' in '\n'.join(pages)
-    assert 'Approved Engineer' not in '\n'.join(pages)
+    text = text_of(long)
+    assert text.count('Frozen long source note')>=1000
+    assert 'Approved Engineer' not in text
+    for label in ('Checked by','Signature','Date'):
+        assert label in text
 
 
 def test_ui_capture_freezes_project_identity_without_reconstructing_history(report_snapshots):
@@ -131,7 +121,6 @@ def test_info_only_report_does_not_claim_external_compliance(report_snapshots):
         warning_items=(ReportWarning('INFO','Recorded information'),))
     text = text_of(report)
     assert 'Recorded information' in text
-    assert 'No active engineering warnings were recorded for this calculation.' in text
     assert 'fully compliant' not in text.lower()
 
 

@@ -19,19 +19,26 @@ format. Multiple records, negative/noninteger versions and newer versions are
 rejected without changing the database. Already-current databases are untouched;
 seeds are not reapplied on each reopen.
 
-## Libraries: 4 -> 5
+## Libraries: baseline (version 16)
 
-Legacy upgrade stages are explicit: 0 -> 1 creates base tables, 1 -> 2 prepares
-pipe data, 2 -> 3 reconciles historic free-text pipe standards, 3 -> 4 prepares
-corrosion circuits, 4 -> 5 creates the empty V2 relations. Pipe preparation is
-idempotent for both pre-standard and already-standard-aware historical shapes.
-The pre-existing pipe copy/transform migration is retained for pre-v3 libraries,
-now inside the atomic upgrade. No existing v4 table is rebuilt or altered.
+The library has **no upgrade chain**. `database/library_schema.py` creates every
+table, index and factory seed in its final form in one atomic step
+(`create_library_schema`), and `LibraryDatabase.create_schema` publishes version 16
+after it. A library file older than version 16 (or an unversioned legacy file with
+tables) is **retired** by `LibraryDatabase.initialize()`: it is moved, not deleted, to
+`…\YSH\backups\libraries-v<old>-<time>.db` and a new library is created. Edits the
+user made in an old library are therefore not carried over. A library with a newer
+version is rejected without being touched.
 
-Preserved tables: `materials`, `engineering_constants`, `pump_references`,
-`pipe_standards`, `pipe_sizes`, `corrosion_allowance_circuits`, `schema_version`.
-The last table advances its version record; other v4 rows remain byte-for-byte
-identical at the SQL-value level, including timestamps, descriptions and IDs.
+Tables created by the baseline besides the three base tables (`materials`,
+`engineering_constants`, `pump_references`), `pipe_standards`, `pipe_sizes` and
+`corrosion_allowance_circuits`, are the empty-at-creation relations below, the
+catalog tables (`fluid_specifications`, `material_surfaces`, `engineering_rules`),
+the completion tables (`fluid_catalog_profiles`, `operating_fluid_properties`,
+`mechanical_grades`, `mechanical_grade_properties`, `fluid_aliases`) and their seeds.
+Materials are seeded on first use by `MaterialService._seed()`.
+
+A later schema change adds a numbered step after the baseline (see the developer guide).
 
 New tables (all initially empty):
 
@@ -105,24 +112,16 @@ Current three-table project databases require no column changes.
 
 ## Seeds and deferred work
 
-Existing EN 10220 and corrosion seed definitions/values are unchanged and used
-only in their historic setup stages. v4 -> v5 does not run seeds. No new systems,
-circuits, fluids, properties, TL rules, ASME dimensions, tolerances or K values
-are inserted. Factory Yakıt/Tatlı Su/Yağ system records and their circuit content
-are deferred to the System Definition phase; Deniz Suyu is not added as a new
-required system. Existing corrosion rows, including historic defaults, remain.
-
-A local-loss library is deferred: current K values remain user/project-state
-content, and there is no verified catalog to migrate. Full EngineeringValue
-persistence, source repositories/services, rule content, date serialization,
-new property selection and calculation/UI integration belong to later phases.
-Existing values are not retroactively assigned verification/provenance.
+The baseline seeds EN 10220 and the ASME B36.19M SCH 10S/5S pipe sizes, the three
+corrosion-allowance circuits, the engineering catalog (fluids, surfaces, rules,
+operating points, mechanical grade) in their final, verified form. No systems,
+circuits, tolerances or K values are inserted. A local-loss library is deferred:
+current K values remain user/project-state content.
 
 ## Verification
 
-Frozen v4 and unversioned-project DDL fixtures are captured from starting commit
-8e2b7a0, with synthetic user records in every existing table. Tests cover fresh
-schemas, v4 upgrade, unchanged rows/DDL, legacy upgrades, full rollback/retry,
-source/status constraints, versioned rules, foreign keys, exact index inventory,
-reopening, concurrent initialization, unsupported/ambiguous versions and missing
-steps. Numeric freeze checks use the same 16 engineering values before/after.
+Tests cover the fresh baseline (tables, indexes, seed counts, foreign keys), its
+atomic rollback and retry, the retirement of older libraries (`test_upgrade_backup`),
+the project-database upgrade from unversioned tables, source/status constraints,
+versioned rules, foreign keys, exact index inventory, reopening, concurrent
+initialization, unsupported/ambiguous versions and missing steps.

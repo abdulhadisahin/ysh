@@ -1,13 +1,11 @@
-"""Phase 18 verifies real searchable reports from all five frozen calculation variants."""
+"""Reports built from all five frozen calculation variants carry the frozen evidence (Word output)."""
 from dataclasses import replace
-from io import BytesIO
 from pathlib import Path
 import json
 import sys
 from uuid import UUID
 
 import pytest
-from pypdf import PdfReader
 
 from engineering.module_registry import ModuleCode
 from engineering.pipe_design.transfer import PipeInputState
@@ -16,9 +14,9 @@ from engineering.snapshots.builders import build_snapshot, build_pipe_v2_snapsho
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.system_context import ContextReference, SystemContext
 from engineering.transfer_pump.v2_models import TransferPumpDesignInput, TransferPumpEmpiricalInput
-from reporting.models import adapt_snapshot, format_number
-from reporting.renderer import render_pdf
-from reporting.export import default_filename, export_pdf
+from reporting.models import adapt_snapshot
+from reporting.word_presentation import ReportLanguage
+from .report_text import word_text
 from services.discharge_head_loss_service import DischargeHeadLossService
 from services.suction_npsh_service import SuctionNPSHService
 from .test_pipe_design_v2 import request, candidate
@@ -52,38 +50,23 @@ def snapshots():
 
 
 @pytest.mark.parametrize('index', range(5))
-def test_pdf_structure_text_metadata_and_fidelity(snapshots, index):
+def test_report_text_and_fidelity(snapshots, index):
     snapshot = snapshots[index]
     before = snapshot.to_json()
     report = adapt_snapshot(snapshot)
-    data = render_pdf(report)
-    assert data.startswith(b'%PDF-')
-    reader = PdfReader(BytesIO(data))
-    text = '\n'.join(page.extract_text() for page in reader.pages)
-    assert report.module.upper() in text
-    assert report.snapshot_id in text
-    from i18n.translator import Translator
-    first_title = Translator('tr').translate(report.formulas[0].title_key)
-    for page in reader.pages:
-        page_text = page.extract_text()
-        if '5. Hesap Adımları' in page_text:
-            assert first_title in page_text
+    text = word_text(report)
+    assert report.module.upper() in text or report.module in text
     assert 'Örnek Çalışma ŞĞİıçöü' in text and 'None' not in text
-    assert reader.metadata.title.startswith('D243')
-    assert reader.metadata.author == 'D243'
-    assert reader.metadata.creator.startswith('D243')
-    assert 'Kaynaklar ve Doğrulama' in text and 'Sonuçlar' in text
-    assert 'C:\\' not in text and '.venv' not in str(reader.metadata)
-    assert all(abs(float(p.mediabox.width)-595.2756) < .01 for p in reader.pages)
+    assert 'C:\\' not in text and '.venv' not in text
     assert [r.value for r in report.results] == [s.result_value for s in report.formulas]
     assert snapshot.to_json() == before
     assert json.loads(report.to_json())['results'][0]['value'] == report.results[0].value
     for result in report.results:
-        assert format_number(result.value) in text
+        assert ReportLanguage(report.language).number(result.value) in text
     if index == 0:
-        assert 'Bükme yok' in text and snapshot.evidence['facts']['selection']['status'] in text
+        assert 'Bükme yok' in text and ReportLanguage('tr').status(snapshot.evidence['facts']['selection']['status']) in text
     if index == 2:
-        assert 'AMPİRİK / REFERANS GEMİ TAHMİNİ' in text
+        assert 'Ampirik referans gemi tahmini' in text
     if index in (3, 4):
         assert 'Bağlı' in text and 'Kaynak boru revizyonu' in text
 
@@ -91,84 +74,20 @@ def test_pdf_structure_text_metadata_and_fidelity(snapshots, index):
 def test_frozen_copy_and_library_project_mutation_isolation(snapshots, monkeypatch):
     snapshot = snapshots[0]
     report = adapt_snapshot(snapshot)
-    expected = render_pdf(report)
+    expected = word_text(report)
     detached = snapshot.evidence
     detached['context']['system']['name_tr'] = 'Changed live project'
     detached['facts'].clear()
     def forbidden(*args, **kwargs):
-        pytest.fail('PDF generation called a live calculator or repository')
+        pytest.fail('Report generation called a live calculator or repository')
     from repositories.material_repository import MaterialRepository
     monkeypatch.setattr(MaterialRepository, 'get_all', forbidden, raising=False)
     monkeypatch.setattr(PipeDesignV2Calculator, 'calculate', forbidden)
     assert adapt_snapshot(CalculationSnapshot.from_payload(snapshot.to_payload())) == report
-    assert render_pdf(adapt_snapshot(snapshot)) == expected
+    assert word_text(adapt_snapshot(snapshot)) == expected
 
 
-def test_exclusive_file_creation_invalid_path_and_no_overwrite(tmp_path, snapshots):
-    report = adapt_snapshot(snapshots[1])
-    first = export_pdf(report, tmp_path/'test.pdf')
-    before = first.read_bytes()
-    second = export_pdf(report, first)
-    assert second.name == 'test_1.pdf' and first.read_bytes() == before
-    with pytest.raises(OSError):
-        export_pdf(report, tmp_path/'missing'/'test.pdf')
-    assert not list(tmp_path.glob('*.tmp'))
-    assert not any(c in default_filename(report) for c in '<>:"/\\|?*')
-
-
-def test_native_cancel_no_snapshot_and_write_failure(monkeypatch, snapshots):
-    from ui.dialogs import pdf_report
-    calls=[]
-    monkeypatch.setattr(pdf_report.messagebox, 'showinfo', lambda *a, **k: calls.append('info'))
-    monkeypatch.setattr(pdf_report.messagebox, 'showerror', lambda *a, **k: calls.append('error'))
-    monkeypatch.setattr(pdf_report.filedialog, 'asksaveasfilename', lambda **k: '')
-    pdf_report.save_snapshot_pdf(None, snapshots[0])
-    assert calls == []
-    pdf_report.save_snapshot_pdf(None, None)
-    assert calls == ['info']
-    monkeypatch.setattr(pdf_report.filedialog, 'asksaveasfilename', lambda **k: 'invalid/path/report.pdf')
-    pdf_report.save_snapshot_pdf(None, snapshots[0])
-    assert calls[-1] == 'error'
-
-
-def test_headless_subprocess_does_not_import_tk(tmp_path, snapshots):
-    import subprocess
-    payload = tmp_path/'snapshot.json'; payload.write_text(snapshots[1].to_json(), encoding='utf-8')
-    code = """import sys,json
-from engineering.snapshots.models import CalculationSnapshot
-from reporting.models import adapt_snapshot
-from reporting.renderer import render_pdf
-from pathlib import Path
-snapshot=CalculationSnapshot.from_payload(json.loads(Path(sys.argv[1]).read_text(encoding='utf-8')))
-assert render_pdf(adapt_snapshot(snapshot)).startswith(b'%PDF-')
-assert 'tkinter' not in sys.modules
-"""
-    import os
-    env = dict(os.environ, PYTHONPATH=str(Path(__file__).parents[1]))
-    subprocess.run([sys.executable, '-c', code, str(payload)], check=True, env=env, capture_output=True,
-                   cwd=Path(__file__).resolve().parents[2])
-
-
-def test_multi_page_tables_repeat_headers_without_empty_pages(snapshots):
-    report=adapt_snapshot(snapshots[1])
-    long=replace(report, inputs=report.inputs*30)
-    text=[p.extract_text() for p in PdfReader(BytesIO(render_pdf(long))).pages]
-    assert len(text) >= 5 and all(len(p)>50 for p in text)
-    assert sum('Parametre' in p for p in text) > 2
-
-
-def test_formula_quarantine_and_fallback_contract(snapshots, monkeypatch):
-    import reporting.renderer as renderer
-    seen=[]
-    original=renderer.formula_asset_path
-    monkeypatch.setattr(renderer, 'formula_asset_path', lambda key: (seen.append(key), original(key))[1])
-    render_pdf(adapt_snapshot(snapshots[0]));render_pdf(adapt_snapshot(snapshots[3]))
-    assert 'base_wall_thickness' not in seen and 'local_loss' not in seen
-    monkeypatch.setattr(renderer, 'formula_asset_path', lambda key: None)
-    assert render_pdf(adapt_snapshot(snapshots[0])).startswith(b'%PDF-')
-
-
-def test_persisted_pdf_survives_actual_library_and_project_changes(project_database, library):
+def test_persisted_report_survives_actual_library_and_project_changes(project_database, library):
     """Live SQLite source/material/project edits cannot replace frozen report evidence."""
     from services.snapshot_history_service import SnapshotHistoryService
     from repositories.calculation_repository import CalculationRepository
@@ -187,7 +106,7 @@ def test_persisted_pdf_survives_actual_library_and_project_changes(project_datab
     context = SystemContext(system=ContextReference(id=UUID(int=1), code='TEST', name_tr='Frozen system'))
     snapshot = build_pipe_v2_snapshot(result, used, context=context, project_id=project.id)
     history = SnapshotHistoryService(CalculationRepository(project_database)); history.append(snapshot)
-    expected = render_pdf(adapt_snapshot(snapshot))
+    expected = word_text(adapt_snapshot(snapshot))
     values = lib.form_values('sources', rows['sources'])
     values.update(document='Changed source', revision='NEW', source_organization='Changed organization')
     lib.save('sources', values, rows['sources'].id)
@@ -195,10 +114,11 @@ def test_persisted_pdf_survives_actual_library_and_project_changes(project_datab
     lib.save('materials', values, rows['materials'].id)
     project.name = 'Changed live project'; projects.update_project(project)
     historical = history.list(project.id)[0]
-    assert render_pdf(adapt_snapshot(historical)) == expected
-    text = ''.join(p.extract_text() for p in PdfReader(BytesIO(expected)).pages)
-    assert 'Frozen override reason' in text and '1,50' in text and '2,00' in text
-    assert 'USER_SUPPLIED' in text and 'Changed source' not in text
+    assert word_text(adapt_snapshot(historical)) == expected
+    text = expected
+    words = ReportLanguage('tr')
+    assert 'Frozen override reason' in text and words.number(1.5) in text and words.number(2) in text
+    assert words.status('USER_SUPPLIED') in text and 'Changed source' not in text
     assert 'Frozen system' in text and 'Changed live project' not in text
 
 
@@ -207,18 +127,8 @@ def test_long_provenance_splits_and_local_paths_are_redacted(snapshots):
     report = adapt_snapshot(snapshots[1])
     long = replace(report, sources=(ReportSource((('Notlar', 'Uzun kaynak açıklaması ' * 1000),
                                                   ('Dosya', r'C:\PrivateUser\secret.db'))),))
-    data = render_pdf(long)
-    text = '\n'.join(p.extract_text() for p in PdfReader(BytesIO(data)).pages)
+    text = word_text(long)
     assert 'Uzun kaynak açıklaması' in text
     assert 'PrivateUser' not in text and 'secret.db' not in text
 
 
-def test_readonly_collision_preserves_original(tmp_path, snapshots):
-    import stat
-    target = tmp_path/'readonly.pdf'; target.write_bytes(b'preserve')
-    target.chmod(stat.S_IREAD)
-    try:
-        output = export_pdf(adapt_snapshot(snapshots[1]), target)
-        assert output.name == 'readonly_1.pdf' and target.read_bytes() == b'preserve'
-    finally:
-        target.chmod(stat.S_IREAD | stat.S_IWRITE)

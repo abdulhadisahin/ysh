@@ -11,7 +11,7 @@ Bağlayıcı kontratlar: [analiz](fire_fighting_module_analysis.md),
 [kaynak kararları](fire_fighting_source_decisions.md),
 [Phase1](fire_phase1_domain_contracts.md), [Phase2](fire_phase2_foam_workflow.md),
 [Phase3](fire_phase3_hazen_williams_workflow.md),
-[Phase4](fire_phase4_snapshot_history_pdf.md). Domain/workflow hesapları değişmedi.
+[Phase4](arsiv/fire_phase4_snapshot_history_pdf.md). Domain/workflow hesapları değişmedi.
 
 ## Navigasyon ve yaşam döngüsü
 

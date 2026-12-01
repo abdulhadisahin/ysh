@@ -21,7 +21,7 @@ ne yapılacağını anlatır. Programı geliştirecek kişiler için ayrı bir
 2. [Ekranı tanıyalım](#2-ekranı-tanıyalım)
 3. [Proje oluşturma ve kaydetme](#3-proje-oluşturma-ve-kaydetme)
 4. [Hesap modülleri](#4-hesap-modülleri)
-5. [Formül, Geçmiş ve PDF](#5-formül-geçmiş-ve-pdf)
+5. [Formül, Geçmiş ve Word raporu](#5-formül-geçmiş-ve-word-raporu)
 6. [Kütüphane](#6-kütüphane)
 7. [Kaynak durumları](#7-kaynak-durumları)
 8. [Kapsam dışı bırakılan hesaplar](#8-kapsam-dışı-bırakılan-hesaplar)
@@ -253,7 +253,7 @@ Yangın su hattının **sürtünme basınç kaybını** hesaplar.
 
 ---
 
-## 5. Formül, Geçmiş ve PDF
+## 5. Formül, Geçmiş ve Word raporu
 
 ### Formül
 
@@ -268,9 +268,9 @@ Bu pencere hesabı yeniden yapmaz, kaydedilen adımları gösterir.
 olmasa da açılabilir. Eski kayıtlar **salt okunurdur**; kütüphane sonradan
 değişse bile eski kayıtta o günkü değerler ve kaynaklar kalır.
 
-### PDF
+### Word raporu
 
-Sayfadaki **PDF** düğmesi **güncel** sonuç için rapor üretir. Girdileri
+Sayfadaki **Word Raporu** düğmesi **güncel** sonuç için düzenlenebilir bir `.docx` raporu üretir. Girdileri
 değiştirdiyseniz eski sonuç güncelmiş gibi dışa aktarılmaz; önce yeniden
 hesaplayın. Eski bir kaydın raporunu **Geçmiş**'ten alabilirsiniz; bu rapor o
 kaydın donmuş değerlerini kullanır.
@@ -393,7 +393,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | Windows uyarısı (SmartScreen) | [1](#1-kurulum-ve-ilk-açılış) numaralı bölüme bakın. |
 | Akışkan listesinde aradığım yakıt yok | Yoğunluğu kayıtlı olmayan yakıtlar listelenmez (bkz. [6](#6-kütüphane)). Yoğunluğu kaynağıyla birlikte kütüphaneye eklenmesini isteyin. |
 | "Kaynak gerekli" etiketi çıkıyor | Değerin doğrulanmış kaynağı yok; kendi kaynağınızı belgeleyerek girin ya da sonucu bu belirsizlikle değerlendirin. |
-| PDF düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Geçmiş'ten alın. |
+| Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Geçmiş'ten alın. |
 | Hesap sonucum Excel'den biraz farklı | Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
 | Sürüm yükseltme sonrası veri eksik | Programı kapatın ve `backups` klasöründeki yedeği geri yükleyin (bkz. [9](#9-verileriniz-yedekler-ve-günlük)). |
 

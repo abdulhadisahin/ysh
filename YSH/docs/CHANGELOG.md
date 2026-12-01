@@ -2,6 +2,13 @@
 
 ## D243 V3.0.0 — clean-up before release
 
+- Library migration chain (v5–v16) replaced by a single baseline: `database/library_schema.py`
+  creates the final schema and all factory data in one atomic step. A library file older than
+  version 16 is moved (not deleted) to the `backups` folder and a new one is created, so
+  edits made in an older library are not carried over. Removed `database/library_v5…v16.py`,
+  the historic pipe-size copy/transform, `PipeSizeService.LEGACY_STANDARD_NAMES` and
+  `tools/catalog_completeness_audit.py`; the material seed values moved to
+  `services/material_seed.py`.
 - Library v16: the four residual-fuel grades without density data (RMA 20, RME 180,
   RMG 380, RMK 500) and their heavy-fuel Everllence rules are removed (factory rows
   only; user fluids are untouched). A copy of the record is in `docs/arsiv/`.

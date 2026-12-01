@@ -49,44 +49,6 @@ def test_controller_row_filter_applies_before_other_filters():
     assert controller.filtered() == (NS(n=2),)
 
 
-def test_v9_fills_blank_factory_rows_but_keeps_user_edits(tmp_path):
-    from database.library_database import LibraryDatabase
-    path = tmp_path / 'lib.db'
-
-    class V8(LibraryDatabase):
-        SCHEMA_VERSION = 8
-    V8(path).initialize()
-    import sqlite3
-    raw = sqlite3.connect(path)
-    raw.execute("UPDATE material_surfaces SET roughness_mm=0.5 WHERE code='PVC_NEW'")
-    raw.execute("DELETE FROM material_surfaces WHERE code='CAST_IRON_UNCOATED'")
-    raw.execute("UPDATE fluid_specifications SET default_value=NULL,source_min=NULL,source_max=NULL,default_method='SOURCE_REQUIRED' "
-                "WHERE code='DMB_KINEMATIC_VISCOSITY'")
-    raw.execute("UPDATE schema_version SET version=8")
-    raw.commit(); raw.close()
-    LibraryDatabase(path).initialize()
-    raw = sqlite3.connect(path)
-    assert raw.execute("SELECT version FROM schema_version").fetchone()[0] == 16
-    assert raw.execute("SELECT default_value,source_min,source_max FROM fluid_specifications WHERE code='DMB_KINEMATIC_VISCOSITY'").fetchone() == (6.5, 2.0, 11.0)
-    assert raw.execute("SELECT roughness_mm FROM material_surfaces WHERE code='PVC_NEW'").fetchone()[0] == 0.5
-    assert raw.execute("SELECT roughness_mm FROM material_surfaces WHERE code='CAST_IRON_UNCOATED'").fetchone()[0] == 0.26
-
-
-def test_v10_completes_cuni_and_wartsila_rules_and_drops_placeholders(tmp_path):
-    from database.library_database import LibraryDatabase
-    database = LibraryDatabase(tmp_path / 'lib.db')
-    database.initialize()
-    with database.connection() as c:  # recreate the pre-v10 state
-        c.execute("UPDATE engineering_rules SET recommended_max=NULL, verification='SOURCE_REQUIRED', rule_nature='SOURCE_REQUIRED' WHERE code='CUNI_9010'")
-        c.execute("DELETE FROM engineering_rules WHERE code LIKE 'WARTSILA_%'")
-        c.execute("INSERT INTO engineering_rules(id,code,name,profile_id,is_factory,verification) SELECT 'x-1','BALLAST','Ballast',profile_id,1,'SOURCE_REQUIRED' FROM engineering_rules WHERE code='CUNI_7030'")
-        c.execute('UPDATE schema_version SET version=9')
-    LibraryDatabase(tmp_path / 'lib.db').initialize()
-    with database.connection() as c:
-        rows = {r[0]: r[1] for r in c.execute('SELECT code, recommended_max FROM engineering_rules')}
-    assert rows['CUNI_9010'] == 3.5 and rows['WARTSILA_CUNI7030'] == 4.5 and 'BALLAST' not in rows
-
-
 def test_profile_and_scope_choices_follow_the_family():
     from services.library_scope import profile_relevant, scope_relevant
     assert not profile_relevant('fuel', 'WARTSILA') and not profile_relevant('fuel', 'CUNI_REFERENCE')

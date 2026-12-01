@@ -1,14 +1,10 @@
 """Additive catalogs cannot turn reference limits or scoped points into defaults."""
 from dataclasses import replace
 from pathlib import Path
-import json
-import sqlite3
-import hashlib
 from uuid import uuid4
 import pytest
 
 from database.library_database import LibraryDatabase
-from database.library_v8 import create_v8_schema
 from engineering.catalog_completion import FluidCatalogProfile, MechanicalGrade
 from engineering.catalog_completion import OperatingFluidProperty, MechanicalGradeProperty
 from engineering.catalog_completion_seeds import FLUID_IDENTITIES
@@ -25,62 +21,6 @@ from i18n.translator import Translator
 @pytest.fixture
 def db(tmp_path):
     result=LibraryDatabase(tmp_path/'library.db');result.initialize();return result
-
-
-def test_v7_additive_migration_preserves_all_old_rows_and_aliases(tmp_path):
-    class V7(LibraryDatabase):SCHEMA_VERSION=7
-    old=V7(tmp_path/'v7.db');old.initialize()
-    custom=str(uuid4())
-    with old.connection() as connection:
-        connection.execute('INSERT INTO fluids VALUES(?,?,?,?,0,1)',(custom,'MY_WASTE','Atık Yağ','Dirty Oil'))
-        tables=[r[0] for r in connection.execute("SELECT name FROM sqlite_master WHERE type='table' AND name!='schema_version'")]
-        before={table:tuple(tuple(r) for r in connection.execute('SELECT * FROM '+table)) for table in tables}
-    upgraded=LibraryDatabase(old.database_path);upgraded.initialize()
-    service=CatalogCompletionService(upgraded)
-    assert str(service.resolve_fluid('WASTE_OIL').id)==custom
-    assert len(service.profiles.get_all())==11
-    assert len(service.operating.get_all())==24
-    assert len(service.grades.get_all())==1 and len(service.mechanics.get_all())==4
-    with upgraded.connection() as connection:
-        for table,rows in before.items():
-            actual=tuple(tuple(r) for r in connection.execute('SELECT * FROM '+table))
-            assert all(row in actual for row in rows)
-            if table not in ('fluids','pipe_standards','pipe_sizes'):assert actual==rows
-        # v13 adds only the factory ASME B36.19M standards and their sizes.
-        asme=('ASME_B36_19_SCH10S','ASME_B36_19_SCH5S')
-        added_standards=connection.execute('SELECT code FROM pipe_standards WHERE id NOT IN (%s)'%','.join('?'*len(before['pipe_standards'])),
-                                           [r[0] for r in before['pipe_standards']]).fetchall()
-        assert sorted(r[0] for r in added_standards)==sorted(asme)
-        old_size_ids={r[0] for r in before['pipe_sizes']}
-        added_sizes=[r for r in connection.execute('SELECT s.id,s.is_system,p.code FROM pipe_sizes s JOIN pipe_standards p ON p.id=s.standard_id') if r[0] not in old_size_ids]
-        assert added_sizes and all(r[1]==1 and r[2] in asme for r in added_sizes)
-        dump=tuple(connection.iterdump())
-    upgraded.initialize()
-    with upgraded.connection() as connection:
-        create_v8_schema(connection)
-        assert tuple(connection.iterdump())==dump
-        assert not connection.execute('PRAGMA foreign_key_check').fetchall()
-
-
-def test_audit_does_not_upgrade_its_input(tmp_path):
-    from YSH.tools.catalog_completeness_audit import audit
-    class V7(LibraryDatabase):SCHEMA_VERSION=7
-    old=V7(tmp_path/'source.db');old.initialize()
-    before=hashlib.sha256(old.database_path.read_bytes()).hexdigest()
-    report=audit(old.database_path)
-    assert report['source_schema']==7 and report['target_schema']==8
-    assert report['old_rows_preserved_in_copy'] and report['idempotent']
-    assert sum(r['identity_action']!='REUSED' for r in report['fluid_inventory'])==6
-    assert hashlib.sha256(old.database_path.read_bytes()).hexdigest()==before
-
-
-def test_duplicate_legacy_code_is_not_reassigned(tmp_path):
-    class V7(LibraryDatabase):SCHEMA_VERSION=7
-    old=V7(tmp_path/'v7.db');old.initialize();legacy=str(uuid4())
-    with old.connection() as c:c.execute('INSERT INTO fluids VALUES(?,?,?,?,0,1)',(legacy,'Sea water','DenizSuyu','Sea water'))
-    current=LibraryDatabase(old.database_path);current.initialize();s=CatalogCompletionService(current)
-    assert str(s.resolve_fluid('Sea water').id)==legacy
-    assert s.resolve_fluid('SEAWATER').id!=s.resolve_fluid('Sea water').id
 
 
 @pytest.mark.parametrize('code', [r[0] for r in FLUID_IDENTITIES])
@@ -108,20 +48,6 @@ def test_unverified_new_records_do_not_default_to_verified(db):
     prop=service.mechanics.get_all()[0]
     raw={key:value for key,value in prop.__dict__.items() if key!='verification'}
     assert MechanicalGradeProperty(**raw).verification=='SOURCE_REQUIRED'
-
-
-def test_ambiguous_identity_rolls_back_instead_of_duplicating(tmp_path):
-    from database.migrations import MigrationError
-    class V7(LibraryDatabase):SCHEMA_VERSION=7
-    old=V7(tmp_path/'ambiguous.db');old.initialize()
-    with old.connection() as c:
-        for code,name in (('CUSTOM_A','Waste Oil'),('CUSTOM_B','Dirty Oil')):
-            c.execute('INSERT INTO fluids VALUES(?,?,?,?,0,1)',(str(uuid4()),code,name,name))
-    with pytest.raises(MigrationError,match='Ambiguous existing fluid identity'):
-        LibraryDatabase(old.database_path).initialize()
-    with old.connection() as c:
-        assert c.execute('SELECT version FROM schema_version').fetchone()[0]==7
-        assert not c.execute("SELECT name FROM sqlite_master WHERE name='fluid_catalog_profiles'").fetchone()
 
 
 @pytest.mark.parametrize('code,temp,salinity,rho,nu',[

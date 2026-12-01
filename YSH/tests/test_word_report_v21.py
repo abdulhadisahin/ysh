@@ -10,8 +10,8 @@ from reporting.transfer_graph import frozen_transfer_graph
 from reporting.word_export import default_word_filename,export_word
 from reporting.word_presentation import ReportLanguage,basis_explanations
 from i18n.translator import Translator
-from .test_pdf_reports_phase18 import representative_snapshots
-from .test_fire_phase4_snapshot_history_pdf import foam, hw
+from .test_report_content import representative_snapshots
+from .test_fire_phase4_snapshot_history import foam, hw
 from .test_fire_phase3_hazen_williams_workflow import parameter as hw_parameter
 from engineering.snapshots.fire import build_fire_snapshot
 from engineering.fire.enums import FireSourceStatus

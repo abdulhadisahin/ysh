@@ -1,15 +1,13 @@
 """Percent convention is deterministic; clarification never changes engineering evidence."""
-from io import BytesIO
 from dataclasses import replace
 
 import pytest
-from pypdf import PdfReader
 
 from engineering.validation import ValidationError
 from engineering.snapshots.models import CalculationSnapshot
 from i18n.translator import Translator
 from reporting.models import adapt_snapshot
-from reporting.renderer import render_pdf
+from .report_text import word_text
 from services.fire_workspace import FireWorkspace
 from ui.fire_input_presentation import foam_percent_clarifications
 from ui.history_presentation import fire_details, historical_override_values
@@ -94,7 +92,7 @@ def test_clarification_localization(language,live):
     if language=='en':assert view.concentration_help['text']=='Enter a percentage; for 3%, enter 3.'
 
 
-def test_frozen_history_and_pdf_show_percent_with_canonical_formula_and_overrides(live):
+def test_frozen_history_and_report_show_percent_with_canonical_formula_and_overrides(live):
     root,page,saved,tr=live;view=page.views['foam']
     fill_view(view,('210','5','30','6'))
     view.meta_vars['foam_fraction']['recommended'].set('3')
@@ -115,19 +113,19 @@ def test_frozen_history_and_pdf_show_percent_with_canonical_formula_and_override
     assert {r.value for r in values}>={3,6}
     assert report.results[-1].value==1890
     assert 'Project-selected approved concentrate' in report.to_json()
-    text='\n'.join(p.extract_text() for p in PdfReader(BytesIO(render_pdf(report))).pages)
+    text=word_text(report)
     assert 'Köpük Konsantrasyonu' in text and '6,00' in text and '%' in text
     assert snapshot.to_json()==before
 
 
-def test_three_percent_pdf_display_is_not_point_zero_three_percent():
+def test_three_percent_report_display_is_not_point_zero_three_percent():
     draft=FireWorkspace();foam(draft);draft.calculate('foam')
     snapshot=draft.snapshots['foam'];before=snapshot.to_json()
     report=adapt_snapshot(snapshot)
     row=next(r for r in report.inputs if r.symbol=='Cfoam')
     assert (row.value,row.unit)==(3,'%')
     assert next(v for s in report.formulas for v in s.variables if v.symbol=='Cfoam').value==.03
-    text='\n'.join(p.extract_text() for p in PdfReader(BytesIO(render_pdf(report))).pages)
+    text=word_text(report)
     assert '3,00' in text and '%' in text and '945,00' in text
     assert snapshot.to_json()==before
 

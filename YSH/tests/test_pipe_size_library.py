@@ -79,38 +79,6 @@ def test_en_10220_seed_is_idempotent_and_preserves_custom_records(
     assert pipe_size_service.get_pipe_size(custom.id).standard == "Test Custom"
 
 
-def test_version_one_pipe_schema_migrates_without_losing_user_data(tmp_path: Path) -> None:
-    """The minimal key migration preserves old rows and enables multiple walls."""
-    path = tmp_path / "legacy-libraries.db"
-    with sqlite3.connect(path) as connection:
-        connection.execute("CREATE TABLE schema_version (version INTEGER NOT NULL)")
-        connection.execute("INSERT INTO schema_version VALUES (1)")
-        connection.execute(
-            """
-            CREATE TABLE pipe_sizes (
-              id TEXT PRIMARY KEY, nominal_diameter TEXT NOT NULL COLLATE NOCASE,
-              outside_diameter_mm REAL NOT NULL, wall_thickness_mm REAL NOT NULL,
-              inside_diameter_mm REAL NOT NULL, standard TEXT NOT NULL COLLATE NOCASE,
-              description TEXT NOT NULL DEFAULT '', is_system INTEGER NOT NULL,
-              created_at TEXT NOT NULL, modified_at TEXT NOT NULL,
-              UNIQUE(nominal_diameter, standard)
-            )
-            """
-        )
-        connection.execute(
-            "INSERT INTO pipe_sizes VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            ("11111111-1111-1111-1111-111111111111", "DN700", 711.0, 10.0,
-             691.0, "Custom", "existing user record", 0,
-             "2026-01-01T00:00:00+00:00", "2026-01-01T00:00:00+00:00"),
-        )
-    database = LibraryDatabase(path)
-    database.initialize()
-    service = PipeSizeService(PipeSizeRepository(database))
-    assert any(item.nominal_diameter == "DN700" for item in service.get_all_pipe_sizes())
-    service.create_pipe_size(
-        nominal_diameter="DN80", outside_diameter_mm=88.9,
-        wall_thickness_mm=3.0, inside_diameter_mm=82.9, standard="EN 10220",
-    )
 def test_pipe_size_crud(pipe_size_service:PipeSizeService)->None:
     """Pipe sizes persist and can be updated/deleted."""
     standard = pipe_size_service.create_standard(code="TEST_CRUD", display_name="Test CRUD")

@@ -107,7 +107,7 @@ Sonuç gösterimi mevcut format_number ile yapılır; Fire rounding kuralı yokt
 
 ## Testler ve smoke
 
-Yeni `tests/test_fire_phase4_snapshot_history_pdf.py`: **18 test**.
+Yeni `tests/test_fire_phase4_snapshot_history.py`: **18 test**.
 
 - Foam1050/31.5/1018.5 L/min ve945L round-trip; override used.06,
   recommended.03, reason/source ve1890L PDF'de korunur.

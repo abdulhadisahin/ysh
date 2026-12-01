@@ -64,14 +64,20 @@ STATUS_KEYS.update({'MANUAL':'source.state.manual','LINKED':'source.state.linked
  'DERIVED_MIDPOINT':'engineering.method.DERIVED_MIDPOINT','SOURCE_NOMINAL':'engineering.method.SOURCE_NOMINAL',
  'LIMITED_APPLICABILITY':'engineering.verification.LIMITED_APPLICABILITY','RECOMMENDATION':'engineering.verification.RECOMMENDATION'})
 
+LOCAL_PATH=re.compile(r'(?:[A-Za-z]:[\\/]|\\\\)[^\n;<>]*')
+
+
 class ReportLanguage:
     def __init__(self,language):
         self.language=language;self.tr=Translator(language).translate
+    def redact(self,value):
+        """Replace local file-system paths (drive or UNC) so a report never discloses them."""
+        return LOCAL_PATH.sub(self.tr('report.redacted'),str(value))
     def status(self,code):
         key=STATUS_KEYS.get(str(code),'word.unknown_status')
         return self.tr(key)
     def text(self,value):
-        text=str(value)
+        text=self.redact(value)
         for code in sorted(STATUS_KEYS,key=len,reverse=True):
             text=re.sub(r'(?<![\w])'+re.escape(code)+r'(?![\w])',lambda match,code=code:self.status(code),text)
         for symbol,key in LABELS.items():
@@ -109,7 +115,7 @@ class ReportLanguage:
         return '-' if not parts or missing in pieces or all(part.casefold() in own for part in parts) else text
     def plain(self,value):
         """User-entered or catalog names: never rewritten as status codes."""
-        return str(value)
+        return self.redact(value)
     def severity(self,code):
         colors={'WARNING':'yellow','OUT_OF_RANGE':'red','ERROR':'red','BLOCKED':'red','CRITICAL':'black'}
         prefix=self.tr('word.color.'+colors[code])+' — ' if code in colors else ''

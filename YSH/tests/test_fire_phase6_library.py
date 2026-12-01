@@ -1,11 +1,9 @@
 """Synthetic TEST_ONLY records; never production regulatory recommendations."""
 from dataclasses import replace
-from io import BytesIO
 import json
 from uuid import uuid4
 
 import pytest
-from pypdf import PdfReader
 
 from engineering.fire.library import FireParameter, FireEngineeringDataRecord, UNITS, FIRE_CATEGORIES, FIELD_PARAMETERS
 from engineering.fire.enums import FireSourceStatus
@@ -22,7 +20,7 @@ from services.library_catalog import CATEGORY_BY_CODE
 from ui.library_controller import LibraryController
 from ui.history_presentation import fire_details
 from reporting.models import adapt_snapshot
-from reporting.renderer import render_pdf
+from .report_text import word_text
 from .test_fire_phase5_live_ui import foam, hw
 
 
@@ -188,7 +186,7 @@ def test_frozen_project_links_need_no_current_library_and_keep_reason(library):
     assert restored.calculate('foam').domain_result.solution_flow_lpm==1260
 
 
-def test_history_formula_and_pdf_are_frozen_after_library_edit(library,monkeypatch):
+def test_history_formula_and_report_are_frozen_after_library_edit(library,monkeypatch):
     service,_=library;r=record(library);draft=FireWorkspace();foam(draft)
     draft.set_library_context('foam','TEST_ONLY');draft.link_library('foam','application_density_lpm_m2',r)
     draft.set_field('foam','application_density_lpm_m2','6');draft.metadata['foam']['application_density_lpm_m2']['reason']='TEST_ONLY override'
@@ -204,7 +202,7 @@ def test_history_formula_and_pdf_are_frozen_after_library_edit(library,monkeypat
     assert used.used_value==6 and used.recommended_value==5 and used.override_reason=='TEST_ONLY override'
     assert 'r1' in used.selection_reason
     report=adapt_snapshot(snapshot)
-    text='\n'.join(page.extract_text() for page in PdfReader(BytesIO(render_pdf(report))).pages)
+    text=word_text(report)
     assert 'TEST_ONLY Fire reference' in text and 'TEST_ONLY override' in text
     assert snapshot.to_json()==before
 

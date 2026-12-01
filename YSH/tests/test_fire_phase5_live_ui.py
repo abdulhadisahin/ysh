@@ -1,13 +1,11 @@
 """Semantic live UI tests; no pixel coordinates and no alternative engineering formulas."""
 from dataclasses import replace
-from io import BytesIO
 from types import SimpleNamespace
 from uuid import UUID
 import json
 from pathlib import Path
 
 import pytest
-from pypdf import PdfReader
 
 from engineering.fire.hazen_williams_workflow import HWService
 from engineering.fire.enums import FireSourceStatus
@@ -178,9 +176,9 @@ def test_real_hw_widgets_service_and_linked_state(live):
 
 
 @pytest.mark.parametrize('kind',['foam','hw'])
-def test_live_to_pdf_history_frozen_values(kind,live):
+def test_live_to_report_history_frozen_values(kind,live):
     from reporting.models import adapt_snapshot
-    from reporting.renderer import render_pdf
+    from .report_text import word_text
     from ui.history_presentation import primary_result
     root,page,saved,tr=live
     view=page.views[kind]
@@ -191,7 +189,7 @@ def test_live_to_pdf_history_frozen_values(kind,live):
     expected=snapshot.to_json()
     next(iter(view.variables.values())).set('999')
     assert snapshot.to_json()==expected
-    report=adapt_snapshot(snapshot);text='\n'.join(p.extract_text() for p in PdfReader(BytesIO(render_pdf(report))).pages)
+    report=adapt_snapshot(snapshot);text=word_text(report)
     assert 'Yangın Söndürme' in text and ('945,00' if kind=='foam' else '2,37') in text
     assert primary_result(snapshot.module_code,snapshot.evidence).startswith('Vfoam' if kind=='foam' else 'ΔpHW')
 

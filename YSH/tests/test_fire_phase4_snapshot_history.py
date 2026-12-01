@@ -1,12 +1,10 @@
 """Fire historical truth uses stored primitives; all current calculators may disappear."""
 from dataclasses import FrozenInstanceError, replace
-from io import BytesIO
 import json
 from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
-from pypdf import PdfReader
 
 from engineering.fire.enums import FireSourceStatus, HWApplicability
 from engineering.fire.hazen_williams_workflow import HWService
@@ -16,8 +14,9 @@ from engineering.snapshots.models import CalculationSnapshot
 from engineering.snapshots.serialization import canonical
 from engineering.system_context import SystemContext, ContextReference
 from i18n.translator import Translator
-from reporting.models import adapt_snapshot, format_number
-from reporting.renderer import render_pdf
+from reporting.models import adapt_snapshot
+from reporting.word_presentation import ReportLanguage
+from .report_text import word_text
 from repositories.calculation_repository import CalculationRepository
 from repositories.project_repository import ProjectRepository
 from services.project_service import ProjectService
@@ -72,7 +71,7 @@ def test_snapshot_roundtrip_detached_full_evidence_and_steps(kind):
             'water_flow_lpm','foam_concentrate_volume_l')]==[1050,31.5,1018.5,945]
 
 
-def test_foam_override_used_recommended_reason_and_sources_survive_pdf():
+def test_foam_override_used_recommended_reason_and_sources_survive_report():
     snapshot=build_fire_snapshot(foam(True))
     restored=CalculationSnapshot.from_payload(snapshot.to_payload())
     used=restored.formula_steps[1].used_values[0]
@@ -82,7 +81,7 @@ def test_foam_override_used_recommended_reason_and_sources_survive_pdf():
     assert restored.formula_steps[-1].result_value==1890
     report=adapt_snapshot(restored)
     assert report.results[-1].value==1890
-    text='\n'.join(p.extract_text() for p in PdfReader(BytesIO(render_pdf(report))).pages)
+    text=word_text(report)
     assert 'Project-selected approved concentrate' in text
     assert '3,00' in text and '6,00' in text and '1890,00' in text
     assert {row.value for row in report.selections if row.symbol=='Cfoam' and row.unit=='%'}>={3,6}
@@ -166,7 +165,7 @@ def test_history_persistence_list_selection_formula_pdf_without_any_recalculatio
     assert panel['step_provider']()==workflow.formula_steps
     window._pdf_button.options['command']()
     assert calls[-1] is loaded
-    assert render_pdf(adapt_snapshot(loaded)).startswith(b'%PDF-')
+    assert 'Donmuş Yangın ŞĞİıçöü' in word_text(adapt_snapshot(loaded))
     assert context_names(loaded.evidence)[0]=='Donmuş Yangın ŞĞİıçöü'
     # Detached live-like edits cannot alter historical output.
     changed=loaded.evidence;changed['context']['system']['name_tr']='Current project'
@@ -195,18 +194,15 @@ def test_history_filter_color_details_and_primary(kind):
 
 
 @pytest.mark.parametrize('kind',['foam','hw'])
-def test_real_pdf_searchable_turkish_frozen_results_metadata_and_a4(kind):
+def test_word_report_turkish_frozen_results_and_metadata(kind):
     snapshot=build_fire_snapshot(foam() if kind=='foam' else hw())
     report=adapt_snapshot(snapshot);before=snapshot.to_json()
-    reader=PdfReader(BytesIO(render_pdf(report)))
-    text='\n'.join(p.extract_text() for p in reader.pages)
+    text=word_text(report)
     assert 'Yangın Söndürme' in text and 'Donmuş Yangın ŞĞİıçöü' in text
-    assert ('Köpük Sistemi' if kind=='foam' else 'Hazen-Williams Basınç Kaybı') in text
+    assert ('Köpük Sistemi' if kind=='foam' else 'Hazen-Williams') in text
     assert ('Gerekli Köpük Konsantresi Hacmi' if kind=='foam' else 'Toplam Basınç Kaybı') in text
-    assert str(snapshot.snapshot_id) in text and snapshot.model_version in text
-    assert 'USER_PROJECT_ASSUMPTION' in text
-    for row in report.results:assert format_number(row.value) in text
-    assert all(abs(float(p.mediabox.width)-595.2756)<.01 for p in reader.pages)
+    assert ReportLanguage('tr').status('USER_PROJECT_ASSUMPTION') in text
+    for row in report.results:assert ReportLanguage('tr').number(row.value) in text
     assert 'None' not in text and 'null' not in text and 'head loss' not in text.lower()
     assert 'WORKFLOW' not in text
     assert snapshot.to_json()==before
@@ -224,7 +220,7 @@ def test_missing_optional_metadata_safe_and_legacy_unchanged(kind,monkeypatch):
     assert window._formula_panel.options['step_provider']()==snapshot.formula_steps
     report=adapt_snapshot(snapshot)
     assert 'None' not in report.to_json()
-    assert render_pdf(report).startswith(b'%PDF-')
+    assert word_text(report)
     old=minimal();assert CalculationSnapshot.from_payload(old.to_payload())==old
     assert adapt_snapshot(old).formulas==old.formula_steps
 

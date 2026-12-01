@@ -86,10 +86,8 @@ def test_engineering_localization_keys_are_paired():
 
 def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,monkeypatch,tmp_path):
     from reporting.models import adapt_snapshot
-    from reporting.renderer import render_pdf
     from ui.widgets.formula_steps import step_sections
-    from io import BytesIO
-    from pypdf import PdfReader
+    from .report_text import word_text
     w=shell;c=project(w);page=w._pages['discharge_head_loss']
     # Capture must fail this test immediately instead of opening a modal error.
     def fail(*args,**kwargs):pytest.fail('Snapshot capture failed')
@@ -120,9 +118,7 @@ def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,
     assert report.engineering_basis_json==snapshot.formula_steps[0].engineering_basis_json
     roughness=next(row for row in report.inputs if row.symbol=='k')
     assert roughness.source==EN['source.state.library']
-    pdf=render_pdf(report)
-    (tmp_path/"engineering-basis.pdf").write_bytes(pdf)
-    text='\n'.join(p.extract_text() for p in PdfReader(BytesIO(pdf)).pages)
+    text=word_text(report)
     assert 'MIL-DTL-16884R' in text and '1.7' in text and '4.3' in text
     assert EN['engineering.method.DERIVED_MIDPOINT'] in text
     assert EN['engineering.status.STALE'] in text

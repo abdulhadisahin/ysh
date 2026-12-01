@@ -11,67 +11,9 @@ import pytest
 
 from database.library_database import LibraryDatabase
 from database.project_database import ProjectDatabase
-from database.library_v5 import TABLES, INDEXES
-from database.library_v6 import MODELS
-from database.library_v8 import MODELS as COMPLETION_MODELS
+from database.library_schema import COMPLETION_MODELS, INDEXES, MODELS, TABLES
 from database.migrations import MigrationError, migrate
 from engineering.provenance import SourceType, VerificationStatus
-
-LIBRARY_V4_DDL = ('CREATE TABLE corrosion_allowance_circuits (\n'
- '              id TEXT PRIMARY KEY,\n'
- '              code TEXT NOT NULL COLLATE NOCASE UNIQUE,\n'
- '              display_name TEXT NOT NULL,\n'
- '              default_corrosion_allowance_mm REAL NOT NULL,\n'
- "              description TEXT NOT NULL DEFAULT '',\n"
- '              is_active INTEGER NOT NULL DEFAULT 1,\n'
- '              created_at TEXT NOT NULL,\n'
- '              modified_at TEXT NOT NULL\n'
- '            )',
- 'CREATE TABLE engineering_constants (\n'
- '              id TEXT PRIMARY KEY, key TEXT NOT NULL COLLATE NOCASE UNIQUE, display_name '
- 'TEXT NOT NULL, value REAL NOT NULL,\n'
- "              unit TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', source "
- 'TEXT NOT NULL,\n'
- '              is_system INTEGER NOT NULL, created_at TEXT NOT NULL, modified_at TEXT NOT '
- 'NULL)',
- 'CREATE TABLE materials (\n'
- '              id TEXT PRIMARY KEY, name TEXT NOT NULL, designation TEXT NOT NULL COLLATE '
- 'NOCASE UNIQUE,\n'
- "              standard TEXT NOT NULL DEFAULT '', yield_strength_mpa REAL, roughness_mm REAL "
- 'NOT NULL,\n'
- "              description TEXT NOT NULL DEFAULT '', source TEXT NOT NULL, is_system INTEGER "
- 'NOT NULL,\n'
- '              created_at TEXT NOT NULL, modified_at TEXT NOT NULL)',
- 'CREATE TABLE pipe_sizes (\n'
- '              id TEXT PRIMARY KEY,\n'
- '              standard_id TEXT NOT NULL REFERENCES pipe_standards(id),\n'
- '              nominal_diameter TEXT NOT NULL COLLATE NOCASE,\n'
- '              outside_diameter_mm REAL NOT NULL,\n'
- '              wall_thickness_mm REAL NOT NULL,\n'
- '              inside_diameter_mm REAL NOT NULL,\n'
- "              description TEXT NOT NULL DEFAULT '',\n"
- '              is_system INTEGER NOT NULL,\n'
- '              created_at TEXT NOT NULL,\n'
- '              modified_at TEXT NOT NULL,\n'
- '              UNIQUE(standard_id, nominal_diameter, outside_diameter_mm, '
- 'wall_thickness_mm)\n'
- '            )',
- 'CREATE TABLE pipe_standards (\n'
- '              id TEXT PRIMARY KEY,\n'
- '              code TEXT NOT NULL COLLATE NOCASE UNIQUE,\n'
- '              display_name TEXT NOT NULL,\n'
- "              description TEXT NOT NULL DEFAULT '',\n"
- "              source TEXT NOT NULL DEFAULT '',\n"
- '              is_active INTEGER NOT NULL DEFAULT 1,\n'
- '              created_at TEXT NOT NULL,\n'
- '              modified_at TEXT NOT NULL\n'
- '            )',
- 'CREATE TABLE pump_references (\n'
- '              id TEXT PRIMARY KEY, ship_name TEXT NOT NULL COLLATE NOCASE UNIQUE,\n'
- '              fuel_capacity_m3 REAL NOT NULL, pump_capacity_m3h REAL NOT NULL,\n'
- "              description TEXT NOT NULL DEFAULT '', source TEXT NOT NULL,\n"
- '              created_at TEXT NOT NULL, modified_at TEXT NOT NULL)',
- 'CREATE TABLE schema_version (version INTEGER NOT NULL)')
 
 PROJECT_LEGACY_DDL = ('CREATE TABLE calculations (\n'
  '                id TEXT PRIMARY KEY,\n'
@@ -113,12 +55,7 @@ STAMP = "2025-01-01T00:00:00+00:00"
 
 
 def _rows(connection, tables):
-    # The v11 data upgrade adds the factory P235TR2 material to existing libraries; every other row must be unchanged.
-    # The v13 data upgrade adds the factory ASME B36.19 standards (and their sizes); user rows stay untouched.
-    where = {"materials": " WHERE name <> 'P235TR2'",
-             "pipe_standards": " WHERE code NOT LIKE 'ASME_B36_19%'",
-             "pipe_sizes": " WHERE standard_id NOT IN (SELECT id FROM pipe_standards WHERE code LIKE 'ASME_B36_19%')"}
-    return {table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table}{where.get(table, '')} ORDER BY id")]
+    return {table: [tuple(row) for row in connection.execute(f"SELECT * FROM {table} ORDER BY id")]
             for table in tables}
 
 
@@ -128,26 +65,6 @@ def _tables(connection):
 
 def _version(connection):
     return connection.execute("SELECT version FROM schema_version").fetchall()[0][0]
-
-
-def _library_v4(path):
-    with sqlite3.connect(path) as c:
-        for ddl in LIBRARY_V4_DDL:
-            c.execute(ddl)
-        c.execute("INSERT INTO schema_version VALUES (4)")
-        c.execute("INSERT INTO materials VALUES (?,?,?,?,?,?,?,?,?,?,?)",
-                  ("m", "User material", "USER", "Unverified", 195, .07, "Retain", "User", 0, STAMP, STAMP))
-        c.execute("INSERT INTO engineering_constants VALUES (?,?,?,?,?,?,?,?,?,?)",
-                  ("e", "custom_factor", "User constant", .85, "-", "Retain", "User", 0, STAMP, STAMP))
-        c.execute("INSERT INTO pump_references VALUES (?,?,?,?,?,?,?,?)",
-                  ("p", "User vessel", 123, 45, "Retain", "User", STAMP, STAMP))
-        c.execute("INSERT INTO pipe_standards VALUES (?,?,?,?,?,?,?,?)",
-                  ("std", "EN_10220", "User-edited standard", "Retain", "User", 0, STAMP, STAMP))
-        c.execute("INSERT INTO pipe_sizes VALUES (?,?,?,?,?,?,?,?,?,?)",
-                  ("pipe", "std", "DN80", 88.9, 3.2, 82.5, "User-edited row", 0, STAMP, STAMP))
-        c.execute("INSERT INTO corrosion_allowance_circuits VALUES (?,?,?,?,?,?,?,?)",
-                  ("corr", "FUEL", "User-edited fuel", 9.25, "Retain", 0, STAMP, STAMP))
-        return _rows(c, LIBRARY_TABLES)
 
 
 def _legacy_project(path):
@@ -163,7 +80,7 @@ def _legacy_project(path):
         return _rows(c, PROJECT_TABLES)
 
 
-def test_fresh_library_reaches_v6_with_explicit_engineering_catalog_seeds(tmp_path):
+def test_fresh_library_is_created_from_the_baseline_with_explicit_engineering_catalog_seeds(tmp_path):
     db = LibraryDatabase(tmp_path / "fresh.db")
     db.initialize()
     with db.connection() as c:
@@ -175,53 +92,6 @@ def test_fresh_library_reaches_v6_with_explicit_engineering_catalog_seeds(tmp_pa
         assert [c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] for name in MODELS] == [20,11,22]
         assert c.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert not c.execute("PRAGMA foreign_key_check").fetchall()
-
-
-def test_v4_upgrade_preserves_every_existing_row_and_column(tmp_path):
-    path = tmp_path / "v4.db"
-    before = _library_v4(path)
-    with sqlite3.connect(path) as c:
-        ddl_before = dict(c.execute("SELECT name, sql FROM sqlite_master WHERE type='table'"))
-    db = LibraryDatabase(path)
-    db.initialize()
-    with db.connection() as c:
-        assert _rows(c, LIBRARY_TABLES) == before
-        assert _version(c) == 16
-        ddl_after = dict(c.execute("SELECT name, sql FROM sqlite_master WHERE type='table'"))
-        assert all(ddl_after[name] == ddl for name, ddl in ddl_before.items())
-        assert not c.execute("PRAGMA foreign_key_check").fetchall()
-    db.initialize()
-    with db.connection() as c:
-        assert _rows(c, LIBRARY_TABLES) == before
-        assert c.execute("SELECT count(*) FROM schema_version").fetchone()[0] == 1
-
-
-def test_library_failure_rolls_back_ddl_data_and_version(tmp_path, monkeypatch):
-    migration_globals = LibraryDatabase.create_schema.__globals__
-    path = tmp_path / "v4.db"
-    before = _library_v4(path)
-    original = migration_globals["create_v5_schema"]
-
-    def broken(c):
-        original(c)
-        c.execute("UPDATE materials SET name='Should roll back'")
-        c.execute("CREATE TABLE partial_migration (id INTEGER)")
-        raise RuntimeError("Injected migration failure")
-
-    monkeypatch.setitem(migration_globals, "create_v5_schema", broken)
-    db = LibraryDatabase(path)
-    with pytest.raises(MigrationError, match="libraries.*version 4") as error:
-        db.initialize()
-    assert isinstance(error.value.__cause__, RuntimeError)
-    with db.connection() as c:
-        assert _version(c) == 4
-        assert _rows(c, LIBRARY_TABLES) == before
-        assert not (set(TABLES) | {"partial_migration"}) & _tables(c)
-    monkeypatch.setitem(migration_globals, "create_v5_schema", original)
-    db.initialize()
-    with db.connection() as c:
-        assert _version(c) == 16
-        assert _rows(c, LIBRARY_TABLES) == before
 
 
 def test_fresh_project_global_version_is_separate_from_state_version(tmp_path):
@@ -404,25 +274,30 @@ def test_rule_revisions_and_new_source_records_survive_reopening(tmp_path):
                       ("duplicate", "EXAMPLE", "Duplicate revision", "A", STAMP, STAMP))
 
 
-def test_legacy_pipe_copy_transform_is_also_rolled_back_on_later_failure(tmp_path, monkeypatch):
-    path = tmp_path / "v2.db"
-    with sqlite3.connect(path) as c:
-        c.execute("CREATE TABLE schema_version(version INTEGER NOT NULL)")
-        c.execute("INSERT INTO schema_version VALUES (2)")
-        c.execute("CREATE TABLE pipe_sizes(id TEXT PRIMARY KEY, nominal_diameter TEXT, outside_diameter_mm REAL, wall_thickness_mm REAL, inside_diameter_mm REAL, standard TEXT, description TEXT, is_system INTEGER, created_at TEXT, modified_at TEXT)")
-        c.execute("INSERT INTO pipe_sizes VALUES ('p','DN700',711,10,691,'User standard','Keep',0,?,?)", (STAMP, STAMP))
-        before = list(c.iterdump())
-    def broken(c):
-        raise RuntimeError("Failure after historic copy/transform")
-    monkeypatch.setitem(LibraryDatabase.create_schema.__globals__, "create_v5_schema", broken)
-    with pytest.raises(MigrationError):
-        LibraryDatabase(path).initialize()
-    with sqlite3.connect(path) as c:
-        assert list(c.iterdump()) == before
-
-
 def test_missing_migration_does_not_publish_partial_schema(tmp_path):
     with sqlite3.connect(tmp_path / "missing.db") as c:
         with pytest.raises(MigrationError, match="Missing migration 0 -> 1"):
             migrate(c, database="test", latest=1, steps={})
         assert _tables(c) == set()
+
+
+def test_baseline_failure_rolls_back_every_table_and_the_version(tmp_path, monkeypatch):
+    migration_globals = LibraryDatabase.create_schema.__globals__
+    path = tmp_path / "broken.db"
+    original = migration_globals["create_library_schema"]
+
+    def broken(c):
+        original(c)
+        raise RuntimeError("Injected baseline failure")
+
+    monkeypatch.setitem(migration_globals, "create_library_schema", broken)
+    with pytest.raises(MigrationError, match="libraries") as error:
+        LibraryDatabase(path).initialize()
+    assert isinstance(error.value.__cause__, RuntimeError)
+    with sqlite3.connect(path) as c:
+        assert _tables(c) == set()
+    monkeypatch.setitem(migration_globals, "create_library_schema", original)
+    db = LibraryDatabase(path)
+    db.initialize()
+    with db.connection() as c:
+        assert _version(c) == LibraryDatabase.SCHEMA_VERSION

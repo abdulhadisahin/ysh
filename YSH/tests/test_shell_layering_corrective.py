@@ -34,11 +34,9 @@ def test_foam_calculates_and_uses_native_text_painter(shell):
         assert not any(name.startswith('GlassSurface') for name in elements(layout))
 
 
-def test_source_aware_foam_formula_pdf_snapshot_history_and_stale(shell,library,monkeypatch):
-    from io import BytesIO
-    from pypdf import PdfReader
+def test_source_aware_foam_formula_report_snapshot_history_and_stale(shell,library,monkeypatch):
     from reporting.models import adapt_snapshot
-    from reporting.renderer import render_pdf
+    from .report_text import word_text
     w=shell;root=w._root;root.deiconify();w._show_family('fire',dirty=False);root.update()
     page=w._fire_workspace;view=page.views['foam'];panel=view.library_panel
     service,_=library;item=record(library)
@@ -62,7 +60,7 @@ def test_source_aware_foam_formula_pdf_snapshot_history_and_stale(shell,library,
         exported=[]
         monkeypatch.setattr('ui.dialogs.word_report.save_snapshot_word',lambda parent,value:exported.append(value))
         view.pdf_button.invoke();assert exported==[snapshot]
-        pdf=render_pdf(adapt_snapshot(snapshot));assert len(PdfReader(BytesIO(pdf)).pages)>0
+        assert word_text(adapt_snapshot(snapshot))
         w._open_calculation_history();history=w._history_window
         assert any(row.to_json()==before for row in w._snapshot_history.list(None))
         assert str(snapshot.snapshot_id) in history._rows

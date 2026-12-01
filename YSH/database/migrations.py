@@ -13,9 +13,11 @@ class MigrationError(RuntimeError):
 
 def migrate(
     connection: sqlite3.Connection, *, database: str,
-    latest: int, steps: Mapping[int, Migration],
+    latest: int, steps: Mapping[int, Migration], initial: int = 0,
 ) -> None:
     """Apply N -> N+1 steps atomically, including first-time version metadata.
+
+    A brand-new database starts at ``initial`` (0 unless a baseline replaces earlier steps).
 
     A savepoint also supports callers that already own a transaction. No
     executescript is permitted in steps, because it implicitly commits SQLite
@@ -35,7 +37,8 @@ def migrate(
             if type(version) is not int or not 0 <= version <= latest:
                 raise ValueError(f"Unsupported schema version {version!r}; latest is {latest}")
         else:
-            connection.execute("INSERT INTO schema_version(version) VALUES (0)")
+            connection.execute("INSERT INTO schema_version(version) VALUES (?)", (initial,))
+            version = initial
         while version < latest:
             target = version + 1
             if target not in steps:

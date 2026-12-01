@@ -18,7 +18,7 @@ adını korur.
 2. [Depo yapısı](#2-depo-yapısı)
 3. [Mimari ve bağımlılık kuralı](#3-mimari-ve-bağımlılık-kuralı)
 4. [Test](#4-test)
-5. [Veritabanı ve geçişler](#5-veritabanı-ve-geçişler)
+5. [Veritabanı ve şema](#5-veritabanı-ve-şema)
 6. [Kütüphane verisi ekleme veya değiştirme](#6-kütüphane-verisi-ekleme-veya-değiştirme)
 7. [Hesap ve Formül görünümü](#7-hesap-ve-formül-görünümü)
 8. [Arayüz kuralları](#8-arayüz-kuralları)
@@ -37,13 +37,13 @@ Gereksinimler: **Python 3.14 (x64)**, Windows. Depo kökünde sanal ortam:
 
 ```powershell
 py -3.14 -m venv .venv314
-.\.venv314\Scripts\python -m pip install "reportlab>=4.4,<5" "matplotlib>=3.11,<3.12"
-.\.venv314\Scripts\python -m pip install pytest pypdf  # test için
+.\.venv314\Scripts\python -m pip install "python-docx>=1.2,<2" "matplotlib>=3.11,<3.12"
+.\.venv314\Scripts\python -m pip install pytest  # test için
 .\.venv314\Scripts\python main.py                      # uygulamayı çalıştır
 ```
 
-Bağımlılıklar `pyproject.toml` içinde sabitlenmiştir (`reportlab>=4.4,<5`,
-`matplotlib>=3.11,<3.12`; `pypdf` yalnızca PDF testleri için). Çalışma sırasında
+Bağımlılıklar `pyproject.toml` içinde sabitlenmiştir (`python-docx>=1.2,<2`,
+`matplotlib>=3.11,<3.12`). Çalışma sırasında
 **internet kullanılmaz**; yeni bir bulut servisi, harici API ya da farklı bir
 teknoloji açık talimat olmadan eklenmez.
 
@@ -68,10 +68,10 @@ YSH/
   engineering/           Saf hesap (domain): boru, head_loss, suction_npsh, fire, formula, provenance
   services/              Uygulama servisleri ve iş akışları
   repositories/          SQLite erişimi (Repository Pattern)
-  database/              Şema, geçişler (library_v5 … v16), fabrika tohum verileri
+  database/              Şema (library_schema.py), fabrika tohum verileri
   ui/                    Tkinter: ana pencere, sayfalar, widget'lar, diyaloglar, tema
   i18n/                  TR/EN mesajlar, terimler, katalog metinleri
-  reporting/             PDF/Word rapor üretimi
+  reporting/             Word (.docx) rapor üretimi
   resources/             Logo, ikonlar, görseller
   tools/                 Yardımcı betikler (ekran görüntüsü, denetimler)
   tests/                 Pytest paketi (2500+ test)
@@ -96,7 +96,7 @@ Bağımlılıklar **içe doğrudur**. Kurallar:
 - Hesap mantığı Tk geri çağrılarında ya da SQL içinde bulunmaz.
 - SQL yalnızca `repositories/` ve `database/` içindedir.
 - Servisler repository'yi soyut sözleşmesiyle kullanır.
-- Formül görünümü ve PDF **hesap yapmaz**; önceden hesaplanmış, donmuş veriyi
+- Formül görünümü ve Word raporu **hesap yapmaz**; önceden hesaplanmış, donmuş veriyi
   açıklar/raporlar.
 
 Kod kuralları (RULES.md): PEP 8, tüm kodda tip ipuçları, her public sınıf ve
@@ -179,49 +179,55 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 | `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. |
 | `hizli_test.ps1` | Yalnızca kabuk/düzen/ekran testlerini süzerek koşar; takılan testi 60 sn sonra gösterir. |
 | `test_hatalari.ps1` | Belirli bir test dosyası grubunu koşup her hata için tek satır özet yazar (hata ayıklama yardımcısı; dosya listesi tarihsel). |
-| `source_audit.py`, `catalog_completeness_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
+| `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
 
 ---
 
-## 5. Veritabanı ve geçişler
+## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
 (şema sürümü **16**, `LibraryDatabase.SCHEMA_VERSION`).
 
-- Geçişler `database/library_database.py` içinde `{N: işlev}` sözlüğüyle kayıtlıdır
-  ve `database/migrations.py::migrate` tarafından **sırayla, tek bir SAVEPOINT
-  içinde** uygulanır. Bir adım hata verirse tümü geri alınır
-  (`MigrationError`). Daha yeni bir sürüm reddedilir.
+- **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
+  indeksleri ve fabrika tohum verilerini son hâliyle tek adımda
+  (`create_library_schema`) oluşturur; `LibraryDatabase.create_schema` bunu
+  `database/migrations.py::migrate` ile **tek SAVEPOINT içinde** uygular. Hata olursa
+  her şey geri alınır (`MigrationError`). Daha yeni bir sürüm reddedilir.
+- **Eski kütüphane dosyası** (16'dan küçük sürüm ya da sürümsüz eski dosya)
+  `LibraryDatabase.initialize()` tarafından silinmeden `…\YSH\backups\libraries-v<eski>-<zaman>.db`
+  olarak taşınır ve yeni bir kütüphane oluşturulur. Eski kütüphanedeki kullanıcı
+  düzenlemeleri yeni dosyaya aktarılmaz.
 - Adımlarda `executescript` **kullanılmaz** (örtük commit yapar).
-- **Yedek:** `BaseDatabase.initialize()` şema sürümü eski olan mevcut bir dosyayı,
+- `projects.db` için `BaseDatabase.initialize()` şema sürümü eski olan mevcut bir dosyayı
   geçişten önce SQLite yedekleme arayüzüyle `…\YSH\backups\<ad>-v<eski>-<zaman>.db`
-  olarak kopyalar ve en yeni 5 kopyayı tutar. Yedek en iyi çabadır: başarısız
-  olursa günlüğe uyarı yazılır, uygulama açılmaya devam eder.
+  olarak kopyalar ve en yeni 5 kopyayı tutar (en iyi çabayla; başarısız olursa uyarı yazılır).
 
-### Yeni bir veri geçişi eklemek (örnek: v16)
+### Kütüphane şemasını değiştirmek
 
-1. `database/library_v16.py` içinde `create_v16_schema(connection)` yazın (tip
-   ipuçlu, docstring'li).
-2. `library_database.py`'de import edin, `SCHEMA_VERSION = 16` yapın ve
-   `16: create_v16_schema` ekleyin.
-3. **Veri geçişleri idempotent olmalı** ve yalnızca *dokunulmamış fabrika
-   satırlarına* uygulanmalıdır: `is_system = 1` ve beklenen **eski değer**
-   koşuluyla `UPDATE` (örnek: `library_v14.py`, `library_v15.py`, `library_v16.py`). Kullanıcının
-   düzenlediği değer bu yüzden ezilmez. Yeni satır eklemek için `INSERT OR IGNORE`
-   ve sabit kimlik (`uuid5`) kullanın (`library_v13.py`). Mevcut satırın değerini
-   değiştirmek `INSERT OR IGNORE` ile **olmaz**; açık `UPDATE` yazın.
-4. Fabrika tohum verisini (örneğin `MaterialService._seed`) yeni değerle de
+Henüz yayımlanmış bir sürüm yokken en basit yol **temel şemayı düzenlemektir**:
+tabloyu/tohumu `database/library_schema.py` içinde değiştirin ve
+`LibraryDatabase.SCHEMA_VERSION` ile `BASELINE_VERSION` değerlerini bir artırın;
+böylece eski dosyalar yedeğe alınır, yeni dosya oluşturulur. Kullanıcıların elindeki
+kütüphaneyi koruyarak değiştirmek gerekiyorsa (yayından sonra):
+
+1. `database/library_v<N>.py` içinde `create_v<N>_schema(connection)` yazın (tip
+   ipuçlu, docstring'li). **Veri geçişleri idempotent olmalı** ve yalnızca
+   *dokunulmamış fabrika satırlarına* uygulanmalıdır: `is_system = 1` ve beklenen
+   **eski değer** koşuluyla `UPDATE`. Yeni satır için `INSERT OR IGNORE` ve sabit
+   kimlik (`uuid5`) kullanın. Mevcut satırın değerini değiştirmek `INSERT OR IGNORE`
+   ile **olmaz**; açık `UPDATE` yazın.
+2. `LibraryDatabase.create_schema` içindeki `steps` sözlüğüne `N: create_v<N>_schema`
+   ekleyin, `SCHEMA_VERSION = N` yapın ve `BASELINE_VERSION` değerini **değiştirmeyin**
+   (yoksa o sürümden eski kütüphaneler yeniden yedeğe alınır).
+3. Fabrika tohum verisini (`library_schema.py`, `MaterialService._seed`) yeni değerle de
    güncelleyin ki yeni kurulumda aynı değer çıksın.
-5. Testleri güncelleyin: şema sürümü numaraları, "fabrika dışı satır yok"
-   denetimleri (`test_database_migrations_v2`, `test_pipe_standard_phase2a` vb.) ve
-   yeni geçiş testi (bkz. `tests/test_v15_304l_and_asme_dn125.py`,
-   `tests/test_upgrade_backup.py`).
-6. `YSH/docs/CHANGELOG.md` ve gerekiyorsa `ARCHITECTURE.md` kütüphane bölümünü
-   güncelleyin.
+4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 16`) ve
+   yeni adım testi (bkz. `tests/test_upgrade_backup.py`).
+5. `YSH/docs/CHANGELOG.md` ve `database/MIGRATIONS.md` dosyasını güncelleyin.
 
 Malzemeler tohumdan değil, **ilk kullanımda** `MaterialService._seed()` ile
-oluşturulur; bu yüzden ham bir veritabanı geçişi testinde malzeme satırını elle
-eklemeniz gerekir.
+oluşturulur (değerler `services/material_seed.py` içindedir); bu yüzden ham bir
+veritabanı testinde malzeme satırını elle eklemeniz gerekir.
 
 ---
 
@@ -231,13 +237,12 @@ eklemeniz gerekir.
 `asme_b36_19_pipe_size_seed.py` DN, dış çap, et kalınlığı ve iç çap
 (`round(OD − 2·s, 6)`) tablolarını tutar. Standart kodları
 `EN_10220`, `ASME_B36_19_SCH10S`, `ASME_B36_19_SCH5S`; görünen adlar
-"EN 10220 / ISO 4200", "ASME B36.19M SCH 10S/5S". Eski adlar
-`PipeSizeService.LEGACY_STANDARD_NAMES` ile çözülür (eski projeler çalışsın diye).
-Mevcut bir DN'nin değerini düzeltmek için tohumu **ve** bir geçiş adımını
-değiştirin (örn. DN125 için v15).
+"EN 10220 / ISO 4200", "ASME B36.19M SCH 10S/5S".
+Mevcut bir DN'nin değerini düzeltmek için tohumu değiştirin ve şema sürümünü artırın
+(bkz. 5).
 
-**Malzeme.** Değerler `MaterialService._seed()` ve `database/library_v12.py`
-(`STEEL_DESCRIPTIONS`), `library_v14.py`, `library_v15.py` içindedir. Her değerin
+**Malzeme.** Değerler `MaterialService._seed()` ve `services/material_seed.py`
+(`STEEL_DESCRIPTIONS`, `p235tr2_material`) içindedir. Her değerin
 **kaynağı** (`source`) ve açıklaması olmalı; Formül görünümü bu kaynağı gösterir
 (bkz. 7). Mevcut kararlar: AISI 304L Rp0,2 = 180 MPa ve AISI 316L = 190 MPa
 (EN 10216-5; ASTM A312 her ikisi için 170 MPa verir); ST37 = 235; ST52 = 355.
@@ -255,7 +260,7 @@ geçiyorsa gösterilmez.
 ## 7. Hesap ve Formül görünümü
 
 Hesap sonucu bir `CalculationSnapshot` içinde donar (girdiler, tam hassasiyetli sonuç,
-bağlam, provenance ve `FormulaStep`'ler). Formül görünümü, Geçmiş ve PDF bu
+bağlam, provenance ve `FormulaStep`'ler). Formül görünümü, Geçmiş ve Word raporu bu
 donmuş veriden okur.
 
 `engineering/formula/*.py` (örn. `pipe.py`) `FormulaStep` üretir:
@@ -367,7 +372,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    korunduğunu doğrulayın.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
-   Formül, Geçmiş, PDF ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
+   Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
    (%100/125/150) pencerenin sığdığını kontrol edin.
 6. İmzalama: paket varsayılan olarak **imzasızdır**; Windows SmartScreen uyarısı
    çıkabilir. Başka kişilere dağıtılacaksa bir kod imzalama sertifikasıyla
@@ -456,4 +461,4 @@ Ayrıntı: `docs/fire_fighting_source_decisions.md`.
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
 | Geçiş testi "== 16" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
-| Kütüphane değişikliği kullanıcıda görünmüyor | Kullanıcının düzenlediği fabrika satırı geçişte ezilmez (bilerek). Değeri değiştirmek için yeni satır ya da kullanıcıya yönelik bir not gerekir. |
+| Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası yeniden oluşturulmaz; sürümü artırın (5). Sürüm artınca eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |

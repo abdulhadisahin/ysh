@@ -17,7 +17,7 @@ ayırmayın. Kaynaktan çalıştırma komutu ve Python ortamı
 [geliştirici handoff'unda](YSH/docs/AI_HANDOVER.md) bulunur.
 
 **Proje → Sistem ailesi → Modül → Girdiler → Hesapla → Sonuç →
-Formülü Göster / Geçmiş / PDF**
+Formülü Göster / Geçmiş / Word Raporu**
 
 1. Proje oluşturun veya mevcut projeyi açın. Kalıcı hesap geçmişi için hesapları
    kayıtlı proje açıkken yapın; proje olmadan üretilen geçmiş oturuma aittir.
@@ -31,7 +31,7 @@ Formülü Göster / Geçmiş / PDF**
    sonraki adımı gösterir. Girdi değişikliği yeni hesap gerektirebilir.
 5. Ana sonuç, destekleyici değerler, uyarılar ve kaynak özetini birlikte inceleyin.
    **Kaynak doğrulaması gerekli** gibi durumları gözden kaçırmayın.
-6. Sonucu açıklamak, önceki kayıtları incelemek veya uygun kaydı PDF olarak almak
+6. Sonucu açıklamak, önceki kayıtları incelemek veya uygun kaydın Word raporunu almak
    için ikincil araç grubunu kullanın. Proje değişikliklerinizi kaydedin.
 
 ## Hesap modülleri
@@ -82,7 +82,7 @@ Kaynak veya bağlantı değişimini fark etmek, değerleri sessizce değiştirme
 Hesaplarda kullanılan kaydı açıkça uygulayın; kütüphanedeki örnekleri otomatik
 standart gereği saymayın.
 
-## Sonuç, açıklama, geçmiş ve PDF
+## Sonuç, açıklama, geçmiş ve Word raporu
 
 Boş sonuç paneli kısa yönlendirme verir. Geçerli hesap sonrasında panel opaklaşır;
 ana sonuç öne çıkar, uyarılar ayrı görünür. Kontroller ve metinler opaktır.
@@ -91,7 +91,7 @@ ana sonuç öne çıkar, uyarılar ayrı görünür. Kontroller ve metinler opak
 anlatır. **Geçmiş**, güncel sonuç olmasa da önceki kayıtları incelemek için
 kullanılabilir. Tarihsel kayıtlar salt okunurdur; yeniden hesaplanmaz.
 
-Hesap sayfasındaki **PDF**, geçerli ve güncel sonuçla eşleşen kayıt için kullanılabilir.
+Hesap sayfasındaki **Word Raporu**, geçerli ve güncel sonuçla eşleşen kayıt için kullanılabilir.
 Girdiler değiştiğinde eski sonuç güncelmiş gibi dışa aktarılmaz. Eski, eksiksiz bir
 kaydın raporunu Geçmiş'ten alın; bu rapor kaydın donmuş değerlerini ve kaynaklarını
 kullanır. Yeni Library değerleri eski rapora taşınmaz.

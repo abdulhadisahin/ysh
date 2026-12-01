@@ -28,7 +28,7 @@ from services.system_context_service import DEFAULT_SYSTEMS, reference
 from ui.warning_center_state import collect_warning_summary
 from .test_fire_phase5cd_navigation import application, shell
 from .test_project_persistence_workflow import _service
-from .test_pdf_reports_phase18 import representative_snapshots
+from .test_report_content import representative_snapshots
 from .test_fire_phase3_hazen_williams_workflow import request, calculate
 from ._tk_geometry import settle_geometry
 
@@ -76,24 +76,6 @@ def test_classification_and_absent_seawater_data_are_not_guessed(catalog):
     assert catalog.matching_rules(sea_context(catalog),'seawater','pipe_design')==()
     scoped=sea_context(catalog,rule_set_id=identity('profile:TL_FFS'),applicability_scope='TL_FFS')
     assert catalog.matching_rules(scoped,'seawater','discharge_head_loss')==()
-
-
-def test_v6_upgrade_is_additive_and_idempotent(library_database):
-    with library_database.connection() as connection:
-        connection.execute('ALTER TABLE fluid_specifications DROP COLUMN reference_salinity_g_kg')
-        connection.execute('UPDATE schema_version SET version=6')
-        before={table:tuple(tuple(row) for row in connection.execute('SELECT * FROM '+table))
-                for table in ('fluid_specifications','material_surfaces','engineering_rules','materials','sources')}
-    library_database.initialize()
-    library_database.initialize()
-    with library_database.connection() as connection:
-        assert connection.execute('SELECT version FROM schema_version').fetchone()[0]==library_database.SCHEMA_VERSION
-        for table,rows in before.items():
-            actual=tuple(tuple(row) for row in connection.execute('SELECT * FROM '+table))
-            if table=='fluid_specifications':
-                assert tuple(row[:-1] for row in actual)==rows
-                assert all(row[-1] is None for row in actual)
-            else:assert actual==rows
 
 
 def test_exact_temperature_salinity_and_ambiguity_gate(catalog):
