@@ -7,7 +7,7 @@ from ui.material_labels import material_choice_label
 from engineering.system_context import SystemContext,ContextReference
 from services.library_scope import material_relevant,profile_relevant
 
-SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING','LUBE_OIL','BALLAST','BILGE')
+SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING','LUBE_OIL')
 
 class EngineeringSelectionForm(ttk.Frame):
     def __init__(self,parent,catalog,translate,context=None,*,module=None,family=None,mechanical_row=False):
