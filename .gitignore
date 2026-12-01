@@ -10,3 +10,8 @@ database/*.db
 
 .venv/
 .venv314/
+
+# local verification data, reference workbooks and test output
+YSH/work/
+docs/references/*.xlsx
+test_tam.txt

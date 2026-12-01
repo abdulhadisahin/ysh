@@ -22,7 +22,7 @@ not supersede the scoped V2 Final Windows decision. Clean-machine/no-Python and
 all-DPI checks are not newly claimed.
 
 Product: D243 Boru ve Tulumba Boyutlandırma Programı.
-The existing manifest version remains 0.1.0. The Python package and writable
+The product version is 3.0.0 (`YSH/product.py`; the same number is in `pyproject.toml`, `build/version_info.txt` and `build/installer/ysh.iss`, and a test keeps them equal). The Python package and writable
 runtime directory retain the internal YSH name. This workflow builds the
 onedir application; the older Inno Setup files are not the Phase 17 artifact.
 

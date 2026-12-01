@@ -1214,3 +1214,5 @@ MESSAGES.update({
 
 MESSAGES.update({'engineering.fluid_required': 'Select a compatible fluid for this project.'})
 MESSAGES.update({'action.step_by_step': 'Formula'})
+MESSAGES.update({'app.unexpected_error_title': 'Unexpected error',
+    'app.unexpected_error_body': 'An unexpected error occurred. Your work stays open; saving the project is recommended.\n\nDetails are in the log file:\n{path}'})

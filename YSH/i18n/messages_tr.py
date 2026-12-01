@@ -1227,3 +1227,5 @@ MESSAGES.update({
 
 MESSAGES.update({'engineering.fluid_required': 'Bu proje için uyumlu bir akışkan seçin.'})
 MESSAGES.update({'action.step_by_step': 'Formül'})
+MESSAGES.update({'app.unexpected_error_title': 'Beklenmeyen hata',
+    'app.unexpected_error_body': 'Beklenmeyen bir hata oluştu. Çalışmanız açık kalır; yine de projenizi kaydetmeniz önerilir.\n\nAyrıntılar günlük dosyasında:\n{path}'})

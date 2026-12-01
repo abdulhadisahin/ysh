@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import logging
 import sys
+import time
+from logging.handlers import RotatingFileHandler
 import tkinter as tk
 
 from YSH.database.project_database import ProjectDatabase
@@ -33,6 +35,12 @@ from YSH.ui.main_window import MainWindow
 from YSH.i18n.manager import LocalizationManager
 from YSH.paths import ApplicationPaths
 from YSH.ui.assets import d243_icon_path
+from YSH.product import PRODUCT_VERSION
+
+
+LOG_MAX_BYTES = 1_000_000
+LOG_BACKUPS = 3
+ERROR_DIALOG_INTERVAL_SECONDS = 5.0
 
 
 def configure_logging(paths: ApplicationPaths) -> None:
@@ -43,7 +51,10 @@ def configure_logging(paths: ApplicationPaths) -> None:
         "format": "%(asctime)s %(levelname)s %(name)s %(message)s",
     }
     try:
-        logging.basicConfig(filename=paths.log_file_path, **configuration)
+        # Rotating file: at most four files of about one megabyte, so the log never grows without limit.
+        handler = RotatingFileHandler(
+            paths.log_file_path, maxBytes=LOG_MAX_BYTES, backupCount=LOG_BACKUPS, encoding="utf-8")
+        logging.basicConfig(handlers=[handler], **configuration)
     except OSError:
         logging.basicConfig(stream=sys.stderr, **configuration)
         logging.getLogger(__name__).exception(
@@ -61,8 +72,9 @@ class YSHApplication:
         configure_logging(self._paths)
         self._localization = LocalizationManager(self._paths.settings_file_path)
         logging.getLogger(__name__).info(
-            "YSH startup: python=%s executable=%s frozen=%s bundle=%s user_data=%s "
+            "D243 %s startup: python=%s executable=%s frozen=%s bundle=%s user_data=%s "
             "projects=%s libraries=%s",
+            PRODUCT_VERSION,
             sys.version,
             sys.executable,
             getattr(sys, "frozen", False),
@@ -111,6 +123,7 @@ class YSHApplication:
         """Initialize local resources and start the main window."""
         self._initialize_application()
         self._root = tk.Tk()
+        self._root.report_callback_exception = self._report_callback_exception
         self._apply_window_icon()
         window_options = {
             "root": self._root,
@@ -158,6 +171,26 @@ class YSHApplication:
             from core.user_settings import UserSettings
             self._main_window.restore_project_session(UserSettings(self._paths.settings_file_path))
         self._root.mainloop()
+
+    def _report_callback_exception(self, exception_type: type, value: BaseException, trace: object) -> None:
+        """Log an error raised inside a Tk callback and tell the user once, without closing the window."""
+        logging.getLogger(__name__).error(
+            "Unhandled error in a window callback", exc_info=(exception_type, value, trace))
+        now = time.monotonic()
+        if now - getattr(self, "_last_error_dialog", -ERROR_DIALOG_INTERVAL_SECONDS) < ERROR_DIALOG_INTERVAL_SECONDS:
+            return
+        self._last_error_dialog = now
+        try:
+            from tkinter import messagebox
+            localization = getattr(self, "_localization", None)
+            translate = localization.translate if localization is not None else (lambda key, **kw: key)
+            messagebox.showerror(
+                translate("app.unexpected_error_title"),
+                translate("app.unexpected_error_body", path=str(self._paths.log_file_path)),
+                parent=self._root,
+            )
+        except Exception:
+            logging.getLogger(__name__).exception("Unable to show the unexpected-error dialog")
 
     def _apply_window_icon(self) -> None:
         """Apply the optional approved Windows icon without blocking startup."""
