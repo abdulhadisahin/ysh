@@ -53,6 +53,9 @@ _DN_WARNING_TRANSLATION_KEYS = {
     "selected_standard_empty": "pipe.warning.selected_standard_empty",
 }
 
+# Wall form grid: up to three input-group columns plus one spare column that takes the slack.
+_WALL_COLUMNS = 4
+
 _PIPE_BUTTON_PALETTE = RoundedButtonPalette(
     normal=(pilot.PIPE_DARK, pilot.PIPE_ACCENT),
     hover=(colors.NAVY, pilot.PIPE_ACCENT),
@@ -804,7 +807,8 @@ class PipeDesignPage(ttk.Frame):
             padding=(10, 8),
         )
         wall_result = self._wall_result_card
-        self._wall_result_card.grid(row=0, column=3, sticky="nsew", padx=(SM, 0))
+        self._wall_result_card.grid(row=2, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
+        self._wall_result_card.bind("<Configure>", self._wrap_wall_result, add="+")
         wall_metrics = wall_result.content
         wall_metrics.columnconfigure(0, weight=0)
         wall_metrics.columnconfigure(1, weight=0)
@@ -951,16 +955,16 @@ class PipeDesignPage(ttk.Frame):
         )
 
     def _reflow_wall_workspace(self, available_width: int) -> None:
-        """Reflow compact wall groups from four columns to two columns or one stack."""
+        """Reflow the wall input groups (three columns, two columns or one stack).
+
+        The result card is never one of these columns: it sits under the inputs on a
+        full-width row, so a long result (standard wall, source notes) cannot overflow.
+        """
         material, design, allowances = self._wall_groups
-        result = self._wall_result_card
         wide_width = sum(
-            widget.winfo_reqwidth()
-            for widget in (material, design, allowances, result)
-        ) + (SM * 3)
-        two_column_width = max(
-            material.winfo_reqwidth(), design.winfo_reqwidth()
-        ) + max(allowances.winfo_reqwidth(), result.winfo_reqwidth()) + SM
+            widget.winfo_reqwidth() for widget in (material, design, allowances)
+        ) + (SM * 2)
+        two_column_width = max(material.winfo_reqwidth(), allowances.winfo_reqwidth()) + design.winfo_reqwidth() + SM
         content_width = max(1, available_width - (MD * 2))
         if content_width >= wide_width:
             mode = "wall-wide"
@@ -971,33 +975,36 @@ class PipeDesignPage(ttk.Frame):
         if getattr(self, "_wall_layout_mode", "") == mode:
             return
         self._wall_layout_mode = mode
-        for column in range(4):
+        for column in range(_WALL_COLUMNS):
             self._wall_form.columnconfigure(column, minsize=0, weight=0)
+        # The spare column takes the remaining width so the full-width rows fill the card.
+        self._wall_form.columnconfigure(_WALL_COLUMNS - 1, weight=1)
         if mode == "wall-wide":
-            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM))
-            design.grid_configure(row=0, column=1, sticky="nw", padx=(0, SM))
-            allowances.grid_configure(row=0, column=2, sticky="nw", padx=(0, SM))
-            result.grid_configure(row=0, column=3, sticky="nw", padx=0)
-            self._wall_action_row.grid_configure(
-                row=1, column=0, columnspan=3, sticky="w", pady=(MD, 0)
-            )
-            return
-        if mode == "wall-two-column":
-            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM))
-            design.grid_configure(row=0, column=1, sticky="nw", padx=0)
+            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM), pady=0)
+            design.grid_configure(row=0, column=1, sticky="nw", padx=(0, SM), pady=0)
+            allowances.grid_configure(row=0, column=2, sticky="nw", padx=0, pady=0)
+            next_row = 1
+        elif mode == "wall-two-column":
+            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM), pady=0)
+            design.grid_configure(row=0, column=1, sticky="nw", padx=0, pady=0)
             allowances.grid_configure(row=1, column=0, sticky="nw", padx=(0, SM), pady=(SM, 0))
-            result.grid_configure(row=1, column=1, sticky="nw", padx=0, pady=(SM, 0))
-            self._wall_action_row.grid_configure(
-                row=2, column=0, columnspan=2, sticky="w", pady=(MD, 0)
-            )
-            return
-        material.grid_configure(row=0, column=0, sticky="nw", padx=0)
-        design.grid_configure(row=1, column=0, sticky="nw", padx=0, pady=(SM, 0))
-        allowances.grid_configure(row=2, column=0, sticky="nw", padx=0, pady=(SM, 0))
-        result.grid_configure(row=3, column=0, sticky="nw", padx=0, pady=(SM, 0))
+            next_row = 2
+        else:
+            material.grid_configure(row=0, column=0, sticky="nw", padx=0, pady=0)
+            design.grid_configure(row=1, column=0, sticky="nw", padx=0, pady=(SM, 0))
+            allowances.grid_configure(row=2, column=0, sticky="nw", padx=0, pady=(SM, 0))
+            next_row = 3
         self._wall_action_row.grid_configure(
-            row=4, column=0, columnspan=1, sticky="w", pady=(MD, 0)
+            row=next_row, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(MD, 0)
         )
+        self._wall_result_card.grid_configure(
+            row=next_row + 1, column=0, columnspan=_WALL_COLUMNS, sticky="ew", padx=0, pady=(MD, 0)
+        )
+
+    def _wrap_wall_result(self, event: tk.Event[tk.Misc]) -> None:
+        """Wrap the long standard/source lines to the result card's live width."""
+        width = max(240, event.width - 2 * MD)
+        self._standard_wall_details.configure(wraplength=width)
 
     def refresh_texts(self) -> None:
         """Refresh Pipe Design labels without recreating inputs or result state."""

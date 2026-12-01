@@ -27,6 +27,19 @@ class EngineeringSelectionForm(ttk.Frame):
             box.grid(row=row,column=1,sticky='ew',pady=2);self.boxes[name]=box
         self.boxes['material'].bind('<<ComboboxSelected>>',self._material_changed)
         self.load(context or SystemContext())
+    def _display_choices(self,raw_values,fallback=None):
+        """Map Turkish display label -> stored (English) value; the stored value is what gets saved.
+
+        ``fallback`` formats a raw value that has no translation. Two stored values with the
+        same display label stay distinguishable by appending the stored text.
+        """
+        choices={}
+        for raw in dict.fromkeys(raw_values):
+            shown=catalog_text(self.tr,raw)
+            if shown==raw and fallback is not None:shown=fallback(raw)
+            if shown in choices or shown==self.tr('engineering.none'):shown=f'{shown} ({raw})'
+            choices[shown]=raw
+        return choices
     def _set(self,name,choices,selected):
         self.choices[name]=choices;self.boxes[name].configure(values=tuple(choices))
         self.variables[name].set(next((label for label,value in choices.items() if value==selected),next(iter(choices))))
@@ -47,7 +60,7 @@ class EngineeringSelectionForm(ttk.Frame):
         surface=next((r for r in self.catalog.surface_records if r.id==context.surface_profile_id),None)
         material=surface.material_name if surface else None
         family=self.family
-        self._set('material',{none:None,**{r.material_name:r.material_name for r in self.catalog.surface_records if r.material_name==material or material_relevant(family,r.material_name,r.name)}},material)
+        self._set('material',{none:None,**self._display_choices(r.material_name for r in self.catalog.surface_records if r.material_name==material or material_relevant(family,r.material_name,r.name))},material)
         self._surfaces(context.surface_profile_id)
         if 'service' in self.boxes:
             services={none:None,**{self.tr('engineering.service.'+code):code for code in SERVICES if code}}
@@ -57,9 +70,14 @@ class EngineeringSelectionForm(ttk.Frame):
         for name,label in self.labels.items():label.configure(text=self.tr('engineering.select.'+name))
     def _surfaces(self,selected=None):
         material=self.choices['material'].get(self.variables['material'].get())
+        records=[record for record in self.catalog.surface_records if record.material_name==material]
+        labels=self._display_choices((record.surface_condition for record in records),lambda raw:raw.replace('_',' ').title())
+        label_of={raw:label for label,raw in labels.items()}
         choices={self.tr('engineering.none'):None}
-        for record in self.catalog.surface_records:
-            if record.material_name==material:choices[record.surface_condition.replace('_',' ').title()]=record.id
+        for record in records:
+            label=label_of[record.surface_condition]
+            if label in choices:label=f'{label} · {record.name}'  # same condition twice for one material
+            choices[label]=record.id
         self._set('surface',choices,selected)
     def _material_changed(self,event=None):
         self._surfaces()

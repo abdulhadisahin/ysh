@@ -167,7 +167,7 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_choices={label:fluid.id for label,fluid in fluid_labels(tr,fluids).items()}
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')
         from services.library_scope import material_relevant
-        self.material_box.configure(values=tuple(dict.fromkeys(r.material_name for r in c.catalog.surface_records if material_relevant(c.family(),r.material_name,r.name))))
+        self.material_box.configure(values=tuple(dict.fromkeys(catalog_text(tr,r.material_name) for r in c.catalog.surface_records if material_relevant(c.family(),r.material_name,r.name))))
         changed=not hasattr(self,'operating') or self._shown_context!=context
         if changed:self.fluid_box.set(next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),context.fluid.name_tr if context.fluid else tr('engineering.none')))
         if hasattr(self,'operating'):
