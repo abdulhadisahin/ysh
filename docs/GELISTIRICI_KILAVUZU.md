@@ -498,6 +498,11 @@ Ayrıntı: `docs/fire_fighting_source_decisions.md`.
   standardın en güncel baskısı (2025/2026) doğrulanamadı.
 - EN 10220 duvar kalınlıkları satır satır kontrol edilmedi.
 
+**Karar bekleyen.**
+- CuNi boru serisi seçiminde 20 bar serisi yalnızca 38 °C'ye kadar geçerli;
+  arayüzde sıcaklık alanı olmadığı için bu denetim çalışmıyor (`calculate`'in
+  `design_temperature_c` parametresi). Karar bekliyor.
+
 **Kod borcu.**
 - Yaklaşık 295 public sınıf/işlevde (iç içe tanımlar dahil) docstring yok; bunların
   yaklaşık 130'u `ui/` altındadır, kalanı `engineering/fire`, `engineering`,

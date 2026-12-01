@@ -807,6 +807,7 @@ class PipeDesignPage(ttk.Frame):
         wall_metrics = wall_result.content
         wall_metrics.columnconfigure(0, weight=0)
         wall_metrics.columnconfigure(1, weight=0)
+        wall_metrics.columnconfigure(2, weight=1)  # a wide card or long note widens column 2, never the value column
         self._wall_metric_label = ttk.Label(wall_metrics, text=self._translate("result.required_wall_thickness"), style="PipeMetricLabel.TLabel")
         self._wall_metric_label.grid(row=0, column=0, sticky="w")
         self._wall_metric_value = ttk.Label(wall_metrics, textvariable=self._wall_value, style="PipeMetricValue.TLabel")

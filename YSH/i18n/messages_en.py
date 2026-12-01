@@ -1124,7 +1124,7 @@ MESSAGES.update({'report.source_required':'Source Required','word.status.warning
 
 MESSAGES["selection.standard"] = 'Standard'
 
-MESSAGES.update({'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify design temperature / annealed condition.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
+MESSAGES.update({'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
 
 
 # Batch pipe diameter table.
