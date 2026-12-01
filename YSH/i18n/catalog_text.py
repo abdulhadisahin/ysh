@@ -41,7 +41,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
     # Rule names
     ("D243 Fuel Velocity Criterion", "D243 Yakıt Hız Kriteri"),
     ("DIESEL FUEL / Suction", "Dizel Yakıt / Emme"), ("DIESEL FUEL / Delivery", "Dizel Yakıt / Basma"),
-    ("HEAVY FUEL / Suction", "Ağır Yakıt / Emme"), ("HEAVY FUEL / Delivery", "Ağır Yakıt / Basma"),
+   
     ("LUBE OIL / Suction", "Yağlama Yağı / Emme"), ("LUBE OIL / Delivery", "Yağlama Yağı / Basma"),
     ("FRESH WATER / Suction", "Tatlı Su / Emme"), ("FRESH WATER / Delivery", "Tatlı Su / Basma"),
     ("SEA WATER / Suction", "Deniz Suyu / Emme"), ("SEA WATER / Delivery", "Deniz Suyu / Basma"),
@@ -128,8 +128,6 @@ PAIRS: tuple[tuple[str, str], ...] = (
      "Ürüne özgü uygulama/konsantrasyon; revizyon tarihi yayım tarihi olarak doğrulanmamıştır."),
     ("Product-specific examples; no dated revision supplied.",
      "Ürüne özgü örnekler; tarihli revizyon sağlanmadı."),
-    ("Date code retained verbatim; no unsupported date interpretation or Nozzle activation.",
-     "Tarih kodu olduğu gibi korunmuştur; desteklenmeyen tarih yorumu veya Nozul etkinleştirmesi yoktur."),
     ("Full standard unavailable to this audit; no C-table verification from edition number.",
      "Standardın tamamı bu denetimde mevcut değildi; baskı numarasından C tablosu doğrulaması yapılmadı."),
     ("Committee draft is not an issued normative standard.",
@@ -140,14 +138,12 @@ PAIRS: tuple[tuple[str, str], ...] = (
 
 # Classification / code labels the library showed as raw keys or codes.
 EXTRA_TR = {
-    "catalog.classification.HEAVY_FUEL": "Ağır Yakıt",
     "catalog.classification.CONTROL_AIR": "Kontrol Havası",
     "catalog.classification.STARTING_AIR": "Marş Havası",
     "engineering.property.flow_velocity": "Akış hızı",
     "engineering.property.npsh_margin": "ENPY marjı",
 }
 EXTRA_EN = {
-    "catalog.classification.HEAVY_FUEL": "Heavy Fuel",
     "catalog.classification.CONTROL_AIR": "Control Air",
     "catalog.classification.STARTING_AIR": "Starting Air",
     "engineering.property.flow_velocity": "Flow velocity",

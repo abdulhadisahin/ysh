@@ -1246,10 +1246,6 @@ class PipeDesignPage(ttk.Frame):
         label = next((label for label, item_code in self._line_role_codes.items() if item_code == (code or "")), self._t("message.select"))
         self._line_role.set(label)
 
-    def _on_line_role_selected(self, _event: object | None = None) -> None:
-        self._evaluate_velocity_warning()
-        if not self._suppress_dirty:
-            self._mark_dirty()
 
     def _evaluate_velocity_warning(self) -> None:
         """Re-evaluate advisory velocity context without changing a valid result."""

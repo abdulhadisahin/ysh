@@ -20,7 +20,3 @@ class FluidRepository(_Repository[Fluid]):
         """Return the fluids, optionally only the active ones."""
         return self._list(_active_clause(active_only))
 
-    def find_by_name(self, name: str) -> tuple[Fluid, ...]:
-        """Exact bilingual name lookup; no physical-property assumptions."""
-        _validate("name", name, str)
-        return self._list("name_tr=? COLLATE NOCASE OR name_en=? COLLATE NOCASE", (name, name))

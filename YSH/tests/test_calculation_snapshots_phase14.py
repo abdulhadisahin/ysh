@@ -29,7 +29,6 @@ from services.snapshot_events import notify_success
 from services.project_service import ProjectService
 from repositories.project_repository import ProjectRepository
 from repositories.calculation_repository import CalculationRepository
-from services.calculation_service import CalculationService
 from ui.main_window import MainWindow
 from ui.dialogs.calculation_history import history_summary
 from ui.widgets.formula_steps import step_sections
@@ -242,9 +241,6 @@ def test_append_only_multiple_history_order_isolation_and_legacy_compatibility(h
     assert service.list(uuid4())==()
     with pytest.raises(HistoryError): service.append(first)
     assert service.list(project.id)==rows
-    with pytest.raises(ValueError): repo.upsert_for_project_and_type(project.id,f'snapshot:discharge_head_loss:{first.snapshot_id}',{}, {},{})
-    legacy=CalculationService(repo).save(project.id,'legacy_pipe',{'Q':20},{'D':123},{})
-    assert service.legacy(project.id)==(legacy,)
     assert len(service.list(project.id))==2
     assert not hasattr(service,'update') and not hasattr(service,'delete')
 
@@ -341,15 +337,6 @@ def test_history_service_and_listener_attachment_are_lazy(history,monkeypatch) -
     window=SimpleNamespace(_pages={'discharge_head_loss':page,'transfer_pump':transfer})
     MainWindow.set_snapshot_history_service(window,service)
     assert callable(page._snapshot_listener) and callable(transfer._design_panel._snapshot_listener)
-
-
-def test_legacy_project_without_history_and_legacy_incomplete_record_are_not_fabricated(history) -> None:
-    service,repo,project=history
-    assert service.list(project.id)==() and service.legacy(project.id)==()
-    repo.upsert_for_project_and_type(project.id,'pipe_design',{'q':'20'},{'diameter_mm':123},{})
-    legacy=service.legacy(project.id)[0]
-    assert legacy.inputs=={'q':'20'} and 'source' not in legacy.outputs['trace']
-    assert service.list(project.id)==()
 
 
 def test_history_localization_and_readonly_ui_contracts() -> None:

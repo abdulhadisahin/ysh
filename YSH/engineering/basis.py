@@ -53,4 +53,3 @@ def basis_rows(payload,translate):
         rows.extend(evidence_rows(rule.get('source_evidence'),tr))
     return tuple(rows)
 
-def basis_text(payload,translate):return '\n'.join(label+': '+value for label,value in basis_rows(payload,translate))

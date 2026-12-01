@@ -505,12 +505,6 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         """Return whether the visible source selector represents library data."""
         return self._source_mode=="material"
 
-    def set_source_factory(
-        self, factory: Callable[[PipeSelection | None], PipeSelection],
-    ) -> None:
-        """Attach the explicit workspace Pipe Design source action."""
-        self._pipe_source_panel.source_factory = factory
-        self._pipe_source_panel.render()
 
     def set_transfer_state(self, state: PipeTransferProjectState) -> None:
         """Load project transfer state without replacing local hydraulic inputs."""

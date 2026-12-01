@@ -153,11 +153,6 @@ def d243_main_logo_path(resource_root: Path | None = None) -> Path | None:
     return production_branding_path(D243_LOGO_MAIN, resource_root)
 
 
-def d243_medium_logo_path(resource_root: Path | None = None) -> Path | None:
-    """Return the approved medium information-card emblem."""
-    return production_branding_path(D243_LOGO_MEDIUM, resource_root)
-
-
 def d243_small_logo_path(resource_root: Path | None = None) -> Path | None:
     """Return the approved compact-dialog emblem."""
     return production_branding_path(D243_LOGO_SMALL, resource_root)

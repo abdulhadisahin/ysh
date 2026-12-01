@@ -306,10 +306,10 @@ kayıtları güncellenir.
 - Malzemenin ve boru standardının **kaynağı**, Formül penceresinde ilgili adımın
   yanında da görünür.
 
-**Yoğunluğu kayıtlı olmayan akışkanlar.** Hidrolik sekmelerde (yakıt ailesi)
-yoğunluk bilgisi olmayan akışkanlar (şu an RMG 380, RMK 500, RME 180, RMA 20)
-listelenmez. Bu akışkanlar kütüphanede durur; yoğunluğu doğrulanmış bir kaynakla
-girildiğinde listede görünür.
+**Yakıt akışkanları.** Yakıt ailesinde F-76, F-44, DMA, DMZ ve DMB bulunur. Ağır yakıt
+sınıfları (RMA 20, RME 180, RMG 380, RMK 500) yoğunluk verisi olmadığı için
+programdan çıkarılmıştır; yoğunluğunu kendiniz girerek hesaplarınızı yapabileceğiniz
+bir yakıt gerekirse kütüphaneye **Yeni** ile kendi akışkanınızı ekleyin.
 
 ---
 
@@ -335,29 +335,22 @@ Bu etiketler kaynağın doğrulandığını ya da standarda uygunluğu **göster
 
 ---
 
-## 8. Kapsam dışı bırakılan hesaplar
+## 8. Programda bulunmayan hesaplar
 
-Aşağıdaki iki konu bilerek **kapalıdır**: hesabı yapılmaz, çünkü güvenilir bir
-kaynak kararı yoktur. Program bu konularda sayı üretmek yerine uyarı verir.
+Aşağıdaki konular programda **yoktur**; güvenilir bir kaynak kararı olmadan sayı
+üretmemek için bilerek eklenmemiştir.
 
-**Nozul (püskürtme ucu) debisi — Yangın.** Nozul hesabı için nozulun üreticisi,
-modeli, orifis çapı ve **K katsayısının** tanımı (birimi ve geçerli basınç
-aralığıyla) gerekir; K bütün nozullar için ortak değildir ve nozul girişindeki
-*akış halindeki artık basınca* bağlıdır (pompa basma basıncına değil). Elde buna
-uygun bir cihaz kaydı olmadığı için program varsayılan bir K kullanmaz ve
-nozul hesabı sekmesi yoktur.
+- **Nozul (püskürtme ucu) debisi — Yangın.** Nozul hesabı için nozulun üreticisi,
+  modeli, orifis çapı ve K katsayısının tanımı (birimi ve geçerli basınç aralığıyla)
+  gerekir; K bütün nozullar için ortak değildir. Bu bilgi olmadığı için programda
+  nozul hesabı ve sekmesi yoktur.
+- **Hazen-Williams yalnızca tatlı su içindir.** Yangın hattı hesabında akışkan su
+  değilse (deniz suyu, yakıt, köpük konsantresi) program sonuç üretmez.
+- **Deniz suyu özellikleri.** Deniz suyunun yoğunluğu ve viskozitesi sıcaklığa ve
+  tuzluluğa bağlıdır; program bunları sizin yerinize varsaymaz. Yoğunluğu ve
+  viskoziteyi siz girersiniz.
 
-**Deniz suyu için hidrolik yöntem uygunluğu.**
-- *Yangın sistemi, Hazen-Williams:* Hazen-Williams, **deniz suyu** için
-  uygulanabilirliği doğrulanmadığından kapalıdır. Program "Deniz suyu için
-  Hazen–Williams uygulanabilirliği doğrulanmadı. Kaynak gerekli." uyarısını verir.
-- *Deniz suyu ailesi:* Deniz suyunun yoğunluğu ve viskozitesi sıcaklığa ve
-  tuzluluğa bağlıdır. Bu özellikler için doğrulanmış kaynak bulunmadığından
-  program onları sizin yerinize **varsaymaz**; yoğunluğu ve viskoziteyi siz
-  girersiniz.
-
-Bu iki konu, gerekli kaynak karar verildiğinde açılabilir. Açılana kadar bu
-alanlardaki hesaplarınızı program dışında yapın.
+Bu alanlardaki hesaplarınızı program dışında yapın.
 
 ---
 
@@ -416,8 +409,9 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 - **ASME DN125 dış çapı 141,3 mm.**
 - **Formül düğmesi:** Boru Tasarımı sonuç kartlarından hesabın adımına gider;
   formül sırası D → Di → σ → s₀ → b → c → s olarak düzeltildi.
-- **Akışkan seçici:** Yoğunluk verisi olmayan yakıtlar listelenmez; akışkan adında
-  aynı bilgi iki kez gösterilmez ("RMG 380 · RMG_380" gibi).
+- **Akışkanlar:** Yoğunluk verisi olmayan dört ağır yakıt sınıfı (RMA 20, RME 180,
+  RMG 380, RMK 500) programdan çıkarıldı; akışkan adında aynı bilgi iki kez
+  gösterilmez.
 - **Terim:** "Buhar basıncı", "**buharlaşma basıncı**" olarak değiştirildi.
 - **Veri güvenliği:** Sürüm yükseltmesinden önce otomatik yedek; beklenmeyen
   hatalarda program kapanmadan uyarı; günlük dosyası sınırlı büyüklükte.

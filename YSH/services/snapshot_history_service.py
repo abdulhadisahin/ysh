@@ -45,11 +45,3 @@ class SnapshotHistoryService:
             except Exception as error:
                 raise HistoryError('history.invalid_record') from error
         return tuple(sorted(rows,key=lambda row:(row.created_at,str(row.snapshot_id)),reverse=True))
-
-    def legacy(self, project_id: UUID | None) -> tuple:
-        """Expose existing legacy evidence as incomplete, without fabricating frozen sources."""
-        if project_id is None: return ()
-        try:
-            return self._repository.get_legacy_records(project_id)
-        except Exception as error:
-            raise HistoryError('history.persistence_failed') from error

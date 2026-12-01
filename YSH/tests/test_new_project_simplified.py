@@ -15,7 +15,7 @@ def test_catalog_filters_by_explicit_groups_and_never_writes(library_database):
     catalog=EngineeringCatalogService(library_database)
     with library_database.connection() as connection:before=tuple(connection.iterdump())
     fuel={r.code for r in catalog.project_fluids('fuel')}
-    assert {'F76','F44','DMA','DMZ','DMB','RMA_20','RME_180','RMG_380','RMK_500'}==fuel
+    assert {'F76','F44','DMA','DMZ','DMB'}==fuel
     assert not fuel & {'WATER','SEAWATER','CONTROL_AIR','STARTING_AIR','LUBE_OIL'}
     assert {r.code for r in catalog.project_fluids('fire')}=={'WATER'}
     assert catalog.project_fluids(None)==() and catalog.project_fluids('unknown')==()

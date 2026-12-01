@@ -14,7 +14,7 @@ def test_pairs_unique_and_catalogs_in_parity():
     assert len({e for e, _ in PAIRS}) == len(PAIRS)
     assert len({text_key(e) for e, _ in PAIRS}) == len(PAIRS)
     assert set(messages_tr.MESSAGES) == set(messages_en.MESSAGES)
-    for key in ('catalog.classification.HEAVY_FUEL', 'catalog.classification.CONTROL_AIR', 'catalog.classification.STARTING_AIR'):
+    for key in ('catalog.classification.CONTROL_AIR', 'catalog.classification.STARTING_AIR'):
         assert key in messages_tr.MESSAGES
 
 

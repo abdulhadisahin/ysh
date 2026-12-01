@@ -29,7 +29,6 @@ def fluid_seeds():
     for code,name,group,authority,document in [
         ('DMA','ISO-F-DMA / MGO','DIESEL_FUEL','ISO','ISO 8217:2024'),('DMZ','ISO-F-DMZ','DIESEL_FUEL','ISO','ISO 8217:2024'),
         ('DMB','ISO-F-DMB / MDO','DIESEL_FUEL','ISO','ISO 8217:2024'),
-        *[(c,c.replace('_',' '),'HEAVY_FUEL','ISO','ISO 8217:2024') for c in ('RMA_20','RME_180','RMG_380','RMK_500')],
         ('WATER','Fresh Water','FRESH_WATER','',''),('SEAWATER','Seawater','SEA_WATER','',''),
         ('LUBE_OIL','Lubricating Oil','LUBE_OIL','',''),('CONTROL_AIR','Control Air','CONTROL_AIR','',''),('STARTING_AIR','Starting Air','STARTING_AIR','','')]:
         for parameter,unit in (('density','kg/m³'),('kinematic_viscosity','cSt')):
@@ -87,7 +86,7 @@ def rule_seeds():
         system_family='fuel',rule_nature='D243_CRITERION',recommended_max=7.,source_authority='D243',source_document='D243',
         verification='VERIFIED',notes='Internal criterion; not a classification HARD_LIMIT. Does not prevent calculation.',
         is_factory=True,id=identity('rule:D243_FUEL_MAX'))]
-    ranges={'DIESEL_FUEL':((.5,1.),(1.5,2.)), 'HEAVY_FUEL':((.3,.8),(1.,1.8)),
+    ranges={'DIESEL_FUEL':((.5,1.),(1.5,2.)),
         'LUBE_OIL':((.5,1.),(1.5,2.5)), 'FRESH_WATER':((1.,2.),(1.5,3.)), 'SEA_WATER':((1.,1.5),(1.5,2.5))}
     for group,pairs in ranges.items():
         for line,(lo,hi) in zip(('SUCTION','DELIVERY'),pairs):

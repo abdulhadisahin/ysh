@@ -15,15 +15,12 @@ from YSH.repositories.material_repository import MaterialRepository
 from YSH.repositories.pipe_size_repository import PipeSizeRepository
 from YSH.repositories.project_repository import ProjectRepository
 from YSH.repositories.pump_reference_repository import PumpReferenceRepository
-from YSH.repositories.calculation_repository import CalculationRepository
 from YSH.repositories.corrosion_allowance_circuit_repository import CorrosionAllowanceCircuitRepository
 from YSH.services.engineering_constant_service import EngineeringConstantService
 from YSH.services.material_service import MaterialService
 from YSH.services.pipe_size_service import PipeSizeService
 from YSH.services.pipe_design_service import PipeDesignService
 from YSH.services.project_service import ProjectService
-from YSH.services.calculation_service import CalculationService
-from YSH.services.project_workspace_service import ProjectWorkspaceService
 from YSH.services.pump_reference_service import PumpReferenceService
 from YSH.services.transfer_pump_service import TransferPumpService
 from YSH.services.discharge_head_loss_service import DischargeHeadLossService
@@ -88,13 +85,6 @@ class YSHApplication:
         self._project_service = ProjectService(self._project_repository)
         self._project_persistence_service = ProjectPersistenceService(
             self._project_service, ProjectStateRepository(self._project_database)
-        )
-        self._calculation_service = CalculationService(
-            CalculationRepository(self._project_database)
-        )
-        self._workspace_service = ProjectWorkspaceService(
-            self._project_service,
-            self._calculation_service,
         )
         self._library_database = LibraryDatabase()
         self._library_database.initialize()

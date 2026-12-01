@@ -168,13 +168,6 @@ def test_circuit_codes_are_scoped_to_system_and_fk_is_enforced(library_database)
         repo.create(Circuit(system_id=uuid4(), code="BAD", name_tr="Bad"))
 
 
-def test_fluid_name_lookup_is_literal_and_bilingual(library_database):
-    repo = FluidRepository(library_database)
-    fluid = repo.create(Fluid(code="X", name_tr="Synthetic", name_en="Example's fluid"))
-    assert repo.find_by_name("example's fluid") == (fluid,)
-    assert repo.find_by_name("' OR 1=1 --") == ()
-
-
 @pytest.mark.parametrize("kind", ["fluid", "material"])
 def test_property_filters_preserve_units_temperature_source_status(library_database, parents, kind):
     if kind == "fluid":
@@ -321,7 +314,7 @@ def test_schema_versions_and_sql_definitions_remain_frozen(library_database, par
     SystemRepository(library_database).get_all()
     with library_database.connection() as c:
         assert [tuple(row) for row in c.execute("SELECT name,sql FROM sqlite_master ORDER BY name")] == [tuple(row) for row in before]
-        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == 15
+        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == 16
 
 
 def test_new_repositories_have_no_ui_or_calculator_dependencies():

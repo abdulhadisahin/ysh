@@ -169,7 +169,6 @@ def test_optional_naval_artwork_is_scoped_and_keeps_strong_references() -> None:
     assert "self._header_ship_image" in source
     assert "self._sidebar_ship_image" in source
     assert "_update_header_artwork_visibility" in source
-    assert "_update_sidebar_artwork_visibility" in source
     assert ".grid_remove()" in source
     assert source.count(".place(")==1
     assert "self._header_ship_label.place(" in source

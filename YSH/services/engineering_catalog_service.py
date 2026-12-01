@@ -49,7 +49,7 @@ class EngineeringCatalogService:
         Missing or conflicting classifications are not offered at creation.
         Seawater is outside supported Hazen-Williams project applicability.
         """
-        allowed={'fuel':{'DIESEL_FUEL','AVIATION_FUEL','HEAVY_FUEL'},
+        allowed={'fuel':{'DIESEL_FUEL','AVIATION_FUEL'},
                  'fire':{'FRESH_WATER'},'seawater':{'SEA_WATER'}}.get(family,set())
         groups={}
         for record in self.property_records:
@@ -108,8 +108,7 @@ class EngineeringCatalogService:
                 lo,hi=(rule.hard_min,rule.hard_max) if rule.rule_nature=='HARD_LIMIT' else (rule.recommended_min,rule.recommended_max)
                 if lo is not None and lo==hi:corrosion.append(record_payload(rule))
         return {'fluid_ready':fluid_ready,'material_properties':properties,'corrosion_criteria':corrosion,
-                'temperature_c':context.fluid_temperature_c,'salinity_g_kg':context.fluid_salinity_g_kg,
-                'hw_applicability':'SOURCE_REQUIRED'}
+                'temperature_c':context.fluid_temperature_c,'salinity_g_kg':context.fluid_salinity_g_kg}
 
     def hydraulic_references(self,context,use_averages=False):
         """Operating points only; specification bounds/midpoints are never substituted."""

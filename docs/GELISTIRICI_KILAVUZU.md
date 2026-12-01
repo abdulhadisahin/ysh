@@ -68,7 +68,7 @@ YSH/
   engineering/           Saf hesap (domain): boru, head_loss, suction_npsh, fire, formula, provenance
   services/              Uygulama servisleri ve iş akışları
   repositories/          SQLite erişimi (Repository Pattern)
-  database/              Şema, geçişler (library_v5 … v15), fabrika tohum verileri
+  database/              Şema, geçişler (library_v5 … v16), fabrika tohum verileri
   ui/                    Tkinter: ana pencere, sayfalar, widget'lar, diyaloglar, tema
   i18n/                  TR/EN mesajlar, terimler, katalog metinleri
   reporting/             PDF/Word rapor üretimi
@@ -117,9 +117,10 @@ dokunurken mümkünse okunur hâle getirin.
   (g = 9,80665). Akışkan sıcaklığı/basıncı/tuzluluğu sorulmaz; kullanıcı
   yoğunluğu girer, kütüphane yalnızca bilgi aralığı gösterir.
 - **Hazen-Williams:** Yalnızca su servisi ve `WATER_ONLY` uygulanabilirlik
-  kapısıyla. Deniz suyu, yakıt ve köpük konsantresi engellidir.
-- **Nozul:** Kasıtlı olarak hesap yoktur (`engineering/fire/calculators.py`,
-  `calculate_nozzle`). Cihaz/K sözleşmesi karar verilmeden açılmaz.
+  kapısıyla; başka akışkanda `HWApplicabilityBlocked` fırlatılır (bilinçli güvenlik
+  denetimi).
+- **Nozul:** Programda yoktur (kod ve sekme kaldırıldı). İleride eklenecekse önce
+  cihaz/K sözleşmesi ve kaynak kararı gerekir.
 - **Kaynak/provenance:** Doğrulanmış sayılan her iddia gerçek bir kaynak, konum ve
   uygulanabilirlik ister. Çalışma kitabı ya da serbest metin kendiliğinden
   "VERIFIED" olamaz.
@@ -162,7 +163,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   messagebox çağrısını doğrulamak istiyorsa kaydedilen çağrılara bakar.
 - Sürüm/şema numarası testlerde sabitlenmiş olabilir: kütüphane şeması
   değiştirdiğinizde `SCHEMA_VERSION` değerini kontrol eden testleri güncelleyin
-  (arama: `SCHEMA_VERSION`, `== 15`).
+  (arama: `SCHEMA_VERSION`, `== 16`).
 - `tests/regression/golden_calculations.json` hesap ve formül adımlarının altın
   değerleridir. Bilinçli bir değişiklikte güncelleyin ve nedenini commit mesajına
   yazın; plansız sapma bir hatadır.
@@ -185,7 +186,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 ## 5. Veritabanı ve geçişler
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **15**, `LibraryDatabase.SCHEMA_VERSION`).
+(şema sürümü **16**, `LibraryDatabase.SCHEMA_VERSION`).
 
 - Geçişler `database/library_database.py` içinde `{N: işlev}` sözlüğüyle kayıtlıdır
   ve `database/migrations.py::migrate` tarafından **sırayla, tek bir SAVEPOINT
@@ -205,7 +206,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
    `16: create_v16_schema` ekleyin.
 3. **Veri geçişleri idempotent olmalı** ve yalnızca *dokunulmamış fabrika
    satırlarına* uygulanmalıdır: `is_system = 1` ve beklenen **eski değer**
-   koşuluyla `UPDATE` (örnek: `library_v14.py`, `library_v15.py`). Kullanıcının
+   koşuluyla `UPDATE` (örnek: `library_v14.py`, `library_v15.py`, `library_v16.py`). Kullanıcının
    düzenlediği değer bu yüzden ezilmez. Yeni satır eklemek için `INSERT OR IGNORE`
    ve sabit kimlik (`uuid5`) kullanın (`library_v13.py`). Mevcut satırın değerini
    değiştirmek `INSERT OR IGNORE` ile **olmaz**; açık `UPDATE` yazın.
@@ -422,20 +423,14 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
 
 ## 13. Bilinen sınırlar ve açık işler
 
-**Kapalı modüller (bilerek).**
-- *Nozul:* cihaz ve K katsayısı tanımı kararı yok; hesap kapalı ve sekmesi yok.
-- *Deniz suyu hidrolik yöntem uygunluğu:* Hazen-Williams deniz suyu için
-  doğrulanmamış; deniz suyu özellikleri için kaynak gerekli. Kaynak kararı
-  verildiğinde `HWApplicability` ve ilgili kapılar genişletilir.
-- Ayrıntı: `docs/fire_fighting_source_decisions.md` (kaynak envanteri ve
-  kararlar).
+**Programda olmayan hesaplar (bilerek).** Nozul debisi (cihaz ve K tanımı kararı
+yok) ve deniz suyu özellikleri/Hazen-Williams uygulanabilirliği (kaynak yok).
+Ayrıntı: `docs/fire_fighting_source_decisions.md`.
 
 **Doğrulanmamış ya da eksik veri.**
 - ASME B36.19M tablosunun **DN350–DN600** değerleri bağımsız doğrulanmadı;
   standardın en güncel baskısı (2025/2026) doğrulanamadı.
 - EN 10220 duvar kalınlıkları satır satır kontrol edilmedi.
-- RMG 380, RMK 500, RME 180, RMA 20 yakıtlarında yoğunluk verisi yok (hidrolik
-  sekmelerde gizli).
 
 **Kod borcu.**
 - Yaklaşık 295 public sınıf/işlevde (iç içe tanımlar dahil) docstring yok; bunların
@@ -459,6 +454,6 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
 | `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
 | PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
-| Geçiş testi "== 15" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Geçiş testi "== 16" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
 | Kütüphane değişikliği kullanıcıda görünmüyor | Kullanıcının düzenlediği fabrika satırı geçişte ezilmez (bilerek). Değeri değiştirmek için yeni satır ya da kullanıcıya yönelik bir not gerekir. |

@@ -99,7 +99,6 @@ MESSAGES = {
     'seawater.fluid_required': 'A seawater fluid record is required. Check the Library.',
     'seawater.conditions_required': 'Seawater properties require temperature, salinity and a verified source.',
     'seawater.material_required': 'Material strength and corrosion allowance require a verified source applicable to the material and service.',
-    'seawater.hw_blocked': 'Hazen–Williams applicability to seawater is unverified. Source required.',
     'library2.group.settings': 'Display Settings',
     'library2.category.presentation_settings': 'Number Display',
     'library2.manual_user': 'User',
@@ -771,9 +770,6 @@ MESSAGES.update(
                     'history.',
  'history.latest': 'Latest record in module',
  'history.historical': 'Historical record',
- 'history.legacy': 'Legacy record',
- 'history.incomplete': 'Incomplete history: only data present in this legacy record is shown. '
-                       'Current library data is not substituted.',
  'history.evidence': 'Frozen evidence used in this calculation',
  'history.details': 'Show / hide raw evidence',
  'history.persistence_failed': 'Calculation succeeded; history could not be saved. The current '

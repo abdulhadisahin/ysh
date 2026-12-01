@@ -11,8 +11,3 @@ def test_blank_by_default_and_midpoint_when_requested(catalog):
     on = catalog.hydraulic_references(context, True)
     assert on['kinematic_viscosity']['default_value'] == 3 and on['density']['default_value'] == 838
     assert on['kinematic_viscosity']['default_method'] == 'DERIVED_MIDPOINT'
-
-
-def test_source_required_fuel_stays_blank_even_with_averages(catalog):
-    heavy = catalog.hydraulic_references(chosen(catalog, fuel='RMG_380'), True)
-    assert heavy['kinematic_viscosity']['default_value'] is None

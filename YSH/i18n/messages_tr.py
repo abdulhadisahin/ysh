@@ -99,7 +99,6 @@ MESSAGES = {
     'seawater.fluid_required': 'Deniz suyu akışkan kaydı gerekli. Kütüphaneyi kontrol edin.',
     'seawater.conditions_required': 'Deniz suyu özellikleri için sıcaklık, tuzluluk ve doğrulanmış kaynak gerekli.',
     'seawater.material_required': 'Malzeme dayanımı ve korozyon artımı için malzeme/servis kapsamına uygun doğrulanmış kaynak gerekli.',
-    'seawater.hw_blocked': 'Deniz suyu için Hazen–Williams uygulanabilirliği doğrulanmadı. Kaynak gerekli.',
     'library2.group.settings': 'Görünüm Ayarları',
     'library2.category.presentation_settings': 'Sayı Gösterimi',
     'library2.manual_user': 'Kullanıcı',
@@ -786,9 +785,6 @@ MESSAGES.update(
                     'geçmişi değildir.',
  'history.latest': 'Modüldeki son kayıt',
  'history.historical': 'Tarihsel kayıt',
- 'history.legacy': 'Eski kayıt',
- 'history.incomplete': 'Eksik tarihsel veri: yalnızca eski kayıtta bulunan bilgiler gösterilir. '
-                       'Güncel kütüphaneden tamamlanmaz.',
  'history.evidence': 'Bu hesapta kullanılan dondurulmuş veriler',
  'history.details': 'Ham verileri aç / kapat',
  'history.persistence_failed': 'Hesap başarılı; tarihsel kayıt saklanamadı. Güncel hesap sonucu '

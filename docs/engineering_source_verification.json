@@ -1,20 +1,20 @@
 {
   "verification_date": "2026-11-24",
   "database": {
-    "database_sha256": "2ceaa57f504ed6ab7200699aac505c91f51084c571f24b86e02e2cbdf89818c8",
+    "database_sha256": "b0369ce3c933b9dd0ea4243fbbee562c85b061ce9f1ef5c38c02cfadc319ff32",
     "table_counts": {
       "sources": 0,
       "rule_sets": 6,
-      "fluid_specifications": 28,
-      "material_surfaces": 10,
-      "engineering_rules": 23,
-      "materials": 4,
-      "engineering_constants": 5,
-      "pump_references": 5,
-      "fluid_properties": 1,
+      "fluid_specifications": 20,
+      "material_surfaces": 11,
+      "engineering_rules": 22,
+      "materials": 0,
+      "engineering_constants": 0,
+      "pump_references": 0,
+      "fluid_properties": 0,
       "material_properties": 0,
-      "pipe_standards": 1,
-      "pipe_sizes": 148,
+      "pipe_standards": 3,
+      "pipe_sizes": 190,
       "pipe_standard_metadata": 0,
       "pipe_size_metadata": 0,
       "engineering_constant_metadata": 0,
@@ -197,14 +197,14 @@
       {
         "table": "fluid_specifications",
         "record": "DMA_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "LIMITED_APPLICABILITY",
         "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
+        "document": "ISO 8217:2017",
+        "edition": "2017",
+        "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
         ],
         "reviewed_values": null
       },
@@ -225,14 +225,14 @@
       {
         "table": "fluid_specifications",
         "record": "DMZ_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "LIMITED_APPLICABILITY",
         "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
+        "document": "ISO 8217:2017",
+        "edition": "2017",
+        "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
         ],
         "reviewed_values": null
       },
@@ -253,126 +253,14 @@
       {
         "table": "fluid_specifications",
         "record": "DMB_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "LIMITED_APPLICABILITY",
         "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
+        "document": "ISO 8217:2017",
+        "edition": "2017",
+        "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMA_20_DENSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMA_20_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RME_180_DENSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RME_180_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMG_380_DENSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMG_380_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMK_500_DENSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_specifications",
-        "record": "RMK_500_KINEMATIC_VISCOSITY",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": "ISO 8217:2024",
-        "edition": null,
-        "verified_evidence": "ISO8217_2024",
-        "issues": [
-          "SOURCE_REQUIRED",
-          "NUMERIC_VALUES_NOT_VERIFIED"
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
         ],
         "reviewed_values": null
       },
@@ -613,13 +501,12 @@
       {
         "table": "material_surfaces",
         "record": "PVC_NEW",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": null,
+        "document": "Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses, Table 3.A.1 (updated 2024-07-19)",
         "edition": null,
         "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
           "PUBLICATION_DATE_UNRESOLVED"
         ],
@@ -643,13 +530,26 @@
       {
         "table": "material_surfaces",
         "record": "CAST_IRON_NEW",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": null,
+        "document": "Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses, Table 3.A.1 (updated 2024-07-19)",
         "edition": null,
         "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "material_surfaces",
+        "record": "CAST_IRON_UNCOATED",
+        "stored_verification": "RECOMMENDATION",
+        "source_link_present": false,
+        "document": "Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses, Table 3.A.1 (updated 2024-07-19)",
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
           "PUBLICATION_DATE_UNRESOLVED"
         ],
@@ -701,34 +601,6 @@
       {
         "table": "engineering_rules",
         "record": "EVERLLENCE_DIESEL_FUEL_DELIVERY",
-        "stored_verification": "RECOMMENDATION",
-        "source_link_present": false,
-        "document": "Project Guide reference profile",
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_rules",
-        "record": "EVERLLENCE_HEAVY_FUEL_SUCTION",
-        "stored_verification": "RECOMMENDATION",
-        "source_link_present": false,
-        "document": "Project Guide reference profile",
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_rules",
-        "record": "EVERLLENCE_HEAVY_FUEL_DELIVERY",
         "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
         "document": "Project Guide reference profile",
@@ -933,44 +805,13 @@
       },
       {
         "table": "engineering_rules",
-        "record": "BALLAST",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED",
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_rules",
-        "record": "BILGE",
-        "stored_verification": "SOURCE_REQUIRED",
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED",
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_rules",
         "record": "CUNI_9010",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": null,
-        "edition": null,
+        "document": "Copper Development Association - Copper-Nickel Seawater System Design (copper.org)",
+        "edition": "Web publication, read 2026-11-27",
         "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
           "PUBLICATION_DATE_UNRESOLVED"
         ],
@@ -979,13 +820,12 @@
       {
         "table": "engineering_rules",
         "record": "CUNI_7030",
-        "stored_verification": "SOURCE_REQUIRED",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": null,
-        "edition": null,
+        "document": "Copper Development Association - Copper-Nickel Seawater System Design (copper.org)",
+        "edition": "Web publication, read 2026-11-27",
         "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED",
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
           "PUBLICATION_DATE_UNRESOLVED"
         ],
@@ -993,26 +833,11 @@
       },
       {
         "table": "engineering_rules",
-        "record": "WARTSILA",
-        "stored_verification": "SOURCE_REQUIRED",
+        "record": "WARTSILA_GALVANIZED",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED",
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "materials",
-        "record": "ff4b55ed-87c4-41b0-8a43-f50c64cb1a53",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": "",
-        "edition": null,
+        "document": "Wärtsilä 31 Product Guide",
+        "edition": "a1 - 18 October 2016",
         "verified_evidence": null,
         "issues": [
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
@@ -1021,12 +846,12 @@
         "reviewed_values": null
       },
       {
-        "table": "materials",
-        "record": "2be775e2-6c9a-454a-b9f9-a7221033de15",
-        "stored_verification": null,
+        "table": "engineering_rules",
+        "record": "WARTSILA_ALBRASS",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": "",
-        "edition": null,
+        "document": "Wärtsilä 31 Product Guide",
+        "edition": "a1 - 18 October 2016",
         "verified_evidence": null,
         "issues": [
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
@@ -1035,12 +860,12 @@
         "reviewed_values": null
       },
       {
-        "table": "materials",
-        "record": "e96b853a-e6cf-45a7-8d50-62c731dfdc93",
-        "stored_verification": null,
+        "table": "engineering_rules",
+        "record": "WARTSILA_CUNI9010",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": "",
-        "edition": null,
+        "document": "Wärtsilä 31 Product Guide",
+        "edition": "a1 - 18 October 2016",
         "verified_evidence": null,
         "issues": [
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
@@ -1049,163 +874,14 @@
         "reviewed_values": null
       },
       {
-        "table": "materials",
-        "record": "91eb47bb-91c7-45f0-870a-1a6ab5f89794",
-        "stored_verification": null,
+        "table": "engineering_rules",
+        "record": "WARTSILA_CUNI7030",
+        "stored_verification": "RECOMMENDATION",
         "source_link_present": false,
-        "document": "",
-        "edition": null,
+        "document": "Wärtsilä 31 Product Guide",
+        "edition": "a1 - 18 October 2016",
         "verified_evidence": null,
         "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_constants",
-        "record": "safety_factor",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_constants",
-        "record": "design_pressure_bar",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_constants",
-        "record": "weld_factor",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_constants",
-        "record": "corrosion_allowance_mm",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
-          "PUBLICATION_DATE_UNRESOLVED"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "engineering_constants",
-        "record": "display_decimal_places",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "PRESENTATION_SETTING_NOT_ENGINEERING_CONSTANT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "pump_references",
-        "record": "02df2a07-7d25-446f-9da8-3ede11d2787d",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "REFERENCE_VESSEL_EVIDENCE_REQUIRED_NOT_A_STANDARD_DEFAULT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "pump_references",
-        "record": "6eab2418-316e-4736-af1f-0504217dd510",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "REFERENCE_VESSEL_EVIDENCE_REQUIRED_NOT_A_STANDARD_DEFAULT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "pump_references",
-        "record": "7266d686-5def-4d6b-af41-71df80209bdd",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "REFERENCE_VESSEL_EVIDENCE_REQUIRED_NOT_A_STANDARD_DEFAULT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "pump_references",
-        "record": "43612480-94de-4c30-a6ba-7a432f5c12eb",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "REFERENCE_VESSEL_EVIDENCE_REQUIRED_NOT_A_STANDARD_DEFAULT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "pump_references",
-        "record": "d96b5968-acf6-4ef1-afef-dd33305acafa",
-        "stored_verification": null,
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "REFERENCE_VESSEL_EVIDENCE_REQUIRED_NOT_A_STANDARD_DEFAULT"
-        ],
-        "reviewed_values": null
-      },
-      {
-        "table": "fluid_properties",
-        "record": "798d8f53-8988-44ef-80af-4358148371d5",
-        "stored_verification": "VERIFIED",
-        "source_link_present": false,
-        "document": null,
-        "edition": null,
-        "verified_evidence": null,
-        "issues": [
-          "VERIFIED_WITHOUT_TRACEABLE_SOURCE",
           "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
           "PUBLICATION_DATE_UNRESOLVED"
         ],
@@ -1226,8 +902,624 @@
         "reviewed_values": null
       },
       {
+        "table": "pipe_standards",
+        "record": "ASME_B36_19_SCH10S",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_standards",
+        "record": "ASME_B36_19_SCH5S",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "f191ad66-eb45-4726-b1e9-7ac3028fed35",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "60a1d69e-e9a7-499d-8748-dcb41423a85f",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "f4f9ff74-148b-4ceb-a8a4-c19622cf4954",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "ee49bf40-c541-4d8b-9dbb-f76064aecde6",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "207a0d8f-904f-42a4-af6b-2ec86a518db2",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "06dd9ded-ddee-4f45-97c9-1765bb13ef12",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "a1fcda4f-542f-4d52-85ea-ea862a70a464",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "2f48df84-b199-48bf-bcca-186487600759",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "73567bf2-fe15-44ab-bf7c-31eb49f33048",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "fdd7014c-ca11-4a4a-8ec1-cca3b9284843",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "4e03df06-2a0a-465b-a3e3-21c4e14edd0f",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "5b994f83-882f-4e74-a868-c83b48daa493",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "11517d76-9409-424b-85a2-e42379337588",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "c0e21cf0-2c98-42ac-9b28-8139f13ee5ef",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "21433625-35a2-4287-8b01-717c7b7141cc",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "b620a540-e241-45e8-828c-e728aa35bf12",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "a629cf38-0fea-4251-a5b9-27ecf26902cf",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "499d0768-5a9e-48e7-ba6f-b5fc8425eca2",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "3efd1ef7-2f14-41de-99be-cb3bcef81796",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "82ca5378-7f26-467f-a3cb-aac88b3ab2e6",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "9ed5d986-4a44-43fb-a2bc-f9fa67440a2d",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "f18b4aca-84ba-4e48-8229-f50e47e53914",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "b11a8b57-d166-4f73-ab40-0f3311bb6426",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "30c30b48-fea9-458c-8219-ae6ccc4a9612",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "2b10fc17-784c-4726-a82a-59bbe49fc98d",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "5106e6c4-e962-46c8-bfe0-f1ce09c57c8f",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "1e04a827-0a0c-4718-978c-113b538bcb6b",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "a4779998-99be-4396-9d79-cd199eb71cd0",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "12ab492d-8bf4-4ea8-bed4-74ac11bf01c9",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "5fb6fa22-cb6a-42c0-b4b9-e16d201a5ee4",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "165b088e-5c6d-416c-bec9-5efa3c0bf821",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "7eb63746-a335-4c16-8085-f19371f77655",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "cefa6f9a-cd84-452a-aa5a-34d86ac00491",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "43627f29-8dd8-49d6-95d1-15e9cf10c44c",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "6d48dbeb-b61e-44c3-b355-f5173775a29c",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "74127daa-14ea-4d63-addb-0d463760c833",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "e42d479e-654f-4650-8731-36e4ea6fe2d3",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "63523003-940f-43b9-aa88-c28b9d7b17f4",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "bd59c586-bef9-40fd-8456-d2060dca37bb",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "d118803d-93ab-4e2f-9b25-3e28fa1f2d2b",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "711f72ed-d09c-4b6a-930d-969787002636",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
+        "table": "pipe_sizes",
+        "record": "2794df26-b60f-47b1-bfce-9d36d7abfb6d",
+        "stored_verification": null,
+        "source_link_present": false,
+        "document": null,
+        "edition": null,
+        "verified_evidence": null,
+        "issues": [
+          "SOURCE_REQUIRED_OR_APPLICABILITY_UNRESOLVED",
+          "PUBLICATION_DATE_UNRESOLVED"
+        ],
+        "reviewed_values": null
+      },
+      {
         "table": "pipe_sizes",
-        "record": "c2dde2a2-03fb-4e35-916f-3c0fca071c90",
+        "record": "cc68cc86-bd49-4f69-a5c0-5163c61fca6e",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1241,7 +1533,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f79064d9-4ace-458b-b806-ad2fb640888d",
+        "record": "75354921-1b7e-4267-9211-7be1d8d1dc10",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1255,7 +1547,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d84c65cd-920a-49e5-9e09-532c343183ef",
+        "record": "cc18d642-6b2a-4aa4-b8d8-acd224d15e64",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1269,7 +1561,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "338388eb-0629-48bf-855a-788ce1063f52",
+        "record": "c80e385d-a224-4a07-bb34-9b29a7ddc82f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1283,7 +1575,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "00951514-55a4-462d-a9a2-42ff61078c7b",
+        "record": "b44047fc-f019-4c3f-9f7d-427ffdc6bb37",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1297,7 +1589,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b058c106-e1c7-4a28-a6cf-5e26866c7190",
+        "record": "8cffd337-af50-4b84-96c5-f455237f47a2",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1311,7 +1603,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d8dc3682-c4e5-471a-81b4-f346165ada7f",
+        "record": "c2236847-872d-4aba-aee2-5d514c7d0f1f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1325,7 +1617,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2a8e2e87-0a5e-4246-8b07-ff927fd105fd",
+        "record": "d3382fdc-a5e7-45eb-939c-ecc8fee3520d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1339,7 +1631,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c6cee6c2-8caf-4236-9cef-9c6466f7f176",
+        "record": "bedb312f-9e4f-4b37-8b6b-8480d1e7842a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1353,7 +1645,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "5303366e-d07b-4570-abd3-edda0aa1e679",
+        "record": "6f972821-b5c0-4839-9c74-ba85cb209919",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1367,7 +1659,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "00e55e6e-ec39-4266-b2d6-77223d0cd70d",
+        "record": "75f20971-bfb8-4224-a369-f6c02f4bcf00",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1381,7 +1673,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2b0a1cda-9842-455d-8025-c9c11d77011d",
+        "record": "1dc57814-74d5-42ca-9669-625176e503cb",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1395,7 +1687,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "7365ef80-d2e1-4d81-843a-ab41f0577dee",
+        "record": "54d8a034-170b-4f34-96b1-516e6aa0b83f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1409,7 +1701,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d3b2c332-0e76-45d5-885b-1ff8f4d880be",
+        "record": "5bab1547-27c4-49a3-8c37-d3862085422c",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1423,7 +1715,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "fa622c7d-5f94-4209-ac4f-10d780f63469",
+        "record": "f6bf75eb-997e-4973-b74e-05e076224750",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1437,7 +1729,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "933a9b38-20d2-44d5-aed7-a03410582566",
+        "record": "3e1b7fb6-c374-45d4-8151-ffd10bc27000",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1451,7 +1743,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d989cb05-8722-424c-8653-5f47de2ee23c",
+        "record": "de3be81a-b1f3-4a35-98d7-3564902d3580",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1465,7 +1757,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2622d7ab-57da-48b5-936e-6e14b60583f6",
+        "record": "04fc9664-9e7d-4d61-9d31-aa4a750a5c79",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1479,7 +1771,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "8349800d-7aa4-46e5-9dc3-5bd86b9e412e",
+        "record": "95cbeab1-5afc-476a-bec1-2e4e7a0a1d2a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1493,7 +1785,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "8cd1d781-df9f-4a75-8b77-9f53d56b34fc",
+        "record": "c77b40c9-dad3-4ecb-98a7-36a29285dcfa",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1507,7 +1799,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a9503ddb-6eb8-4454-8f5f-9f8402aab621",
+        "record": "cb419d65-5e40-4e56-ad0b-6850abc2a943",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1521,7 +1813,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2dc38c57-eeac-4b2f-845b-390d4e1ceba2",
+        "record": "94681c96-3a0b-4f21-827e-edb34ebd1fa0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1535,7 +1827,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "da88615c-4d44-4e76-94c5-8c2bb08b24ca",
+        "record": "943f641a-0e67-4b43-9f7f-f2cf5d21f6cf",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1549,7 +1841,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c3d343e1-d787-436e-ba94-deb89dee8539",
+        "record": "24c50f61-f4a6-4069-a049-682a38c88f36",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1563,7 +1855,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "cdd53931-77ce-4b74-975e-f6d60184833f",
+        "record": "11fabd2d-eb6c-4d0f-ac82-de2d4a82f0c1",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1577,7 +1869,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "14907d01-b741-4fee-8d11-e3f7009440f1",
+        "record": "3ac4796c-99d7-4c15-9a1f-a3af56376941",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1591,7 +1883,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b73b58e7-6469-4ed0-a39a-d4e49ef7f5ce",
+        "record": "08880a07-ce7d-4941-9e1c-f7b99333e2d0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1605,7 +1897,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "bfbaacf1-5544-4a3e-bd70-b76f8ac54415",
+        "record": "833b4207-b074-48cf-b88e-f1b023626aef",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1619,7 +1911,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "5ce6e488-1b5d-40ef-9c2a-8626d819815c",
+        "record": "731eb304-4e5e-4a96-99fd-ecbe30791ba8",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1633,7 +1925,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "add9c809-aef1-4a79-b0b3-059b3c3e00c9",
+        "record": "326895ac-7c7f-4e89-bec6-00cea6cd171d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1647,7 +1939,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "30953b9e-7333-40c0-8bf4-b90611e37ea7",
+        "record": "d2e4f682-253f-4bd6-9dd9-1c02650977fa",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1661,7 +1953,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c3660782-54e0-47dc-a54a-b00248523d03",
+        "record": "f1b893ec-e359-4d73-b244-b0a8244cf3e6",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1675,7 +1967,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3dd23957-4a55-426e-a79f-6f7e0ac47471",
+        "record": "eed32da5-e2b3-4b63-aedc-4171d4fd3fee",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1689,7 +1981,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c5509070-6afb-4683-807e-988cca7927ac",
+        "record": "7171d74d-d718-46a0-98a8-5e1d9de4d617",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1703,7 +1995,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "7315bfb1-5124-454d-b0fd-2f8440fcfabc",
+        "record": "06369a7c-70e0-4f54-bc91-0660d861c916",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1717,7 +2009,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "8fd5b740-355b-411a-a637-60300583fed2",
+        "record": "040ea487-370e-4032-84f9-b37e3a418980",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1731,7 +2023,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "048ebbce-3138-476c-be3e-ed1b229d35d8",
+        "record": "ecea092e-c1d5-4e5d-9f1e-93c9c04a4fdd",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1745,7 +2037,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e0ca7962-2a81-4728-9bba-13efe48b2d2d",
+        "record": "88a435f4-9d3e-4184-ae8e-d33955b5d4b2",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1759,7 +2051,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f6f663e6-b7e1-4061-8fb2-de646543d598",
+        "record": "87d32958-6518-4b36-b46b-453c4c94ea48",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1773,7 +2065,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "90a11b07-0301-4378-9b2c-333a4b4000f9",
+        "record": "b52296bb-cc0f-402b-afb0-ed4de6b1d4f0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1787,7 +2079,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "85145977-5efb-4701-aac0-e80f39af5346",
+        "record": "0859af0e-567b-4506-b7c9-f5d4da0c9be0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1801,7 +2093,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "9f44fdc2-686d-4da2-9002-a0d39bcbeaa0",
+        "record": "78962332-9335-4b9f-8d5d-52bdc6644af6",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1815,7 +2107,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a41daf07-193a-4a46-b690-50ec6d0f2869",
+        "record": "3237664e-7780-44b5-a7ab-2b8ce40afc2b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1829,7 +2121,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b992d2f9-06c0-44f1-b71a-3ddc21d82c35",
+        "record": "a6086a10-eb33-430f-94cc-705c4382856f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1843,7 +2135,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "6528bef4-a560-4736-8eba-562254f3fc28",
+        "record": "9ce9031c-dde6-4355-9ddd-a39d2b28e86a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1857,7 +2149,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "4e10f022-1f84-4d74-949a-aeadcbb81cda",
+        "record": "3bb6e815-71ef-4939-b23b-0c1f85601657",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1871,7 +2163,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f3d3a479-5e97-41cc-8b7f-d936cea880a8",
+        "record": "a4d4d9da-c4a1-4090-9130-0832ea5759bc",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1885,7 +2177,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f3bbeefd-84e7-4a3f-9590-3a2ce12fde29",
+        "record": "02eccb9d-a063-4e08-9b23-3dafa51dc977",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1899,7 +2191,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d3e9c422-9b72-40a4-951c-660a03db57b7",
+        "record": "9538b29d-25be-4d38-b893-e9eb70b5250a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1913,7 +2205,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d0124b9f-884a-40cd-b139-70dcb1cb612c",
+        "record": "6cfd5c35-f983-4bef-be9e-8f763c6a8ce8",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1927,7 +2219,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c9a7f708-0c52-4c0f-8b2a-0cef3c8e04de",
+        "record": "2519ed5f-bf41-4be6-a74e-98dd6bc6ada3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1941,7 +2233,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "cfa302e6-bce1-423d-9d21-7a0127536ca4",
+        "record": "c4b6fb2d-7101-464a-97e8-ce48cce2f4fa",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1955,7 +2247,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "0e86aa06-67cc-4dbb-bc93-dd43c088b4b9",
+        "record": "4aa61fdc-e14a-4014-85ee-6b2609c0a6ea",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1969,7 +2261,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "ad341d8f-f387-4cbd-9804-015082aadd26",
+        "record": "c1b1e84a-6410-4663-a226-52324babf5bb",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1983,7 +2275,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a4381ec7-a071-4251-a6af-bce451d4ce2b",
+        "record": "b1ff92cf-283b-41fc-a533-6d98e68214c3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -1997,7 +2289,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "0abb0af0-4fd9-4c22-9ad2-2b949c843a81",
+        "record": "e66f800c-b5cd-45c1-bdc7-6e84a8d2b000",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2011,7 +2303,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a341585e-adb7-4e93-a198-92303639735d",
+        "record": "cb3a5a98-6498-4b28-87f2-d8ab759c6e3b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2025,7 +2317,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "6bf0d615-7ae4-48ec-80b5-1c4881162549",
+        "record": "b31c356e-aeaa-46ea-a0c4-f40cc019623a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2039,7 +2331,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a0403f75-e29c-472a-b0b0-c56f515e525f",
+        "record": "7475eb01-5bc9-4260-a8ea-02e765ffbfd3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2053,7 +2345,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "1bd7a254-7453-49c2-bfb2-3331eeca5e51",
+        "record": "8cff9ce0-0754-4768-a81b-d34c05cfea3d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2067,7 +2359,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b7bf62f6-a4be-4ef1-85cc-2563c491c28a",
+        "record": "9cdff812-b0d6-47fa-9910-310a5d37d417",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2081,7 +2373,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "0fb202de-2cb5-4b75-acc0-e35af6a9fd46",
+        "record": "613c05a3-3c1c-4ce8-a154-c4177e23da34",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2095,7 +2387,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "044d9af5-196e-4cef-9882-4c0a49485e52",
+        "record": "7b8ecd3d-793a-4a16-8a87-d593b76d1904",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2109,7 +2401,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "c1f8bba7-96c1-4020-85ee-e3013975d827",
+        "record": "b8c0bc19-4137-4d81-90ac-b7ece09e7b68",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2123,7 +2415,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a33150a4-7f98-451b-9265-7d3a0a49bed9",
+        "record": "2fb806a3-a4c8-4c36-b18f-8c01173e85d7",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2137,7 +2429,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "698770eb-aca3-4b92-baee-33ab0f43e2c5",
+        "record": "170a8474-b747-4d9a-85c9-74a9febb982d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2151,7 +2443,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "11ad9aea-2685-43d8-b723-d3b06d85d8c3",
+        "record": "18415ee2-b1b8-4468-9c94-c43b85a933ee",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2165,7 +2457,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "bc0bbbbd-f1b4-417f-8860-a8c32b3c3cdf",
+        "record": "263f06e6-619d-4573-8d57-304125e1bf10",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2179,7 +2471,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a7f9f21e-bbe8-4ede-a946-e220cf0b0a27",
+        "record": "f0b10ea7-4984-4059-9749-bafff6d62196",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2193,7 +2485,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a3069394-ead4-47a2-b8a0-a0a2b4417fb3",
+        "record": "6b0ebde4-c6af-473f-8fe3-30e5e1efab6e",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2207,7 +2499,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "7a71f1b4-e3be-4ebe-b194-4e25b5782829",
+        "record": "6a98b06d-3c60-433e-800e-4642b4c6a145",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2221,7 +2513,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "474c9076-4284-4deb-8d9e-1c55d2566449",
+        "record": "6761f53e-787c-4e96-864c-20dbbf533195",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2235,7 +2527,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b02eb5d7-ffc6-4f28-9078-4d65f37183bf",
+        "record": "f2c590ee-4a16-46e2-a67a-60e4b72b6842",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2249,7 +2541,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "5014c242-aa9f-4062-9371-f2e208449ac1",
+        "record": "750ae7b5-574c-429e-97bb-168dae6ec61f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2263,7 +2555,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "4a9de7b8-6ce1-41e9-b410-5532cdc3972c",
+        "record": "634647ef-8fde-4ec8-936e-cdca6547f482",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2277,7 +2569,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3046fd3b-02d2-4eff-850a-c332e620fc3f",
+        "record": "3b941528-5a2c-47ce-bf9f-f035c9cb0aaa",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2291,7 +2583,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "122d83f5-29b3-4b1e-96ef-26136879fa34",
+        "record": "105a287e-4de4-41a3-a937-1c331403cfc8",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2305,7 +2597,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "40199c0f-7178-431b-aae3-40698e3baa28",
+        "record": "3dd6b339-dcbe-4b38-9dac-5b0bc8e3e101",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2319,7 +2611,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "6068091e-0752-4879-ae63-d634c2ae952e",
+        "record": "6440853c-4892-4aed-b4d0-b25f4a04f26e",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2333,7 +2625,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "8f208e02-a781-4d9e-979d-13d70961a081",
+        "record": "f6a30d27-74ef-4a44-9e97-ad071cb6d7e3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2347,7 +2639,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3be78faa-40eb-4c8d-ab81-e4eeb8e498cf",
+        "record": "8e9a40d6-d2b0-4963-a1bc-423b02e0fb3b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2361,7 +2653,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e876a07d-ba67-48ff-bdfa-046846f5876e",
+        "record": "9184b46a-243d-464b-bcc0-37aef14fc929",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2375,7 +2667,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "7660fc07-b146-47d9-a1fb-83f9b8c84023",
+        "record": "a247688b-5740-48e1-b577-bbc3aac4b63f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2389,7 +2681,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "df197ed1-69ef-4307-a7e0-1e3c98dd7126",
+        "record": "f5b5aa1d-f3fb-4471-8da4-918ea26cc1f5",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2403,7 +2695,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "132580f2-3158-4085-8a7c-306839d14f3e",
+        "record": "a50413fa-43b8-45be-be1c-f6473bbabef5",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2417,7 +2709,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "1dfaddc5-322f-4d34-aa59-e21245076381",
+        "record": "c182b1ec-af64-48c0-8b29-06f69a90674e",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2431,7 +2723,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e40570f9-da4e-4f12-ad76-21b8583e4eec",
+        "record": "139d3923-1570-42d8-8eb8-4a605a50b46c",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2445,7 +2737,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "efffc87a-e928-40f3-ba46-df27f82630be",
+        "record": "c0e7ebc9-a81e-4c95-adec-27ff7d513aab",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2459,7 +2751,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "94ae59ac-e1d6-41d3-9e9c-e9a658bdca22",
+        "record": "13f89226-24a1-4cc5-b9ef-78274963bca5",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2473,7 +2765,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e81bcf17-51c1-4ddf-be77-cdbf5ad3d479",
+        "record": "1265af04-bb38-440f-ac04-d2eaf7b8a788",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2487,7 +2779,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "46a0926b-fe40-4807-a8e8-5d85c91f69d8",
+        "record": "79a11482-cafc-45a2-8a57-91341ee915a0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2501,7 +2793,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3241d800-6bec-4acf-9312-15a2d0798e3e",
+        "record": "a220136f-046f-40eb-b5b5-8a148e3f07c3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2515,7 +2807,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e75f5213-3f33-4285-9993-ff3b0f40cef7",
+        "record": "563ca3ca-005f-4e89-8332-253b0d416d8d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2529,7 +2821,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b0c2dd1a-651f-4dc7-b050-0f347bb0e8f7",
+        "record": "593b7fa0-e6e3-47c3-a929-f2cfd214dede",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2543,7 +2835,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "5a582f9f-117e-433b-970d-9ee99c68d70b",
+        "record": "2d7dfa67-be49-4f33-a132-bb5b6c8abb7a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2557,7 +2849,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "120afb14-c96b-4f02-9f50-1855ab49517e",
+        "record": "eb8087d5-a0a3-443f-862e-f29007b47b0d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2571,7 +2863,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "cbc9709a-3a9c-41b8-9265-919c31c068b7",
+        "record": "d68c4a68-5cea-4dbc-b08b-c64d738d791a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2585,7 +2877,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "1e513928-3484-4fe8-b188-6a444a493f40",
+        "record": "3f5e531d-4246-44df-9730-06c29d95e9de",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2599,7 +2891,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "94112dc0-ff48-48a8-86a7-bcbdfd2929cf",
+        "record": "feb1d2bf-2c42-4930-810e-bd838dfd8e50",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2613,7 +2905,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "e041af16-3cc5-4f22-8894-eaf41a46fe16",
+        "record": "a901b5e0-89bf-48ef-9086-e3f48b95d869",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2627,7 +2919,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "99939d1c-c193-41d0-9a70-1a69baf3f22d",
+        "record": "80b4e779-6680-47b2-b8b0-5581fec644c0",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2641,7 +2933,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "87e34e0d-c95b-4c10-9d48-061cc4d16d53",
+        "record": "e8a297aa-b551-4936-bbf5-1838c1ddc3e8",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2655,7 +2947,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "812f7551-06bb-4346-964b-995a909efad4",
+        "record": "4cee6b4a-fc23-4533-b1e4-3511b809bdce",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2669,7 +2961,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3ddc3cd9-1b6f-48c6-b000-0d1a2e0cb056",
+        "record": "0f93a79c-3deb-46d0-a5a8-adc614848d76",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2683,7 +2975,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d91272eb-399d-48d2-9727-d3d562e184b2",
+        "record": "f4cfb437-6d8e-4d67-9c37-77504af61a1a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2697,7 +2989,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f3fa1b20-7974-4815-9da8-786bab2720e0",
+        "record": "df9bf75d-6ec8-49bb-9450-39ce9938b68a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2711,7 +3003,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "421963a8-198e-4b0a-9ead-9202029e3510",
+        "record": "2110db42-edcd-5a94-a542-92fb5d1da44d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2725,7 +3017,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "74e066cf-09f6-4aff-80fc-341ceeef7fda",
+        "record": "498edb36-7f37-5488-8e02-7e982b8978d5",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2739,7 +3031,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "7b882d7d-7e0b-467f-8ddb-b6dd814e94d8",
+        "record": "5d6e3eb8-bb77-59e1-aafb-42e47a80f0d3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2753,7 +3045,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "76ddf2c6-e559-4bd1-ad71-2a7b9ed09046",
+        "record": "9b1c3d97-93ce-50e6-a64b-711c6aeae745",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2767,7 +3059,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "19779a26-b497-46bf-bbd9-d98929b7836e",
+        "record": "b514ef2e-6a7d-50bc-914e-08f71243a1aa",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2781,7 +3073,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "63fa8d6f-d7a0-4182-8623-d0383dcd517b",
+        "record": "4d3acc17-f44a-5dfb-a1be-0cb9162fed9f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2795,7 +3087,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "bed9f4a6-c183-4fa4-90a1-f3ef36348028",
+        "record": "079a0799-f082-5020-9905-8a4bbe134d9c",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2809,7 +3101,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "258f2012-9899-44fe-9594-068dedd23b00",
+        "record": "3a7899bf-7339-5119-a702-3172b1ffff94",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2823,7 +3115,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "a1a7fea4-9973-4e1d-9c8d-cee3ae19b126",
+        "record": "896b3bb2-bbbb-5b56-a601-83f9d67e96f9",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2837,7 +3129,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "9c296b26-0a95-4026-826c-2af65627a87d",
+        "record": "a709831f-0966-52ee-ac63-af6fc7aa25f2",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2851,7 +3143,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "ca41f35f-1faa-4294-81a7-f28d7b3c18c9",
+        "record": "4fb2afe2-7b40-5b47-8087-ced35d1792ee",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2865,7 +3157,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "ff29fa8d-3eac-4761-9df8-ace2d30da9e6",
+        "record": "e0c4f0bb-f4dd-5daa-bea9-fb9869ab84da",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2879,7 +3171,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "bc9733c1-6739-45c7-9f9f-f754c5feda80",
+        "record": "4da7bc3b-0bb4-5e82-a36e-8f0572b0372a",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2893,7 +3185,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "43f8b461-d8c4-4566-9858-1595f80fcfb4",
+        "record": "357c40b5-fbd4-5fff-a8c1-fde5a585a891",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2907,7 +3199,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "22b79956-ed99-4d5a-9ba3-8fb8426da75d",
+        "record": "8d67d2b3-ecd0-5db4-b75e-86c23b9d6c76",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2921,7 +3213,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d017ba12-9773-4ae5-a699-a9ce96ddeff4",
+        "record": "79d154e1-0fbf-582c-b024-d4b88573a6ed",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2935,7 +3227,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "fe82c590-475f-428e-8f3b-84f21e81a844",
+        "record": "2f184e97-5e15-5c2f-8366-4e43bcf51c9f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2949,7 +3241,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2f8835e5-2da4-4437-80a6-6c2f230dfc94",
+        "record": "2910b51f-1aa6-5103-b5b7-abda5bf8c9f2",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2963,7 +3255,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "9e00563d-f964-460d-81ed-eadd2ba3b199",
+        "record": "bb56afd6-4f0a-5f95-bfda-fb998f004ae1",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2977,7 +3269,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "469a7a3a-90b5-40fd-b50b-1e8754865f0d",
+        "record": "fa992375-6e07-5a05-98bb-b8990c75d57f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -2991,7 +3283,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "9d53a41c-86e2-471f-9226-32c0c13d9d5d",
+        "record": "bc3459fa-f173-5470-a240-3381443db9b6",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3005,7 +3297,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "02f2dc9d-b82b-4fe3-b702-e5b28627856a",
+        "record": "3e796917-4a27-5997-818f-84b7b22018c9",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3019,7 +3311,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "4033dded-246b-4fda-846f-bcc9d7cb4453",
+        "record": "5af21558-7952-5af2-a9a8-abe2fddac367",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3033,7 +3325,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "239368ea-f2f4-4d6b-b9c9-9e162379db40",
+        "record": "1145a558-cc41-5405-9949-0c616951e52d",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3047,7 +3339,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "6b477792-a5b9-4c48-baf2-175bd983e838",
+        "record": "3ec119db-f25f-5afa-a175-0472cb9683f3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3061,7 +3353,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "eef79427-cc67-4568-82e7-6d325682f31a",
+        "record": "16f6878c-7535-5e87-b0d2-cff2c36ae6ce",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3075,7 +3367,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "5b13fba7-934e-4c82-893d-5b158f6897f4",
+        "record": "71cc1680-4926-59b2-a7cb-f8b47a000d30",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3089,7 +3381,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "3ded9027-4f05-4886-b7d0-7109ac9b4cf2",
+        "record": "65065394-1320-5a07-aed8-375b71ac5800",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3103,7 +3395,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f53cec98-6f80-428e-b868-1cf80ff1f607",
+        "record": "79e1f746-9112-5324-85aa-d6ec0bc35925",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3117,7 +3409,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b0397cbe-9aee-454c-870a-a5a5c4bf36eb",
+        "record": "4a26496d-133e-5374-9e65-febda172845f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3131,7 +3423,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "f0046268-e5ce-4370-bb7e-5d205c12b0fb",
+        "record": "2764e612-b0af-51d9-aff3-fd18c21a9f8b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3145,7 +3437,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "02d1f369-2eb6-45e0-9d1c-d325901341ab",
+        "record": "e8816062-eac5-5a51-a5a5-c5df6f25664c",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3159,7 +3451,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "eb520cfc-dcc4-479a-8b4f-a246e0bbe253",
+        "record": "a31380ce-2500-51d6-a31a-d119eff3a64b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3173,7 +3465,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b0dc1927-6256-4253-ae38-255ad7b979a3",
+        "record": "a65cf3ee-e8b9-517d-8ae6-1e5ceabd208f",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3187,7 +3479,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "cde8adc3-b81b-4684-bfa2-b487e35a648c",
+        "record": "ed96c404-ae84-530f-a487-fc2ab383af1e",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3201,7 +3493,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "6734278d-eb64-42ca-84d2-330efdad9bc8",
+        "record": "356913f4-74fe-5ee8-b64e-625e895c4149",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3215,7 +3507,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "b0119b86-c049-4f4b-9e26-8369ca24339e",
+        "record": "9cca358f-0702-5fea-aa5b-1c09f2c8a06b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3229,7 +3521,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "d836213a-a67f-4512-88cd-6047e7d695ca",
+        "record": "e3b2a31e-c140-5905-b869-47fec0b93ca9",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3243,7 +3535,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "75f309b2-1b04-4b9f-965f-1c00c3d88226",
+        "record": "7807a9d7-5a8c-520e-bbee-07c3533d3810",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3257,7 +3549,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "133d6813-9624-4969-b3d7-7e67954c9202",
+        "record": "b2a545b2-0f05-564a-a908-d7acfbb17a8b",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3271,7 +3563,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "2f202693-34bc-4030-a672-c3b56d92f9d5",
+        "record": "99ab0490-6e9b-5014-97a4-fc46744c8655",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3285,7 +3577,7 @@
       },
       {
         "table": "pipe_sizes",
-        "record": "96655a40-4e58-4e9c-aad0-54c8ae34a79d",
+        "record": "f27f6625-8274-5083-881d-516de555bdd3",
         "stored_verification": null,
         "source_link_present": false,
         "document": null,
@@ -3449,12 +3741,44 @@
     },
     {
       "file": "engineering/formula/pipe.py",
-      "line": 23,
+      "line": 37,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.PIPE_STANDARD",
-      "document_expression": "result.trace.get(\"pipe_standard_code\")",
+      "document_expression": "_standard_label(code)",
       "verification_status_expression": null,
-      "recorded_metadata_expressions": {},
+      "recorded_metadata_expressions": {
+        "notes": "_standard_note(code)"
+      },
+      "issues": [
+        "CHECK_RECORD_OR_RUNTIME_SOURCE_METADATA"
+      ]
+    },
+    {
+      "file": "engineering/formula/pipe.py",
+      "line": 51,
+      "constructor": "SourceReference",
+      "source_type_expression": "SourceType.TL_RULE if direct.get('tl_temperature_verified') else SourceType.PROJECT_CRITERION",
+      "document_expression": "direct.get('source')",
+      "verification_status_expression": "VerificationStatus.PARTIALLY_VERIFIED if direct.get('tl_temperature_verified') else VerificationStatus.USER_SUPPLIED",
+      "recorded_metadata_expressions": {
+        "table": "'8.8' if direct.get('tl_temperature_verified') else None",
+        "revision": "direct.get('publication_date')",
+        "notes": "direct.get('scope')"
+      },
+      "issues": [
+        "CHECK_RECORD_OR_RUNTIME_SOURCE_METADATA"
+      ]
+    },
+    {
+      "file": "engineering/formula/pipe.py",
+      "line": 57,
+      "constructor": "SourceReference",
+      "source_type_expression": "SourceType.MATERIAL_STANDARD",
+      "document_expression": "material.get(\"source\") or material.get(\"standard\") or None",
+      "verification_status_expression": null,
+      "recorded_metadata_expressions": {
+        "notes": "material.get(\"designation\")"
+      },
       "issues": [
         "CHECK_RECORD_OR_RUNTIME_SOURCE_METADATA"
       ]
@@ -3539,7 +3863,7 @@
     },
     {
       "file": "engineering/snapshots/builders.py",
-      "line": 53,
+      "line": 80,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.MATERIAL_STANDARD",
       "document_expression": "material.get('standard') or None",
@@ -3636,8 +3960,22 @@
       ]
     },
     {
+      "file": "services/discharge_source_adapter.py",
+      "line": 89,
+      "constructor": "SourceReference",
+      "source_type_expression": "SourceType.CALCULATED",
+      "document_expression": "str(standard)",
+      "verification_status_expression": "VerificationStatus.UNVERIFIED",
+      "recorded_metadata_expressions": {
+        "notes": "\"Pipe Design recommended nominal wall and entered outside diameter.\""
+      },
+      "issues": [
+        "D243_CALCULATION_NO_EXTERNAL_STANDARD_INFERRED"
+      ]
+    },
+    {
       "file": "services/engineering_library_service.py",
-      "line": 219,
+      "line": 244,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.REFERENCE_VESSEL_DATA",
       "document_expression": null,
@@ -3651,7 +3989,7 @@
     },
     {
       "file": "services/engineering_library_service.py",
-      "line": 284,
+      "line": 312,
       "constructor": "SourceReference",
       "source_type_expression": "DYNAMIC",
       "document_expression": null,
@@ -3663,7 +4001,7 @@
     },
     {
       "file": "services/fire_hazen_williams_service.py",
-      "line": 49,
+      "line": 52,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.PIPE_STANDARD",
       "document_expression": null,
@@ -3677,7 +4015,7 @@
     },
     {
       "file": "services/fire_workspace.py",
-      "line": 152,
+      "line": 163,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.PROJECT_CRITERION",
       "document_expression": "meta['document'] or None",
@@ -3689,7 +4027,25 @@
     },
     {
       "file": "services/library_views.py",
-      "line": 62,
+      "line": 58,
+      "constructor": "SourceReference",
+      "source_type_expression": "SourceType.ENGINEERING_REFERENCE",
+      "document_expression": "proof.document_number",
+      "verification_status_expression": "VerificationStatus.PARTIALLY_VERIFIED",
+      "recorded_metadata_expressions": {
+        "source_organization": "proof.owner",
+        "revision": "proof.edition",
+        "section": "proof.clause",
+        "verification_date": "date.fromisoformat(proof.verification_date)",
+        "notes": "proof.applicability"
+      },
+      "issues": [
+        "CHECK_RECORD_OR_RUNTIME_SOURCE_METADATA"
+      ]
+    },
+    {
+      "file": "services/library_views.py",
+      "line": 84,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.D243_CRITERION if getattr(record, 'rule_nature', '') == 'D243_CRITERION'\n                        else SourceType.ENGINEERING_REFERENCE",
       "document_expression": "document or None",
@@ -3706,7 +4062,7 @@
     },
     {
       "file": "services/pipe_design_service.py",
-      "line": 113,
+      "line": 155,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.PIPE_STANDARD",
       "document_expression": "standard.display_name",
@@ -3720,7 +4076,7 @@
     },
     {
       "file": "services/pipe_design_service.py",
-      "line": 131,
+      "line": 173,
       "constructor": "SourceReference",
       "source_type_expression": "SourceType.MATERIAL_STANDARD",
       "document_expression": "material.standard",
@@ -3758,15 +4114,15 @@
     },
     {
       "file": "ui/engineering_context_controller.py",
-      "line": 343,
+      "line": 431,
       "constructor": "SourceReference",
-      "source_type_expression": "SourceType.MATERIAL_STANDARD if name=='absolute_roughness' else SourceType.FLUID_LIBRARY",
-      "document_expression": "reference.get('source_document') or None",
-      "verification_status_expression": "VerificationStatus.VERIFIED if reference.get('verification')=='VERIFIED' else VerificationStatus.USER_SUPPLIED if reference.get('verification')=='RECOMMENDATION' else VerificationStatus.UNVERIFIED",
+      "source_type_expression": "SourceType.USER_INPUT if manual_fluid else SourceType.MATERIAL_STANDARD if name=='absolute_roughness' else SourceType.FLUID_LIBRARY",
+      "document_expression": "None if manual_fluid else reference.get('source_document') or None",
+      "verification_status_expression": "VerificationStatus.USER_SUPPLIED if manual_fluid else VerificationStatus.VERIFIED if reference.get('verification')=='VERIFIED' else VerificationStatus.USER_SUPPLIED if reference.get('verification')=='RECOMMENDATION' else VerificationStatus.UNVERIFIED",
       "recorded_metadata_expressions": {
-        "source_organization": "reference.get('source_authority') or None",
-        "revision": "reference.get('source_edition') or None",
-        "notes": "reference.get('source_note') or None"
+        "source_organization": "None if manual_fluid else reference.get('source_authority') or None",
+        "revision": "None if manual_fluid else reference.get('source_edition') or None",
+        "notes": "self.window._translate('hydro.manual_source_note') if manual_fluid else reference.get('source_note') or None"
       },
       "issues": [
         "CHECK_RECORD_OR_RUNTIME_SOURCE_METADATA"
@@ -3774,6 +4130,42 @@
     }
   ],
   "source_evidence": [
+    {
+      "key": "MIT_WATER_TABLES_2023",
+      "owner": "MIT / Nayar, Sharqawy, Lienhard",
+      "document_number": "Seawater Thermophysical Properties Library - Tables",
+      "edition": "Library 3.1.3 (2016-12-21); tables updated 2023-12-09",
+      "publication_date": null,
+      "publication_precision": null,
+      "clause": "Tables 3 and 21, printed pp.3 and 21 (PDF pp.6 and 24)",
+      "applicability": "Published correlation tables, not measured batch properties. Stored subset: T=10/20/40°C, S=0 or 30/35/40 g/kg, P=0.101325 MPa. No interpolation. S=0 is pure-water approximation.",
+      "scope": "LIMITED_VALUE_SCOPE",
+      "url": "https://web.mit.edu/seawater/2017_MIT_Seawater_Property_Tables_r2b_2023c.pdf",
+      "revision_date": "2023-12-09",
+      "effective_date": null,
+      "copyright_year": null,
+      "adoption_date": null,
+      "amendments": null,
+      "verification_date": "2026-11-24"
+    },
+    {
+      "key": "EN10216_1_2013",
+      "owner": "CEN / DIN",
+      "document_number": "EN 10216-1:2013",
+      "edition": "2013; DIN adoption 2014-03",
+      "publication_date": "2013-12",
+      "publication_precision": "month",
+      "clause": "8.3.1 Table 5; 7.2 Table 1; printed p.10 (preview PDF p.69)",
+      "applicability": "P235TR2 / 1.0255 seamless non-alloy TR2 tubes; room-temperature properties, specified delivery condition. T>60 mm by agreement. Not allowable stress or roughness. TS national adoption/date not verified.",
+      "scope": "LIMITED_VALUE_SCOPE",
+      "url": "https://api.pageplace.de/preview/DT0400.9783410304173_A41769316/preview-9783410304173_A41769316.pdf",
+      "revision_date": null,
+      "effective_date": null,
+      "copyright_year": null,
+      "adoption_date": null,
+      "amendments": null,
+      "verification_date": "2026-11-24"
+    },
     {
       "key": "F76_R",
       "owner": "US Department of Defense",
@@ -3973,6 +4365,24 @@
       "verification_date": "2026-11-24"
     },
     {
+      "key": "SHARQAWY_2010",
+      "owner": "MIT / Sharqawy, Lienhard, Zubair",
+      "document_number": "Desalination and Water Treatment 16 (2010) 354-380",
+      "edition": "April 2010",
+      "publication_date": "2010-04",
+      "publication_precision": "month",
+      "clause": "Density Eqs. 8-9; dynamic viscosity Eqs. 22-23",
+      "applicability": "Atmospheric-pressure correlations, 0-180 degC, 0-150 g/kg (density +/-0.1 %, viscosity +/-1.5 % as published). Pressure dependence not applied; pressure limited to 1 MPa. Computed values reproduce the stored MIT table points to rounding.",
+      "scope": "LIMITED_VALUE_SCOPE",
+      "url": "https://dspace.mit.edu/handle/1721.1/69157",
+      "revision_date": null,
+      "effective_date": null,
+      "copyright_year": null,
+      "adoption_date": null,
+      "amendments": null,
+      "verification_date": "2026-11-24"
+    },
+    {
       "key": "CGPM_GRAVITY",
       "owner": "BIPM / CGPM",
       "document_number": "3rd CGPM Declaration 2",
@@ -4081,24 +4491,6 @@
       "verification_date": "2026-11-24"
     },
     {
-      "key": "VIKING_NOZZLE",
-      "owner": "Viking",
-      "document_number": "F_062104",
-      "edition": "20.06.15 Rev.20.1",
-      "publication_date": null,
-      "publication_precision": null,
-      "clause": "Model E VK810-VK817 technical data",
-      "applicability": "Date code retained verbatim; no unsupported date interpretation or Nozzle activation.",
-      "scope": "PRODUCT_ONLY",
-      "url": "https://www.vikinggroupinc.com/sites/default/files/migrated/062104.pdf",
-      "revision_date": null,
-      "effective_date": null,
-      "copyright_year": null,
-      "adoption_date": null,
-      "amendments": null,
-      "verification_date": "2026-11-24"
-    },
-    {
       "key": "NFPA13_2025",
       "owner": "NFPA",
       "document_number": "NFPA 13",
@@ -4180,7 +4572,7 @@
     },
     {
       "area": "Fire",
-      "issue": "Nozzle, seawater HW, universal application density/duration/C and current class compliance remain SOURCE_REQUIRED. Product data and committee drafts cannot unlock them."
+      "issue": "Seawater HW, universal application density/duration/C and current class compliance remain SOURCE_REQUIRED. Product data and committee drafts cannot unlock them."
     },
     {
       "area": "Warning Center / Formula View / Word",

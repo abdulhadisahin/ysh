@@ -9,10 +9,10 @@ from uuid import UUID
 import pytest
 
 from engineering.fire.calculators import (
-    FireCalculationBlocked, calculate_foam_system, calculate_hazen_williams, calculate_nozzle,
+    FireCalculationBlocked, calculate_foam_system, calculate_hazen_williams,
 )
 from engineering.fire.enums import FireCalculationType, FireRuleId, FireSourceStatus, FoamMixtureBasis, HWApplicability, SYMBOLS
-from engineering.fire.models import FoamSystemInput, HazenWilliamsInput, NozzleRequest
+from engineering.fire.models import FoamSystemInput, HazenWilliamsInput
 from engineering.fire.pipe_adapter import hazen_williams_from_pipe
 from engineering.fire.provenance import ParameterProvenance
 from engineering.fire.units import (
@@ -133,20 +133,6 @@ def test_unsupported_hw_is_blocked_even_with_zero_length(scope, status):
         calculate_hazen_williams(hw(applicability=scope, pipe_length_m=0))
     assert error.value.status is status
     assert error.value.issue_id == "FIRE-HW-UNITS-001"
-
-
-@pytest.mark.parametrize("draft", [NozzleRequest(),NozzleRequest(device_id="supplied", pressure_bar=4)])
-def test_nozzle_always_blocked(draft):
-    with pytest.raises(FireCalculationBlocked) as error:
-        calculate_nozzle(draft)
-    assert error.value.status is FireSourceStatus.SOURCE_REQUIRED
-    assert error.value.issue_id == "FIRE-NOZZLE-FORMULA-001"
-
-
-def test_nozzle_even_with_supplied_k_stays_blocked():
-    request = NozzleRequest(nozzle_k=evidence("nozzle_k",80,unit="(L/min)/√bar"),pressure_bar=1)
-    with pytest.raises(FireCalculationBlocked):
-        calculate_nozzle(request)
 
 
 @pytest.mark.parametrize("status", list(FireSourceStatus))

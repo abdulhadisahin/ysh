@@ -1,7 +1,7 @@
 """Project-family scoping for the engineering library (presentation only; no data changes)."""
 from __future__ import annotations
 
-FLUID_GROUPS = {'fuel': frozenset({'DIESEL_FUEL', 'AVIATION_FUEL', 'HEAVY_FUEL'}),
+FLUID_GROUPS = {'fuel': frozenset({'DIESEL_FUEL', 'AVIATION_FUEL'}),
                 'fire': frozenset({'FRESH_WATER'}), 'seawater': frozenset({'SEA_WATER'})}
 # Pipe materials/roughness, pipe standards, engineering rules, constants and sources stay
 # visible for every family; only family-specific groups differ.

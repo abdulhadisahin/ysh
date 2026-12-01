@@ -679,15 +679,6 @@ class TransferPumpPage(ttk.LabelFrame):
             self._mark_dirty()
         return "break"
 
-    @staticmethod
-    def format_hours_minutes(hours: float) -> str:
-        """Format decimal hours with rounded carried minutes."""
-        whole = int(hours)
-        minutes = round((hours - whole) * 60)
-        if minutes == 60:
-            whole += 1
-            minutes = 0
-        return f"{whole} h {minutes} min"
 
     def _calculate(self) -> None:
         """Validate and calculate one authoritative transfer-pump estimate."""

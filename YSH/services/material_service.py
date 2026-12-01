@@ -46,9 +46,6 @@ class MaterialService:
         """Ensure named material properties contain verified values."""
         missing = [name for name in properties if getattr(material, name, None) is None]
         if missing: raise MaterialValidationError(ValidationIssue("material_property_missing"))
-    def validate_manual_values(self, yield_strength_mpa: float | None, roughness_mm: float) -> None:
-        """Validate independently entered material values."""
-        self._validate(Material(name="Manual", designation="Manual", yield_strength_mpa=yield_strength_mpa, roughness_mm=roughness_mm))
     def _seed(self) -> None:
         from database.library_v12 import STEEL_DESCRIPTIONS
         from database.library_v14 import SS316L_DESCRIPTION, SS316L_SOURCE

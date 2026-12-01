@@ -105,7 +105,7 @@ UNRESOLVED = (
     {'area':'Transfer Pump','issue':'Reference-vessel records require their original dataset. Q=V/t and regression outputs are D243 calculations, not class limits.'},
     {'area':'Discharge / Suction / ENPY','issue':'Local-loss coefficient tables, empirical unit coefficients and exact NPSH margin edition/application remain unverified. Standard gravity is separately identified.'},
     {'area':'Seawater','issue':'No verified T/salinity/pressure property record, allowable stress 68 MPa or material/service corrosion source established. HW remains blocked.'},
-    {'area':'Fire','issue':'Nozzle, seawater HW, universal application density/duration/C and current class compliance remain SOURCE_REQUIRED. Product data and committee drafts cannot unlock them.'},
+    {'area':'Fire','issue':'Seawater HW, universal application density/duration/C and current class compliance remain SOURCE_REQUIRED. Product data and committee drafts cannot unlock them.'},
     {'area':'Warning Center / Formula View / Word','issue':'Display frozen source facts only. No live research lookup may reinterpret historical snapshots.'},
     {'area':'DPO','issue':'7 m/s is an accepted internal D243 criterion. No signed DPO document/publication date was supplied; do not globally relabel D243 or legacy defaults as DPO Standardı.'},
     {'area':'Manufacturer profiles','issue':'Liquid ranges corroborated in a specific Everllence guide. Generic profiles lack exact engine/edition binding; air rows are delivery-side only.'},

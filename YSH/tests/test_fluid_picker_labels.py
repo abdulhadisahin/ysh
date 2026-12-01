@@ -12,7 +12,7 @@ def _fluid(name, code):
 
 
 def test_code_is_not_repeated_when_the_name_already_has_it():
-    assert fluid_label(None, _fluid("RMG 380", "RMG_380")) == "RMG 380"
+    assert fluid_label(None, _fluid("NATO F-44 / JP-5", "F44")) == "NATO F-44 / JP-5"
     assert fluid_label(None, _fluid("NATO F-76 Naval Distillate", "F76")) == "NATO F-76 Naval Distillate"
     assert fluid_label(None, _fluid("ISO-F-DMA / MGO", "DMA")) == "ISO-F-DMA / MGO"
 
@@ -28,6 +28,6 @@ def test_fuel_picker_leaves_out_fluids_without_density_data():
     catalog = EngineeringCatalogService(db)
     fuel = {f.code for f in catalog.selectable_fluids("fuel")}
     assert {"F76", "F44"} <= fuel
-    assert not fuel & {"RMG_380", "RMK_500", "RME_180", "RMA_20"}
+    assert not fuel & {"RMG_380", "RMK_500", "RME_180", "RMA_20"}  # removed from the library in schema v16
     assert {f.code for f in catalog.selectable_fluids("seawater")} == {f.code for f in catalog.project_fluids("seawater")}
     assert {f.code for f in catalog.selectable_fluids("fire")} == {f.code for f in catalog.project_fluids("fire")}

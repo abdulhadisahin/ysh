@@ -69,9 +69,6 @@ class ProjectRepository:
             ).fetchall()
         return tuple(self._map_row(row) for row in rows)
 
-    def list_all(self) -> Sequence[Project]:
-        """Return every project ordered by most recently modified first."""
-        return self.get_all()
 
     def exists(self, project_id: UUID) -> bool:
         """Return whether a project with the given identifier is persisted."""

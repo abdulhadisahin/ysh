@@ -33,7 +33,7 @@ class CalculationHistoryWindow(tk.Toplevel):
         configure_history_visuals(ttk.Style(self))
         self.configure(background=colors.WORKSPACE_SURFACE)
         self.columnconfigure(0,weight=1);self.rowconfigure(2,weight=1)
-        self._rows={};self._legacy={};self._selected_id=None;self._display={};self._formula_panel=None
+        self._rows={};self._selected_id=None;self._display={};self._formula_panel=None
         self._search=tk.StringVar();self._module=tk.StringVar();self._count=tk.StringVar()
         header=ttk.Frame(self,style='History.Header.TFrame');header.grid(row=0,column=0,sticky='ew',padx=MD,pady=(MD,SM))
         self._title=ttk.Label(header,style='History.Title.TLabel');self._title.grid(row=0,column=0,sticky='w')
@@ -80,10 +80,10 @@ class CalculationHistoryWindow(tk.Toplevel):
     def refresh(self)->None:
         """Retain the existing explicit current-project history queries."""
         try:
-            project_id=self._project();snapshots=self._service.list(project_id);legacy=self._service.legacy(project_id)
+            project_id=self._project();snapshots=self._service.list(project_id)
         except HistoryError as error:
             self._notice.configure(text=self._translate(str(error)));return
-        self._rows={str(s.snapshot_id):s for s in snapshots};self._legacy={str(row.id):row for row in legacy}
+        self._rows={str(s.snapshot_id):s for s in snapshots}
         self._selected_id=None;self._display.clear()
         self._notice.configure(text=self._translate('history.readonly')+' '+self._translate('history.session' if project_id is None else 'history.frozen'))
         self._render_list();self._render_selected()
@@ -109,11 +109,6 @@ class CalculationHistoryWindow(tk.Toplevel):
             frozen=self._row(key,snapshot);values=frozen[:-1]+(frozen[-1]+' · '+self._translate(state),)
             if query and query not in ' '.join(str(v) for v in values).casefold():continue
             self._tree.insert('','end',iid=key,tags=('even' if len(visible)%2==0 else 'odd',snapshot.module_code.value),values=values);visible.append(key)
-        for key,row in self._legacy.items():
-            if module and row.calculation_type!=module:continue
-            values=(row.created_at.strftime('%d.%m.%Y · %H:%M:%S %z'),self._translate(MODULE_LABELS.get(row.calculation_type,'history.legacy')),'—','—','—',self._translate('history.legacy'))
-            if query and query not in ' '.join(values).casefold():continue
-            iid='legacy:'+key;self._tree.insert('','end',iid=iid,values=values);visible.append(iid)
         self._count.set(f"{len(visible)} {self._translate('history.visual.records')}")
         if visible:self._empty.place_forget()
         else:
@@ -138,11 +133,6 @@ class CalculationHistoryWindow(tk.Toplevel):
         for child in self._actions.winfo_children():child.destroy()
         self._formula_panel=None;self._pdf_button=None;tr=self._translate;key=self._selected_id
         if key is None:self._text(self._body,tr('history.visual.select'));return
-        if key.startswith('legacy:'):
-            row=self._legacy.get(key.removeprefix('legacy:'))
-            if row is None:return
-            self._text(self._body,tr('history.visual.readonly'),'History.Badge.TLabel')
-            self._text(self._body,tr('history.incomplete'),row=1);self._raw({'inputs':row.inputs,'outputs':row.outputs},2);return
         snapshot=self._rows.get(key)
         if snapshot is None:return
         evidence=snapshot.evidence;module=snapshot.module_code.value

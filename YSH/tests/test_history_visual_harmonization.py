@@ -175,7 +175,7 @@ def list_window(records):
     class Empty(Widget):
         def place(self,**kwargs):self.visible=True
         def place_forget(self):self.visible=False
-    owner=SimpleNamespace(_rows={str(s.snapshot_id):s for s in records},_legacy={},_display={},
+    owner=SimpleNamespace(_rows={str(s.snapshot_id):s for s in records},_display={},
         _selected_id=None,_tree=Tree(),_empty=Empty(),_count=Variable(),_search=Variable(),
         _module=Variable('all'),_module_choices={'all':None,'pipe':'pipe_design','discharge':'discharge_head_loss'},
         _translate=Translator('tr').translate,_render_selected=lambda:None)
@@ -194,15 +194,6 @@ def test_list_search_module_filter_and_empty_states_use_loaded_records_only():
     assert owner._empty.options['text']==TR['history.visual.no_results']
     owner=list_window(());CalculationHistoryWindow._render_list(owner)
     assert owner._empty.options['text']==TR['history.visual.empty']
-
-
-def test_legacy_timestamp_keeps_stored_offset_without_invented_context():
-    snapshot=minimal();owner=list_window(())
-    owner._legacy={'old':SimpleNamespace(created_at=snapshot.created_at,calculation_type='pipe_design')}
-    CalculationHistoryWindow._render_list(owner)
-    values=owner._tree.items['legacy:old']['values']
-    assert values[0]==snapshot.created_at.strftime('%d.%m.%Y · %H:%M:%S %z')
-    assert values[2:5]==('—','—','—')
 
 
 @pytest.mark.parametrize('count',[100,500,1000])

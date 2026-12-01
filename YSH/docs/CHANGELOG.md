@@ -1,5 +1,16 @@
 # Changelog
 
+## D243 V3.0.0 — clean-up before release
+
+- Library v16: the four residual-fuel grades without density data (RMA 20, RME 180,
+  RMG 380, RMK 500) and their heavy-fuel Everllence rules are removed (factory rows
+  only; user fluids are untouched). A copy of the record is in `docs/arsiv/`.
+- Removed unfinished or unused code: the nozzle request/calculation stub and its source
+  record, the permanent "seawater Hazen-Williams unverified" warning, the old
+  calculation-history ("legacy record") path, `CalculationService`, `ProjectWorkspaceService`,
+  `SettingsDatabase`, `DeleteProjectDialog`, `EngineeringResult` and several unused helpers.
+- Project settings: the rule-scope panel is shown only for fire and seawater projects.
+
 ## D243 V2 — library v13–v15 and formula sources
 
 - Library v13: ASME B36.19M SCH 10S and SCH 5S pipe standards (DN10–DN600).

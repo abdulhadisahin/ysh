@@ -1,5 +1,8 @@
 # D243 V2 — FIRE PHASE 0 — Source Resolution & Engineering Decisions
 
+> **Not (2026-12):** Nozul hesabı kodu ve Viking nozul kaynak kaydı programdan kaldırıldı.
+> Aşağıdaki nozul satırları yalnızca araştırma kaydıdır; uygulamada karşılığı yoktur.
+
 Doğrulama tarihi: **2026-10-21**. Bu faz dokümantasyon/kaynak kararıdır;
 Fire Phase 1'i veya production uygulamasını başlatmaz.
 

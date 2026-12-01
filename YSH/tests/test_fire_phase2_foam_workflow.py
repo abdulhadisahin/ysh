@@ -10,11 +10,11 @@ from uuid import UUID
 
 import pytest
 
-from engineering.fire.calculators import calculate_foam_system, calculate_hazen_williams, calculate_nozzle, FireCalculationBlocked
+from engineering.fire.calculators import calculate_foam_system, calculate_hazen_williams, FireCalculationBlocked
 from engineering.fire.enums import FireSourceStatus, FoamMixtureBasis, HWApplicability
 from engineering.fire.foam_workflow import (FoamWorkflowInput, FoamRawInput, FoamWorkflowStatus,
     SourceReadiness, SourceMessageCategory)
-from engineering.fire.models import HazenWilliamsInput, NozzleRequest
+from engineering.fire.models import HazenWilliamsInput
 from engineering.fire.provenance import ParameterProvenance
 from engineering.formula.models import CalculationClassification, FormulaStep
 from engineering.provenance import EngineeringValue, SourceReference, SourceType, VerificationStatus, OverridePolicy
@@ -252,14 +252,13 @@ def test_result_and_request_are_immutable():
     with pytest.raises(ValueError): request(revision=0)
 
 
-def test_phase1_hw_and_nozzle_unchanged():
+def test_phase1_hw_unchanged():
     for c,expected in [(120,2.3717829024660286),(140,1.7832957445009588)]:
         value=HazenWilliamsInput(flow_lpm=2000,inside_diameter_mm=105,pipe_length_m=150,
             hazen_williams_c=c,applicability=HWApplicability.WATER_ONLY)
         assert calculate_hazen_williams(value).total_pressure_loss_bar==pytest.approx(expected,rel=1e-13)
         with pytest.raises(FireCalculationBlocked):
             calculate_hazen_williams(replace(value,applicability=HWApplicability.SEAWATER_SOURCE_REQUIRED))
-    with pytest.raises(FireCalculationBlocked): calculate_nozzle(NozzleRequest())
 
 
 def test_runtime_service_is_headless_and_reference_free():

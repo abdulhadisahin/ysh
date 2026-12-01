@@ -89,8 +89,6 @@ class ReportLanguage:
     def label(self,label,symbol='',unit=''):
         label=re.sub(r'\s*\((?:'+'|'.join(re.escape(x) for x in (symbol,unit) if x)+r')\)\s*',' ',label) if symbol or unit else label
         return self.text(clean_label(label))
-    def segments(self,text):
-        return symbol_segments(text,self.language)
     def number(self,value):
         if isinstance(value,bool):return self.tr('library2.yes' if value else 'library2.no')
         if isinstance(value,(int,float)):

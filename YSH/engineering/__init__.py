@@ -10,12 +10,9 @@ from .exceptions import (
     UnitConversionError,
     UnsupportedUnitError,
 )
-from .result import EngineeringMessage, EngineeringResult
 
 __all__ = [
     "EngineeringError",
-    "EngineeringMessage",
-    "EngineeringResult",
     "EngineeringValidationError",
     "UnitConversionError",
     "UnsupportedUnitError",

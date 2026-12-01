@@ -48,7 +48,6 @@ def test_project_and_library_dialogs_keep_semantic_button_hierarchy() -> None:
             "ui/dialogs/new_project_dialog.py",
             "ui/dialogs/open_project_dialog.py",
             "ui/dialogs/save_project_as_dialog.py",
-            "ui/dialogs/delete_project_dialog.py",
             "ui/dialogs/pump_reference_dialog.py",
             "ui/dialogs/local_loss_item_dialog.py",
         )

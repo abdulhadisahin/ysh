@@ -40,7 +40,7 @@ def test_verified_fluids_and_one_sided_limit(catalog):
 
 
 def test_unresolved_marine_grades_and_surface_conditions(catalog):
-    for code in ('DMA','DMZ','DMB','RMA_20','RME_180','RMG_380','RMK_500'):
+    for code in ('DMA','DMZ','DMB'):
         context=chosen(catalog,fuel=code)
         refs=catalog.references(context)
         assert refs['density']['default_value'] is None and refs['density']['source_document']=='ISO 8217:2024'
@@ -154,7 +154,7 @@ def test_v5_migration_preserves_existing_rows_and_is_atomic(tmp_path,monkeypatch
         for name,rows in before.items():assert c.execute('SELECT * FROM '+name).fetchall()==rows
     database=LibraryDatabase(path);database.initialize();database.initialize()
     with database.connection() as c:
-        assert c.execute('SELECT version FROM schema_version').fetchone()[0]==15
+        assert c.execute('SELECT version FROM schema_version').fetchone()[0]==16
         for name,rows in before.items():assert [tuple(row) for row in c.execute('SELECT * FROM '+name)]==rows
         assert c.execute('SELECT name_tr FROM fluids WHERE id=?',(fluid_id,)).fetchone()[0]=='User fluid'
         assert not c.execute('PRAGMA foreign_key_check').fetchall()

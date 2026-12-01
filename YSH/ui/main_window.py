@@ -501,14 +501,6 @@ class MainWindow:
         self._header_ship_label.configure(image=self._header_ship_image)
         self._header_ship_dimensions = (maximum_width, maximum_height)
 
-    def _update_sidebar_artwork_visibility(self, event: tk.Event[tk.Misc]) -> None:
-        """Hide sidebar artwork when functional project controls need its space."""
-        if self._sidebar_ship_label is None:
-            return
-        if event.height < 680:
-            self._sidebar_ship_label.grid_remove()
-        else:
-            self._sidebar_ship_label.grid()
 
     def _create_ribbon_group(self, parent: tk.Misc, title_key: str) -> ttk.Frame:
         """Create one compact ribbon group using an existing command callback."""
@@ -596,13 +588,6 @@ class MainWindow:
             "language.turkish" if language == "tr" else "language.english"
         )
 
-    def _change_language(self, _event: tk.Event[tk.Misc] | None = None) -> None:
-        """Persist the user-selected application language without touching pages' state."""
-        if self._localization is None:
-            return
-        selected = self._language_value.get()
-        language = "tr" if selected == self._translate("language.turkish") else "en"
-        self._localization.set_language(language)
 
     def refresh_texts(self) -> None:
         """Refresh visible navigation and registered pages without recreating them."""
@@ -1360,16 +1345,6 @@ class MainWindow:
         self._on_close()
         self._root.destroy()
 
-    def _prepare_discharge_source(
-        self, previous: PipeSelection | None = None,
-    ) -> PipeSelection:
-        """Bridge an explicit Basma source action to the existing Pipe Design service."""
-        from services.discharge_source_adapter import prepare_discharge_source
-        page = self._pipe_design_page
-        return prepare_discharge_source(
-            self._pipe_design_service, page.export_state(), previous,
-            manual_material=not page._using_library_source(),
-        )
 
     def _publish_pipe_selection(
         self, state: dict[str, object], manual_material: bool, source_id: UUID | None,
@@ -1550,9 +1525,6 @@ class MainWindow:
         MainWindow._refresh_warning_center(self)
         MainWindow._refresh_family_notice(self)
 
-    def _prepare_family_choices(self) -> None:
-        # ttk populates its native listbox after postcommand returns.
-        self._family_selector.after_idle(self._style_family_choices)
 
     def _refresh_pipe_project_identity(self) -> None:
         """Display the locked family and a validated circuit, without changing legacy inputs."""
@@ -1572,21 +1544,6 @@ class MainWindow:
             if circuit is not None:text+=' · '+circuit.name_tr
         display.set(text)
 
-    def _style_family_choices(self) -> None:
-        """Keep the unselected Fire option visibly red in the native popup.
-
-        ttk has no per-item combobox style; the Tcl/Tk popup listbox supports it.
-        This only styles choices and never changes IDs, selection or navigation.
-        """
-        combo = self._family_selector
-        popup = combo.tk.call('ttk::combobox::PopdownWindow', str(combo))
-        choices = str(popup) + '.f.l'
-        index = tuple(FAMILIES).index('fire')
-        combo.tk.call(choices, 'itemconfigure', index,
-            '-background', colors.FIRE_SELECTOR_INACTIVE,
-            '-foreground', colors.FIRE_SELECTOR_TEXT,
-            '-selectbackground', colors.FIRE_SELECTOR_ACTIVE,
-            '-selectforeground', colors.WHITE)
 
     def _refresh_family_notice(self) -> None:
         if not hasattr(self, '_family_notice'):

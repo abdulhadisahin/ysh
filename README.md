@@ -45,9 +45,8 @@ Formülü Göster / Geçmiş / PDF**
 | Yangın | Köpük Sistemi | Alan, uygulama yoğunluğu, süre ve konsantrasyonla çözelti/konsantre/su ihtiyacı. `%3` için **3** girin. |
 | Yangın | Hazen-Williams | Açık su servisi ve kabul edilen su kapsamı için sürtünme basınç kaybı. |
 
-Nozzle ve deniz suyu hidrolik yöntem/uygulanabilirlik hesapları
-**BLOCKED / SOURCE_REQUIRED** durumundadır. Bunlar tamamlanmış hesap modülleri
-değildir; kaynak kararı olmadan etkinleştirilmez.
+Nozul hesabı programda yoktur; Hazen-Williams yalnızca tatlı su içindir ve deniz
+suyu özellikleri kullanıcı tarafından girilir (ayrıntı: kullanım kılavuzu, bölüm 8).
 
 ## Kütüphane ve kaynak durumları
 

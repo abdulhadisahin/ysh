@@ -1,6 +1,6 @@
 """Pure source-decided mathematics; no UI, storage, margins or regulatory defaults."""
 from engineering.fire.enums import FireSourceStatus, HWApplicability
-from engineering.fire.models import FoamSystemInput, FoamSystemResult, HazenWilliamsInput, HazenWilliamsResult, NozzleRequest
+from engineering.fire.models import FoamSystemInput, FoamSystemResult, HazenWilliamsInput, HazenWilliamsResult
 from engineering.fire.validation import positive
 from engineering.validation import ValidationError, ValidationIssue
 
@@ -56,9 +56,3 @@ def calculate_hazen_williams(value: HazenWilliamsInput) -> HazenWilliamsResult:
     return HazenWilliamsResult(input=value, pressure_loss_per_m_bar=per_m,
                               total_pressure_loss_bar=total)
 
-
-def calculate_nozzle(value: NozzleRequest) -> None:
-    """Deliberately no nozzle equation; supplied device/K cannot bypass Phase 0 gate."""
-    if not isinstance(value, NozzleRequest):
-        raise TypeError("value requires NozzleRequest")
-    raise FireCalculationBlocked(FireSourceStatus.SOURCE_REQUIRED, value.issue_id)

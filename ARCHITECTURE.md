@@ -12,7 +12,7 @@ installation.
 Release tag `D243-V2-FINAL` points to
 `c9c8dfe8096a128302867d2ece630d9ebb3b5dd7` (2080 passing tests). Development
 since then continues on `feature/visual-identity` (visual identity, library
-schema up to version 15, ASME B36.19M pipe standards); the latest full Windows
+schema up to version 16, ASME B36.19M pipe standards); the latest full Windows
 run on that line passed 2515 tests. The release tag itself is unchanged.
 The internal Python/data namespace remains `YSH`; the product name is D243.
 The [current developer handoff](YSH/docs/AI_HANDOVER.md) records module boundaries,
@@ -24,8 +24,8 @@ current behavior and Windows acceptance. Older phase notes are historical eviden
 
 The factory library (materials, fluids, pipe standards and sizes) lives in
 `libraries.db`. Schema and data changes are numbered steps in
-`database/library_database.py` (`LibraryDatabase.SCHEMA_VERSION`, currently 15)
-and each step is idempotent. Data-only steps (v12–v15) change only untouched
+`database/library_database.py` (`LibraryDatabase.SCHEMA_VERSION`, currently 16)
+and each step is idempotent. Data-only steps (v12–v16) change only untouched
 factory rows (`is_system = 1` and the old factory value), so values edited by the
 user are never overwritten. Every library value that feeds a calculation carries
 its source, and the formula view shows that source (material strength reference,

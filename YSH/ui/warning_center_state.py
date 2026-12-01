@@ -83,7 +83,6 @@ def collect_warning_summary(window):
                     if key=='pipe_design':
                         if not basis['material_properties'] or not basis['corrosion_criteria']:
                             add(S.SOURCE_REQUIRED,'seawater.material','seawater.material_required')
-                        add(S.SOURCE_REQUIRED,'seawater.hw','seawater.hw_blocked')
                 for name,link in controller.links.get(key,{}).items():
                     if link.stale:add(S.STALE,'engineering:'+name,'source.state.stale',source=tr('engineering.property.'+name))
                     elif link.status=='SOURCE_REQUIRED':add(S.SOURCE_REQUIRED,'engineering:'+name,'report.source_required',source=tr('engineering.property.'+name))

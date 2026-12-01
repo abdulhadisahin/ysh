@@ -229,9 +229,7 @@ def test_missing_optional_metadata_safe_and_legacy_unchanged(kind,monkeypatch):
     assert adapt_snapshot(old).formulas==old.formula_steps
 
 
-def test_nozzle_and_unsupported_hw_cannot_be_adapted_or_registered():
-    from engineering.fire.models import NozzleRequest
-    with pytest.raises(TypeError):build_fire_snapshot(NozzleRequest())
+def test_unsupported_hw_and_retired_module_cannot_be_adapted_or_registered():
     with pytest.raises(ValueError):ModuleCode('fire_nozzle')
     result=hw()
     with pytest.raises(ValueError):build_fire_snapshot(replace(result,service=HWService.SEAWATER))

@@ -203,7 +203,7 @@ def test_seawater_dialog_shell_warning_center_and_reopen(shell,monkeypatch,size)
     assert c.links['discharge_head_loss']['kinematic_viscosity'].status=='SOURCE_REQUIRED'
     with pytest.raises(ValueError):c.set_module_context('pipe_design',w._system_context.changed(fluid=None))
     summary=collect_warning_summary(w)
-    assert summary.source_required_count>0 and any(i.code=='seawater.hw' for i in summary.items)
+    assert summary.source_required_count>0
     assert {i.module_id for i in summary.items}<={'pipe_design','discharge_head_loss','suction_npsh'}
     pipe=w._pages['pipe_design']
     pipe._fields['q'].set('200');pipe._fields['v'].set('3');pipe._calculate_diameter()
@@ -212,7 +212,6 @@ def test_seawater_dialog_shell_warning_center_and_reopen(shell,monkeypatch,size)
     assert pipe._formula_steps() and any(step.engineering_basis_json for step in pipe._formula_steps())
     frozen=pipe._pdf_snapshot
     basis=json.loads(frozen.formula_steps[0].engineering_basis_json)
-    assert basis['seawater_basis']['hw_applicability']=='SOURCE_REQUIRED'
     assert any(item['code']=='seawater.material_required' for item in frozen.evidence['findings'])
     for module in ('pipe_design','discharge_head_loss','suction_npsh'):
         host=w._page_host._page_keys[module];w._page_host.select(host);host.canvas.yview_moveto(0)

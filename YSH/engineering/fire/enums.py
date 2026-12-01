@@ -6,7 +6,6 @@ from types import MappingProxyType
 class FireCalculationType(StrEnum):
     FIRE_FOAM_SYSTEM = "fire_foam_system"
     FIRE_HAZEN_WILLIAMS = "fire_hazen_williams"
-    FIRE_NOZZLE = "fire_nozzle"
 
 
 class FireSourceStatus(StrEnum):
@@ -39,7 +38,6 @@ class FireRuleId(StrEnum):
     WATER_FLOW = "FIRE.FOAM.WATER_FLOW"
     CONCENTRATE_VOLUME = "FIRE.FOAM.CONCENTRATE_VOLUME"
     HW_EQUATION = "FIRE.HW.EQUATION"
-    NOZZLE_RELATION = "FIRE.NOZZLE.K_FACTOR_RELATION"
 
 
 # No regulatory values or UI text. Keys are the canonical domain field names.
@@ -50,5 +48,5 @@ SYMBOLS = MappingProxyType({
     "water_flow_lpm": "Qwater", "foam_concentrate_volume_l": "Vfoam",
     "hazen_williams_c": "CHW", "inside_diameter_mm": "Di",
     "pipe_length_m": "L", "pressure_loss_per_m_bar": "rHW",
-    "total_pressure_loss_bar": "ΔpHW", "nozzle_k": "Knozzle",
+    "total_pressure_loss_bar": "ΔpHW",
 })

@@ -89,22 +89,3 @@ class HazenWilliamsResult:
     pressure_loss_per_m_bar: float
     total_pressure_loss_bar: float
 
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class NozzleRequest:
-    """Optional draft facts only: even a fully populated request cannot execute."""
-    calculation_type: ClassVar[FireCalculationType] = FireCalculationType.FIRE_NOZZLE
-    status: ClassVar[FireSourceStatus] = FireSourceStatus.SOURCE_REQUIRED
-    issue_id: ClassVar[str] = "FIRE-NOZZLE-FORMULA-001"
-    rule_id: ClassVar[FireRuleId] = FireRuleId.NOZZLE_RELATION
-    device_id: str | None = None
-    nozzle_k: ParameterProvenance | None = None
-    pressure_bar: float | None = None
-
-    def __post_init__(self) -> None:
-        if self.device_id is not None and not isinstance(self.device_id, str):
-            raise TypeError("device_id requires text")
-        if self.nozzle_k is not None and not isinstance(self.nozzle_k, ParameterProvenance):
-            raise TypeError("nozzle_k requires ParameterProvenance")
-        if self.pressure_bar is not None:
-            positive(self.pressure_bar, "pressure_bar")

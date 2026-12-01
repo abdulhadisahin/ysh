@@ -10,11 +10,10 @@ from uuid import UUID
 
 import pytest
 
-from engineering.fire.calculators import calculate_hazen_williams, calculate_nozzle, FireCalculationBlocked
+from engineering.fire.calculators import calculate_hazen_williams, FireCalculationBlocked
 from engineering.fire.enums import FireSourceStatus, HWApplicability
 from engineering.fire.foam_workflow import FoamRawInput, SourceReadiness
 from engineering.fire.hazen_williams_workflow import HazenWilliamsWorkflowInput, HWService, HWWorkflowStatus
-from engineering.fire.models import NozzleRequest
 from engineering.fire.units import m3h_to_lpm
 from engineering.fire.provenance import ParameterProvenance
 from engineering.formula.models import FormulaStep, CalculationClassification
@@ -281,7 +280,7 @@ def test_domain_called_once_and_output_never_recomputed(monkeypatch):
     assert result.snapshot_payload["results"]["total_pressure_loss_bar"]["value"]==456
 
 
-def test_nozzle_remains_blocked_and_foam_unchanged():
+def test_foam_unchanged():
     from services.fire_foam_service import FoamCalculationService
     from engineering.fire.foam_workflow import FoamWorkflowInput
     from engineering.fire.enums import FoamMixtureBasis
@@ -292,8 +291,6 @@ def test_nozzle_remains_blocked_and_foam_unchanged():
         foam_fraction=parameter("foam_fraction",.03,"1"),
         mixture_basis=FoamMixtureBasis.CONCENTRATE_VOLUME_PER_SOLUTION_VOLUME))
     assert (foam.domain_result.solution_flow_lpm,foam.domain_result.foam_concentrate_volume_l)==(1050,945)
-    with pytest.raises(FireCalculationBlocked) as error: calculate_nozzle(NozzleRequest())
-    assert error.value.status is FireSourceStatus.SOURCE_REQUIRED
 
 
 def test_runtime_import_headless():
