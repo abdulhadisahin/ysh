@@ -55,6 +55,8 @@ for _name in ("showinfo", "showwarning", "showerror"):
     setattr(messagebox, _name, lambda *a, **k: log(f"[messagebox.{_name}] {a[1:2]}") or "ok")
 for _name in ("askyesno", "askokcancel", "askretrycancel"):
     setattr(messagebox, _name, lambda *a, **k: False)
+# "Save changes?" (yes/no/cancel): answer No, so a navigation never stalls the tour.
+messagebox.askyesnocancel = lambda *a, **k: False
 
 from YSH.app import YSHApplication  # noqa: E402
 from YSH.ui.workspace_navigation import FAMILIES, MODULES  # noqa: E402
@@ -194,6 +196,8 @@ def run_dialog_tour(app: YSHApplication) -> None:
         window._library_window = None
     shot_dialog(root, "30_proje_ayarlari", window._open_system_context)
     shot_dialog(root, "31_gecmis", window._open_calculation_history)
+    window._save_project()  # a clean project opens New Project without the save question
+    shot_dialog(root, "33_yeni_proje", window._open_new_project)
     shot_dialog(root, "32_uyari_merkezi", window._open_warning_center)
 
 
