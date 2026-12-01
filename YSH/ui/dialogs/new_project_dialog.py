@@ -7,6 +7,7 @@ from collections.abc import Callable
 from tkinter import messagebox, ttk
 
 from i18n.catalog_text import catalog_text
+from ui.fluid_labels import fluid_labels
 from i18n.translator import Translator
 from ui.widgets.project_family_choice import ProjectFamilyChoice
 from ui.theme.spacing import LG, MD, SM
@@ -95,12 +96,11 @@ class NewProjectDialog:
         selected=self._fluid_records.get(self._fluid_choice.get())
         index=self._family_choice.choice.current()
         family=tuple(FAMILY_KEYS)[index] if 0 <= index < len(FAMILY_KEYS) else None
-        records=self._catalog.project_fluids(family) if self._catalog is not None else ()
+        records=self._catalog.selectable_fluids(family) if self._catalog is not None else ()
         self._fluid_records={self._translate('engineering.none'):None}
-        for fluid in records:
-            label=self._translate('engineering.fluid.seawater') if family=='seawater' else catalog_text(self._translate,fluid.name_tr)
-            if label in self._fluid_records:label+=' · '+fluid.code
-            self._fluid_records[label]=fluid
+        for label,fluid in fluid_labels(self._translate,records).items():
+            if family=='seawater':label=self._translate('engineering.fluid.seawater')
+            self._fluid_records[label if label not in self._fluid_records else label+' · '+fluid.code]=fluid
         if family == 'seawater':
             # Classification selects the existing canonical seawater identity only.
             canonical=next((r for r in records if r.code=='SEAWATER'),None)

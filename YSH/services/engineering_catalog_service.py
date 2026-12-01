@@ -33,6 +33,15 @@ class EngineeringCatalogService:
         self.material_property_records=tuple(r for material in self.material_records
             for r in self.material_properties.get_by_material(material.id))
         self.source_records={row.id:row.reference for row in self.sources.get_all()}
+    def has_density_data(self,fluid_id):
+        """True when the library records any density information (limit, range or nominal value) for the fluid."""
+        return any(r.fluid_id==fluid_id and r.property_name=='density' and any(
+            getattr(r,name,None) is not None for name in ('source_min','source_max','source_nominal','default_value'))
+            for r in self.property_records)
+    def selectable_fluids(self,family):
+        """Fluids a hydraulic page can offer: fuel fluids without any recorded density are left out."""
+        fluids=self.project_fluids(family)
+        return tuple(f for f in fluids if self.has_density_data(f.id)) if family=='fuel' else fluids
     def project_fluids(self,family):
         """Filter V6 fluid identities by classification, never by display names.
 

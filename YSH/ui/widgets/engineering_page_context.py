@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from i18n.catalog_text import catalog_text
+from ui.fluid_labels import fluid_labels
 
 def rule_summary(rule,tr):
     """Present recorded limits and sources without inferring missing metadata."""
@@ -162,8 +163,8 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_label.configure(text=tr('engineering.select.fluid'))
         self._refresh_details_toggle()
         self.material_label.configure(text=tr('engineering.select.material'))
-        fluids=c.catalog.project_fluids(c.family()) if hasattr(self,'operating') else c.catalog.fluid_records
-        self.fluid_choices={catalog_text(tr,r.name_tr)+' · '+r.code:r.id for r in fluids}
+        fluids=c.catalog.selectable_fluids(c.family()) if hasattr(self,'operating') else c.catalog.fluid_records
+        self.fluid_choices={label:fluid.id for label,fluid in fluid_labels(tr,fluids).items()}
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')
         from services.library_scope import material_relevant
         self.material_box.configure(values=tuple(dict.fromkeys(r.material_name for r in c.catalog.surface_records if material_relevant(c.family(),r.material_name,r.name))))

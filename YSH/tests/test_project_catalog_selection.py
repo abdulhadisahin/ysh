@@ -31,7 +31,7 @@ def test_real_new_fuel_project_collects_and_persists_catalog_choices(shell,monke
         dialog=NewProjectDialog(*args,**kwargs)
         dialog._name_entry.insert(0,'Initial context '+str(uuid4()))
         dialog._family_choice.choice.current(0);dialog._refresh_fluids()
-        assert {r.id for r in dialog._fluid_records.values() if r}=={r.id for r in catalog.project_fluids('fuel')}
+        assert {r.id for r in dialog._fluid_records.values() if r}=={r.id for r in catalog.selectable_fluids('fuel')}
         dialog._fluid_choice.set(next(label for label,r in dialog._fluid_records.items() if r and r.id==f76.id))
         root.update_idletasks()
         assert dialog._dialog.winfo_reqheight()<=size[1]
@@ -57,7 +57,8 @@ def test_real_new_fuel_project_collects_and_persists_catalog_choices(shell,monke
         assert 'absolute_roughness' not in c.links[module]
         panel=w._pages[module]._engineering_panel
         from i18n.catalog_text import catalog_text
-        assert panel.fluid_box.get()==catalog_text(w._translate,f76.name_tr)+' · '+f76.code  # panel shows localized name and code
+        from ui.fluid_labels import fluid_label
+        assert panel.fluid_box.get()==fluid_label(w._translate,f76)  # localized name; the code only when it adds information
         assert str(panel.fluid_box['state'])=='readonly'
     assert c.read('suction_npsh','density')==838
     assert '838' in w._pages['discharge_head_loss']._engineering_panel.summary['text']

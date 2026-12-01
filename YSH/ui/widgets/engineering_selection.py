@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 from i18n.catalog_text import catalog_text
+from ui.fluid_labels import fluid_labels
 from engineering.system_context import SystemContext,ContextReference
 from services.library_scope import material_relevant,profile_relevant
 
@@ -33,10 +34,8 @@ class EngineeringSelectionForm(ttk.Frame):
         self.context=context;none=self.tr('engineering.none')
         fluid_choices={none:None}
         seawater=context.system is not None and context.system.code=='SEA_WATER'
-        for fluid in (self.catalog.project_fluids(self.family) if self.family else self.catalog.project_fluids('seawater') if seawater else self.catalog.fluid_records):
-            label=catalog_text(self.tr,fluid.name_tr)
-            if label in fluid_choices:label+=' · '+fluid.code
-            fluid_choices[label]=fluid.id
+        for label,fluid in fluid_labels(self.tr,self.catalog.selectable_fluids(self.family) if self.family else self.catalog.project_fluids('seawater') if seawater else self.catalog.fluid_records).items():
+            fluid_choices[label if label not in fluid_choices else label+' · '+fluid.code]=fluid.id
         self._set('fluid',fluid_choices,context.fluid_id)
         if seawater:self.boxes['fluid'].configure(state='disabled')
         if 'strength_material' in self.boxes:

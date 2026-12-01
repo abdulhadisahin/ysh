@@ -1,0 +1,33 @@
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+from database.library_database import LibraryDatabase
+from services.engineering_catalog_service import EngineeringCatalogService
+from ui.fluid_labels import fluid_label, fluid_labels
+
+
+def _fluid(name, code):
+    return NS(name_tr=name, code=code, id=code)
+
+
+def test_code_is_not_repeated_when_the_name_already_has_it():
+    assert fluid_label(None, _fluid("RMG 380", "RMG_380")) == "RMG 380"
+    assert fluid_label(None, _fluid("NATO F-76 Naval Distillate", "F76")) == "NATO F-76 Naval Distillate"
+    assert fluid_label(None, _fluid("ISO-F-DMA / MGO", "DMA")) == "ISO-F-DMA / MGO"
+
+
+def test_code_is_added_only_to_tell_equal_names_apart():
+    labels = fluid_labels(None, [_fluid("Diesel", "A1"), _fluid("Diesel", "B2"), _fluid("Other", "C3")])
+    assert set(labels) == {"Diesel · A1", "Diesel · B2", "Other · C3"}
+
+
+def test_fuel_picker_leaves_out_fluids_without_density_data():
+    db = LibraryDatabase(Path(tempfile.mkdtemp()) / "library.db")
+    db.initialize()
+    catalog = EngineeringCatalogService(db)
+    fuel = {f.code for f in catalog.selectable_fluids("fuel")}
+    assert {"F76", "F44"} <= fuel
+    assert not fuel & {"RMG_380", "RMK_500", "RME_180", "RMA_20"}
+    assert {f.code for f in catalog.selectable_fluids("seawater")} == {f.code for f in catalog.project_fluids("seawater")}
+    assert {f.code for f in catalog.selectable_fluids("fire")} == {f.code for f in catalog.project_fluids("fire")}

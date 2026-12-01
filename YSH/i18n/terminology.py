@@ -35,7 +35,7 @@ TERMS_TR = MappingProxyType(
         "he": "Emme hattı yük kaybı",
         "HEgeo": "Statik emme yüksekliği",
         "PE": "Emme haznesi mutlak basıncı",
-        "Pb": "Akışkanın buhar basıncı",
+        "Pb": "Akışkanın buharlaşma basıncı",
         "ENPYm": "Mevcut Net Pozitif Emme Yüksekliği",
         "NPSHr": "Gerekli Net Pozitif Emme Yüksekliği",
         "ΔENPY": "ENPY marjı"
