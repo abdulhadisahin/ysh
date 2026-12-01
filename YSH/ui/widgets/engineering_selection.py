@@ -53,7 +53,7 @@ class EngineeringSelectionForm(ttk.Frame):
         self._set('fluid',fluid_choices,context.fluid_id)
         if seawater:self.boxes['fluid'].configure(state='disabled')
         if 'strength_material' in self.boxes:
-            self._set('strength_material',{none:None,**{material_choice_label(r):r.id for r in self.catalog.material_records}},context.material_id)
+            self._set('strength_material',{none:None,**{material_choice_label(r):r.id for r in self.catalog.material_records if material_relevant(self.family,r.name,r.designation)}},context.material_id)
         if 'fluid_temperature_c' in self.boxes:
             for name in ('fluid_temperature_c','fluid_salinity_g_kg'):
                 value=getattr(context,name)

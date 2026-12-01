@@ -27,7 +27,11 @@ class EngineeringCatalogService:
         self.rule_records=self.rules.get_all(active_only=True)
         profile_ids={rule.profile_id for rule in self.rule_records}
         self.profile_records=tuple(r for r in self.profile_repository.get_all() if r.is_active and r.id in profile_ids)
-        self.material_records=tuple(self.material_repository.get_all())
+        materials=tuple(self.material_repository.get_all())
+        # CuNi10Fe1Mn is a wall-thickness reference (direct allowable stress), not a stored library
+        # material; offer it too so a seawater project can choose it in the project settings.
+        from engineering.pipe_design.wall_standards import cuni_wall_material,is_cuni10
+        self.material_records=materials if any(is_cuni10(r.designation) for r in materials) else (*materials,cuni_wall_material())
         self.mechanical_grade_records=self.completion.grades.get_all()
         self.operating_property_records=self.completion.operating.get_all()
         self.material_property_records=tuple(r for material in self.material_records

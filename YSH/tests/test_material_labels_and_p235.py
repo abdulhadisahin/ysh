@@ -28,3 +28,15 @@ def test_selection_lists_show_the_full_material_name():
     assert material_choice_label(R(name='P235TR2', designation='TS EN 10216-1')) == 'P235TR2, TS EN 10216-1'
     assert material_choice_label(R(name='ST37', designation='ST37')) == 'ST37'
     assert material_choice_label(R(name='AISI 316L', designation='AISI316L')) == 'AISI316L'
+
+
+def test_catalog_offers_cuni_reference_for_project_settings(tmp_path):
+    from database.library_database import LibraryDatabase
+    from services.engineering_catalog_service import EngineeringCatalogService
+    from engineering.pipe_design.wall_standards import cuni_wall_material
+    from services.library_scope import material_relevant
+    db = LibraryDatabase(tmp_path / 'c.db'); db.initialize()
+    catalog = EngineeringCatalogService(db)
+    ref = cuni_wall_material()
+    assert any(r.id == ref.id for r in catalog.material_records)
+    assert material_relevant('seawater', ref.name, ref.designation) and not material_relevant('fuel', ref.name, ref.designation)

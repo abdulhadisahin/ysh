@@ -30,7 +30,7 @@ class ProjectEngineeringContextDialog:
         scopes={self.tr('engineering.none'):'',**{self.tr('engineering.scope.'+v):v for v in scope_codes}}
         self.choices['applicability']=scopes
         self.variables['applicability']=tk.StringVar(value=next((label for label,value in scopes.items() if value==context.applicability_scope),context.applicability_scope))
-        mechanical={self.tr('engineering.none'):None,**{material_choice_label(r):r for r in self.catalog.material_records if r.id==context.material_id or material_relevant(family,r.designation)}}
+        mechanical={self.tr('engineering.none'):None,**{material_choice_label(r):r for r in self.catalog.material_records if r.id==context.material_id or material_relevant(family,r.name,r.designation)}}
         self.choices['mechanical']=mechanical
         selected=next((label for label,record in mechanical.items() if record and record.id==context.material_id),next(iter(mechanical)))
         self.variables['mechanical'].set(selected);self.selection.boxes['mechanical'].configure(values=tuple(mechanical))
