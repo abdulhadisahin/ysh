@@ -150,8 +150,12 @@ def main() -> None:
             word_path = export_word(report, profile / 'frozen_report.docx')
             assert word_path.read_bytes().startswith(b'PK')
             checks['snapshot_word_export'] = 'PASS'
-            window._capture_calculation(ModuleCode.TRANSFER_PUMP, 'design', design, None, ())
             page = pages['transfer_pump']
+            # The Word button is enabled only while the page still shows the captured steps,
+            # so the page must hold the same result a real calculation would leave behind.
+            page._design_panel._last_result = design
+            window._capture_calculation(ModuleCode.TRANSFER_PUMP, 'design', design, None, ())
+            assert window._pdf_is_current(page)
             assert page._pdf_button.instate(['!disabled'])
             original_dialog = word_report.filedialog.asksaveasfilename
             original_info = word_report.messagebox.showinfo
