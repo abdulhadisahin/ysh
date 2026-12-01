@@ -22,23 +22,29 @@ class ProjectEngineeringContextDialog:
         self.selection=EngineeringSelectionForm(left,self.catalog,self.tr,context,family=family,mechanical_row=True)
         self.selection.grid(row=0,column=0,sticky='ew')
         self.variables=self.selection.variables;self.choices=self.selection.choices
-        right=ttk.LabelFrame(form,text=self.tr('engineering.section.rules_scope'),padding=8);right.grid(row=0,column=1,sticky='nsew',padx=(6,0));right.columnconfigure(0,weight=1)
-        from services.library_scope import scope_relevant,material_relevant
-        scopes={self.tr('engineering.none'):'',**{self.tr('engineering.scope.'+v):v for v in ('TL_FFS','TL_LT500') if v==context.applicability_scope or scope_relevant(family,v)}}
+        from services.library_scope import scope_choices,material_relevant
+        scope_codes=scope_choices(family,context.applicability_scope)
+        # Only fire and seawater projects have rule scopes (TL_FFS, TL_LT500). A fuel project has
+        # nothing to choose, so the panel is not shown and the stored scope is left untouched.
+        scopes={self.tr('engineering.none'):'',**{self.tr('engineering.scope.'+v):v for v in scope_codes}}
         self.choices['applicability']=scopes
         self.variables['applicability']=tk.StringVar(value=next((label for label,value in scopes.items() if value==context.applicability_scope),context.applicability_scope))
         mechanical={self.tr('engineering.none'):None,**{r.designation:r for r in self.catalog.material_records if r.id==context.material_id or material_relevant(family,r.designation)}}
         self.choices['mechanical']=mechanical
         selected=next((label for label,record in mechanical.items() if record and record.id==context.material_id),next(iter(mechanical)))
         self.variables['mechanical'].set(selected);self.selection.boxes['mechanical'].configure(values=tuple(mechanical))
-        ttk.Label(right,text=self.tr('engineering.applicability')).grid(row=0,column=0,sticky='w')
-        ttk.Combobox(right,textvariable=self.variables['applicability'],values=tuple(scopes),width=34).grid(row=1,column=0,sticky='ew')
+        if scope_codes:
+            right=ttk.LabelFrame(form,text=self.tr('engineering.section.rules_scope'),padding=8);right.grid(row=0,column=1,sticky='nsew',padx=(6,0));right.columnconfigure(0,weight=1)
+            ttk.Label(right,text=self.tr('engineering.applicability')).grid(row=0,column=0,sticky='w')
+            ttk.Combobox(right,textvariable=self.variables['applicability'],values=tuple(scopes),width=34).grid(row=1,column=0,sticky='ew')
+        else:
+            left.grid_configure(columnspan=2,padx=0)
         buttons=ttk.Frame(form);buttons.grid(row=1,column=0,columnspan=2,sticky='e',pady=(6,0))
         ttk.Button(buttons,text=self.tr('engineering.reload'),command=self.reload).pack(side='left',padx=4)
         ttk.Button(buttons,text=self.tr('engineering.apply'),command=self.apply).pack(side='left',padx=4)
         actions=ttk.Frame(self.window,padding=8);actions.grid(row=2,column=0,sticky='new')
         ttk.Button(actions,text=self.tr('common.close'),command=self.window.destroy).pack(side='right')
-        ttk.Label(self.window,text=self.tr('engineering.scope_notice'),style='Info.TLabel',wraplength=890).grid(row=3,column=0,sticky='w',padx=12,pady=5)
+        ttk.Label(self.window,text=self.tr('engineering.scope_notice' if scope_codes else 'engineering.scope_notice_short'),style='Info.TLabel',wraplength=890).grid(row=3,column=0,sticky='w',padx=12,pady=5)
         # The dialog has no taskbar button, so keep it modal and in front: the main
         # window cannot hide it and every error box is parented to it.
         self.window.bind('<Escape>',lambda _e:self.window.destroy())

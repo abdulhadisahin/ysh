@@ -1216,3 +1216,4 @@ MESSAGES.update({'engineering.fluid_required': 'Select a compatible fluid for th
 MESSAGES.update({'action.step_by_step': 'Formula'})
 MESSAGES.update({'app.unexpected_error_title': 'Unexpected error',
     'app.unexpected_error_body': 'An unexpected error occurred. Your work stays open; saving the project is recommended.\n\nDetails are in the log file:\n{path}'})
+MESSAGES.update({'engineering.scope_notice_short': 'Manual changes apply to this calculation only. Choosing a profile does not confirm standard compliance for the whole project.'})

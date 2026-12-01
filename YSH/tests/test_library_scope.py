@@ -93,3 +93,12 @@ def test_profile_and_scope_choices_follow_the_family():
     assert profile_relevant('seawater', 'WARTSILA') and profile_relevant('fire', 'TL_FFS') and not profile_relevant('seawater', 'TL_FFS')
     assert profile_relevant('fuel', 'My own profile') and profile_relevant(None, 'WARTSILA')
     assert scope_relevant('fire', 'TL_FFS') and not scope_relevant('fuel', 'TL_FFS') and scope_relevant('seawater', 'TL_LT500')
+
+
+def test_scope_choices_per_family():
+    from services.library_scope import scope_choices
+    assert scope_choices('fuel') == ()
+    assert scope_choices('fire') == ('TL_FFS',)
+    assert scope_choices('seawater') == ('TL_LT500',)
+    # A scope already stored in the project stays selectable even if the family would not offer it.
+    assert scope_choices('fuel', 'TL_FFS') == ('TL_FFS',)

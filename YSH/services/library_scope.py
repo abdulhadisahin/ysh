@@ -77,3 +77,11 @@ def profile_relevant(family, name) -> bool:
 def scope_relevant(family, scope) -> bool:
     """True when the applicability scope applies to the family."""
     return not scoped(family) or scope not in SCOPE_FAMILIES or family in SCOPE_FAMILIES[scope]
+
+
+def scope_choices(family, current='') -> tuple[str, ...]:
+    """Applicability scopes the user can pick for the family; the current value is always kept.
+
+    Fuel projects have none, so their settings dialog shows no scope selector.
+    """
+    return tuple(code for code in SCOPE_FAMILIES if code == current or scope_relevant(family, code))

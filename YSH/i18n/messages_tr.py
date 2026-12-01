@@ -1229,3 +1229,4 @@ MESSAGES.update({'engineering.fluid_required': 'Bu proje için uyumlu bir akış
 MESSAGES.update({'action.step_by_step': 'Formül'})
 MESSAGES.update({'app.unexpected_error_title': 'Beklenmeyen hata',
     'app.unexpected_error_body': 'Beklenmeyen bir hata oluştu. Çalışmanız açık kalır; yine de projenizi kaydetmeniz önerilir.\n\nAyrıntılar günlük dosyasında:\n{path}'})
+MESSAGES.update({'engineering.scope_notice_short': 'Manuel değişiklik yalnızca bu hesap içindir. Profil seçimi tüm proje için standart uygunluğu onayı değildir.'})
