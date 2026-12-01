@@ -1,0 +1,464 @@
+# D243 — Geliştirici Kılavuzu
+
+**Sürüm 3.0.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
+
+Bu kılavuz D243'ü geliştirecek, test edecek ve paketleyecek kişiler içindir.
+Kullanıcıya dönük anlatım için [Kullanım Kılavuzu](KULLANIM_KILAVUZU.md);
+mimari kurallar için [ARCHITECTURE.md](../ARCHITECTURE.md) ve
+[RULES.md](../RULES.md); modül ayrıntıları için
+[YSH/docs/AI_HANDOVER.md](../YSH/docs/AI_HANDOVER.md) dosyalarına bakın.
+Ürün adı **D243**'tür; iç Python paketi ve veri klasörü uyumluluk için **YSH**
+adını korur.
+
+---
+
+## İçindekiler
+
+1. [Hızlı başlangıç](#1-hızlı-başlangıç)
+2. [Depo yapısı](#2-depo-yapısı)
+3. [Mimari ve bağımlılık kuralı](#3-mimari-ve-bağımlılık-kuralı)
+4. [Test](#4-test)
+5. [Veritabanı ve geçişler](#5-veritabanı-ve-geçişler)
+6. [Kütüphane verisi ekleme veya değiştirme](#6-kütüphane-verisi-ekleme-veya-değiştirme)
+7. [Hesap ve Formül görünümü](#7-hesap-ve-formül-görünümü)
+8. [Arayüz kuralları](#8-arayüz-kuralları)
+9. [Çeviri (TR/EN)](#9-çeviri-tren)
+10. [Paketleme ve yayın](#10-paketleme-ve-yayın)
+11. [Günlük, veri yolu ve hata yönetimi](#11-günlük-veri-yolu-ve-hata-yönetimi)
+12. [Git iş akışı](#12-git-iş-akışı)
+13. [Bilinen sınırlar ve açık işler](#13-bilinen-sınırlar-ve-açık-işler)
+14. [Sorun giderme](#14-sorun-giderme)
+
+---
+
+## 1. Hızlı başlangıç
+
+Gereksinimler: **Python 3.14 (x64)**, Windows. Depo kökünde sanal ortam:
+
+```powershell
+py -3.14 -m venv .venv314
+.\.venv314\Scripts\python -m pip install "reportlab>=4.4,<5" "matplotlib>=3.11,<3.12"
+.\.venv314\Scripts\python -m pip install pytest pypdf  # test için
+.\.venv314\Scripts\python main.py                      # uygulamayı çalıştır
+```
+
+Bağımlılıklar `pyproject.toml` içinde sabitlenmiştir (`reportlab>=4.4,<5`,
+`matplotlib>=3.11,<3.12`; `pypdf` yalnızca PDF testleri için). Çalışma sırasında
+**internet kullanılmaz**; yeni bir bulut servisi, harici API ya da farklı bir
+teknoloji açık talimat olmadan eklenmez.
+
+Uygulamanın kendi verisi `%LOCALAPPDATA%\YSH` altında tutulur. Geliştirirken gerçek
+verinizi etkilememek için o ortam değişkenini geçici bir klasöre yönlendirin
+(`YSH\tools\ekran_goruntuleri.py` bunu yapar; bkz. [4.4](#44-yardımcı-betikler)).
+
+---
+
+## 2. Depo yapısı
+
+```
+main.py                  Giriş noktası (YSH/ klasörünü import yoluna ekler)
+pyproject.toml           Sürüm, bağımlılıklar, pytest ayarı (testpaths = YSH/tests)
+build/                   PyInstaller spec, build_exe.ps1, sürüm bilgisi, kurulum betiği
+docs/                    Kullanıcı/geliştirici belgeleri, Yangın faz belgeleri
+YSH/
+  app.py                 Bileşim kökü (servisler, depolar, günlük, Tk yaşam döngüsü)
+  product.py             Ürün adı ve PRODUCT_VERSION
+  paths.py               Kaynak ve kullanıcı veri yolları
+  core/                  Eski/ortak modeller, proje ailesi, kullanıcı ayarları
+  engineering/           Saf hesap (domain): boru, head_loss, suction_npsh, fire, formula, provenance
+  services/              Uygulama servisleri ve iş akışları
+  repositories/          SQLite erişimi (Repository Pattern)
+  database/              Şema, geçişler (library_v5 … v15), fabrika tohum verileri
+  ui/                    Tkinter: ana pencere, sayfalar, widget'lar, diyaloglar, tema
+  i18n/                  TR/EN mesajlar, terimler, katalog metinleri
+  reporting/             PDF/Word rapor üretimi
+  resources/             Logo, ikonlar, görseller
+  tools/                 Yardımcı betikler (ekran görüntüsü, denetimler)
+  tests/                 Pytest paketi (2500+ test)
+```
+
+Dosya adlarının çoğunda aşama numaraları (`phase9`, `v3e` vb.) geçer; bunlar
+tarihsel geliştirme adımlarıdır, kodun işleyişini değil geçmişi gösterir.
+
+---
+
+## 3. Mimari ve bağımlılık kuralı
+
+```
+Tkinter UI → Servisler / İş akışları → Saf domain (engineering)
+                     ↓
+               Repository → SQLite
+```
+
+Bağımlılıklar **içe doğrudur**. Kurallar:
+
+- `engineering/` Tkinter'a, SQLite'a ve kütüphane erişimine **bağımlı olamaz**.
+- Hesap mantığı Tk geri çağrılarında ya da SQL içinde bulunmaz.
+- SQL yalnızca `repositories/` ve `database/` içindedir.
+- Servisler repository'yi soyut sözleşmesiyle kullanır.
+- Formül görünümü ve PDF **hesap yapmaz**; önceden hesaplanmış, donmuş veriyi
+  açıklar/raporlar.
+
+Kod kuralları (RULES.md): PEP 8, tüm kodda tip ipuçları, her public sınıf ve
+metot için docstring, tekrarın azaltılması, açık ve okunur kod, üretim kalitesinde
+hata yönetimi ve girdi doğrulaması. Not: Bazı eski dosyalar tek satıra sıkıştırılmış,
+`;` ile ayrılmış ifadeler içerir; yeni kodda bu stili kullanmayın, o dosyalara
+dokunurken mümkünse okunur hâle getirin.
+
+### Önemli mühendislik sözleşmeleri
+
+- **Boru Tasarımı:** Çap ve et kalınlığı ayrı aşamalardır. *Teorik çap*, *DN* ve
+  *gerçek iç çap* farklı şeylerdir; standart tabloda olmayan ölçü üretilmez.
+  Wall: `s0 = da·pc / (20·σ·v + pc)`, `b = 0,4·(da/R)·s0`, `s = s0 + c + b`,
+  `σ = Rp0,2 / B`. DN önerisi her DN için en büyük iç çaplı (en ince et) satırı
+  kullanır; bu yüzden SCH 5S ve SCH 10S **ayrı standartlardır**.
+- **Basma / Emme:** Darcy–Weisbach; sürtünme faktörü Colebrook–White sabit nokta
+  yinelemesiyle. `Hs = Hgeo + hhat`. `ENPY = PE/(ρg) − Pb/(ρg) − HEgeo − he`
+  (g = 9,80665). Akışkan sıcaklığı/basıncı/tuzluluğu sorulmaz; kullanıcı
+  yoğunluğu girer, kütüphane yalnızca bilgi aralığı gösterir.
+- **Hazen-Williams:** Yalnızca su servisi ve `WATER_ONLY` uygulanabilirlik
+  kapısıyla. Deniz suyu, yakıt ve köpük konsantresi engellidir.
+- **Nozul:** Kasıtlı olarak hesap yoktur (`engineering/fire/calculators.py`,
+  `calculate_nozzle`). Cihaz/K sözleşmesi karar verilmeden açılmaz.
+- **Kaynak/provenance:** Doğrulanmış sayılan her iddia gerçek bir kaynak, konum ve
+  uygulanabilirlik ister. Çalışma kitabı ya da serbest metin kendiliğinden
+  "VERIFIED" olamaz.
+
+---
+
+## 4. Test
+
+### 4.1 Çalıştırma
+
+Depo kökünden (pyproject `testpaths = YSH/tests`, `pythonpath = YSH`):
+
+```powershell
+.\.venv314\Scripts\python -m pytest -q -p no:cacheprovider           # tamamı
+.\.venv314\Scripts\python -m pytest YSH\tests\test_pipe_design_service.py -q
+.\.venv314\Scripts\python -m pytest YSH\tests -k "pipe_step" -q       # ada göre süz
+```
+
+Tam paket (2500+ test) Windows'ta yaklaşık **25–30 dakika** sürer. Testlerin bir
+bölümü gerçek Tk pencereleri açar; test çalışırken fareyi ve pencereyi bırakın.
+
+### 4.2 Tk gerektirmeyen ortam
+
+Tkinter'sız bir ortamda (bulut/CI) arayüz testleri toplanamaz ve "error" verir;
+bu bilinen bir durumdur, hata değildir. Tk gerektirmeyen çekirdek (hesap, servis,
+repository, veritabanı) bu ortamda da çalışır. Bu tür bir ortamda beklenen
+durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 formül
+çizici testleri ve palet testi) ve arayüz test dosyalarının toplama hataları.
+**Arayüze dokunan her değişikliği Windows'ta tam paketle doğrulayın.**
+
+### 4.3 Test yazma kuralları
+
+- Her hesap/servis/veri değişikliği için test ekleyin. Tk gerektirmeyen mantığı
+  testte Tk'ya bağlamayın.
+- Veritabanı testleri `tmp_path` altında geçici dosya kullanır (`conftest.py`
+  hazır `project_database`, `library_database` vb. sağlar); gerçek kullanıcı
+  verisine dokunmayın.
+- `conftest.py` içinde **otomatik bir fixture** `tkinter.messagebox` çağrılarını
+  engellemeden kaydeder; böylece hata pencereleri testi bekletmez. Bir test
+  messagebox çağrısını doğrulamak istiyorsa kaydedilen çağrılara bakar.
+- Sürüm/şema numarası testlerde sabitlenmiş olabilir: kütüphane şeması
+  değiştirdiğinizde `SCHEMA_VERSION` değerini kontrol eden testleri güncelleyin
+  (arama: `SCHEMA_VERSION`, `== 15`).
+- `tests/regression/golden_calculations.json` hesap ve formül adımlarının altın
+  değerleridir. Bilinçli bir değişiklikte güncelleyin ve nedenini commit mesajına
+  yazın; plansız sapma bir hatadır.
+- Excel ile karşılaştırma gibi yineleme içeren hesaplarda sapmayı testte **açık
+  bir toleransla** yazın.
+
+### 4.4 Yardımcı betikler
+
+`YSH\tools\`:
+
+| Betik | Ne yapar |
+| --- | --- |
+| `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. |
+| `hizli_test.ps1` | Yalnızca kabuk/düzen/ekran testlerini süzerek koşar; takılan testi 60 sn sonra gösterir. |
+| `test_hatalari.ps1` | Belirli bir test dosyası grubunu koşup her hata için tek satır özet yazar (hata ayıklama yardımcısı; dosya listesi tarihsel). |
+| `source_audit.py`, `catalog_completeness_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
+
+---
+
+## 5. Veritabanı ve geçişler
+
+İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
+(şema sürümü **15**, `LibraryDatabase.SCHEMA_VERSION`).
+
+- Geçişler `database/library_database.py` içinde `{N: işlev}` sözlüğüyle kayıtlıdır
+  ve `database/migrations.py::migrate` tarafından **sırayla, tek bir SAVEPOINT
+  içinde** uygulanır. Bir adım hata verirse tümü geri alınır
+  (`MigrationError`). Daha yeni bir sürüm reddedilir.
+- Adımlarda `executescript` **kullanılmaz** (örtük commit yapar).
+- **Yedek:** `BaseDatabase.initialize()` şema sürümü eski olan mevcut bir dosyayı,
+  geçişten önce SQLite yedekleme arayüzüyle `…\YSH\backups\<ad>-v<eski>-<zaman>.db`
+  olarak kopyalar ve en yeni 5 kopyayı tutar. Yedek en iyi çabadır: başarısız
+  olursa günlüğe uyarı yazılır, uygulama açılmaya devam eder.
+
+### Yeni bir veri geçişi eklemek (örnek: v16)
+
+1. `database/library_v16.py` içinde `create_v16_schema(connection)` yazın (tip
+   ipuçlu, docstring'li).
+2. `library_database.py`'de import edin, `SCHEMA_VERSION = 16` yapın ve
+   `16: create_v16_schema` ekleyin.
+3. **Veri geçişleri idempotent olmalı** ve yalnızca *dokunulmamış fabrika
+   satırlarına* uygulanmalıdır: `is_system = 1` ve beklenen **eski değer**
+   koşuluyla `UPDATE` (örnek: `library_v14.py`, `library_v15.py`). Kullanıcının
+   düzenlediği değer bu yüzden ezilmez. Yeni satır eklemek için `INSERT OR IGNORE`
+   ve sabit kimlik (`uuid5`) kullanın (`library_v13.py`). Mevcut satırın değerini
+   değiştirmek `INSERT OR IGNORE` ile **olmaz**; açık `UPDATE` yazın.
+4. Fabrika tohum verisini (örneğin `MaterialService._seed`) yeni değerle de
+   güncelleyin ki yeni kurulumda aynı değer çıksın.
+5. Testleri güncelleyin: şema sürümü numaraları, "fabrika dışı satır yok"
+   denetimleri (`test_database_migrations_v2`, `test_pipe_standard_phase2a` vb.) ve
+   yeni geçiş testi (bkz. `tests/test_v15_304l_and_asme_dn125.py`,
+   `tests/test_upgrade_backup.py`).
+6. `YSH/docs/CHANGELOG.md` ve gerekiyorsa `ARCHITECTURE.md` kütüphane bölümünü
+   güncelleyin.
+
+Malzemeler tohumdan değil, **ilk kullanımda** `MaterialService._seed()` ile
+oluşturulur; bu yüzden ham bir veritabanı geçişi testinde malzeme satırını elle
+eklemeniz gerekir.
+
+---
+
+## 6. Kütüphane verisi ekleme veya değiştirme
+
+**Boru standardı / ölçüleri.** `database/en_10220_pipe_size_seed.py` ve
+`asme_b36_19_pipe_size_seed.py` DN, dış çap, et kalınlığı ve iç çap
+(`round(OD − 2·s, 6)`) tablolarını tutar. Standart kodları
+`EN_10220`, `ASME_B36_19_SCH10S`, `ASME_B36_19_SCH5S`; görünen adlar
+"EN 10220 / ISO 4200", "ASME B36.19M SCH 10S/5S". Eski adlar
+`PipeSizeService.LEGACY_STANDARD_NAMES` ile çözülür (eski projeler çalışsın diye).
+Mevcut bir DN'nin değerini düzeltmek için tohumu **ve** bir geçiş adımını
+değiştirin (örn. DN125 için v15).
+
+**Malzeme.** Değerler `MaterialService._seed()` ve `database/library_v12.py`
+(`STEEL_DESCRIPTIONS`), `library_v14.py`, `library_v15.py` içindedir. Her değerin
+**kaynağı** (`source`) ve açıklaması olmalı; Formül görünümü bu kaynağı gösterir
+(bkz. 7). Mevcut kararlar: AISI 304L Rp0,2 = 180 MPa ve AISI 316L = 190 MPa
+(EN 10216-5; ASTM A312 her ikisi için 170 MPa verir); ST37 = 235; ST52 = 355.
+
+**Akışkan.** Yoğunluk kayıtları `property_records` içindeki `density` satırlarıdır.
+Hidrolik sekmelerde, yakıt ailesi için **yoğunluk bilgisi olmayan** akışkanlar
+`EngineeringCatalogService.selectable_fluids()` ile listeden çıkarılır
+(`source_min/max/nominal/default_value`'dan hiçbiri yoksa). Bir yakıtın
+yoğunluğunu kaynakla ekleyince kendiliğinden listede görünür.
+Akışkan etiketleri `ui/fluid_labels.py` ile üretilir: kod, adın içinde zaten
+geçiyorsa gösterilmez.
+
+---
+
+## 7. Hesap ve Formül görünümü
+
+Hesap sonucu bir `CalculationSnapshot` içinde donar (girdiler, tam hassasiyetli sonuç,
+bağlam, provenance ve `FormulaStep`'ler). Formül görünümü, Geçmiş ve PDF bu
+donmuş veriden okur.
+
+`engineering/formula/*.py` (örn. `pipe.py`) `FormulaStep` üretir:
+
+```python
+step("pipe.Di", "Di", value, "mm", "formula2.standard_selection", (), 1,
+     selection_reason=SelectionReason.PIPE_STANDARD, sources=(source,))
+```
+
+- `step_id` (`pipe.D`, `pipe.Di`, `pipe.stress`, `pipe.s0`, `pipe.b`, `pipe.c`,
+  `pipe.wall` …) adım **kimliğidir**; arayüz (örn. "Formül" düğmesinin adıma
+  gitmesi) sıraya değil kimliğe bağlanmalıdır.
+- `display_order` yalnızca gösterim sırasıdır. Boru için sıra: D(0), Di(1),
+  σallow(2), s0(3), b(4), c(5), tolerans/minimum(6), s(7), seçilen et ve gerçek
+  hız(8). Sırayı değiştirirseniz `tests/regression/golden_calculations.json`
+  dosyasını da güncelleyin.
+- **Kaynak gösterimi:** `SourceReference(source_type=…, document=…, notes=…)`.
+  Kütüphane malzemesi seçildiğinde σallow adımı `MATERIAL_STANDARD` kaynağını
+  (`trace['material']['source']`), Di adımı `PIPE_STANDARD` kaynağını okunur ad
+  (`_standard_label`) ve ASME için "NPS 5 / DN125: OD 141.3 mm" notuyla gösterir.
+  CuNi sabit gerilmesi (`TL_RULE`/`PROJECT_CRITERION`) kendi kaynağını taşır.
+- Yeni bir hesap modülü ekliyorsanız: saf hesap `engineering/<modül>/` içinde,
+  servis `services/` içinde, `FormulaStep` üretimi `engineering/formula/` içinde
+  olur ve arayüz yalnızca bunları çağırır.
+
+---
+
+## 8. Arayüz kuralları
+
+Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
+
+- Çerçeve (`ttk.Frame`) iç boşluğu `padding=` ile **widget'ın kendisinde**
+  verilmelidir; üst çerçeveden dolgu beklemeyin.
+- Görev çubuğu düğmesi olmayan diyaloglar öne gelmeyebilir: `grab_set`, `lift`
+  ve `focus_force` (gerekirse `after_idle` ile) çağırın
+  (`ui/dialogs/project_engineering_context.py`).
+- Artan genişliği ağırlığı olan (`weight=1`) bir **sütuna** verin; aksi hâlde
+  ipucu metinleri ile alanlar arasında boşluk açılır.
+- Pencere geri çağrılarında yakalanmamış hata uygulamayı kapatmaz:
+  `YSHApplication._report_callback_exception` hatayı günlüğe yazar ve kullanıcıya
+  **5 saniyede bir** en fazla bir uyarı penceresi gösterir. Yine de kendi
+  kodunuzda beklenen hataları yakalayıp kullanıcıya anlamlı mesaj verin.
+- Messagebox'ları üst pencere (`parent=`) belirterek açın.
+- Düğme, kenar çubuğu ve şerit ölçüleri testlerle sabitlenmiştir
+  (`test_project_sidebar_correction_phase16`, `test_ui_polish_phase15` …); ölçü
+  değişikliğinde testleri bilinçli güncelleyin.
+- Hesap sayfalarının birbirine benzemesi için `ui/widgets/` altındaki ortak
+  bileşenleri (`engineering_page_context`, `engineering_selection`,
+  `engineering_components`) kullanın.
+
+---
+
+## 9. Çeviri (TR/EN)
+
+- Tüm kullanıcı metinleri `i18n/messages_tr.py` ve `i18n/messages_en.py` içinde,
+  **aynı anahtar kümesiyle** durur. Bir anahtarı yalnızca bir dile eklemek testleri
+  bozar. Yeni anahtarları dosyaların **sonuna** `MESSAGES.update({...})` ile
+  ekleyin; mevcut satırları gereksiz yere değiştirmeyin.
+- Birim ve sembol adları `i18n/terminology.py` içindedir (`TERMS_TR` / `TERMS_EN`,
+  örn. `"Pb": "Akışkanın buharlaşma basıncı"`).
+- Arayüz Türkçe önceliklidir; İngilizce karşılık eksiksiz olmalıdır.
+- Veri (katalog) metinleri için `i18n/catalog_text.py::catalog_text` kullanılır.
+- Metin koduna gömülmez; bir anahtarla çağrılır.
+
+---
+
+## 10. Paketleme ve yayın
+
+### 10.1 Sürüm numarası
+
+Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `3.0.0`). Aynı numara şu
+yerlerde de yazılıdır ve **bir test (`test_installer_packaging`) birbirine eşit
+olduklarını denetler**: `pyproject.toml` (iki dosya), `build/version_info.txt`
+(`filevers`, `prodvers`, `FileVersion`, `ProductVersion`) ve
+`build/installer/ysh.iss` (`MyAppVersion`). Sürüm yükseltirken hepsini birlikte
+değiştirin.
+
+### 10.2 Derleme
+
+PyInstaller **onedir** paketi (`build/ysh.spec`, `console=False`, UPX kapalı,
+D243 ikonu). Gereksinimler: Python 3.14 x64, PyInstaller 6.22.3,
+PyInstaller-hooks-contrib 2026.8, eşleşen **Tcl/Tk 9.0.x** betikleri.
+
+```powershell
+.\build\build_exe.ps1 -PythonPath .\.venv314\Scripts\python.exe
+# Python'un Tcl/Tk betikleri bulunamıyorsa:
+.\build\build_exe.ps1 -PythonPath .\.venv314\Scripts\python.exe `
+  -TclLibrary C:\BuildResources\tcl9.0 -TkLibrary C:\BuildResources\tk9.0
+```
+
+Betik sırasıyla: tam pytest → PyInstaller → doğrulama klasörüne kopya ve
+**paket sondası** (`build/package_probe.py`; gerçek Tk, PNG/MathText/TkAgg,
+SQLite bütünlüğü, hesaplar, Kütüphane, Geçmiş) → sonda başarılıysa
+`dist\D243_V2_Windows_x64.zip` ve SHA-256. İlk adım 25–30 dakika sürer. Çıktı
+`dist\D243\D243.exe` ve `_internal` klasörüdür; **ikisi birlikte** dağıtılır.
+`build/README_BUILD.md` ayrıntıları ve geçmiş kabul kayıtlarını içerir.
+
+Paket; kaynak ağaç, test, sanal ortam, günlük ya da kullanıcı veritabanı
+içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
+
+### 10.3 Yayın kontrol listesi (başka bilgisayarlarda kullanım için)
+
+1. Sürüm numarasını güncelleyin (10.1) ve `CHANGELOG`'u yazın.
+2. Windows'ta **tam test paketi** temiz geçsin.
+3. `build_exe.ps1` ile paketi üretin; sonda başarılı olsun.
+4. **Eski veriyle yükseltme denemesi:** önceki sürümün gerçek `libraries.db` ve
+   `projects.db` kopyalarıyla yeni paketi açın; veri kaybı olmadığını, yedeğin
+   `backups\` klasöründe oluştuğunu ve fabrika dışı (kullanıcı) değerlerin
+   korunduğunu doğrulayın.
+5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
+   ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
+   Formül, Geçmiş, PDF ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
+   (%100/125/150) pencerenin sığdığını kontrol edin.
+6. İmzalama: paket varsayılan olarak **imzasızdır**; Windows SmartScreen uyarısı
+   çıkabilir. Başka kişilere dağıtılacaksa bir kod imzalama sertifikasıyla
+   `D243.exe` imzalanmalıdır (imza ortamı bu depoda yoktur). İmzalanmadıysa
+   kullanıcıya Kullanım Kılavuzu 1. bölümdeki notu iletin.
+7. ZIP'in SHA-256 değerini yayın notuna yazın.
+8. Etiket: `git tag -a D243-V3.0.0 -m "…"` ve `git push origin D243-V3.0.0`.
+9. `docs/V2_FINAL_RELEASE.md` benzeri bir yayın kaydı yazın (sürüm, commit, test
+   sonucu, paket boyutu/hash, yapılan ve yapılmayan doğrulamalar).
+
+Kurulum sihirbazı (`build/installer/ysh.iss`, Inno Setup) isteğe bağlıdır ve
+eski YSH adıyla yazılmıştır; kullanılacaksa D243 adı ve yeni sürümle güncelleyin.
+
+---
+
+## 11. Günlük, veri yolu ve hata yönetimi
+
+`paths.py::ApplicationPaths` tüm yolları verir:
+
+| Özellik | Yol |
+| --- | --- |
+| `user_root` | `%LOCALAPPDATA%\YSH` |
+| `data_directory` | `…\data` (`projects.db`, `libraries.db`, `settings.json`) |
+| `logs_directory` | `…\logs` (`ysh.log`) |
+| `backups_directory` | `…\backups` (geçiş öncesi yedekler) |
+| `resource_root` | Kaynakta depo, pakette paket içi kaynaklar |
+
+`app.py::configure_logging` **döndürmeli** günlük kullanır (`RotatingFileHandler`,
+1 MB, 3 yedek). Günlük dosyası açılamazsa standart hataya düşer. Başlangıç satırı
+sürümü, Python, çalışma modu ve veri yollarını yazar.
+
+`main.py`, başlatma sırasında yakalanmayan hatayı günlüğe yazar ve bir hata kutusu
+gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
+
+---
+
+## 12. Git iş akışı
+
+- Geliştirme dalı: `feature/visual-identity` (V3 öncesi `d243-v2-handoff` ve
+  `V2-FINAL` etiketi `c9c8dfe`). Büyük işleri ayrı dallarda yapıp
+  `--ff-only` ile birleştirmek çakışmayı azaltır.
+- Commit'ler küçük ve açıklayıcı olmalı; ne **ve neden** yazın.
+- Çalışma dosyaları ve referans çalışma kitapları depoya girmez
+  (`.gitignore`: `YSH/work/`, `docs/references/*.xlsx`, `.venv*`, `dist/`).
+- Yazar bilginizi kontrol edin: `git config user.email` GitHub hesabınızdaki
+  bir adres olmalı; yer tutucu kalmasın.
+- Birleştirmeden/etiketlemeden önce tam test paketini Windows'ta çalıştırın.
+- Yapay zekâ destekli commit'lerde kullandığınız model adını ve oturum
+  bağlantısını commit sonuna yazma alışkanlığı (örn. `Co-Authored-By:`) varsa
+  gerçek modelle eşleştirin.
+
+---
+
+## 13. Bilinen sınırlar ve açık işler
+
+**Kapalı modüller (bilerek).**
+- *Nozul:* cihaz ve K katsayısı tanımı kararı yok; hesap kapalı ve sekmesi yok.
+- *Deniz suyu hidrolik yöntem uygunluğu:* Hazen-Williams deniz suyu için
+  doğrulanmamış; deniz suyu özellikleri için kaynak gerekli. Kaynak kararı
+  verildiğinde `HWApplicability` ve ilgili kapılar genişletilir.
+- Ayrıntı: `docs/fire_fighting_source_decisions.md` (kaynak envanteri ve
+  kararlar).
+
+**Doğrulanmamış ya da eksik veri.**
+- ASME B36.19M tablosunun **DN350–DN600** değerleri bağımsız doğrulanmadı;
+  standardın en güncel baskısı (2025/2026) doğrulanamadı.
+- EN 10220 duvar kalınlıkları satır satır kontrol edilmedi.
+- RMG 380, RMK 500, RME 180, RMA 20 yakıtlarında yoğunluk verisi yok (hidrolik
+  sekmelerde gizli).
+
+**Kod borcu.**
+- Yaklaşık 295 public sınıf/işlevde (iç içe tanımlar dahil) docstring yok; bunların
+  yaklaşık 130'u `ui/` altındadır, kalanı `engineering/fire`, `engineering`,
+  `reporting`, `core` ve `database` içindedir. `services/` ve `repositories/`
+  ana API'si tamamlandı.
+- `ui/main_window.py` (~1800 satır) ve `ui/pages/pipe_design_page.py` (~1700 satır)
+  çok büyüktür; bazı sayfalar sıkıştırılmış stilde yazılmıştır.
+- Tip ipuçlarının tamlığı `mypy` ile ölçülmemiştir.
+- Tam test paketi yavaştır (25–30 dk); ayrı bir hızlı küme faydalı olur.
+- "Formül" düğmesi şimdilik yalnızca Boru Tasarımı sayfasında vardır.
+
+---
+
+## 14. Sorun giderme
+
+| Belirti | Olası neden / çözüm |
+| --- | --- |
+| Testler `ModuleNotFoundError: tkinter` verir | Tk kurulu olmayan ortam; bkz. 4.2. Windows'ta Python'u Tcl/Tk ile kurun. |
+| Tam test paketi saatlerce sürüyor | Bir test messagebox'ta beklemiş olabilir; `conftest.py` fixture'ı bunu engeller. Takılan testi `-o faulthandler_timeout=60` ile bulun. |
+| `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
+| PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
+| Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
+| Geçiş testi "== 15" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
+| Kütüphane değişikliği kullanıcıda görünmüyor | Kullanıcının düzenlediği fabrika satırı geçişte ezilmez (bilerek). Değeri değiştirmek için yeni satır ya da kullanıcıya yönelik bir not gerekir. |

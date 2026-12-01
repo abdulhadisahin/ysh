@@ -100,6 +100,11 @@ kullanır. Yeni Library değerleri eski rapora taşınmaz.
 Normal kullanıcı verileri `%LOCALAPPDATA%\YSH\data` altında `projects.db` ve
 `libraries.db` dosyalarındadır; kurulum klasörüne yazılmaz.
 
+## Kılavuzlar
+
+- [Kullanım Kılavuzu](docs/KULLANIM_KILAVUZU.md) — kurulum, modüller, kütüphane, yedekler, sorun giderme
+- [Geliştirici Kılavuzu](docs/GELISTIRICI_KILAVUZU.md) — mimari, test, geçişler, paketleme ve yayın
+
 ## Geliştirici belgeleri
 
 - [V2 Final geliştirici handoff'u](YSH/docs/AI_HANDOVER.md)

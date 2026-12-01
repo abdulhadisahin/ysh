@@ -71,4 +71,4 @@ Open:
   stated tolerance).
 - [ ] "Formül" button on every calculation page (done for Pipe Design).
 - [ ] User manual built on the README.
-- [ ] Public docstrings: about 400 public classes/functions still have none.
+- [ ] Public docstrings: about 300 public classes/functions still have none.
