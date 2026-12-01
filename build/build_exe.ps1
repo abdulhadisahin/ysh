@@ -4,7 +4,9 @@ param(
     [string]$TclLibrary = "",
     [string]$TkLibrary = "",
     # Skip the full pytest run (25-30 min) when the same commit already passed it.
-    [switch]$SkipTests
+    [switch]$SkipTests,
+    # A failing package probe still produces a ZIP, named ..._UNVERIFIED.zip, for hands-on testing.
+    [switch]$ProbeOptional
 )
 $ErrorActionPreference = "Stop"
 $repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -43,12 +45,17 @@ try {
     $probe = Join-Path $repositoryRoot "build\pyinstaller\ysh\D243-package-probe.exe"
     Copy-Item -LiteralPath $probe -Destination $isolated
     $profile = Join-Path $checkRoot "profile"
+    $zipName = "D243_V2_Windows_x64.zip"
     Push-Location $isolated
     try {
         & (Join-Path $isolated "D243-package-probe.exe") $profile
-        if ($LASTEXITCODE -ne 0) { throw "Frozen package probe failed; ZIP not created. See $profile" }
+        if ($LASTEXITCODE -ne 0) {
+            if (-not $ProbeOptional) { throw "Frozen package probe failed; ZIP not created. See $profile" }
+            Write-Warning "Package probe FAILED (see $profile). Creating an UNVERIFIED ZIP for manual testing only."
+            $zipName = "D243_V2_Windows_x64_UNVERIFIED.zip"
+        }
     } finally { Pop-Location }
-    $zip = Join-Path $repositoryRoot "dist\D243_V2_Windows_x64.zip"
+    $zip = Join-Path $repositoryRoot ("dist\" + $zipName)
     Compress-Archive -LiteralPath $distribution -DestinationPath $zip -Force
     Get-FileHash -LiteralPath $zip -Algorithm SHA256
     Write-Host "Release: $zip"
