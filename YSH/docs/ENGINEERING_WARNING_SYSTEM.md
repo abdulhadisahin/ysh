@@ -77,7 +77,11 @@ Warnings are displayed beside results through
 `ui.widgets.engineering_warning_panel.EngineeringWarningPanel`. It lists the
 actual value, referenced range/value, and concise source title. Multiple
 findings are deduplicated and ordered critical before engineering guidance.
-No panel is shown when there are no findings.
+No panel is shown when there are no findings. This page panel is the only
+warning surface: the project-wide Warning Center dialog (and its polling
+summary in the main window) was removed because no menu or button led to it.
+`services.engineering_warning_center` remains as a service module, since
+`reporting.context` uses its module/family map.
 
 An engineering or critical warning never clears a valid calculated result.
 Existing invalid-input validation remains separate and blocking where it was

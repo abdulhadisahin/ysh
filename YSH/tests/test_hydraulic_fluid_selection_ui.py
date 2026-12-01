@@ -147,8 +147,6 @@ def test_enpy_snapshot_word_history_and_warning_provenance(shell):
     assert '0,101325' in text and '2023-12-09' in text and '1030' in text.replace(' ','')
     c.select_fluid(module,f.id,21,35,.101325)
     assert c.links[module]['density'].stale
-    summary=w._refresh_warning_center()
-    assert any(item.module_id==module and item.severity.value=='STALE' for item in summary.items)
     assert CalculationSnapshot.from_payload(json.loads(frozen)).to_json()==frozen
     assert adapt_snapshot(snapshot)==report
 

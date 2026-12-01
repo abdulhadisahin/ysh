@@ -132,9 +132,8 @@ def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,
     c.apply(w._system_context.changed(surface_profile_id=identity('surface:STAINLESS_NEW')))
     assert not w._pdf_is_current(page)
 
-def test_fire_rule_is_scope_specific_and_frozen_in_center(shell):
+def test_fire_rule_is_scope_specific_and_frozen(shell):
     from .test_fire_phase5_live_ui import fill_view
-    from services.engineering_warning_center import WarningStatus
     from engineering.fire.hazen_williams_workflow import HWService
     w=shell;assert w._create_project('Fire basis '+str(uuid4()),'','','fire')
     c=w._engineering_context_controller
@@ -154,8 +153,6 @@ def test_fire_rule_is_scope_specific_and_frozen_in_center(shell):
     basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
     rule=next(r for r in basis['rules'] if r['code']=='TL_FFS_DELIVERY')
     assert rule['status']=='OUT_OF_RANGE' and rule['applicability']=='TL_FFS'
-    matches=[i for i in w._refresh_warning_center().items if i.code=='engineering.rule.TL_FFS_DELIVERY']
-    assert len(matches)==1 and matches[0].severity is WarningStatus.OUT_OF_RANGE
     frozen=snapshot.evidence_json
     c.catalog.rule_records=tuple(replace(r,hard_max=5) if r.code=='TL_FFS_DELIVERY' else r for r in c.catalog.rule_records)
     c.observe()

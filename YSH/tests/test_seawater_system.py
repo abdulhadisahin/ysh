@@ -25,7 +25,6 @@ from services.engineering_catalog_service import EngineeringCatalogService
 from services.engineering_value_links import bind
 from services.fire_hazen_williams_service import HWApplicabilityBlocked
 from services.system_context_service import DEFAULT_SYSTEMS, reference
-from ui.warning_center_state import collect_warning_summary
 from .test_fire_phase5cd_navigation import application, shell
 from .test_project_persistence_workflow import _service
 from .test_report_content import representative_snapshots
@@ -157,7 +156,7 @@ def test_seawater_report_and_history_identity_are_frozen(index):
 
 
 @pytest.mark.parametrize('size',[(1100,700),(1440,900)])
-def test_seawater_dialog_shell_warning_center_and_reopen(shell,monkeypatch,size):
+def test_seawater_dialog_shell_and_reopen(shell,monkeypatch,size):
     from ui.dialogs.new_project_dialog import NewProjectDialog
     from ui.dialogs.project_engineering_context import ProjectEngineeringContextDialog
     w=shell;root=w._root;root.deiconify();root.geometry(f'{size[0]}x{size[1]}');root.update()
@@ -184,9 +183,6 @@ def test_seawater_dialog_shell_warning_center_and_reopen(shell,monkeypatch,size)
     assert c.links['suction_npsh']['density'].status=='SOURCE_REQUIRED'
     assert c.links['discharge_head_loss']['kinematic_viscosity'].status=='SOURCE_REQUIRED'
     with pytest.raises(ValueError):c.set_module_context('pipe_design',w._system_context.changed(fluid=None))
-    summary=collect_warning_summary(w)
-    assert summary.source_required_count>0
-    assert {i.module_id for i in summary.items}<={'pipe_design','discharge_head_loss','suction_npsh'}
     pipe=w._pages['pipe_design']
     pipe._fields['q'].set('200');pipe._fields['v'].set('3');pipe._calculate_diameter()
     assert pipe._diameter_result

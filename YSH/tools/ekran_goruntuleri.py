@@ -198,7 +198,6 @@ def run_dialog_tour(app: YSHApplication) -> None:
     shot_dialog(root, "31_gecmis", window._open_calculation_history)
     window._save_project()  # a clean project opens New Project without the save question
     shot_dialog(root, "33_yeni_proje", window._open_new_project)
-    shot_dialog(root, "32_uyari_merkezi", window._open_warning_center)
 
 
 def run_tour(app: YSHApplication) -> None:
