@@ -50,18 +50,15 @@ def test_real_new_fuel_project_collects_and_persists_catalog_choices(shell,monke
     assert w._system_context.material_id is None and w._system_context.rule_set_id is None
     assert w._system_context.service=='' and w._system_context.line_type==''
     c=w._engineering_context_controller
-    assert c.read('discharge_head_loss','kinematic_viscosity') is None  # blank unless averages are requested
-    c.set_use_averages(True)
     for module in ('discharge_head_loss','suction_npsh'):
-        assert c.read(module,'kinematic_viscosity')==3
+        # Specification midpoints are never filled in; the user enters viscosity and density.
+        assert c.read(module,'kinematic_viscosity') is None and c.read(module,'density') is None
         assert 'absolute_roughness' not in c.links[module]
         panel=w._pages[module]._engineering_panel
         from i18n.catalog_text import catalog_text
         from ui.fluid_labels import fluid_label
         assert panel.fluid_box.get()==fluid_label(w._translate,f76)  # localized name; the code only when it adds information
         assert str(panel.fluid_box['state'])=='readonly'
-    assert c.read('suction_npsh','density')==838
-    assert '838' in w._pages['discharge_head_loss']._engineering_panel.summary['text']
     project=w._active_project;w._project_persistence_service.close();w._active_project=None
     w._activate_project(project);root.update()
     assert w._system_context.fluid.id==f76.id and w._system_context.service==''
@@ -70,7 +67,7 @@ def test_real_new_fuel_project_collects_and_persists_catalog_choices(shell,monke
 
 
 def test_explicit_module_fluid_override_preserves_project_and_manual_values(shell):
-    w=shell;c=new_context(w);c.set_use_averages(True);page=w._pages['suction_npsh']
+    w=shell;c=new_context(w);page=w._pages['suction_npsh']
     page._fields['density'].set('850')
     project_context=w._system_context
     c.open_module_context('suction_npsh');dialog=c._module_dialogs['suction_npsh'];form=dialog.selection
@@ -82,9 +79,9 @@ def test_explicit_module_fluid_override_preserves_project_and_manual_values(shel
     assert c.context_for('discharge_head_loss').fluid.code=='F76'
     assert c.read('suction_npsh','density')==850
     density=c.links['suction_npsh']['density']
-    # The module fluid's average (816.5) is *proposed*; the applied reference and the manual 850 stay until the user updates.
-    assert density.pending['default_value']==816.5
-    assert density.reference['default_value']==838.0
+    # No specification midpoint is offered: neither fluid proposes a density, and the manual 850 stays.
+    assert density.pending['default_value'] is None
+    assert density.reference['default_value'] is None
     assert density.status=='STALE'
     assert '850' in page._engineering_panel.summary['text']
     assert json.loads(w._system_context.engineering_defaults_json)=={}
@@ -144,10 +141,11 @@ def test_module_material_and_fluid_are_frozen_in_formula_basis(shell,monkeypatch
 
 
 def test_unchanged_identity_is_not_a_context_override(shell):
-    w=shell;c=new_context(w);c.set_use_averages(True)
+    w=shell;c=new_context(w)
     c.set_module_context('discharge_head_loss',w._system_context)
     assert 'discharge_head_loss' not in c.module_contexts
     page=w._pages['discharge_head_loss'];page._fields['nu'].set('4')
-    assert c.links['discharge_head_loss']['kinematic_viscosity'].status=='OVERRIDE'
+    # A manual value with no reference default is recorded as needing a source, not as an override.
+    assert c.links['discharge_head_loss']['kinematic_viscosity'].status=='SOURCE_REQUIRED'
     assert 'discharge_head_loss' not in c.module_contexts
     assert json.loads(w._system_context.engineering_defaults_json)=={}

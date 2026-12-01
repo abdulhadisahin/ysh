@@ -110,7 +110,7 @@ class EngineeringCatalogService:
         return {'fluid_ready':fluid_ready,'material_properties':properties,'corrosion_criteria':corrosion,
                 'temperature_c':context.fluid_temperature_c,'salinity_g_kg':context.fluid_salinity_g_kg}
 
-    def hydraulic_references(self,context,use_averages=False):
+    def hydraulic_references(self,context):
         """Operating points only; specification bounds/midpoints are never substituted."""
         import uuid
         specification=self.references(context)
@@ -134,9 +134,6 @@ class EngineeringCatalogService:
                         'value':round(fn(t,s),4 if name=='kinematic_viscosity' else 3),'source_evidence':BY_KEY['SHARQAWY_2010'].payload(),'computed':True}
         for name,unit in (('density','kg/m³'),('kinematic_viscosity','cSt')):
             point=points.get(name);proof=point.get('source_evidence',{}) if point else {}
-            average=specification.get(name) if use_averages and not point else None
-            if average and average.get('default_value') is not None:
-                values[name]=average;continue
             condition=f'{context.fluid_id}:{name}:{context.fluid_temperature_c}:{salinity}:{context.fluid_reference_pressure_mpa}'
             values[name]={'id':point['id'] if point else str(uuid.uuid5(uuid.NAMESPACE_URL,'d243:manual-fluid:'+condition)),
                 'property_name':name,'name':context.fluid.name_tr if context.fluid else '', 'unit':unit,
