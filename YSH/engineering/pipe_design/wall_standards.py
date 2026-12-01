@@ -4,7 +4,6 @@ import re
 from uuid import UUID
 
 from engineering.pipe_design.validation import _positive
-from engineering.validation import ValidationError, ValidationIssue
 
 TL_DOCUMENT = 'Türk Loydu Kısım 107, Bölüm 8 (Ocak 2022)'
 TL_URL = 'https://www.turkloydu.org/pdf-files/turk-loydu-kurallari/cilt-e/chapter-107-naval-ship-technology-ship-operation-installations-and-auxiliary-systems-2022-JAN.pdf'
@@ -37,29 +36,18 @@ def is_cuni10(designation):
     return material_code(designation) in {'CUNIFE10', 'CUNI10FE', 'CUNI10FE1MN', 'CW352H'}
 
 
-def auxiliary_cuni_stress(designation, family, temperature_c):
-    """68 is already allowable stress, not a strength to divide by B.
+def auxiliary_cuni_stress(designation, family):
+    """68 MPa is already the allowable stress (DPO Standard), not a strength to divide by B.
 
     The user confirms that this application's seawater family is auxiliary
-    seawater. TL Table 8.8 (annealed CuNi10Fe) records 68 at 50 and 75 °C.
-    Missing/lower temperatures retain the user's criterion, explicitly NOT a
-    verified TL temperature selection. Higher temperatures need another rule.
+    seawater. No design temperature is asked, so the value is the user's
+    criterion and never presented as a verified TL temperature selection.
     """
     if family != 'seawater' or not is_cuni10(designation):
         return None
-    if temperature_c is not None:
-        import math
-        if isinstance(temperature_c, bool) or not math.isfinite(temperature_c):
-            raise ValidationError(ValidationIssue('valid_number', 'pipe.design_temperature'))
-        if temperature_c > 75:
-            raise ValidationError(ValidationIssue('pipe.cuni_temperature_scope'))
-    verified = temperature_c in (50, 75)
     return {'value_mpa': 68.0, 'mode': 'DIRECT_ALLOWABLE',
-            'source': TL_DOCUMENT if verified else 'DPO Standardı',
-            'table': '8.8', 'publication_date': '2022-01' if verified else None,
-            'verification_date': '2026-11-25' if verified else None,
-            'url': TL_URL, 'tl_temperature_verified': verified,
-            'temperature_c': temperature_c,
+            'source': 'DPO Standardı', 'table': '8.8', 'publication_date': None,
+            'verification_date': None, 'url': TL_URL, 'tl_temperature_verified': False,
             'scope': 'Annealed CuNi10Fe; Table 8.8: 50 °C / 75 °C; auxiliary seawater only'}
 
 

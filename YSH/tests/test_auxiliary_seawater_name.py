@@ -24,9 +24,7 @@ def test_shared_family_labels_leave_fluid_and_identity_unchanged(language,label,
 
 
 def test_display_rename_cannot_expand_stress_scope():
-    assert auxiliary_cuni_stress('CuNi10Fe','seawater',50)['value_mpa']==68
-    assert auxiliary_cuni_stress('CuNiFe10','seawater',75)['value_mpa']==68
-    assert auxiliary_cuni_stress('316L','seawater',50) is None
-    assert auxiliary_cuni_stress('CuNi10Fe','fuel',50) is None
-    from engineering.validation import ValidationError
-    with pytest.raises(ValidationError):auxiliary_cuni_stress('CuNi10Fe','seawater',100)
+    assert auxiliary_cuni_stress('CuNi10Fe','seawater')['value_mpa']==68
+    assert auxiliary_cuni_stress('CuNiFe10','seawater')['value_mpa']==68
+    assert auxiliary_cuni_stress('316L','seawater') is None
+    assert auxiliary_cuni_stress('CuNi10Fe','fuel') is None

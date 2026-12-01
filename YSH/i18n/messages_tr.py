@@ -1136,9 +1136,8 @@ MESSAGES.update({'report.source_required':'Kaynak Gerekli','word.status.warning'
 
 MESSAGES["selection.standard"] = 'Standart'
 
-MESSAGES.update({'pipe.design_temperature': 'Tasarım sıcaklığı (°C, isteğe bağlı)', 'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_temperature_scope': 'CuNi10Fe için 68 MPa kuralı 75 °C üzerinde uygulanamaz. Sıcaklığa uygun gerilme kuralı gerekli.', 'pipe.cuni_direct_verified': 'σmüs = 68 MPa doğrudan; TL 107 / 8.8, tavlanmış CuNi10Fe, 50 veya 75 °C. B uygulanmaz.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tasarım sıcaklığı / tavlanmış durum doğrulanmalı.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
+MESSAGES.update({'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tasarım sıcaklığı / tavlanmış durum doğrulanmalı.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
 
-MESSAGES["validation.pipe.cuni_temperature_scope"] = MESSAGES["pipe.cuni_temperature_scope"]
 
 # Batch pipe diameter table.
 MESSAGES.update({
@@ -1222,3 +1221,4 @@ MESSAGES.update({'action.step_by_step': 'Formül'})
 MESSAGES.update({'app.unexpected_error_title': 'Beklenmeyen hata',
     'app.unexpected_error_body': 'Beklenmeyen bir hata oluştu. Çalışmanız açık kalır; yine de projenizi kaydetmeniz önerilir.\n\nAyrıntılar günlük dosyasında:\n{path}'})
 MESSAGES.update({'engineering.scope_notice_short': 'Manuel değişiklik yalnızca bu hesap içindir. Profil seçimi tüm proje için standart uygunluğu onayı değildir.'})
+MESSAGES.update({'pipe.cuni_allowable_stress': 'İzin verilen gerilme σmüs (doğrudan)', 'pipe.cuni_stress_source': 'Standart (DPO)'})

@@ -80,7 +80,7 @@ class PipeDesignService:
             if material_id is not None and wall is not None:
                 from engineering.pipe_design.wall_standards import auxiliary_cuni_stress
                 material=self.get_material(material_id)
-                direct_stress=auxiliary_cuni_stress(material.designation,system_family,design_temperature_c)
+                direct_stress=auxiliary_cuni_stress(material.designation,system_family)
                 if direct_stress is None:self._materials.validate_required_properties(material,"yield_strength_mpa")
                 wall.yield_strength_mpa=material.yield_strength_mpa
                 result.trace["material"]={"id":str(material.id),"designation":material.designation,"standard":material.standard,"source":material.source,"yield_strength_mpa":material.yield_strength_mpa}

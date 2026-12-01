@@ -118,7 +118,7 @@ class PipeDesignPage(ttk.Frame):
         self._wall_stress_basis = {}
         self._wall_standard_text = tk.StringVar(value="—")
         self._wall_nominal_value = tk.StringVar(value="—")
-        self._fields = {key: tk.StringVar() for key in ("q","v","da","pc","rp","sf","wf","c","r","temperature")}
+        self._fields = {key: tk.StringVar() for key in ("q","v","da","pc","rp","sf","wf","c","r")}
         self._bend = tk.BooleanVar()
         self._bend_mode = tk.StringVar(value="NO_BEND")
         self._bend_mode_labels: dict[str, str] = {}
@@ -172,7 +172,7 @@ class PipeDesignPage(ttk.Frame):
             self._fields["da"], self._fields["pc"], self._fields["rp"],
             self._fields["sf"], self._fields["wf"], self._fields["c"],
             self._fields["r"], self._bend, self._source, self._material,
-            self._circuit, self._bend_mode, self._fields['temperature'],
+            self._circuit, self._bend_mode,
         ):
             variable.trace_add("write", self._on_part2_change)
         self._fields["da"].trace_add("write", self._on_outside_diameter_change)
@@ -306,7 +306,6 @@ class PipeDesignPage(ttk.Frame):
         try:
             self._load_materials()
             fields=state.get("fields",{})
-            self._fields['temperature'].set(str(fields.get('temperature','')) if isinstance(fields,dict) else '')
             if isinstance(fields,dict):
                 for key,value in fields.items():
                     if key in self._fields:self._fields[key].set(str(value))
@@ -737,10 +736,6 @@ class PipeDesignPage(ttk.Frame):
         self._ab_source_status = ttk.Label(design_group, text=self._translate("pipe.ab_source_required"),
                                            wraplength=250, style="PipeSourceWarning.TLabel")
         self._ab_source_status.grid(row=3, column=0, columnspan=2, sticky="w", pady=(SM, 0))
-        self._design_temperature_label=ttk.Label(design_group,text=self._t('pipe.design_temperature'),style='PipeField.TLabel')
-        self._design_temperature_label.grid(row=4,column=0,sticky='w',pady=(SM,0))
-        self._design_temperature_entry=numeric_entry(design_group,textvariable=self._fields['temperature'])
-        self._design_temperature_entry.grid(row=4,column=1,sticky='w',pady=(SM,0))
         self._corrosion_source_note = ttk.Label(corrosion_group,
             text=self._translate("pipe.corrosion_source_note"), wraplength=270, style="PipeInfo.TLabel")
         self._corrosion_source_note.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -1019,13 +1014,13 @@ class PipeDesignPage(ttk.Frame):
         for label, key in zip(self._wall_group_labels, self._wall_group_keys):
             label.configure(text=self._translate(key))
         self._ab_source_status.configure(text=self._translate("pipe.ab_source_required"))
-        self._design_temperature_label.configure(text=self._t('pipe.design_temperature'))
         self._standard_wall_label.configure(text=self._t('pipe.minimum_wall' if getattr(self,'_wall_standard_basis',{}).get('nominal_wall_mm') is None and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm') is not None and self._wall_result and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm')>=self._wall_result.get('final_wall_thickness_mm',0) else 'pipe.standard_wall'))
         self._corrosion_source_note.configure(text=self._translate("pipe.corrosion_source_note"))
         self._bend_result_label.configure(text=self._translate("result.bend_allowance"))
         self._no_bend_note.configure(text=self._translate("pipe.no_bend_note"))
         for label, key, suffix in self._field_labels.values():
             label.configure(text=f"{self._translate(key)}{suffix}")
+        if getattr(self, '_cuni_direct_active', False):self._show_cuni_direct_stress(self._cuni_direct_value)
         self._bend_mode_label.configure(text=self._translate("field.bend_radius"))
         self._bend_convention_label.configure(text=self._translate("pipe.bend_radius_convention"))
         self._update_bend_ratio()
@@ -1302,11 +1297,7 @@ class PipeDesignPage(ttk.Frame):
         labels=[]
         family=getattr(self,'_wall_project_family',lambda:None)()
         self._wall_material_family=family
-        # A design temperature only matters for temperature-dependent allowable
-        # stress rules (seawater/CuNi); fuel systems never need it.
-        for widget in (getattr(self,'_design_temperature_label',None),getattr(self,'_design_temperature_entry',None)):
-            if widget is None:continue
-            (widget.grid_remove if family=='fuel' else widget.grid)()
+        self._show_cuni_direct_stress(None)
         self._material_ids.clear()
         options={'system_family':family} if family=='seawater' else {}
         for material in self._service.get_all_materials(**options):
@@ -1316,6 +1307,7 @@ class PipeDesignPage(ttk.Frame):
     def _set_source_mode(self, reset_value: bool = True) -> None:
         """Toggle source controls without modifying any library record."""
         manual=self._source.get() in {"Manual", "Manuel", self._translate("message.manual_source")}
+        if manual:self._show_cuni_direct_stress(None)
         self._material_box.configure(state="disabled" if manual else "readonly")
         self._rp_entry.configure(state="normal" if manual else "readonly")
         if reset_value:
@@ -1326,12 +1318,37 @@ class PipeDesignPage(ttk.Frame):
         material_id=self._material_ids.get(self._material.get())
         if material_id is None:return
         material=self._service.get_material(material_id)
+        from engineering.pipe_design.wall_standards import auxiliary_cuni_stress
+        direct=auxiliary_cuni_stress(material.designation,getattr(self,'_wall_project_family',lambda:None)())
+        self._show_cuni_direct_stress(direct['value_mpa'] if direct else None)
+        if direct:
+            self._fields['rp'].set('');self._message.set(self._t('message.cuni_direct_stress'));return
         if material.yield_strength_mpa is None:
-            from engineering.pipe_design.wall_standards import is_cuni10
-            if is_cuni10(material.designation) and getattr(self,'_wall_project_family',lambda:None)()=='seawater':
-                self._fields['rp'].set('');self._message.set(self._t('message.cuni_direct_stress'));return
             self._fields["rp"].set("");self._message.set(self._translate("validation.material_yield_missing"));return
         self._fields["rp"].set(str(material.yield_strength_mpa));self._message.set(self._translate("message.ready"))
+    def _show_cuni_direct_stress(self, value_mpa: float | None) -> None:
+        """Show CuNi's direct allowable stress in the Rp0,2 row (``None`` restores the Rp0,2 row).
+
+        Display only: the value lives in its own variable, so the Rp0,2 field, the saved
+        state and the calculation input stay exactly as for any library material.
+        """
+        if not hasattr(self, '_rp_entry'):return
+        label, key, suffix = self._field_labels['rp']
+        self._cuni_direct_active = value_mpa is not None
+        self._cuni_direct_value = value_mpa
+        if value_mpa is not None:
+            if not hasattr(self, '_cuni_stress_display'):
+                self._cuni_stress_display = tk.StringVar(master=self)
+                self._cuni_source_display = tk.StringVar(master=self)
+            self._cuni_stress_display.set(format_user_number(value_mpa))
+            self._cuni_source_display.set(self._t('pipe.cuni_stress_source'))
+            label.configure(text=self._t('pipe.cuni_allowable_stress'))
+            self._rp_entry.configure(textvariable=self._cuni_stress_display)
+            self._source_box.configure(textvariable=self._cuni_source_display, state='disabled')
+            return
+        label.configure(text=f"{self._translate(key)}{suffix}")
+        self._rp_entry.configure(textvariable=self._fields['rp'])
+        self._source_box.configure(textvariable=self._source, state='readonly')
     def _number(self, key: str) -> float:
         """Parse one page field using centralized decimal normalization."""
         labels = {
@@ -1420,8 +1437,6 @@ class PipeDesignPage(ttk.Frame):
             options={}
             family=getattr(self,'_wall_project_family',lambda:None)()
             if family is not None:options['system_family']=family
-            temperature=self._fields['temperature'].get().strip() if family!='fuel' else ''
-            if temperature:options['design_temperature_c']=parse_engineering_float(temperature,field_name='Design temperature',field_key='pipe.design_temperature')
             strength=self._number('rp') if self._fields['rp'].get().strip() else None
             result=self._service.calculate(wall=WallThicknessInput(self._number("da"),self._number("pc"),strength,self._number("sf"),self._number("wf"),self._number("c"),self._bend.get(),self._number("r") if self._bend.get() else None),material_id=material_id,**options)
             if result.errors:
@@ -1527,7 +1542,7 @@ class PipeDesignPage(ttk.Frame):
             result = self._wall_result
             if getattr(self,'_wall_stress_basis',{}):
                 sections[4]=FormulaSection('FORMULA','σallow = 68 MPa',stress_stage,'formula')
-                sections[5]=FormulaSection('NOT',self._t('pipe.cuni_direct_verified' if self._wall_stress_basis.get('tl_temperature_verified') else 'pipe.cuni_direct_user'),stress_stage,'note')
+                sections[5]=FormulaSection('NOT',self._t('pipe.cuni_direct_user'),stress_stage,'note')
             circuit_context = f"{self._translate('field.circuit')} = {self._selected_circuit_name()}\n{self._translate('result.default_corrosion_allowance')} = {self._circuit_default_c.get()}\n{self._translate('result.used_corrosion_allowance')} = {self._circuit_used_c.get()}"
             weld_factor = format_user_number(self._number("wf"))
             safety_factor = format_user_number(self._number("sf"))
@@ -1609,7 +1624,7 @@ class PipeDesignPage(ttk.Frame):
         else:summary+='\n'+self._t('pipe.minimum_unverified')
         stress_basis=getattr(self,'_wall_stress_basis',{})
         if stress_basis:
-            summary+='\n'+self._t('pipe.cuni_direct_verified' if stress_basis.get('tl_temperature_verified') else 'pipe.cuni_direct_user')
+            summary+='\n'+self._t('pipe.cuni_direct_user')
         if hasattr(self,'_wall_standard_text'):self._wall_standard_text.set(summary)
         if hasattr(self, "_wall_corrosion"):
             value = result.get("corrosion_allowance_mm")

@@ -81,7 +81,13 @@ def test_pipe_direct_stress_nominal_result_and_saved_basis(shell):
     page._source_box.current(0);page._set_source_mode()
     page._material.set(next(label for label,identity in page._material_ids.items() if identity==alloy.id))
     page._load_selected_material()
-    for key,value in {'da':'159','pc':'8','sf':'1.8','wf':'1','c':'.5','temperature':'50'}.items():page._fields[key].set(value)
+    # CuNi: the Rp0,2 row shows the direct allowable stress read from the rule; Rp0,2 itself stays empty.
+    label=page._field_labels['rp'][0]
+    assert label['text']==w._translate('pipe.cuni_allowable_stress')
+    assert page._rp_entry.get()=='68,00' and page._fields['rp'].get()==''
+    assert page._source_box.get()==w._translate('pipe.cuni_stress_source') and str(page._source_box['state'])=='disabled'
+    assert page._using_library_source()
+    for key,value in {'da':'159','pc':'8','sf':'1.8','wf':'1','c':'.5'}.items():page._fields[key].set(value)
     page._calculate_wall()
     assert page._wall_result, page._message.get()
     assert page._wall_result['allowable_stress_mpa']==68
@@ -94,13 +100,12 @@ def test_pipe_direct_stress_nominal_result_and_saved_basis(shell):
     assert page._wall_result['allowable_stress_mpa']==68
     stress=next(s for s in page._formula_steps() if s.step_id=='pipe.stress')
     assert stress.formula_text=='σallow = 68 MPa'
-    page._fields['temperature'].set('100')
-    assert not page._wall_result
-    page._calculate_wall()
-    assert not page._wall_result
-    assert '75' in page._message.get()
     page._material.set(next(label for label,identity in page._material_ids.items() if identity==stainless.id))
-    page._load_selected_material();page._fields['da'].set('168.3');page._fields['temperature'].set('')
+    page._load_selected_material();page._fields['da'].set('168.3')
+    # Another material restores the Rp0,2 label, field and source selector.
+    assert label['text'].startswith(w._translate('field.yield_strength'))
+    assert page._rp_entry.get()==page._fields['rp'].get()!=''
+    assert page._source_box.get()==w._translate('selection.standard') and str(page._source_box['state'])=='readonly'
     page._calculate_wall()
     assert page._wall_result, page._message.get()
     assert page._wall_result['allowable_stress_mpa']==200/1.8

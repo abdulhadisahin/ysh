@@ -8,7 +8,6 @@ from engineering.pipe_design.models import WallThicknessInput, WallThicknessResu
 from engineering.pipe_design.wall_standards import (
     auxiliary_cuni_stress, minimum_wall, recommend_wall, verified_nominal_walls,
 )
-from engineering.validation import ValidationError
 from services.pipe_design_service import PipeDesignService
 from i18n.translator import Translator
 
@@ -19,10 +18,11 @@ def test_cuni_allowable_stress_is_direct(material_service,pipe_size_service,engi
     material=material_service.create_material(name='Alloy '+str(uuid4()),designation=designation,yield_strength_mpa=200.,roughness_mm=.0015)
     service=PipeDesignService(material_service,pipe_size_service,engineering_constant_service)
     result=service.calculate(wall=WallThicknessInput(diameter,8.,200.,1.8,1.,.5),material_id=material.id,
-                             system_family='seawater',design_temperature_c=50.)
+                             system_family='seawater')
     assert result.wall_thickness.allowable_stress_mpa==68.
     assert result.wall_thickness.base_wall_thickness_mm==diameter*8/(20*68+8)
-    assert result.trace['allowable_stress_rule']['tl_temperature_verified']
+    rule=result.trace['allowable_stress_rule']
+    assert rule['source']=='DPO Standardı' and not rule['tl_temperature_verified']
     # Only EEMUA 144 ODs have a recorded nominal wall; others (e.g. 20 mm) stay unresolved.
     assert result.wall_thickness.selected_standard_wall_thickness_mm=={108.:3.,159.:3.,508.:8.5}.get(diameter)
     from engineering.formula.pipe import legacy_pipe_steps
@@ -32,11 +32,10 @@ def test_cuni_allowable_stress_is_direct(material_service,pipe_size_service,engi
 
 
 def test_stress_scope_and_other_materials_unchanged():
-    assert auxiliary_cuni_stress('316L','seawater',50) is None
-    assert auxiliary_cuni_stress('CuNi10Fe','fuel',50) is None
-    assert not auxiliary_cuni_stress('CuNi10Fe','seawater',None)['tl_temperature_verified']
-    assert auxiliary_cuni_stress('CuNi10Fe','seawater',75)['value_mpa']==68
-    with pytest.raises(ValidationError):auxiliary_cuni_stress('CuNi10Fe','seawater',100)
+    assert auxiliary_cuni_stress('316L','seawater') is None
+    assert auxiliary_cuni_stress('CuNi10Fe','fuel') is None
+    direct=auxiliary_cuni_stress('CuNi10Fe','seawater')
+    assert direct['value_mpa']==68 and direct['source']=='DPO Standardı' and not direct['tl_temperature_verified']
 
 
 def test_scoped_cuni_choice_needs_no_invented_library_properties(material_service,pipe_size_service,engineering_constant_service):

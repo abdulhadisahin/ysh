@@ -1124,9 +1124,8 @@ MESSAGES.update({'report.source_required':'Source Required','word.status.warning
 
 MESSAGES["selection.standard"] = 'Standard'
 
-MESSAGES.update({'pipe.design_temperature': 'Design temperature (°C, optional)', 'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_temperature_scope': 'The CuNi10Fe 68 MPa rule does not apply above 75 °C. A temperature-appropriate stress rule is required.', 'pipe.cuni_direct_verified': 'σallow = 68 MPa directly; TL 107 / 8.8, annealed CuNi10Fe, 50 or 75 °C. B is not applied.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify design temperature / annealed condition.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
+MESSAGES.update({'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify design temperature / annealed condition.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
 
-MESSAGES["validation.pipe.cuni_temperature_scope"] = MESSAGES["pipe.cuni_temperature_scope"]
 
 # Batch pipe diameter table.
 MESSAGES.update({
@@ -1209,3 +1208,4 @@ MESSAGES.update({'action.step_by_step': 'Formula'})
 MESSAGES.update({'app.unexpected_error_title': 'Unexpected error',
     'app.unexpected_error_body': 'An unexpected error occurred. Your work stays open; saving the project is recommended.\n\nDetails are in the log file:\n{path}'})
 MESSAGES.update({'engineering.scope_notice_short': 'Manual changes apply to this calculation only. Choosing a profile does not confirm standard compliance for the whole project.'})
+MESSAGES.update({'pipe.cuni_allowable_stress': 'Allowable stress σallow (direct)', 'pipe.cuni_stress_source': 'Standard (DPO)'})
