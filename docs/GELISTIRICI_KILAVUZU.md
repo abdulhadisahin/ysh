@@ -353,6 +353,12 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 - Düğme, kenar çubuğu ve şerit ölçüleri testlerle sabitlenmiştir
   (`test_project_sidebar_correction_phase16`, `test_ui_polish_phase15` …); ölçü
   değişikliğinde testleri bilinçli güncelleyin.
+- **Sayı gösterimi.** Kullanıcı ondalık ayırıcı olarak nokta ya da virgül yazabilir
+  (`engineering/input_parsing.py` ikisini de kabul eder), ama arayüzün **gösterdiği her
+  sayı virgüllüdür**. Alanlara ve etiketlere sayı yazarken `str(değer)` ya da f-string
+  kullanmayın: yuvarlamadan, düzenlenebilir metin için `ui/formatting.py::format_input_number`,
+  yuvarlanmış sonuç gösterimi için `format_user_number` kullanın. Raporlar dil ayarına göre
+  biçimlenir (`ReportLanguage.number`) ve bu kuralın dışındadır.
 - Kütüphane kayıtlarının (malzeme, yüzey durumu, akışkan, kural adı) İngilizce saklanan
   metinlerini listelerde ve etiketlerde **ham göstermeyin**: etiketi
   `i18n/catalog_text.py::catalog_text(translate, metin)` ile üretin, ama kayıt
