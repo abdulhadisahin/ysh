@@ -65,15 +65,76 @@ FAMILY_NAMES = {"fuel": "yakit", "seawater": "deniz_suyu", "fire": "yangin"}
 _failures = 0
 
 
-def shot(root: tk.Tk, name: str) -> None:
+def _settle(root: tk.Misc) -> None:
     root.update_idletasks()
     root.update()
     time.sleep(0.4)
     root.update()
-    x, y = root.winfo_rootx(), root.winfo_rooty()
-    box = (x, y, x + root.winfo_width(), y + root.winfo_height())
+
+
+def _grab(box: tuple[int, int, int, int], name: str) -> None:
     path = OUT / f"{name}.png"
     ImageGrab.grab(bbox=box).save(path)
+    log(f"OK   {path.name}")
+
+
+def shot(root: tk.Tk, name: str) -> None:
+    _settle(root)
+    x, y = root.winfo_rootx(), root.winfo_rooty()
+    _grab((x, y, x + root.winfo_width(), y + root.winfo_height()), name)
+
+
+def scroll_into_view(root: tk.Misc, canvas: tk.Canvas, widget: tk.Misc, offset: int = 12) -> None:
+    """Scroll ``canvas`` so ``widget`` starts ``offset`` pixels below the canvas top."""
+    canvas.yview_moveto(0.0)
+    _settle(root)
+    top = widget.winfo_rooty() - canvas.winfo_rooty() + canvas.canvasy(0)
+    region = canvas.bbox("all")
+    total = (region[3] - region[1]) if region else 1
+    canvas.yview_moveto(max(0.0, (top - offset) / max(total, 1)))
+
+
+WATERMARK_STRIP = 190  # bottom of the screen (an unactivated Windows draws its notice there)
+
+
+def shot_section(root: tk.Misc, canvas: tk.Canvas, top: tk.Misc, bottom: tk.Misc,
+                 frame: tk.Misc, name: str, pad: int = 8) -> None:
+    """Save one page section, from ``top``'s top edge to ``bottom``'s bottom edge, ``frame`` wide.
+
+    A section taller than the visible part of the page is stitched from several
+    scroll positions, so nothing is cut off; the screen's bottom strip is skipped.
+    """
+    from PIL import Image
+
+    scroll_into_view(root, canvas, top, offset=pad + 4)
+    _settle(root)
+    view_top = canvas.winfo_rooty()
+    view_bottom = min(view_top + canvas.winfo_height(), root.winfo_screenheight() - WATERMARK_STRIP)
+    x0 = max(frame.winfo_rootx() - pad, canvas.winfo_rootx())
+    x1 = min(frame.winfo_rootx() + frame.winfo_width() + pad, canvas.winfo_rootx() + canvas.winfo_width())
+    height = bottom.winfo_rooty() + bottom.winfo_height() - top.winfo_rooty() + 2 * pad
+    image = Image.new("RGB", (x1 - x0, height), "white")
+    covered = 0
+    for _ in range(8):
+        region_top = top.winfo_rooty() - pad
+        y_a = max(region_top + covered, view_top)
+        y_b = min(region_top + height, view_bottom)
+        if y_b > y_a:
+            image.paste(ImageGrab.grab(bbox=(x0, y_a, x1, y_b)), (0, y_a - region_top))
+            covered = max(covered, y_b - region_top)
+        if covered >= height:
+            break
+        # Bring the first missing row (minus a small overlap) to the top of the view.
+        target = canvas.canvasy(0) + (region_top + covered - 20 - view_top)
+        region = canvas.bbox("all")
+        canvas.yview_moveto(max(0.0, target / max((region[3] - region[1]) if region else 1, 1)))
+        _settle(root)
+        if top.winfo_rooty() - pad == region_top:  # the page cannot scroll further
+            break
+    if covered < height:
+        log(f"UYARI {name}: bolumun yalnizca {covered}/{height} pikseli alinabildi")
+    path = OUT / f"{name}.png"
+    image.crop((0, 0, x1 - x0, max(covered, 1))).save(path)
     log(f"OK   {path.name}")
 
 
@@ -159,6 +220,42 @@ def shot_dialog(root: tk.Tk, name: str, opener, close: bool = True, target=None)
         time.sleep(0.05)
 
 
+def run_cuni_tour(app: YSHApplication) -> None:
+    """Seawater project, Pipe Design: CuNi10Fe1Mn's wall inputs, then calculated (da 159, pc 8 bar)."""
+    global _failures
+    window = app._main_window
+    root = app._root
+    window._create_project("Deneme CuNi", "", "", "seawater")
+    window._show_family("seawater")
+    host = window._page_host
+    tab = host._page_keys["pipe_design"]
+    host.select(tab)
+    root.update()
+    page = window._pipe_design_page
+    page._source_box.current(0)  # material library, not manual
+    page._set_source_mode()
+    cuni = next((label for label in page._material_ids if "CW352H" in label), None)
+    if cuni is None:
+        _failures += 1
+        log("FAIL 13_boru_cuni (CuNi10Fe1Mn, CW352H listede yok)")
+        return
+    page._material.set(cuni)
+    page._load_selected_material()
+    label = page._field_labels["rp"][0].cget("text")
+    log(f"     CuNi satiri: '{label}' = {page._rp_entry.get()}")
+    canvas = find_scroll_canvas(host.nametowidget(tab))
+    # Wall inputs only (heading to the Calculate button), then inputs with the result card.
+    shot_section(root, canvas, page._wall_stage_label, page._wall_action_row,
+                 page._wall_inputs, "13_boru_cuni")
+    page._fields["da"].set("159")
+    page._fields["pc"].set("8")
+    page._calculate_wall()
+    log(f"     Hesap mesaji: {page._message.get()}")
+    shot_section(root, canvas, page._wall_stage_label, page._wall_inputs,
+                 page._wall_inputs, "13_boru_cuni_sonuc")
+    canvas.yview_moveto(0.0)
+
+
 def run_dialog_tour(app: YSHApplication) -> None:
     """Pipe formula view (from the result cards) and the main dialogs, using a fuel project."""
     window = app._main_window
@@ -235,6 +332,11 @@ def run_tour(app: YSHApplication) -> None:
             except Exception:
                 _failures += 1
                 log(f"FAIL {name}\n{traceback.format_exc()}")
+    try:
+        run_cuni_tour(app)
+    except Exception:
+        _failures += 1
+        log(f"FAIL CuNi turu\n{traceback.format_exc()}")
     try:
         run_dialog_tour(app)
     except Exception:
