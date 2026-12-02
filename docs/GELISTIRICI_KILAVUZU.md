@@ -1,6 +1,6 @@
 # D243 — Geliştirici Kılavuzu
 
-**Sürüm 3.0.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
+**Sürüm 4.0.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
 
 Bu kılavuz D243'ü geliştirecek, test edecek ve paketleyecek kişiler içindir.
 Kullanıcıya dönük anlatım için [Kullanım Kılavuzu](KULLANIM_KILAVUZU.md);
@@ -396,7 +396,7 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 
 ### 10.1 Sürüm numarası
 
-Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `3.0.0`). Aynı numara şu
+Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `4.0.0`). Aynı numara şu
 yerlerde de yazılıdır ve **bir test (`test_installer_packaging`) birbirine eşit
 olduklarını denetler**: `pyproject.toml` (iki dosya), `build/version_info.txt`
 (`filevers`, `prodvers`, `FileVersion`, `ProductVersion`) ve
@@ -419,13 +419,19 @@ PyInstaller-hooks-contrib 2026.8, eşleşen **Tcl/Tk 9.0.x** betikleri.
 `-SkipTests` eklenirse tam pytest atlanır; yalnızca **aynı commit'in tam testi zaten
 geçmişse** kullanın (yayın öncesi son sürümde atlamayın).
 
+Betik, `docs\KULLANIM_KILAVUZU.docx` dosyasını (varsa) sondadan sonra `D243` klasörüne
+`Kullanim_Kilavuzu.docx` adıyla kopyalar, yani ZIP'e girer; dosya yoksa ya da `.md`'den
+eskiyse uyarı verir. Word dosyasını sürümden hemen önce, ekran görüntüleri güncellendikten
+sonra yeniden üretip `docs\` altına commit edin (pandoc ile:
+`pandoc docs/KULLANIM_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/KULLANIM_KILAVUZU.docx`).
+
 `-ProbeOptional` eklenirse sonda başarısız olsa bile ZIP üretilir, adı
-`D243_V2_Windows_x64_UNVERIFIED.zip` olur (yalnızca elle deneme için; yayın değildir).
+`D243_V4_Windows_x64_UNVERIFIED.zip` olur (yalnızca elle deneme için; yayın değildir).
 
 Betik sırasıyla: tam pytest → PyInstaller → doğrulama klasörüne kopya ve
 **paket sondası** (`build/package_probe.py`; gerçek Tk, PNG/MathText/TkAgg,
 SQLite bütünlüğü, hesaplar, Kütüphane, Geçmiş) → sonda başarılıysa
-`dist\D243_V2_Windows_x64.zip` ve SHA-256. İlk adım 25–30 dakika sürer. Çıktı
+`dist\D243_V4_Windows_x64.zip` ve SHA-256. İlk adım 25–30 dakika sürer. Çıktı
 `dist\D243\D243.exe` ve `_internal` klasörüdür; **ikisi birlikte** dağıtılır.
 `build/README_BUILD.md` ayrıntıları ve geçmiş kabul kayıtlarını içerir.
 
@@ -453,7 +459,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    `D243.exe` imzalanmalıdır (imza ortamı bu depoda yoktur). İmzalanmadıysa
    kullanıcıya Kullanım Kılavuzu 1. bölümdeki notu iletin.
 7. ZIP'in SHA-256 değerini yayın notuna yazın.
-8. Etiket: `git tag -a D243-V3.0.0 -m "…"` ve `git push origin D243-V3.0.0`.
+8. Etiket: `git tag -a D243-V4.0.0 -m "…"` ve `git push origin D243-V4.0.0`.
 9. `docs/V2_FINAL_RELEASE.md` benzeri bir yayın kaydı yazın (sürüm, commit, test
    sonucu, paket boyutu/hash, yapılan ve yapılmayan doğrulamalar).
 

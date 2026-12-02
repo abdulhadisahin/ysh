@@ -11,7 +11,7 @@ Install Inno Setup locally, then run:
 & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" .\build\installer\ysh.iss
 ```
 
-The output is `dist\installer\YSH-Setup-3.0.0.exe`.
+The output is `dist\installer\YSH-Setup-4.0.0.exe`.
 
 ## Release properties
 

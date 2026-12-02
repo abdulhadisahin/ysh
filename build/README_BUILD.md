@@ -22,7 +22,7 @@ not supersede the scoped V2 Final Windows decision. Clean-machine/no-Python and
 all-DPI checks are not newly claimed.
 
 Product: D243 Boru ve Tulumba Boyutlandırma Programı.
-The product version is 3.0.0 (`YSH/product.py`; the same number is in `pyproject.toml`, `build/version_info.txt` and `build/installer/ysh.iss`, and a test keeps them equal). The Python package and writable
+The product version is 4.0.0 (`YSH/product.py`; the same number is in `pyproject.toml`, `build/version_info.txt` and `build/installer/ysh.iss`, and a test keeps them equal). The Python package and writable
 runtime directory retain the internal YSH name. This workflow builds the
 onedir application; the older Inno Setup files are not the Phase 17 artifact.
 
@@ -49,7 +49,7 @@ No build-time download is performed by the spec or build script.
 
 The wrapper runs the full pytest suite, builds `dist/D243/D243.exe`, copies the
 payload into a disposable validation directory, runs a build-only frozen probe,
-and creates `dist/D243_V2_Windows_x64.zip` only if the probe succeeds. It prints
+and creates `dist/D243_V4_Windows_x64.zip` only if the probe succeeds. It prints
 the ZIP SHA-256. `run_build_via_python.py` forwards its current interpreter and
 arguments to this wrapper. Prior validation directories are retained.
 

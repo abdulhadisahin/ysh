@@ -11,7 +11,7 @@ Sonraki geliştirme (`feature/visual-identity`) son Windows koşusunda 2515 test
 
 ## Başlatma ve temel akış
 
-Windows dağıtımı `D243_V2_Windows_x64.zip` içindedir. ZIP'in tamamını çıkarın;
+Windows dağıtımı `D243_V4_Windows_x64.zip` içindedir. ZIP'in tamamını çıkarın;
 `D243` klasöründeki `D243.exe` dosyasını açın. EXE'yi `_internal` klasöründen
 ayırmayın. Kaynaktan çalıştırma komutu ve Python ortamı
 [geliştirici handoff'unda](YSH/docs/AI_HANDOVER.md) bulunur.

@@ -2,7 +2,7 @@
 
 #define MyAppName "YSH"
 #define MyAppDisplayName "Yakıt Sistemi Mühendisliği"
-#define MyAppVersion "3.0.0"
+#define MyAppVersion "4.0.0"
 #define MyAppPublisher "YSH Project"
 #define MyAppExeName "YSH.exe"
 #define SourceRoot "..\..\dist\YSH"

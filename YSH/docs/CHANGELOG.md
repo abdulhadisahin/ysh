@@ -1,6 +1,6 @@
 # Changelog
 
-## D243 V3.0.0 — clean-up before release
+## D243 V4.0.0 — clean-up before release
 
 - Library migration chain (v5–v16) replaced by a single baseline: `database/library_schema.py`
   creates the final schema and all factory data in one atomic step. A library file older than

@@ -1,6 +1,6 @@
 # D243 Boru ve Tulumba Boyutlandırma Programı — Kullanım Kılavuzu
 
-**Sürüm 3.0.0** · Windows masaüstü uygulaması · İnternet gerektirmez
+**Sürüm 4.0.0** · Windows masaüstü uygulaması · İnternet gerektirmez
 
 Bu kılavuz D243'ü kullanacak mühendisler içindir. Programın nasıl kurulduğunu,
 proje açıp hesap yapmayı, sonucun nasıl kontrol edileceğini ve sorun çıktığında
@@ -28,14 +28,14 @@ ne yapılacağını anlatır. Programı geliştirecek kişiler için ayrı bir
 9. [Programda bulunmayan hesaplar](#9-programda-bulunmayan-hesaplar)
 10. [Verileriniz, yedekler ve günlük](#10-verileriniz-yedekler-ve-günlük)
 11. [Sorun giderme](#11-sorun-giderme)
-12. [Sürüm 3.0.0 notları](#12-sürüm-300-notları)
+12. [Sürüm 4.0.0 notları](#12-sürüm-400-notları)
 
 ---
 
 ## 1. Kurulum ve ilk açılış
 
-1. Size verilen `D243_V2_Windows_x64.zip` (ya da yeni sürümün ZIP) dosyasını
-   bilgisayarınızda bir klasöre **tamamen çıkarın**.
+1. Size verilen `D243_V4_Windows_x64.zip` dosyasını bilgisayarınızda bir klasöre
+   **tamamen çıkarın**. Klasörde bu kılavuzun Word sürümü (`Kullanim_Kilavuzu.docx`) de bulunur.
 2. Çıkan `D243` klasöründeki **`D243.exe`** dosyasını çift tıklayın.
 3. `D243.exe` dosyasını `_internal` klasöründen **ayırmayın**; kısayol
    oluşturabilirsiniz ama dosyanın kendisini tek başına başka yere kopyalamayın.
@@ -53,12 +53,12 @@ hesabınızın veri klasöründe durur (bkz. [10](#10-verileriniz-yedekler-ve-g�
 bu yüzden sürüm değiştirince kaybolmaz.
 
 - **Projeler** yeni sürümde otomatik yükseltilir; yükseltmeden önce bir yedek alınır.
-- **Kütüphane (3.0.0 ile değişti).** 3.0.0'dan önceki bir sürümde oluşmuş
+- **Kütüphane (4.0.0 ile değişti).** 4.0.0'dan önceki bir sürümde oluşmuş
   kütüphane dosyası yükseltilmez: silinmeden `backups` klasörüne taşınır ve
   fabrika değerleriyle **yeni bir kütüphane** oluşturulur. Eski kütüphanede kendiniz
   eklediğiniz ya da değiştirdiğiniz malzeme, akışkan ve sabitleri yeniden girmeniz
   gerekir; yedek dosyadan değerlere bakabilirsiniz (bkz. [10](#10-verileriniz-yedekler-ve-günlük)).
-  3.0.0 ve sonrası sürümlerde kütüphaneniz olduğu gibi kalır.
+  4.0.0 ve sonrası sürümlerde kütüphaneniz olduğu gibi kalır.
 
 ---
 
@@ -470,7 +470,7 @@ değişikliği, açık projenin mevcut hesabını kendiliğinden değiştirmez; 
 almak için Proje ayarları'ndaki **Kütüphaneyi Yenile** düğmesini ve ilgili alandaki
 **Bağlı Değerleri Güncelle** düğmesini kullanın.
 
-**Bazı değerler (sürüm 3.0.0).**
+**Bazı değerler (sürüm 4.0.0).**
 
 - **AISI 304L** Rp0,2 = **180 MPa** (EN 10216-5). **AISI 316L** = **190 MPa**
   (EN 10216-5 / EN 10217-7). Aynı çelikler için ASTM A312 daha düşük (170 MPa)
@@ -549,7 +549,7 @@ veritabanının bir kopyasını `backups` klasörüne yazar (en yeni 5 kopya sak
 öneririz. Başka bir bilgisayara taşımak için programı kapatıp `data` klasörünü
 aynı yere kopyalayın.
 
-**Eski kütüphaneyi geri alma.** 3.0.0'a geçerken eski kütüphane dosyası
+**Eski kütüphaneyi geri alma.** 4.0.0'a geçerken eski kütüphane dosyası
 `backups\libraries-v<sürüm>-<tarih>.db` adıyla kenara alınır. Kendi eklediğiniz
 değerlere bakmak için bu dosyayı bir SQLite görüntüleyiciyle açabilirsiniz. Dosyayı
 `data\libraries.db` yerine **kopyalamayın**: yeni program eski sürümlü kütüphaneyi
@@ -574,7 +574,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | "Beklenmeyen hata" penceresi çıktı | Pencere kapanmaz ve çalışmanız açık kalır. Önce projenizi **Kaydet**, sonra programı yeniden başlatın. Ayrıntı günlüktedir. |
 | Windows uyarısı (SmartScreen) | [1](#1-kurulum-ve-ilk-açılış) numaralı bölüme bakın. |
 | Akışkan listesinde aradığım yakıt yok | Yoğunluğu kayıtlı olmayan yakıtlar listelenmez (bkz. [7](#7-kütüphane)). Yoğunluğu kaynağıyla birlikte kütüphaneye eklenmesini isteyin. |
-| Yeni sürümden sonra eklediğim malzeme/akışkan kayboldu | 3.0.0 eski kütüphaneyi yenisiyle değiştirir; eski dosya `backups` klasöründedir (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). Değerleri kütüphanede yeniden girin. |
+| Yeni sürümden sonra eklediğim malzeme/akışkan kayboldu | 4.0.0 eski kütüphaneyi yenisiyle değiştirir; eski dosya `backups` klasöründedir (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). Değerleri kütüphanede yeniden girin. |
 | "Kaynak gerekli" etiketi çıkıyor | Değerin doğrulanmış kaynağı yok; kendi kaynağınızı belgeleyerek girin ya da sonucu bu belirsizlikle değerlendirin. |
 | Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
 | Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
@@ -583,7 +583,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 
 ---
 
-## 12. Sürüm 3.0.0 notları
+## 12. Sürüm 4.0.0 notları
 
 - **Kütüphane yenilendi.** Eski kütüphane dosyaları yükseltilmez; yedeğe alınıp
   fabrika değerleriyle yeni bir kütüphane oluşturulur (bkz. [1](#1-kurulum-ve-ilk-açılış)).
