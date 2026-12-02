@@ -247,6 +247,18 @@ ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
 **s = s₀ + c + b**.
 
+**CuNi10Fe1Mn (bakır-nikel) borular.** Deniz suyu projelerinde malzeme listesinde
+**CuNi10Fe1Mn, CW352H** de bulunur (Proje Ayarları'nda da seçilebilir). Bu
+malzemede akma dayanımı kullanılmaz: izin verilen gerilme **doğrudan 68 MPa**'dır
+(DPO Standardı; TL Kısım 107 Tablo 8.8 yalnızca 50 ve 75 °C için doğrulanmıştır) ve
+emniyet katsayısı B'ye **bölünmez**. Bu yüzden malzemeyi seçince "Akma Dayanımı
+Rp0,2" etiketi **"İzin verilen gerilme σmüs (doğrudan)"** olur ve 68 MPa görünür;
+başka bir malzemeye geçince eski etiket geri gelir. En küçük et kalınlığı TL
+Tablo 8.7'den alınır. Tasarım sıcaklığı sorulmaz; tavlanmış durum ve çalışma
+sıcaklığının bu kritere uygun olduğunu mühendislik olarak siz doğrulamalısınız.
+
+![CuNi10Fe1Mn seçili, et kalınlığı girdileri](ekranlar/13_boru_cuni.png)
+
 Sonuç kartında gereken et kalınlığı, izin verilen gerilme, temel et kalınlığı,
 bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, standart
 tablodan seçilen ilk uygun et kalınlığı kaynağıyla ve ilgili TL kural notu
