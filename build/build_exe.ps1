@@ -64,7 +64,10 @@ try {
         $manualSource = Join-Path $repositoryRoot ("docs\" + $manual.Name + ".docx")
         $markdown = Join-Path $repositoryRoot ("docs\" + $manual.Name + ".md")
         if (Test-Path -LiteralPath $manualSource) {
-            if ((Get-Item -LiteralPath $markdown).LastWriteTime -gt (Get-Item -LiteralPath $manualSource).LastWriteTime) {
+            # Compare commit times, not file times: a fresh clone gives every file the checkout time.
+            $mdTime = (& git -C $repositoryRoot log -1 --format=%ct -- ("docs/" + $manual.Name + ".md")) -as [long]
+            $docxTime = (& git -C $repositoryRoot log -1 --format=%ct -- ("docs/" + $manual.Name + ".docx")) -as [long]
+            if ($mdTime -and $docxTime -and $mdTime -gt $docxTime) {
                 Write-Warning "docs\$($manual.Name).docx is older than the .md file; regenerate it before a release."
             }
             Copy-Item -LiteralPath $manualSource -Destination (Join-Path $distribution $manual.Target) -Force
