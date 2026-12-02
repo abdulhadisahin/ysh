@@ -259,6 +259,8 @@ sıcaklığının bu kritere uygun olduğunu mühendislik olarak siz doğrulamal
 
 ![CuNi10Fe1Mn seçili, et kalınlığı girdileri](ekranlar/13_boru_cuni.png)
 
+![CuNi10Fe1Mn sonucu: σmüs 68 MPa, et kalınlığı 1,93 mm](ekranlar/13_boru_cuni_sonuc.png)
+
 Sonuç kartında gereken et kalınlığı, izin verilen gerilme, temel et kalınlığı,
 bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, standart
 tablodan seçilen ilk uygun et kalınlığı kaynağıyla ve ilgili TL kural notu
