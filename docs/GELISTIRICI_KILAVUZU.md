@@ -418,11 +418,16 @@ PyInstaller-hooks-contrib 2026.8, eşleşen **Tcl/Tk 9.0.x** betikleri.
 `-SkipTests` eklenirse tam pytest atlanır; yalnızca **aynı commit'in tam testi zaten
 geçmişse** kullanın (yayın öncesi son sürümde atlamayın).
 
-Betik, `docs\KULLANIM_KILAVUZU.docx` dosyasını (varsa) sondadan sonra `D243` klasörüne
-`Kullanim_Kilavuzu.docx` adıyla kopyalar, yani ZIP'e girer; dosya yoksa ya da `.md`'den
-eskiyse uyarı verir. Word dosyasını sürümden hemen önce, ekran görüntüleri güncellendikten
-sonra yeniden üretip `docs\` altına commit edin (pandoc ile:
-`pandoc docs/KULLANIM_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/KULLANIM_KILAVUZU.docx`).
+Betik, `docs\KULLANIM_KILAVUZU.docx` ve `docs\GELISTIRICI_KILAVUZU.docx` dosyalarını (varsa)
+sondadan sonra `D243` klasörüne `Kullanim_Kilavuzu.docx` ve `Gelistirici_Kilavuzu.docx`
+adlarıyla kopyalar, yani ikisi de ZIP'e girer; dosya yoksa ya da `.md`'den eskiyse uyarı verir.
+Word dosyalarını sürümden hemen önce, ekran görüntüleri güncellendikten sonra yeniden
+üretip `docs\` altına commit edin (pandoc ile):
+
+```powershell
+pandoc docs/KULLANIM_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/KULLANIM_KILAVUZU.docx
+pandoc docs/GELISTIRICI_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/GELISTIRICI_KILAVUZU.docx
+```
 
 `-ProbeOptional` eklenirse sonda başarısız olsa bile ZIP üretilir, adı
 `D243_V4_Windows_x64_UNVERIFIED.zip` olur (yalnızca elle deneme için; yayın değildir).

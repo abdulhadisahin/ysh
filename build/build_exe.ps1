@@ -55,16 +55,22 @@ try {
             $zipName = "D243_V4_Windows_x64_UNVERIFIED.zip"
         }
     } finally { Pop-Location }
-    $manualSource = Join-Path $repositoryRoot "docs\KULLANIM_KILAVUZU.docx"
-    $manualTarget = Join-Path $distribution "Kullanim_Kilavuzu.docx"
-    if (Test-Path -LiteralPath $manualSource) {
-        $markdown = Join-Path $repositoryRoot "docs\KULLANIM_KILAVUZU.md"
-        if ((Get-Item -LiteralPath $markdown).LastWriteTime -gt (Get-Item -LiteralPath $manualSource).LastWriteTime) {
-            Write-Warning "docs\KULLANIM_KILAVUZU.docx is older than KULLANIM_KILAVUZU.md; regenerate it before a release."
+    # Both Word manuals travel inside the ZIP (user manual + developer guide).
+    $manuals = @(
+        @{ Name = "KULLANIM_KILAVUZU";   Target = "Kullanim_Kilavuzu.docx" },
+        @{ Name = "GELISTIRICI_KILAVUZU"; Target = "Gelistirici_Kilavuzu.docx" }
+    )
+    foreach ($manual in $manuals) {
+        $manualSource = Join-Path $repositoryRoot ("docs\" + $manual.Name + ".docx")
+        $markdown = Join-Path $repositoryRoot ("docs\" + $manual.Name + ".md")
+        if (Test-Path -LiteralPath $manualSource) {
+            if ((Get-Item -LiteralPath $markdown).LastWriteTime -gt (Get-Item -LiteralPath $manualSource).LastWriteTime) {
+                Write-Warning "docs\$($manual.Name).docx is older than the .md file; regenerate it before a release."
+            }
+            Copy-Item -LiteralPath $manualSource -Destination (Join-Path $distribution $manual.Target) -Force
+        } else {
+            Write-Warning "docs\$($manual.Name).docx not found; the ZIP will not contain it."
         }
-        Copy-Item -LiteralPath $manualSource -Destination $manualTarget -Force
-    } else {
-        Write-Warning "docs\KULLANIM_KILAVUZU.docx not found; the ZIP will not contain the user manual."
     }
     $zip = Join-Path $repositoryRoot ("dist\" + $zipName)
     Compress-Archive -LiteralPath $distribution -DestinationPath $zip -Force
