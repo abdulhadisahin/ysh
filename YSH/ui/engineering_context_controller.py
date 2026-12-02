@@ -142,7 +142,7 @@ class EngineeringContextController:
                 if links[name].stale and self.window._pages[module]._formula_steps():self.window._pages[module]._engineering_context_stale=True
         # Compare frozen rule records only; never recalculate historical results.
         for module,page in self.window._pages.items():
-            snapshot=getattr(page,'_pdf_snapshot',None)
+            snapshot=getattr(page,'_word_snapshot',None)
             if self.rules_changed(snapshot,module):page._engineering_context_stale=True
             if hasattr(page,'_formula_panel'):page._formula_panel.refresh_post_tools()
         workspace=getattr(self.window,'_fire_workspace',None)

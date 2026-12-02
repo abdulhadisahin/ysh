@@ -175,10 +175,10 @@ class FireCalculatorPage(ttk.Frame):
             toggle_button_factory=lambda parent,text,command:calculation_button(parent,text,command,style='Fire.Formula.TButton',icon_name='formula'))
         self.formula.grid(row=8,column=0,sticky='ew',pady=6)
         self.formula.configure_post_tools(on_history=workspace.on_history,history_available=workspace.history_available,
-            on_pdf=self.word,pdf_available=lambda:bool(self.model.results[self.kind] and self.model.snapshots[self.kind]),
+            on_word=self.word,word_available=lambda:bool(self.model.results[self.kind] and self.model.snapshots[self.kind]),
             formula_available=lambda:bool(self.model.results[self.kind]))
         self.secondary_actions=self.formula
-        self.pdf_button=self.formula._pdf_button
+        self.word_button=self.formula._word_button
         self.load_fields();self.loading=False
 
     @property
@@ -292,7 +292,6 @@ class FireCalculatorPage(ttk.Frame):
             from ui.dialogs.word_report import save_snapshot_word
             save_snapshot_word(self,snapshot)
 
-    pdf=word  # Backward-compatible callback name; the user action exports DOCX.
 
     def clear(self):
         fresh=FireWorkspace()
@@ -322,7 +321,7 @@ class FireCalculatorPage(ttk.Frame):
         if result and result.warnings:role='Status'
         self.status.configure(style='Fire.'+role+'.TLabel')
         state='normal' if result else 'disabled'
-        self.pdf_button.configure(state=state);self.formula._toggle.configure(state=state)
+        self.word_button.configure(state=state);self.formula._toggle.configure(state=state)
         self.result_title.configure(text=self.tr('section.calculation_results'))
         self.empty_result.configure(text=self.tr('guidance.empty.'+self.kind))
         (self.empty_result.grid_remove if result else self.empty_result.grid)()

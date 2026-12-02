@@ -130,7 +130,7 @@ def test_source_required_is_not_upgraded_historically():
 
 
 @pytest.mark.parametrize('kind',['foam','hw'])
-def test_history_persistence_list_selection_formula_pdf_without_any_recalculation(kind,project_database,monkeypatch):
+def test_history_persistence_list_selection_formula_word_without_any_recalculation(kind,project_database,monkeypatch):
     workflow=foam() if kind=='foam' else hw()
     project=ProjectService(ProjectRepository(project_database)).create_project('Fire history test')
     snapshot=build_fire_snapshot(workflow,project_id=project.id)
@@ -163,7 +163,7 @@ def test_history_persistence_list_selection_formula_pdf_without_any_recalculatio
     panel=window._formula_panel.options
     assert panel['historical'] and panel['separate_window']
     assert panel['step_provider']()==workflow.formula_steps
-    window._pdf_button.options['command']()
+    window._word_button.options['command']()
     assert calls[-1] is loaded
     assert 'Donmuş Yangın ŞĞİıçöü' in word_text(adapt_snapshot(loaded))
     assert context_names(loaded.evidence)[0]=='Donmuş Yangın ŞĞİıçöü'

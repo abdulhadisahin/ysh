@@ -144,7 +144,7 @@ def fill_view(view,values):
 def test_real_foam_widgets_empty_calculate_results_actions_stale_reset(live,monkeypatch):
     root,page,saved,tr=live;view=page.views['foam']
     assert all(v.get()=='' for v in view.variables.values())
-    assert str(view.pdf_button['state'])=='disabled'
+    assert str(view.word_button['state'])=='disabled'
     fill_view(view,('210','5','30','3'));view.calculate()
     assert len(saved)==1 and page.model.results['foam'].domain_result.foam_concentrate_volume_l==945
     assert '945,00' in view.result_labels[0]['text']
@@ -152,11 +152,11 @@ def test_real_foam_widgets_empty_calculate_results_actions_stale_reset(live,monk
     view.formula.toggle();root.update_idletasks();assert view.formula.expanded
     import ui.dialogs.word_report as word
     seen=[];monkeypatch.setattr(word,'save_snapshot_word',lambda parent,snapshot:seen.append(snapshot))
-    view.pdf();assert seen==saved
+    view.word();assert seen==saved
     view.variables['foam_fraction'].set('6')
-    assert str(view.pdf_button['state'])=='disabled' and not view.steps()
+    assert str(view.word_button['state'])=='disabled' and not view.steps()
     assert not view.formula.expanded and 'değişti' in view.status['text']
-    view.pdf();assert len(seen)==1
+    view.word();assert len(seen)==1
     view.clear();assert all(not v.get() for v in view.variables.values())
     assert saved[0].formula_steps[-1].result_value==945
 
@@ -172,7 +172,7 @@ def test_real_hw_widgets_service_and_linked_state(live):
     assert str(view.entries['inside_diameter_mm']['state'])=='normal'
     view.calculate();assert page.model.results['hw'] is not None
     view.service_var.set(tr.translate('fire.value.SEAWATER'));view._service();view.calculate()
-    assert page.model.results['hw'] is None and str(view.pdf_button['state'])=='disabled'
+    assert page.model.results['hw'] is None and str(view.word_button['state'])=='disabled'
 
 
 @pytest.mark.parametrize('kind',['foam','hw'])
@@ -230,7 +230,7 @@ def test_window_sizes_keep_fields_and_actions_inside_scroll_viewport(live,size):
         page.host.select(page.host._page_keys[kind]);root.update()
         canvas=page.host._page_keys[kind].canvas
         edge=canvas.winfo_rootx()+canvas.winfo_width()
-        for widget in list(view.entries.values())+[view.calculate_button,view.pdf_button]:
+        for widget in list(view.entries.values())+[view.calculate_button,view.word_button]:
             assert widget.winfo_rootx()+widget.winfo_width()<=edge+2
         assert view.winfo_reqheight()>0 and canvas.cget('scrollregion')
 

@@ -257,7 +257,7 @@ def test_linked_override_stale_controls_and_results_fit(live, library, language,
     edge = canvas.winfo_rootx()+canvas.winfo_width()
     widgets = [*panel.summaries.values(), *panel.buttons['application_density_lpm_m2'].values(),
                *panel.reasons['application_density_lpm_m2'], *view.result_labels,
-               view.calculate_button, view.clear_button, view.pdf_button]
+               view.calculate_button, view.clear_button, view.word_button]
     for widget in widgets:
         assert widget.winfo_rootx()+widget.winfo_width() <= edge+2
     assert int(view.actions.grid_info()['row']) < int(view.result_card.grid_info()['row']) < int(view.status.grid_info()['row'])

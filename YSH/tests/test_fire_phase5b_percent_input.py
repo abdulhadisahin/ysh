@@ -60,7 +60,7 @@ def test_observed_low_percent_case_warns_and_stays_small(live):
     assert result.domain_result.input.foam_fraction==pytest.approx(.0003)
     assert result.domain_result.foam_concentrate_volume_l==pytest.approx(9.45)
     assert 'invalid' not in view.entries['foam_fraction'].state()
-    assert str(view.pdf_button['state'])=='normal'
+    assert str(view.word_button['state'])=='normal'
     snapshot=saved[-1];payload=snapshot.evidence['facts']['fire']
     assert payload['raw_inputs']['foam_fraction']['value']==pytest.approx(.03)
     assert payload['raw_inputs']['foam_fraction']['unit']=='%'

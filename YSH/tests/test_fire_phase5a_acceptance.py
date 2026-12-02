@@ -63,5 +63,5 @@ def test_valid_result_stale_actions_stay_identical_after_lazy_switch(live):
     page.host.select(page.host._page_keys['foam']);root.update()
     assert foam.steps()==snapshot.formula_steps
     foam.variables['foam_fraction'].set('6')
-    assert not foam.steps() and str(foam.pdf_button['state'])=='disabled'
+    assert not foam.steps() and str(foam.word_button['state'])=='disabled'
     assert snapshot.formula_steps[-1].result_value==945

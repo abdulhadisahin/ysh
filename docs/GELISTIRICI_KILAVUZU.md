@@ -325,9 +325,9 @@ step("pipe.Di", "Di", value, "mm", "formula2.standard_selection", (), 1,
   (`python-docx`), `reporting/word_export.py::export_word` dosyaya yazar,
   `reporting/word_presentation.py::ReportLanguage` metin/sayı/durum biçimlendirir ve
   yerel dosya yollarını (`redact`) rapordan çıkarır. Arayüz tarafı
-  `ui/dialogs/word_report.py::save_snapshot_word`; sayfalardaki `_pdf_button`,
-  `_pdf_snapshot`, `_pdf_is_current` adları tarihsel kalıntıdır, Word dışa aktarmasını
-  ifade eder. Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
+  `ui/dialogs/word_report.py::save_snapshot_word`; sayfalarda düğme `_word_button`,
+  donmuş kayıt `_word_snapshot`, güncellik kapısı `MainWindow._word_is_current`.
+  Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
 - Yeni bir hesap modülü ekliyorsanız: saf hesap `engineering/<modül>/` içinde,
   servis `services/` içinde, `FormulaStep` üretimi `engineering/formula/` içinde
   olur ve arayüz yalnızca bunları çağırır.

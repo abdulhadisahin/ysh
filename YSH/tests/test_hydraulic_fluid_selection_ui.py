@@ -74,7 +74,7 @@ def test_discharge_snapshot_captures_frozen_fluid_and_reference_density(shell,mo
         if link.stale:c.action('discharge_head_loss',name,'reference')
     for key,value in {'d':'100','q':'20','nu':'1.05','l':'10','k':'.015','h':'2'}.items():page._fields[key].set(value)
     page._calculate()
-    snapshot=page._pdf_snapshot
+    snapshot=page._word_snapshot
     assert snapshot is not None
     basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
     assert basis['fluid_id']==str(f.id)
@@ -131,7 +131,7 @@ def test_enpy_snapshot_word_history_and_warning_provenance(shell):
     page._fields['density'].set('1030')
     page._calculate_suction_loss();page._calculate_enpy()
     assert page._last_loss and page._last_enpy
-    snapshot=page._pdf_snapshot
+    snapshot=page._word_snapshot
     basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
     density=next(v for v in basis['values'] if v['reference']['property_name']=='density')
     assert density['used_value']==1030 and density['is_override']

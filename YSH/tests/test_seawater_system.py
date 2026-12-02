@@ -186,9 +186,9 @@ def test_seawater_dialog_shell_and_reopen(shell,monkeypatch,size):
     pipe=w._pages['pipe_design']
     pipe._fields['q'].set('200');pipe._fields['v'].set('3');pipe._calculate_diameter()
     assert pipe._diameter_result
-    assert pipe._pdf_snapshot is not None and snapshot_family(pipe._pdf_snapshot)=='seawater'
+    assert pipe._word_snapshot is not None and snapshot_family(pipe._word_snapshot)=='seawater'
     assert pipe._formula_steps() and any(step.engineering_basis_json for step in pipe._formula_steps())
-    frozen=pipe._pdf_snapshot
+    frozen=pipe._word_snapshot
     basis=json.loads(frozen.formula_steps[0].engineering_basis_json)
     assert any(item['code']=='seawater.material_required' for item in frozen.evidence['findings'])
     for module in ('pipe_design','discharge_head_loss','suction_npsh'):

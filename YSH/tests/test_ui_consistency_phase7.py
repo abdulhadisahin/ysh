@@ -156,20 +156,20 @@ def test_word_action_follows_exact_current_result_and_language(shell):
     page._show_calculation_mode()  # accepted default design workflow
     panel._fields['volume'].set('120'); panel._fields['target_time'].set('3')
     panel.calculate(); root.update()
-    snapshot=page._pdf_snapshot
-    assert snapshot is not None and page._pdf_button.instate(['!disabled'])
-    assert MainWindow._pdf_is_current(page)
+    snapshot=page._word_snapshot
+    assert snapshot is not None and page._word_button.instate(['!disabled'])
+    assert MainWindow._word_is_current(page)
     before=snapshot.to_json()
     panel._fields['target_time'].set('4'); root.update()
-    assert page._pdf_button.instate(['disabled'])
-    assert not MainWindow._pdf_is_current(page)
-    assert snapshot.to_json()==before and page._pdf_snapshot is snapshot
+    assert page._word_button.instate(['disabled'])
+    assert not MainWindow._word_is_current(page)
+    assert snapshot.to_json()==before and page._word_snapshot is snapshot
     for language in ('tr','en'):
         review_language(w,language); root.update()
-        assert page._pdf_button._logical_text==Translator(language).translate('action.word_current_result')
+        assert page._word_button._logical_text==Translator(language).translate('action.word_current_result')
     panel.calculate(); root.update()
-    assert page._pdf_button.instate(['!disabled']) and MainWindow._pdf_is_current(page)
-    panel.clear(); root.update(); assert page._pdf_button.instate(['disabled'])
+    assert page._word_button.instate(['!disabled']) and MainWindow._word_is_current(page)
+    panel.clear(); root.update(); assert page._word_button.instate(['disabled'])
 
 
 @pytest.mark.parametrize('page_key', ['discharge_head_loss','suction_npsh'])
@@ -232,18 +232,18 @@ def test_wrapped_metric_keeps_exact_value_unit_and_severity(shell):
         metric.destroy()
 
 
-def test_pdf_partial_stage_cannot_export_another_stale_stage():
+def test_word_partial_stage_cannot_export_another_stale_stage():
     snapshot=snapshots()[0]
-    page=SimpleNamespace(_pdf_snapshot=snapshot,_formula_steps=lambda:snapshot.formula_steps[:1])
+    page=SimpleNamespace(_word_snapshot=snapshot,_formula_steps=lambda:snapshot.formula_steps[:1])
     assert len(snapshot.formula_steps)>1
-    assert not MainWindow._pdf_is_current(page)
+    assert not MainWindow._word_is_current(page)
     page._formula_steps=lambda:snapshot.formula_steps
-    assert MainWindow._pdf_is_current(page)
-    page._pdf_snapshot=SimpleNamespace(formula_steps=())
-    assert not MainWindow._pdf_is_current(page)
+    assert MainWindow._word_is_current(page)
+    page._word_snapshot=SimpleNamespace(formula_steps=())
+    assert not MainWindow._word_is_current(page)
 
 
 @pytest.mark.parametrize('language',['tr','en'])
-def test_pdf_action_uses_one_caption_across_fuel_fire_and_history(language):
+def test_word_action_uses_one_caption_across_fuel_fire_and_history(language):
     tr=Translator(language).translate
     assert tr('action.word_current_result')==tr('history.visual.word')

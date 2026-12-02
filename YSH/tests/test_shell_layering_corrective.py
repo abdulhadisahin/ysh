@@ -22,7 +22,7 @@ def test_foam_calculates_and_uses_native_text_painter(shell):
     assert all(entry.winfo_viewable() for entry in view.entries.values())
     fill_view(view,('210','5','30','3'));view.calculate();root.update()
     assert w._fire_workspace.model.results['foam'].domain_result.foam_concentrate_volume_l==945
-    assert view.pdf_button.instate(['!disabled'])
+    assert view.word_button.instate(['!disabled'])
     canvas=w._fire_workspace.host._active_host().canvas
     primary=view.result_labels[0]
     assert primary.winfo_rooty()>=canvas.winfo_rooty()
@@ -59,7 +59,7 @@ def test_source_aware_foam_formula_report_snapshot_history_and_stale(shell,libra
         view.formula._close_dialog()
         exported=[]
         monkeypatch.setattr('ui.dialogs.word_report.save_snapshot_word',lambda parent,value:exported.append(value))
-        view.pdf_button.invoke();assert exported==[snapshot]
+        view.word_button.invoke();assert exported==[snapshot]
         assert word_text(adapt_snapshot(snapshot))
         w._open_calculation_history();history=w._history_window
         assert any(row.to_json()==before for row in w._snapshot_history.list(None))
@@ -67,16 +67,16 @@ def test_source_aware_foam_formula_report_snapshot_history_and_stale(shell,libra
         history._selected_id=str(snapshot.snapshot_id)
         history._render_selected();root.update()
         assert history._formula_panel._step_provider()==snapshot.formula_steps
-        assert history._pdf_button.instate(['!disabled'])
+        assert history._word_button.instate(['!disabled'])
         history._close()
         view.variables['foam_fraction'].set('6');root.update()
-        assert view.pdf_button.instate(['disabled']) and page.model.results['foam'] is None
+        assert view.word_button.instate(['disabled']) and page.model.results['foam'] is None
         assert snapshot.to_json()==before
     finally:
         page._library_provider,page._library_service=previous
 
 
-def test_hw_native_inputs_results_and_stale_pdf(shell):
+def test_hw_native_inputs_results_and_stale_word(shell):
     from engineering.fire.hazen_williams_workflow import HWService
     w=shell;root=w._root;root.deiconify();w._show_family('fire',dirty=False)
     page=w._fire_workspace;page.host.select(page.host._page_keys['hw']);root.update()
@@ -89,7 +89,7 @@ def test_hw_native_inputs_results_and_stale_pdf(shell):
     assert primary.winfo_rooty()+primary.winfo_height()<=canvas.winfo_rooty()+canvas.winfo_height()
     for label in (*view.labels.values(),*view.result_labels):
         assert not any(name.startswith('GlassSurface') for name in elements(ttk.Style(root).layout(label.cget('style'))))
-    assert view.pdf_button.instate(['!disabled'])
+    assert view.word_button.instate(['!disabled'])
     snapshot=page.model.snapshots['hw'];before=snapshot.to_json()
     view.variables['hazen_williams_c'].set('140');root.update()
-    assert view.pdf_button.instate(['disabled']) and snapshot.to_json()==before
+    assert view.word_button.instate(['disabled']) and snapshot.to_json()==before

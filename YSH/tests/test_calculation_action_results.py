@@ -73,8 +73,8 @@ def test_foam_primary_result_caption_warning_and_actions_are_separate(shell,size
     support=font.Font(root,font=style.lookup(view.result_labels[1].cget('style'),'font'))
     assert primary.actual('size')>support.actual('size')
     assert view.source_summary.cget('text')==view.tr('result.source_manual')
-    assert view.pdf_button.master is view.secondary_actions
-    assert view.pdf_button.instate(['!disabled'])
+    assert view.word_button.master is view.secondary_actions
+    assert view.word_button.instate(['!disabled'])
     assert view.status not in list(descendants(view.result_labels[0]))
     assert_horizontal_bounds(descendants(view),page.host._active_host().canvas)
 

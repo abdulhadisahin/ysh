@@ -131,14 +131,14 @@ def test_module_material_and_fluid_are_frozen_in_formula_basis(shell,monkeypatch
     for key,value in {'d':'100','q':'25','l':'10','h':'5','nu':'4'}.items():page._fields[key].set(value)
     monkeypatch.setattr('ui.main_window.messagebox.showerror',lambda *a,**k:pytest.fail('Capture failed'))
     page._calculate();assert page._last_result
-    snapshot=page._pdf_snapshot;basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
+    snapshot=page._word_snapshot;basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
     assert snapshot.context.fluid.code=='F44'
     assert not any('EVERLLENCE_DIESEL_FUEL' in f.code for f in c.findings(module,3))
     assert 'F-44' in basis['fluid'] and basis['surface_condition']=='NEW_CLEAN'
     assert basis['context_scope']=='OVERRIDE' and w._system_context.fluid.code=='F76'
     frozen=snapshot.evidence_json
     c.use_project_context(module)
-    assert snapshot.evidence_json==frozen and not w._pdf_is_current(page)
+    assert snapshot.evidence_json==frozen and not w._word_is_current(page)
 
 
 def test_unchanged_identity_is_not_a_context_override(shell):

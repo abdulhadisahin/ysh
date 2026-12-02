@@ -77,7 +77,7 @@ def selected_window(monkeypatch,snapshot):
 
 
 @pytest.mark.parametrize('index',range(5))
-def test_each_module_renders_frozen_summary_formula_and_pdf_without_calculation(monkeypatch,index):
+def test_each_module_renders_frozen_summary_formula_and_word_without_calculation(monkeypatch,index):
     snapshot=snapshots()[index];before=snapshot.to_json()
     import services.engineering_library_service as library
     from services.discharge_head_loss_service import DischargeHeadLossService
@@ -91,7 +91,7 @@ def test_each_module_renders_frozen_summary_formula_and_pdf_without_calculation(
     assert window._formula_panel.options['separate_window'] is True
     assert window._formula_panel.options['module_key']==snapshot.module_code.value
     assert window._formula_panel.options['step_provider']()==snapshot.formula_steps
-    window._pdf_button.options['command']()
+    window._word_button.options['command']()
     assert calls[-1] is snapshot and snapshot.to_json()==before
     assert primary_result(snapshot.module_code,snapshot.evidence)!='—'
 

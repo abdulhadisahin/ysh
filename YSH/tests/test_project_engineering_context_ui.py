@@ -104,8 +104,8 @@ def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,
     for key,value in {'d':'100','q':'25','l':'10','h':'5','nu':'4'}.items():page._fields[key].set(value)
     page._calculate();w._root.update()
     assert page._last_result
-    snapshot=page._pdf_snapshot
-    assert snapshot and w._pdf_is_current(page)
+    snapshot=page._word_snapshot
+    assert snapshot and w._word_is_current(page)
     basis=json.loads(snapshot.formula_steps[0].engineering_basis_json)
     value=next(v for v in basis['values'] if v['reference']['property_name']=='kinematic_viscosity')
     assert value['reference']['source_min']==1.7 and value['reference']['source_max']==4.3
@@ -130,7 +130,7 @@ def test_calculation_freezes_actual_values_and_old_reports_ignore_library(shell,
     c.catalog.property_records=tuple(replace(r,default_value=900,default_method='USER_DEFINED') if r.property_name=='density' else r for r in c.catalog.property_records)
     assert adapt_snapshot(snapshot,language='en')==report and snapshot.evidence_json==frozen
     c.apply(w._system_context.changed(surface_profile_id=identity('surface:STAINLESS_NEW')))
-    assert not w._pdf_is_current(page)
+    assert not w._word_is_current(page)
 
 def test_fire_rule_is_scope_specific_and_frozen(shell):
     from .test_fire_phase5_live_ui import fill_view
@@ -157,6 +157,6 @@ def test_fire_rule_is_scope_specific_and_frozen(shell):
     c.catalog.rule_records=tuple(replace(r,hard_max=5) if r.code=='TL_FFS_DELIVERY' else r for r in c.catalog.rule_records)
     c.observe()
     assert w._fire_workspace.model.results['hw'] is None
-    assert not view.formula._post_pdf_available()
+    assert not view.formula._post_word_available()
     assert snapshot.evidence_json==frozen
     c.catalog.reload()

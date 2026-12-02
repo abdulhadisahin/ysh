@@ -131,7 +131,7 @@ class CalculationHistoryWindow(tk.Toplevel):
     def _render_selected(self)->None:
         for child in self._body.winfo_children():child.destroy()
         for child in self._actions.winfo_children():child.destroy()
-        self._formula_panel=None;self._pdf_button=None;tr=self._translate;key=self._selected_id
+        self._formula_panel=None;self._word_button=None;tr=self._translate;key=self._selected_id
         if key is None:self._text(self._body,tr('history.visual.select'));return
         snapshot=self._rows.get(key)
         if snapshot is None:return
@@ -188,8 +188,8 @@ class CalculationHistoryWindow(tk.Toplevel):
             module_key=snapshot.module_code.value, historical=True, separate_window=True)
         panel.grid(row=0,column=0,sticky='w')
         from ui.dialogs.word_report import save_snapshot_word
-        self._pdf_button=ttk.Button(self._actions,text=tr('history.visual.word'),style='History.Secondary.TButton',command=lambda:save_snapshot_word(self,snapshot))
-        self._pdf_button.grid(row=0,column=1,sticky='w',padx=SM)
+        self._word_button=ttk.Button(self._actions,text=tr('history.visual.word'),style='History.Secondary.TButton',command=lambda:save_snapshot_word(self,snapshot))
+        self._word_button.grid(row=0,column=1,sticky='w',padx=SM)
 
     def _raw(self,data:dict,row:int)->None:
         section=ttk.LabelFrame(self._body,text=self._translate('history.evidence'),style='History.Section.TLabelframe')

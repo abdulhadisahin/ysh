@@ -606,7 +606,7 @@ class MainWindow:
                 text=self._translate(group._ribbon_title_key)  # type: ignore[attr-defined]
             )
         for page in getattr(self,'_pages',{}).values():
-            if hasattr(page,'_pdf_button'):page._pdf_button.configure(text=self._translate('action.word_current_result'))
+            if hasattr(page,'_word_button'):page._word_button.configure(text=self._translate('action.word_current_result'))
         self._sidebar_title.configure(text=self._translate("project.projects"))
         self._project_search_label.configure(text=self._translate("project.search"))
         self._projects_tree.heading("name", text=self._translate("project.name"))
@@ -717,7 +717,7 @@ class MainWindow:
         for page in self._pages.values():
             def changed(target=page):
                 self._mark_project_dirty()
-                target.after_idle(lambda:MainWindow._refresh_pdf_action(self,target))
+                target.after_idle(lambda:MainWindow._refresh_word_action(self,target))
             page.set_dirty_callback(changed)
 
     def _mark_project_dirty(self) -> None:
@@ -1038,7 +1038,7 @@ class MainWindow:
             return False
         self._active_project = project
         MainWindow._refresh_family_selector(self)
-        MainWindow._clear_pdf_snapshots(self)
+        MainWindow._clear_word_snapshots(self)
         if hasattr(self, "_projects_tree"):
             search = getattr(self, "_project_search", None)
             if search is not None and search.get():
@@ -1071,7 +1071,7 @@ class MainWindow:
         if not self._resolve_unsaved_changes():
             return
         self._active_project = None
-        MainWindow._clear_pdf_snapshots(self)
+        MainWindow._clear_word_snapshots(self)
         self._refresh_window_title()
         if hasattr(self,'_project_summary'):self._project_summary.clear()
         persistence = getattr(self, "_project_persistence_service", None)
@@ -1185,7 +1185,7 @@ class MainWindow:
         if hasattr(self, '_navigation'):
             self._navigation = navigation
             MainWindow._show_family(self, family, dirty=False, remember=False)
-        MainWindow._clear_pdf_snapshots(self)
+        MainWindow._clear_word_snapshots(self)
         self._refresh_projects()
         self._refresh_window_title()
         if hasattr(self,'_project_summary'):self._project_summary.set_project(project)
@@ -1238,7 +1238,7 @@ class MainWindow:
             return "break"
         if self._active_project is not None and self._active_project.id == project_id:
             self._active_project = None
-            MainWindow._clear_pdf_snapshots(self)
+            MainWindow._clear_word_snapshots(self)
             self._refresh_window_title()
             if hasattr(self,'_project_summary'):self._project_summary.clear()
             self._clear_all_pages()
@@ -1366,29 +1366,29 @@ class MainWindow:
         self._library_service_factory = factory
 
     @staticmethod
-    def _pdf_is_current(page) -> bool:
+    def _word_is_current(page) -> bool:
         """Inspect frozen/current presentation data without resolving or calculating."""
         if getattr(page,'_engineering_context_stale',False):return False
-        snapshot=getattr(page,'_pdf_snapshot',None)
+        snapshot=getattr(page,'_word_snapshot',None)
         steps=page._formula_steps() if snapshot else ()
         return bool(snapshot and snapshot.formula_steps and steps and all(step in steps for step in snapshot.formula_steps))
 
-    def _refresh_pdf_action(self,page) -> None:
+    def _refresh_word_action(self,page) -> None:
         """Enable current-result export only while the captured steps remain displayed."""
         panel=getattr(page,'_formula_panel',None)
-        if panel is not None and hasattr(panel,'_post_pdf_available'):
+        if panel is not None and hasattr(panel,'_post_word_available'):
             panel.refresh_post_tools();return
-        button=getattr(page,'_pdf_button',None)
+        button=getattr(page,'_word_button',None)
         if button is None:return
-        ready=MainWindow._pdf_is_current(page)
+        ready=MainWindow._word_is_current(page)
         button.configure(text=self._translate('action.word_current_result'),state='normal' if ready else 'disabled')
 
-    def _clear_pdf_snapshots(self) -> None:
+    def _clear_word_snapshots(self) -> None:
         """A project switch never offers another workspace's last report."""
         for page in getattr(self, '_pages', {}).values():
-            if hasattr(page, '_pdf_button'):
-                page._pdf_snapshot = None
-                page._pdf_button.configure(state='disabled')
+            if hasattr(page, '_word_button'):
+                page._word_snapshot = None
+                page._word_button.configure(state='disabled')
 
     def set_snapshot_history_service(self, service: object) -> None:
         """Attach successful-result listeners without reading project history."""
@@ -1400,13 +1400,13 @@ class MainWindow:
             page._snapshot_listener = listener
             if hasattr(page, '_formula_panel'):
                 from ui.dialogs.word_report import save_snapshot_word
-                page._pdf_snapshot = None
+                page._word_snapshot = None
                 page._formula_panel.configure_post_tools(
                     on_history=self._open_calculation_history,
                     history_available=lambda:getattr(self,'_snapshot_history',None) is not None,
-                    on_pdf=lambda target=page:save_snapshot_word(self._root,target._pdf_snapshot,translate=self._translate) if MainWindow._pdf_is_current(target) else None,
-                    pdf_available=lambda target=page:MainWindow._pdf_is_current(target))
-                page._pdf_button=page._formula_panel._pdf_button
+                    on_word=lambda target=page:save_snapshot_word(self._root,target._word_snapshot,translate=self._translate) if MainWindow._word_is_current(target) else None,
+                    word_available=lambda target=page:MainWindow._word_is_current(target))
+                page._word_button=page._formula_panel._word_button
             if code == 'transfer_pump' and hasattr(page,'_design_panel'):
                 page._design_panel._snapshot_listener = listener
         fire=getattr(self,'_fire_workspace',None)
@@ -1437,9 +1437,9 @@ class MainWindow:
             snapshot = MainWindow._freeze_report_identity(self, snapshot)
             self._snapshot_history.append(snapshot)
             page = getattr(self, '_pages', {}).get(module.value)
-            if page is not None and hasattr(page, '_pdf_button'):
-                page._pdf_snapshot = snapshot
-                page._pdf_button.configure(state='normal')
+            if page is not None and hasattr(page, '_word_button'):
+                page._word_snapshot = snapshot
+                page._word_button.configure(state='normal')
         except Exception:
             LOGGER.exception('Calculation succeeded but snapshot capture/persistence failed')
             messagebox.showerror(self._translate('history.title'),

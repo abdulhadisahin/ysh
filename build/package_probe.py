@@ -155,8 +155,8 @@ def main() -> None:
             # so the page must hold the same result a real calculation would leave behind.
             page._design_panel._last_result = design
             window._capture_calculation(ModuleCode.TRANSFER_PUMP, 'design', design, None, ())
-            assert window._pdf_is_current(page)
-            assert page._pdf_button.instate(['!disabled'])
+            assert window._word_is_current(page)
+            assert page._word_button.instate(['!disabled'])
             original_dialog = word_report.filedialog.asksaveasfilename
             original_info = word_report.messagebox.showinfo
             original_error = word_report.messagebox.showerror
@@ -165,17 +165,17 @@ def main() -> None:
                 word_report.filedialog.asksaveasfilename = lambda **kwargs: str(profile / 'button_report.docx')
                 word_report.messagebox.showinfo = lambda *a, **k: notices.append('info')
                 word_report.messagebox.showerror = lambda *a, **k: notices.append('error')
-                page._pdf_button.invoke()
+                page._word_button.invoke()
                 assert (profile / 'button_report.docx').read_bytes().startswith(b'PK')
                 assert notices == ['info']
                 window._open_calculation_history()
                 history = window._history_window
-                key = str(page._pdf_snapshot.snapshot_id)
+                key = str(page._word_snapshot.snapshot_id)
                 history._tree.selection_set(key)
                 history._select()
-                assert history._pdf_button.cget('text') == window._translate('history.visual.word')
+                assert history._word_button.cget('text') == window._translate('history.visual.word')
                 word_report.filedialog.asksaveasfilename = lambda **kwargs: str(profile / 'history_report.docx')
-                history._pdf_button.invoke()
+                history._word_button.invoke()
                 assert (profile / 'history_report.docx').is_file()
                 history._close()
             finally:
