@@ -6,7 +6,7 @@ from engineering.input_parsing import parse_engineering_float
 from engineering.transfer_pump.discharge_scenario import calculate_discharge_115
 from engineering.validation import ValidationError
 from i18n.validation import render_validation_issue
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from ui.widgets.numeric_input import numeric_pair
 from ui.widgets.cards import ResultCard,ResultMetric
 from ui.widgets.calculation_presentation import calculation_button,set_result_state
@@ -81,7 +81,7 @@ class TransferDischargeScenario(ttk.LabelFrame):
         self._suppress=True
         try:
             state=state if isinstance(state,dict) else {}
-            for key,var in self.fields.items():var.set(str(state.get(key,'')))
+            for key,var in self.fields.items():var.set(format_input_number(state.get(key,'')))
             self.result=None;self.message.set('');self._render()
         finally:self._suppress=False
 

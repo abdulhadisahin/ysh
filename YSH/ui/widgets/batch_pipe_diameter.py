@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from services.batch_pipe_diameter import calculate_rows
 from i18n.validation import render_validation_issue
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 
 
 class BatchPipeDiameterTable(ttk.LabelFrame):
@@ -87,7 +87,8 @@ class BatchPipeDiameterTable(ttk.LabelFrame):
             elif result.diameter_mm is not None:
                 diameter=format_user_number(result.diameter_mm)
                 dn=result.dn or self.tr('batch.no_dn')
-        self.tree.item(identity,values=(*self.inputs[identity],diameter,dn),tags=('invalid',) if result and result.issue else ())
+        name,flow,velocity=self.inputs[identity]
+        self.tree.item(identity,values=(name,format_input_number(flow),format_input_number(velocity),diameter,dn),tags=('invalid',) if result and result.issue else ())
 
     def invalidate_results(self,*_args):
         self.results.clear()

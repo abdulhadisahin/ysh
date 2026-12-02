@@ -329,7 +329,7 @@ def test_suction_basma_project_json_roundtrip_preserves_independent_owners(
     window._pipe_sources=restored;window._pages={'discharge_head_loss':d2,'suction_npsh':s2}
     window._load_all_page_states(saved)
     assert restored.state==expected
-    assert s2._fields['roughness'].get()=='0.015'
+    assert s2._fields['roughness'].get()=='0,015'
     assert s2._fields['height'].get()=='2' and s2._fields['required'].get()=='3'
     assert saved['schema_version']==saved['pipe_transfer']['version']==1
     assert 'registry' not in json.dumps(saved).lower()
@@ -347,7 +347,7 @@ def test_legacy_suction_payload_stays_manual_with_original_inputs_and_text_fallb
     page._workflow.publish(source());page._workflow.link(source().selection_id)
     page.load_state(legacy)
     assert page._workflow.pipe_input.mode is PipeInputMode.MANUAL
-    assert page._fields['roughness'].get()=='0.015'
+    assert page._fields['roughness'].get()=='0,015'
     assert page._result.get()=='historical saved display'
     assert not hasattr(page,'_last_loss')
     assert page._pipe_entries['flow'].options['state']=='normal'
@@ -491,5 +491,5 @@ def test_explicit_suction_library_roughness_renders_existing_warning_path() -> N
     page._materials=SimpleNamespace(get_material=lambda _:SimpleNamespace(roughness_mm=.123))
     page._roughness_source_mode='material'
     page._load_selected_roughness()
-    assert page._fields['roughness'].get()=='0.123'
+    assert page._fields['roughness'].get()=='0,123'
     assert not hasattr(page,'_last_loss')

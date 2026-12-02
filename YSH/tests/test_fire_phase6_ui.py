@@ -9,6 +9,7 @@ from i18n.translator import Translator
 from ui.dialogs.engineering_library_workspace import EngineeringLibraryWorkspace
 from .test_fire_phase6_library import library, record
 from .test_fire_phase5_live_ui import live, fill_view
+from engineering.input_parsing import parse_engineering_float
 
 
 def test_empty_library_keeps_manual_fields_blank_and_source_required(live,library):
@@ -55,7 +56,7 @@ def test_concentration_library_percent_and_single_low_value_warning(live,library
     view=page.views['foam'];panel=view.library_panel
     fill_view(view,('210','5','30',''));panel.context.set('TEST_ONLY');panel.refresh()
     panel.boxes['foam_fraction'].current(0);panel.action('foam_fraction','use')
-    assert float(view.variables['foam_fraction'].get())==3
+    assert parse_engineering_float(view.variables['foam_fraction'].get(),field_name='foam_fraction')==3
     view.variables['foam_fraction'].set('6');view.meta_vars['foam_fraction']['reason'].set('TEST_ONLY concentrate override');view.calculate()
     assert page.model.results['foam'].domain_result.input.foam_fraction==.06
     view.variables['foam_fraction'].set('0,03')

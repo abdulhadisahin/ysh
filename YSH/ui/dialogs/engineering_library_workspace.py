@@ -27,6 +27,7 @@ from engineering.catalog_completion import OperatingFluidProperty, MechanicalGra
 
 from i18n.catalog_text import catalog_text
 from services.library_scope import scoped, visible_categories, allowed_fluid_ids, row_visible, category_visible
+from ui.formatting import format_input_number
 
 
 def _scope_categories(window):
@@ -59,11 +60,11 @@ def localized_library_value(key: str, value: object, translate: Callable[[str], 
 
 def record_label(record: object, translate: Callable[[str], str] | None = None) -> str:
     if isinstance(record,MechanicalGradeProperty):
-        limit=str(record.minimum_value)+' … '+str(record.maximum_value) if record.maximum_value is not None else '≥ '+str(record.minimum_value)
-        return f'{record.property_name}: {limit} {record.unit} · {record.thickness_above_mm} < t ≤ {record.thickness_up_to_mm} mm'
+        limit=format_input_number(record.minimum_value)+' … '+format_input_number(record.maximum_value) if record.maximum_value is not None else '≥ '+format_input_number(record.minimum_value)
+        return f'{record.property_name}: {limit} {record.unit} · {format_input_number(record.thickness_above_mm)} < t ≤ {format_input_number(record.thickness_up_to_mm)} mm'
     if isinstance(record,OperatingFluidProperty):
         name=translate('engineering.property.'+record.property_name) if translate else record.property_name
-        return f'{name}: {record.value} {record.unit} · {record.reference_temperature_c} °C · {record.reference_salinity_g_kg} g/kg · {record.reference_pressure_mpa} MPa'
+        return f'{name}: {format_input_number(record.value)} {record.unit} · {format_input_number(record.reference_temperature_c)} °C · {format_input_number(record.reference_salinity_g_kg)} g/kg · {format_input_number(record.reference_pressure_mpa)} MPa'
     """Use engineering identities in pickers rather than prominently showing UUIDs."""
     if hasattr(record,'parameter_type'):
         label=translate('library2.category.'+next(k for k,v in FIRE_CATEGORIES.items() if v==record.parameter_type)) if translate else record.parameter_type.value
@@ -74,24 +75,24 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         kind=translate(source_label_key(source)) if translate else source.source_type.value
         return ' · '.join(str(v) for v in (kind,source.source_organization,source.document,source.revision) if v)
     if hasattr(record,'outside_diameter_mm'):
-        return f'{record.standard} · {record.nominal_diameter} · OD {record.outside_diameter_mm} / s {record.wall_thickness_mm} / ID {record.inside_diameter_mm} mm'
+        return f'{record.standard} · {record.nominal_diameter} · OD {format_input_number(record.outside_diameter_mm)} / s {format_input_number(record.wall_thickness_mm)} / ID {format_input_number(record.inside_diameter_mm)} mm'
     if hasattr(record,'catalog_summary'):
         if translate is None:return record.catalog_summary
         source=translate('engineering.verification.'+record.verification)
         if hasattr(record,'property_name'):
-            value=str(record.default_value)+' '+record.unit if record.default_value is not None else translate('engineering.status.SOURCE_REQUIRED')
-            temperature=' @ '+str(record.reference_temperature_c)+' °C' if record.reference_temperature_c is not None else ''
+            value=format_input_number(record.default_value)+' '+record.unit if record.default_value is not None else translate('engineering.status.SOURCE_REQUIRED')
+            temperature=' @ '+format_input_number(record.reference_temperature_c)+' °C' if record.reference_temperature_c is not None else ''
             return catalog_text(translate,record.name)+' / '+translate('engineering.property.'+record.property_name)+': '+value+temperature+' · '+source
         if hasattr(record,'roughness_mm'):
-            value=str(record.roughness_mm)+' mm' if record.roughness_mm is not None else translate('engineering.status.SOURCE_REQUIRED')
+            value=format_input_number(record.roughness_mm)+' mm' if record.roughness_mm is not None else translate('engineering.status.SOURCE_REQUIRED')
             return catalog_text(translate,record.name)+': ε = '+value+' · '+source
         low,high=(record.hard_min,record.hard_max) if record.rule_nature=='HARD_LIMIT' else (record.recommended_min,record.recommended_max)
-        limits=('≥ '+str(low) if low is not None else '')+(' … ' if low is not None and high is not None else '')+('≤ '+str(high) if high is not None else '')
+        limits=('≥ '+format_input_number(low) if low is not None else '')+(' … ' if low is not None and high is not None else '')+('≤ '+format_input_number(high) if high is not None else '')
         return catalog_text(translate,record.name)+': '+(limits+' '+record.unit if limits else source)+' · '+record.source_authority
     if hasattr(record,'property_name'):
         name=localized_library_value('property_name',record.property_name,translate) if translate else record.property_name
-        label=' · '.join(str(v) for v in (catalog_text(translate,getattr(record,'name_tr',None)),name,f'{record.value} {record.unit}') if v)
-        if getattr(record,'reference_temperature_c',None) is not None: label+=f' · {record.reference_temperature_c} °C'
+        label=' · '.join(str(v) for v in (catalog_text(translate,getattr(record,'name_tr',None)),name,f'{format_input_number(record.value)} {record.unit}') if v)
+        if getattr(record,'reference_temperature_c',None) is not None: label+=f' · {format_input_number(record.reference_temperature_c)} °C'
         return label
     return ' · '.join(str(localized_library_value(key,getattr(record,key),translate) if translate else getattr(record,key)) for key in
         ('code','designation','nominal_diameter','name_tr','display_name','ship_name','property_name')
@@ -540,7 +541,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                     widget=ttk.Combobox(self._body,textvariable=var,values=tuple(choices),state='readonly',width=26,style='Library.TCombobox')
                     if field.name=='system_id': widget.bind('<<ComboboxSelected>>',self._editor_system_changed)
                 else:
-                    var=tk.StringVar(value='' if raw is None else raw.isoformat() if hasattr(raw,'isoformat') else str(raw))
+                    var=tk.StringVar(value='' if raw is None else raw.isoformat() if hasattr(raw,'isoformat') else format_input_number(raw) if isinstance(raw,(int,float)) and not isinstance(raw,bool) else str(raw))
                     widget=ttk.Entry(self._body,textvariable=var,width=26,style='Library.TEntry')
                 self._edit_vars[field.name]=var
             self._edit_vars[field.name]=var

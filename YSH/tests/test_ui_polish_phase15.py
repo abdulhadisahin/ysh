@@ -49,7 +49,7 @@ def test_mode_transitions_preserve_manual_radius_without_calculation() -> None:
     page._select_bend_mode('NO_BEND')
     assert page._bend.get() is False and page._fields['r'].get() == ''
     page._select_bend_mode('D3')
-    assert page._bend.get() is True and page._fields['r'].get() == '266,70'
+    assert page._bend.get() is True and page._fields['r'].get() == '266,7'
     page._select_bend_mode('MANUAL')
     assert page._fields['r'].get() == '300,25'
 
@@ -165,9 +165,9 @@ def test_button_surface_grows_with_icon_height(monkeypatch) -> None:
 
 
 @pytest.mark.parametrize('state,mode,radius', [
-    ({'bend_enabled': True, 'fields': {'r': '333.25'}}, 'MANUAL', '333.25'),
+    ({'bend_enabled': True, 'fields': {'r': '333.25'}}, 'MANUAL', '333,25'),  # old dotted record shows a comma
     ({'bend_enabled': False, 'bend_mode': 'MANUAL', 'fields': {'r': '333.25'}}, 'NO_BEND', ''),
-    ({'bend_enabled': True, 'bend_mode': 'D3', 'fields': {'da': '88.90'}}, 'D3', '266,70')])
+    ({'bend_enabled': True, 'bend_mode': 'D3', 'fields': {'da': '88.90'}}, 'D3', '266,7')])
 def test_real_page_legacy_load_and_new_state_round_trip(state, mode, radius) -> None:
     def page_double():
         page = _automatic_page()
@@ -196,4 +196,4 @@ def test_real_page_legacy_load_and_new_state_round_trip(state, mode, radius) -> 
     assert second.export_state() == saved
     if state.get('bend_mode') == 'MANUAL':
         second._select_bend_mode('MANUAL')
-        assert second._fields['r'].get() == '333.25'
+        assert second._fields['r'].get() == '333,25'

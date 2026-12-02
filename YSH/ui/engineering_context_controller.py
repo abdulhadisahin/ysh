@@ -7,6 +7,7 @@ from engineering.snapshots.serialization import canonical
 from engineering.formula.models import FormulaStep,SelectionReason
 from services.engineering_value_links import EngineeringValueLink,bind
 from engineering.rule_evaluation import evaluate_rule,rule_status,record_payload
+from ui.formatting import format_input_number
 
 FIELD_MAP={'discharge_head_loss':{'kinematic_viscosity':'nu','absolute_roughness':'k','density':'fluid_density'},
            'suction_npsh':{'kinematic_viscosity':'viscosity','absolute_roughness':'roughness','density':'density'}}
@@ -89,7 +90,7 @@ class EngineeringContextController:
                 if material is None or (value is not None and material.roughness_mm!=value):
                     if module=='discharge_head_loss':page._source_mode='manual';page._source.set(self.window._translate('message.manual_source'));page._set_source_mode(reset_value=False)
                     else:page._roughness_source_mode='manual';page._roughness_source.set(self.window._translate('message.manual_source'));page._set_roughness_source(reset_value=False)
-            if value is not None:page._fields[FIELD_MAP[module][name]].set(str(value))
+            if value is not None:page._fields[FIELD_MAP[module][name]].set(format_input_number(value))
         finally:self.suppress=False
     def edited(self,module,name):
         if self.suppress or name not in self.links.get(module,{}):return
@@ -271,12 +272,12 @@ class EngineeringContextController:
             values=self.links.get(module,{}) if self.family() in ('fuel','seawater') or module in self.module_contexts or module in self.hydraulic_modules else {}
             parts=[]
             for name,link in values.items():
-                value=str(link.used_value) if link.used_value is not None else tr('engineering.none')
+                value=format_input_number(link.used_value) if link.used_value is not None else tr('engineering.none')
                 temperature=link.reference.get('reference_temperature_c')
                 salinity=link.reference.get('reference_salinity_g_kg')
                 parts.append(tr('engineering.property.'+name)+': '+value+' '+link.reference.get('unit','')+
-                    (' @ '+str(temperature)+' °C' if temperature is not None else '')+
-                    (' · '+str(salinity)+' g/kg' if salinity is not None else '')+' ['+tr('engineering.status.'+link.status)+']')
+                    (' @ '+format_input_number(temperature)+' °C' if temperature is not None else '')+
+                    (' · '+format_input_number(salinity)+' g/kg' if salinity is not None else '')+' ['+tr('engineering.status.'+link.status)+']')
             text=' · '.join(parts)
             if self.family()=='seawater':
                 basis=self.catalog.seawater_basis(context,module)
@@ -288,7 +289,7 @@ class EngineeringContextController:
                     for item in basis['material_properties']:
                         record=item['record'];source=item['source']
                         details=' · '.join(str(source[name]) for name in ('source_organization','document','revision','section','table','effective_date','verification_date') if source.get(name))
-                        text+='\n'+tr('engineering.property.'+record['property_name'])+': '+str(record['value'])+' '+record['unit']+' · '+details
+                        text+='\n'+tr('engineering.property.'+record['property_name'])+': '+format_input_number(record['value'])+' '+record['unit']+' · '+details
             profile=next((r for r in self.catalog.profile_records if r.id==context.rule_set_id),None)
             directional=context.service in ('DIESEL_FUEL_SUCTION','DIESEL_FUEL_DELIVERY')
             if context.service and not (directional and module in ('discharge_head_loss','suction_npsh')):

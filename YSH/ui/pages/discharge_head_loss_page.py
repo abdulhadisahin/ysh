@@ -28,7 +28,7 @@ from engineering.validation import ValidationError, ValidationIssue
 from engineering.warning_rules import evaluate_velocity
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from ui.dialogs.local_loss_item_dialog import LocalLossItemDialog
 from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
 from ui.widgets.engineering_warning_panel import EngineeringWarningPanel
@@ -305,7 +305,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             for field in self._fields.values():
                 field.set("")
             for key,value in dict(state.get("fields",{})).items():
-                if key in self._fields:self._fields[key].set(str(value))
+                if key in self._fields:self._fields[key].set(format_input_number(value))
             saved_source=str(state.get("source","material"));self._source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._source.set(self._translate("message.manual_source") if self._source_mode=="manual" else self._translate("selection.standard"));self._material.set(str(state.get("material","")));self._viscosity_unit.set(str(state.get("viscosity_unit","cSt")));self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None);self._items={str(uuid4()):LocalLossItem(str(x["name"]),int(x["quantity"]),float(x["k"])) for x in state.get("items",[]) if isinstance(x,dict)};self._refresh();self._set_source_mode(reset_value=False);self._set_semantic_messages([])
             self.__dict__.pop("_last_result", None)
             self._clear_result_metrics()
@@ -349,10 +349,10 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         if identifier is None:return
         material=self._materials.get_material(identifier)
         if material.roughness_mm is None:self._set_semantic_messages([ValidationIssue("material_roughness_missing")]);return
-        self._fields["k"].set(str(material.roughness_mm));self._set_semantic_messages([])
+        self._fields["k"].set(format_input_number(material.roughness_mm));self._set_semantic_messages([])
     def _refresh(self)->None:
         for row in self._tree.get_children():self._tree.delete(row)
-        for identifier,item in self._items.items():self._tree.insert("","end",iid=identifier,values=(item.name,item.quantity,item.k_coefficient,item.subtotal_k))
+        for identifier,item in self._items.items():self._tree.insert("","end",iid=identifier,values=(item.name,item.quantity,format_input_number(item.k_coefficient),format_user_number(item.subtotal_k)))
         (self._tree_container.grid_remove if not self._items else self._tree_container.grid)();(self._local_loss_empty_state.grid if not self._items else self._local_loss_empty_state.grid_remove)()
     def _add(self)->None:
         item=LocalLossItemDialog(self,translate=self._translate).show()
@@ -419,7 +419,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         sections[3] = FormulaSection("RESULT", f"{self._translate('result.friction_factor')} f = {format_user_number(result.friction_factor)}", flow_stage, "result")
         sections[6] = FormulaSection("CURRENT SUBSTITUTION", f"Ktotal = {format_user_number(result.local_loss_coefficient_total)}\nhL = {format_user_number(result.local_loss_m)} m\nhf = {format_user_number(result.pipe_friction_loss_m)} m", loss_stage, "substitution")
         sections[7] = FormulaSection("RESULT", f"{self._translate('result.total_hydraulic_loss')} hhat = {format_user_number(result.total_hydraulic_loss_m)} m", loss_stage, "result")
-        sections[10] = FormulaSection("CURRENT SUBSTITUTION",f"hhat = hf + hL\nHgeo = {self._fields['h'].get()} m\nHs = Hgeo + hhat", system_stage, "substitution")
+        sections[10] = FormulaSection("CURRENT SUBSTITUTION",f"hhat = hf + hL\nHgeo = {format_input_number(self._fields['h'].get())} m\nHs = Hgeo + hhat", system_stage, "substitution")
         sections[11] = FormulaSection("RESULT",f"{self._translate('result.total_hydraulic_loss')} hhat = {format_user_number(result.total_hydraulic_loss_m)} m\n{self._translate('result.system_manometric_head')} Hs = {format_user_number(result.system_head_m)} m", system_stage, "result")
         return sections
     def _calculate(self)->None:
@@ -478,7 +478,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         relation_summary=getattr(self,"_system_relation_summary",None)
         if relation_summary is not None:
             relation_summary.set(
-                f"Hgeo {self._fields['h'].get()} m  +  "
+                f"Hgeo {format_input_number(self._fields['h'].get())} m  +  "
                 f"{self._translate('result.total_hydraulic_loss')} {format_user_number(result.total_hydraulic_loss_m)} m  "
                 f"=  Hs {format_user_number(result.system_head_m)} m"
             )
@@ -542,7 +542,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
                 values = self._workflow.pipe_input.used_values
                 for key, value in (("d", values.actual_internal_diameter_mm),
                                    ("q", values.flow_rate_m3_h)):
-                    self._fields[key].set(str(value) if value is not None else "")
+                    self._fields[key].set(format_input_number(format(float(value), ".12g")) if value is not None else "")
             for key in ("d", "q"):
                 self._entries[key].configure(state="readonly" if linked else "normal")
         finally:

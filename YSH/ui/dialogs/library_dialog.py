@@ -16,7 +16,7 @@ from i18n.translator import Translator
 from ui.theme.spacing import MD, SM
 from ui.widgets.scrollable_treeview import ScrollableTreeview
 from ui.widgets.engineering_components import EmptyState
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 
 LOGGER = logging.getLogger(__name__)
 
@@ -182,6 +182,8 @@ class LibraryDialog:
             return format_user_number(float(value))
         if key == "is_active":
             return "Evet" if value else "Hayır"
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return format_input_number(value)
         return self._translate(self._display_value_keys[value]) if value in self._display_value_keys else str(value)
 
     def refresh_texts(self) -> None:
@@ -244,7 +246,8 @@ class LibraryDialog:
             ttk.Label(
                 body, text=f"{self._field_label(key, label)}:"
             ).grid(row=row, column=0, sticky="w", pady=SM // 2)
-            initial = "" if item is None or getattr(item, key) is None else str(getattr(item, key))
+            raw = None if item is None else getattr(item, key)
+            initial = "" if raw is None else format_input_number(raw) if isinstance(raw, (int, float)) and not isinstance(raw, bool) else str(raw)
             variables[key] = tk.StringVar(value="Evet" if item is None and key == "is_active" else initial)
             ttk.Entry(body, textvariable=variables[key], width=48).grid(
                 row=row, column=1, sticky="ew", padx=(SM, 0), pady=SM // 2

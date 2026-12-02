@@ -22,7 +22,7 @@ from core.bend_radius import (
 from core.engineering_context import LINE_ROLES, warning_fluid_for_circuit
 from engineering.warning_rules import evaluate_velocity, MAN_EVERLLENCE_SOURCE_ID
 from engineering.pipe_design.rules import evaluate_fuel_velocity_criterion
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
 from engineering.validation import ValidationError, ValidationIssue
@@ -154,8 +154,8 @@ class PipeDesignPage(ttk.Frame):
         self._widgets: list[tk.Misc] = []
         # Keep a visible, parseable engineering default even if library-default
         # loading is temporarily unavailable during page construction.
-        self._fields["wf"].set(format_user_number(1.0))
-        self._fields["sf"].set(format_user_number(1.8))
+        self._fields["wf"].set(format_input_number(1.0))
+        self._fields["sf"].set(format_input_number(1.8))
         self._load_defaults()
         self._build()
         self._load_line_roles()
@@ -308,7 +308,7 @@ class PipeDesignPage(ttk.Frame):
             fields=state.get("fields",{})
             if isinstance(fields,dict):
                 for key,value in fields.items():
-                    if key in self._fields:self._fields[key].set(str(value))
+                    if key in self._fields:self._fields[key].set(format_input_number(value))
             self._bend.set(bool(state.get("bend_enabled",False)))
             saved_mode = state.get("bend_mode") if isinstance(state.get("bend_mode"), str) else None
             legacy_radius = fields.get("r", "") if isinstance(fields, dict) else ""
@@ -396,10 +396,10 @@ class PipeDesignPage(ttk.Frame):
         """Load saved library constants into current-calculation UI fields."""
         try:
             values = self._service.get_current_constants()
-            self._fields["pc"].set(str(values["design_pressure_bar"]))
-            self._fields["sf"].set(format_user_number(values["safety_factor"]))
-            self._fields["wf"].set(format_user_number(values["weld_factor"]))
-            self._fields["c"].set(str(values["corrosion_allowance_mm"]))
+            self._fields["pc"].set(format_input_number(values["design_pressure_bar"]))
+            self._fields["sf"].set(format_input_number(values["safety_factor"]))
+            self._fields["wf"].set(format_input_number(values["weld_factor"]))
+            self._fields["c"].set(format_input_number(values["corrosion_allowance_mm"]))
             self._display_places = 2
         except ValueError as error:
             self._message.set(self._t("validation.unexpected_error"))
@@ -1125,7 +1125,7 @@ class PipeDesignPage(ttk.Frame):
             entry.configure(state="normal" if mode.is_manual else "readonly" if mode.applies else "disabled")
         if mode.is_manual:
             if self._manual_bend_radius_mm:
-                self._fields["r"].set(self._manual_bend_radius_mm)
+                self._fields["r"].set(format_input_number(self._manual_bend_radius_mm))
         else:
             self._refresh_automatic_bend_radius()
 
@@ -1147,7 +1147,7 @@ class PipeDesignPage(ttk.Frame):
             radius = None
         self._suppress_dirty = True
         try:
-            self._fields["r"].set("" if radius is None else format_user_number(radius))
+            self._fields["r"].set("" if radius is None else format_input_number(format(radius, ".12g")))
         finally:
             self._suppress_dirty = False
 
@@ -1219,7 +1219,7 @@ class PipeDesignPage(ttk.Frame):
         self._circuit.set(label)
         if label and apply_default:
             default = self._circuit_defaults[target_code]
-            self._fields["c"].set(format_user_number(default))
+            self._fields["c"].set(format_input_number(default))
             self._corrosion_allowance_override = False
         self._update_circuit_summary()
         return bool(label)
@@ -1326,7 +1326,7 @@ class PipeDesignPage(ttk.Frame):
             self._fields['rp'].set('');self._message.set(self._t('message.cuni_direct_stress'));return
         if material.yield_strength_mpa is None:
             self._fields["rp"].set("");self._message.set(self._translate("validation.material_yield_missing"));return
-        self._fields["rp"].set(str(material.yield_strength_mpa));self._message.set(self._translate("message.ready"))
+        self._fields["rp"].set(format_input_number(material.yield_strength_mpa));self._message.set(self._translate("message.ready"))
     def _show_cuni_direct_stress(self, value_mpa: float | None) -> None:
         """Show CuNi's direct allowable stress in the Rp0,2 row (``None`` restores the Rp0,2 row).
 
@@ -1465,7 +1465,7 @@ class PipeDesignPage(ttk.Frame):
             return
         self._suppress_dirty = True
         try:
-            self._fields["da"].set(str(diameter))
+            self._fields["da"].set(format_input_number(diameter))
             self._manual_da_override = False
         finally:
             self._suppress_dirty = False
@@ -1535,7 +1535,7 @@ class PipeDesignPage(ttk.Frame):
         ]
         if self._diameter_result:
             result = self._diameter_result
-            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"Q = {self._fields['q'].get()} m³/h\nV = {self._fields['v'].get()} m/s\nD = √((4 × (Q / 3600)) / (π × V))", "1. PIPE DIAMETER", "substitution")
+            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"Q = {format_input_number(self._fields['q'].get())} m³/h\nV = {format_input_number(self._fields['v'].get())} m/s\nD = √((4 × (Q / 3600)) / (π × V))", "1. PIPE DIAMETER", "substitution")
             sections[3] = FormulaSection("RESULT", f"{self._translate('result.calculated_diameter')} = {format_user_number(float(result['diameter_mm']))} mm", "1. PIPE DIAMETER", "result")
             if result.get("recommended_dn"):
                 sections.append(FormulaSection("PIPE SIZE RECOMMENDATION", f"{self._translate('field.pipe_standard')} = {self._selected_pipe_standard_name()}\n{self._translate('result.recommended_nominal_size')} = {result['recommended_dn']}\n{self._translate('formula.pipe_size_recommendation_note')}\n{self._translate('field.pipe_outside_diameter')} = {result.get('recommended_outside_diameter_mm')} mm", "PIPE SIZE RECOMMENDATION", "note"))

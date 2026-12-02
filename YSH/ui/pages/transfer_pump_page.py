@@ -18,7 +18,7 @@ from engineering.transfer_pump.v2_state import TransferPumpPageState
 from ui.pages.transfer_pump_design import TransferPumpDesignPanel
 
 from core.pump_reference import PumpReference
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from engineering.input_parsing import parse_engineering_float
 from engineering.validation import ValidationError, ValidationIssue
 from engineering.transfer_pump.capacity_basis import (
@@ -566,7 +566,7 @@ class TransferPumpPage(ttk.LabelFrame):
             saved_mode = state.get("capacity_input_mode")
             mode = saved_mode if saved_mode in {CAPACITY_MODE_VOLUME, CAPACITY_MODE_MASS} else CAPACITY_MODE_VOLUME
             self._capacity_mode.set(self._capacity_mode_labels[mode])
-            self._capacity.set(str(state.get("capacity", "")))
+            self._capacity.set(format_input_number(state.get("capacity", "")))
             self.__dict__.pop("_estimate_result", None)
             self.__dict__.pop("_empirical_v2_result", None)
             self.__dict__.pop("_estimate_capacity_m3", None)
@@ -605,7 +605,7 @@ class TransferPumpPage(ttk.LabelFrame):
             if not query or query in record.ship_name.casefold()
         ]
         for item in records:
-            self._tree.insert("", "end", iid=str(item.id), values=(item.ship_name, item.fuel_capacity_m3, item.pump_capacity_m3h, self._translate("library2.manual_user") if item.source in ("User", "USER_INPUT") else item.source))
+            self._tree.insert("", "end", iid=str(item.id), values=(item.ship_name, format_user_number(item.fuel_capacity_m3), format_user_number(item.pump_capacity_m3h), self._translate("library2.manual_user") if item.source in ("User", "USER_INPUT") else item.source))
         self._set_reference_empty_state(not records)
         if selected and self._tree.exists(selected[0]):
             self._tree.selection_set(selected[0])

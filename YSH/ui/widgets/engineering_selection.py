@@ -6,6 +6,7 @@ from ui.fluid_labels import fluid_labels
 from ui.material_labels import material_choice_label
 from engineering.system_context import SystemContext,ContextReference
 from services.library_scope import material_relevant,profile_relevant
+from ui.formatting import format_input_number
 
 SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING','LUBE_OIL')
 
@@ -57,7 +58,7 @@ class EngineeringSelectionForm(ttk.Frame):
         if 'fluid_temperature_c' in self.boxes:
             for name in ('fluid_temperature_c','fluid_salinity_g_kg'):
                 value=getattr(context,name)
-                self.variables[name].set('' if value is None else str(value))
+                self.variables[name].set('' if value is None else format_input_number(value))
         surface=next((r for r in self.catalog.surface_records if r.id==context.surface_profile_id),None)
         material=surface.material_name if surface else None
         family=self.family

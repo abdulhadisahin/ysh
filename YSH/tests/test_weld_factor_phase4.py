@@ -32,7 +32,7 @@ def test_non_positive_weld_factor_remains_rejected(weld_factor: float, material_
 
 def test_pipe_page_keeps_v_independent_and_formula_view_reports_actual_value() -> None:
     source = (ROOT / "ui/pages/pipe_design_page.py").read_text(encoding="utf-8")
-    assert 'self._fields["wf"].set(format_user_number(values["weld_factor"]))' in source
+    assert 'self._fields["wf"].set(format_input_number(values["weld_factor"]))' in source
     assert 'weld_factor = format_user_number(self._number("wf"))' in source
     assert "v = {weld_factor}" in source
     assert "formula.weld_factor_reference_note" in source

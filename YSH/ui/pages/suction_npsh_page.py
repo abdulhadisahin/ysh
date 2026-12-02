@@ -29,7 +29,7 @@ from engineering.validation import ValidationError, ValidationIssue
 from engineering.warning_rules import evaluate_npsh, evaluate_velocity
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from ui.dialogs.local_loss_item_dialog import LocalLossItemDialog
 from ui.widgets.scrollable_treeview import ScrollableTreeview
 from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
@@ -514,7 +514,7 @@ class SuctionNPSHPage(ttk.Frame):
             for field in self._fields.values():
                 field.set("")
             for key, value in dict(state.get("fields", {})).items():
-                if key in self._fields: self._fields[key].set(str(value))
+                if key in self._fields: self._fields[key].set(format_input_number(value))
             self._viscosity_unit.set(str(state.get("viscosity_unit", "cSt")));saved_source=str(state.get("roughness_source", "material"));self._roughness_source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._roughness_source.set(self._translate("message.manual_source") if self._roughness_source_mode=="manual" else self._translate("selection.standard"));self._material.set(str(state.get("material", "")));self._pressure_unit.set(str(state.get("pressure_unit", "bar")));self._vapour_unit.set(str(state.get("vapour_unit", "bar")));self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None)
             self._items={str(item["id"]):LocalLossItem(str(item["name"]),int(item["quantity"]),float(item["k"])) for item in state.get("items", []) if isinstance(item,dict)};self._refresh_losses();self._set_roughness_source(reset_value=False);self._invalidate_hydraulics(force=True);self._set_status("loss",[]);self._set_status("enpy",[]);self._result.set(str(state.get("result", "")));self._formula.set(str(state.get("formula", "")));self._sync_detail_presentation()
             manual = transfer_from_workspace({"suction_npsh": state}).suction
@@ -567,14 +567,14 @@ class SuctionNPSHPage(ttk.Frame):
             self._fields["roughness"].set("")
             self._set_status("loss", [ValidationIssue("material_roughness_missing")])
             return
-        self._fields["roughness"].set(str(material.roughness_mm))
+        self._fields["roughness"].set(format_input_number(material.roughness_mm))
         self._invalidate_hydraulics()
 
     def _refresh_losses(self) -> None:
         for row in self._tree.get_children():
             self._tree.delete(row)
         for identifier, item in self._items.items():
-            self._tree.insert("", "end", iid=identifier, values=(item.name, item.quantity, item.k_coefficient, item.subtotal_k))
+            self._tree.insert("", "end", iid=identifier, values=(item.name, item.quantity, format_input_number(item.k_coefficient), format_user_number(item.subtotal_k)))
         (self._tree_container.grid_remove if not self._items else self._tree_container.grid)()
         (self._local_loss_empty_state.grid if not self._items else self._local_loss_empty_state.grid_remove)()
 
@@ -959,7 +959,7 @@ class SuctionNPSHPage(ttk.Frame):
                 values = self._workflow.pipe_input.used_values
                 for key, value in (("diameter", values.actual_internal_diameter_mm),
                                    ("flow", values.flow_rate_m3_h)):
-                    self._fields[key].set(self._clean_number(value))
+                    self._fields[key].set(format_input_number(self._clean_number(value)))
             for key in ("diameter", "flow"):
                 self._pipe_entries[key].configure(state="readonly" if linked else "normal")
         finally:

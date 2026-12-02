@@ -33,6 +33,7 @@ from ui.main_window import MainWindow
 from .test_discharge_v2_phase8 import inputs
 from .test_suction_v2_phase9 import suction_input, enpy_input
 from .test_project_persistence_workflow import _service as persistence
+from ui.formatting import format_input_number
 
 
 @pytest.fixture
@@ -422,7 +423,7 @@ def test_source_editor_failure_keeps_form_and_cancel_never_writes(library,monkey
 def test_actual_property_editor_raw_precision_and_single_save(library,monkeypatch) -> None:
     window,_=editor_stub(library,'fluid_properties',monkeypatch)
     service,rows=library
-    assert window._edit_vars['value'].get()==repr(rows['fluid_properties'].value)
+    assert window._edit_vars['value'].get()==format_input_number(rows['fluid_properties'].value)  # full precision, decimal comma
     window._edit_vars['value'].set('850,1234567890123')
     original=service.save;calls=[]
     monkeypatch.setattr(service,'save',lambda *a,**k:calls.append((a,k)) or original(*a,**k))

@@ -4,6 +4,7 @@ from tkinter import ttk
 import pytest
 from .test_fire_phase5cd_navigation import application,shell
 from ._tk_geometry import settle_geometry
+from engineering.input_parsing import parse_engineering_float
 
 
 def prepare(w):
@@ -56,7 +57,7 @@ def test_catalog_and_manual_values_use_the_same_field_and_fluid_changes_clear(sh
     page._source_mode='manual';page._set_source_mode(reset_value=False)
     for key,value in dict(d='100',q='20',nu='1.05',l='10',k='.015',h='2').items():page._fields[key].set(value)
     page._calculate()
-    assert float(page._fields['fluid_density'].get())==1024.9
+    assert parse_engineering_float(page._fields['fluid_density'].get(),field_name='rho')==1024.9
     assert panel.used_density==1024.9
     assert panel.pressure_bar==1024.9*9.81*page._last_result.system_head_m/100000
     context=w._system_context

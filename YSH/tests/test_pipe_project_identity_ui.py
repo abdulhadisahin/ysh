@@ -32,7 +32,7 @@ def test_locked_identity_hides_legacy_fuel_and_preserves_page_data(shell,family,
     w._project_persistence_service.close();w._active_project=None
     w._activate_project(project);root.update()
     assert page.export_state()['line_role']=='SUCTION'
-    assert page._fields['c'].get()=='0.73'
+    assert page._fields['c'].get()=='0,73'
     assert page._project_circuit_display.get()==w._translate('project.family.'+family)
     if family!='fire':
         tab=w._page_host._page_keys['pipe_design'];w._page_host.select(tab);tab.canvas.yview_moveto(0)

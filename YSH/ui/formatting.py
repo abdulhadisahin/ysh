@@ -36,5 +36,7 @@ def format_input_number(value: object) -> str:
     text = repr(value) if isinstance(value, float) else str(value)
     stripped = text.strip()
     if _DECIMAL_TEXT.fullmatch(stripped) and not ("," in stripped and "." in stripped):
-        return stripped.replace(".", ",")
+        shown = stripped.replace(".", ",")
+        # ".123" / "-,5" are valid input; show them as "0,123" / "-0,5" (same value).
+        return re.sub(r"^([+-]?),", r"\g<1>0,", shown)
     return text

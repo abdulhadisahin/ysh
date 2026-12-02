@@ -25,6 +25,7 @@ from ui.widgets.detail_disclosure import DetailDisclosure
 from ui.widgets.formula_steps import number
 from ui.fire_input_presentation import foam_percent_clarifications
 from ui.widgets.fire_library_inputs import FireLibraryInputPanel
+from ui.formatting import format_input_number
 
 
 class _FireSubviews(Mapping):
@@ -242,7 +243,7 @@ class FireCalculatorPage(ttk.Frame):
 
     def load_fields(self):
         previous=self.loading;self.loading=True
-        for name,value in self.model.fields[self.kind].items():self.variables[name].set(value)
+        for name,value in self.model.fields[self.kind].items():self.variables[name].set(format_input_number(value))
         self.loading=previous
         self.refresh_texts()
 

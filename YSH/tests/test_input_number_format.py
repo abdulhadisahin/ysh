@@ -10,6 +10,7 @@ from ui.formatting import format_input_number
     (139.7, '139,7'), (16.0, '16,0'), (0.0015, '0,0015'), (1e-05, '1e-05'), (3, '3'),
     ('139.7', '139,7'), ('139,7', '139,7'), (' 1.80 ', '1,80'), ('', ''), (None, ''),
     ('abc', 'abc'), ('1.234,5', '1.234,5'), ('P235', 'P235'),
+    ('.123', '0,123'), (',5', '0,5'), ('-.5', '-0,5'),
 ])
 def test_format_input_number(value, expected):
     assert format_input_number(value) == expected

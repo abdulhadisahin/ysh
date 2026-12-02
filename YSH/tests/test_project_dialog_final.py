@@ -9,6 +9,7 @@ from ui.widgets.engineering_page_context import rule_summary
 from .test_fire_phase5cd_navigation import application,shell
 from .test_project_engineering_context import chosen,catalog
 from .test_project_persistence_workflow import _service
+from ui.formatting import format_input_number
 
 
 @pytest.mark.parametrize('family',['fuel','fire'])
@@ -74,7 +75,7 @@ def test_recorded_limits_source_edition_and_scope_are_shown_without_invention(ca
     tr=Translator(language).translate
     rule=next(r for r in catalog.rule_records if r.code=='TL_FFS_SUCTION')
     text=rule_summary(rule,tr)
-    assert str(rule.hard_max) in text and rule.unit in text
+    assert format_input_number(rule.hard_max) in text and rule.unit in text
     assert rule.source_authority in text and rule.source_document in text
     assert rule.source_edition=='July 2019' and rule.source_edition in text
     assert rule.source_clause in text

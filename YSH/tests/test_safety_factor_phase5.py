@@ -39,7 +39,7 @@ def test_manual_b_reaches_existing_formula_and_nonpositive_b_is_rejected(materia
 def test_pipe_page_visibly_initializes_b_and_formula_uses_actual_value() -> None:
     source = (ROOT / "ui/pages/pipe_design_page.py").read_text(encoding="utf-8")
     messages = (ROOT / "i18n/messages_tr.py").read_text(encoding="utf-8")
-    assert 'self._fields["sf"].set(format_user_number(1.8))' in source
+    assert 'self._fields["sf"].set(format_input_number(1.8))' in source
     assert 'safety_factor = format_user_number(self._number("sf"))' in source
     assert "B = {safety_factor}" in source
     assert NOTE in messages

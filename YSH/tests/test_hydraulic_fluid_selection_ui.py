@@ -110,8 +110,8 @@ def test_manual_units_roughness_and_kept_source_survive_reopen(shell):
     record,_=w._project_persistence_service.open(w._active_project.id);w._activate_project(record)
     c=w._engineering_context_controller;page=w._pages[module]
     assert c.links[module]['kinematic_viscosity'].kept_current
-    assert page._viscosity_unit.get()=='m²/s' and page._fields['viscosity'].get()=='0.000004'
-    assert page._fields['roughness'].get()=='0.012345'
+    assert page._viscosity_unit.get()=='m²/s' and page._fields['viscosity'].get()=='0,000004'
+    assert page._fields['roughness'].get()=='0,012345'
     c.action(module,'kinematic_viscosity','update')
     assert c.read(module,'kinematic_viscosity')==4
     assert page._viscosity_unit.get()=='m²/s'

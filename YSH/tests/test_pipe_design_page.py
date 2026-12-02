@@ -93,7 +93,7 @@ def test_recommended_pipe_transfer_uses_only_the_authoritative_outside_diameter(
 
     page._use_recommended_pipe()
 
-    assert page._fields["da"].value == "88.9"
+    assert page._fields["da"].value == "88,9"
     assert page._fields["da"].value not in {"74.25", "80", "DN80"}
     assert page._manual_da_override is False
     assert dirty_calls == [None]

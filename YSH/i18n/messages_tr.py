@@ -218,7 +218,7 @@ MESSAGES = {
     "formula.bend_radius_convention_note": "D243 ürün yaklaşımında D, boru dış çapı da olarak alınır; 3D varsayılanı Türk Loydu zorunluluğu değildir.",
     "pipe.bend_radius_convention": "D243'te D, boru dış çapı da olarak alınır.",
     "pipe.bend_mode.D1": "1D",
-    "pipe.bend_mode.D1_5": "1.5D",
+    "pipe.bend_mode.D1_5": "1,5D",
     "pipe.bend_ratio": "R/D = {ratio}",
     "pipe.nominal_secondary_source": "Kaynak: üretici kataloğu (EEMUA 234/1); standardın kendisi doğrulanmadı. Belirtilen et kalınlığıdır; boru toleransı uygulanmadı.",
     "pipe.bend_ratio_tight": "R, 1D değerinin altında; olağandışı sıkı bükme. Üreticiyle doğrulayın.",
@@ -310,7 +310,7 @@ MESSAGES = {
     "validation.greater_than_zero": "{field_name} sıfırdan büyük olmalıdır.",
     "validation.material_required": "Malzeme Kütüphanesi pürüzlülüğünü kullanmak için bir malzeme seçin.",
     "validation.material_roughness_missing": "Seçili malzemede pürüzlülük değeri yok.",
-    "validation.material_yield_missing": "Seçili malzemede Rp0.2 / akma dayanımı değeri yok.",
+    "validation.material_yield_missing": "Seçili malzemede Rp0,2 / akma dayanımı değeri yok.",
     "validation.suction_loss_required": "ENPY hesabından önce Emme Hattı Yük Kaybını hesaplayın.",
     "validation.insufficient_reference_ships": "Regresyon modelini hesaplamak için en az iki referans gemi gereklidir.",
     "validation.invalid_reference_ship_data": "Referans gemi kapasiteleri sonlu ve sıfırdan büyük olmalıdır.",
@@ -1123,7 +1123,7 @@ MESSAGES.update({'engineering.scope.TL_FFS': 'Yangın Söndürme Gemileri (seçi
 
 MESSAGES.update({'library2.group.fluids': 'Akışkanlar / Yakıtlar', 'library2.category.fluids': 'Akışkanlar / Yakıtlar', 'library2.group.engineering_rules': 'Mühendislik Kuralları', 'library2.catalog.no_properties': 'Bu akışkan için özellik referansı kaydedilmemiştir.'})
 
-MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0.2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Bu hesap için değiştir', 'engineering.use_project': 'Proje bağlamını kullan', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma', 'engineering.service.LUBE_OIL': 'Yağlama Yağı'})
+MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0,2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Bu hesap için değiştir', 'engineering.use_project': 'Proje bağlamını kullan', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma', 'engineering.service.LUBE_OIL': 'Yağlama Yağı'})
 
 MESSAGES["engineering.project_fluid"] = 'Proje akışkanı (değiştirilmedi)'
 MESSAGES['project.system'] = 'Sistem'

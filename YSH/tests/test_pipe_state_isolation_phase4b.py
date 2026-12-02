@@ -46,6 +46,6 @@ def test_part1_change_invalidates_only_diameter_result() -> None:
 
 def test_visible_weld_factor_default_is_initialized_before_library_defaults() -> None:
     source = (ROOT / "ui/pages/pipe_design_page.py").read_text(encoding="utf-8")
-    assert 'self._fields["wf"].set(format_user_number(1.0))' in source
+    assert 'self._fields["wf"].set(format_input_number(1.0))' in source
     assert "variable.trace_add(\"write\", self._on_part1_change)" in source
     assert "variable.trace_add(\"write\", self._on_part2_change)" in source

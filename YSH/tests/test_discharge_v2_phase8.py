@@ -376,7 +376,7 @@ def test_workspace_page_roundtrip(kind: str) -> None:
     assert restored._workflow.pipe_input.snapshot==flow.pipe_input.snapshot
     assert restored._workflow.pipe_input.status is flow.pipe_input.status
     assert restored._workflow.pipe_input.kept_current==flow.pipe_input.kept_current
-    assert restored._fields['k'].get()=='0.015'
+    assert restored._fields['k'].get()=='0,015'
     assert restored._fields['l'].get()=='20'
     assert restored._workflow.state.suction.snapshot==flow.state.suction.snapshot
     assert payload['schema_version']==payload['pipe_transfer']['version']==1
@@ -388,7 +388,7 @@ def test_old_page_state_loads_manual_and_keeps_manual_roughness() -> None:
     state=dict(fields=dict(d='101',q='20',nu='2',l='20',k='0.015',h='2'),source='manual',items=[])
     page.load_state(state)
     assert page._workflow.pipe_input.mode is PipeInputMode.MANUAL
-    assert page._fields['k'].get()=='0.015'
+    assert page._fields['k'].get()=='0,015'
     assert page._entries['q'].options['state']=='normal'
     assert 'dirty' not in page._events
     assert not hasattr(page,'_last_result')
@@ -468,7 +468,7 @@ def test_project_json_storage_uses_existing_schema_and_roundtrips_basma(
     restored=page_stub();window._pages={'discharge_head_loss':restored}
     window._load_all_page_states(state)
     assert restored._workflow.pipe_input==flow.pipe_input
-    assert restored._fields['k'].get()=='0.015'
+    assert restored._fields['k'].get()=='0,015'
     assert state['schema_version']==1
     with project_database.connection() as connection:
         assert connection.execute('SELECT version FROM schema_version').fetchone()[0]==1

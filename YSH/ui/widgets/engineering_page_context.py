@@ -3,11 +3,12 @@ import tkinter as tk
 from tkinter import ttk, messagebox
 from i18n.catalog_text import catalog_text
 from ui.fluid_labels import fluid_labels
+from ui.formatting import format_input_number
 
 def rule_summary(rule,tr):
     """Present recorded limits and sources without inferring missing metadata."""
     lo,hi=(rule.hard_min,rule.hard_max) if rule.rule_nature=='HARD_LIMIT' else (rule.recommended_min,rule.recommended_max)
-    bounds=('≥ '+str(lo) if lo is not None else '')+(' · ' if lo is not None and hi is not None else '')+('≤ '+str(hi) if hi is not None else '')
+    bounds=('≥ '+format_input_number(lo) if lo is not None else '')+(' · ' if lo is not None and hi is not None else '')+('≤ '+format_input_number(hi) if hi is not None else '')
     source=' · '.join(value for value in (rule.source_authority,rule.source_document,rule.source_edition,rule.source_clause) if value)
     scope=tr('engineering.scope.'+rule.applicability) if rule.applicability else tr('engineering.scope_unrecorded')
     if rule.applicability and scope=='engineering.scope.'+rule.applicability:scope=rule.applicability
@@ -114,7 +115,7 @@ class EngineeringPageContext(ttk.Frame):
             if kind=='SEA_WATER':return tr('engineering.density_hint_seawater')
             return ''
         temperature=record.get('reference_temperature_c')
-        g=lambda v:None if v is None else format(float(v),'g')
+        g=lambda v:None if v is None else format_input_number(format(float(v),'g'))
         low,high,temperature=g(low),g(high),g(temperature)
         at=' ('+tr('engineering.density_hint_at',t=temperature)+')' if temperature is not None else ''
         if low is not None and high is not None:text=tr('engineering.density_hint_range',low=low,high=high)
@@ -184,7 +185,7 @@ class EngineeringPageContext(ttk.Frame):
         state=tr('engineering.status.OVERRIDE') if self.module in c.module_contexts else tr('engineering.status.LINKED') if context.fluid or surface else tr('engineering.status.MANUAL')
         surface_text=''
         if surface:
-            epsilon=str(surface.roughness_mm)+' mm' if surface.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
+            epsilon=format_input_number(surface.roughness_mm)+' mm' if surface.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
             surface_text=tr('engineering.select.surface')+': '+(lambda raw,shown:shown if shown!=raw else raw.replace('_',' ').title())(surface.surface_condition,catalog_text(tr,surface.surface_condition))+' · ε: '+epsilon+' · '
         self.surface.configure(text=surface_text+state)
         if self.module=='discharge_head_loss':
@@ -194,9 +195,9 @@ class EngineeringPageContext(ttk.Frame):
                 pressure.observe_fluid((context.fluid_id,context.fluid_temperature_c,context.fluid_salinity_g_kg,context.fluid_reference_pressure_mpa))
             if density:
                 value=density.get('default_value')
-                shown=str(value)+' '+density['unit'] if value is not None else tr('engineering.status.SOURCE_REQUIRED')
+                shown=format_input_number(value)+' '+density['unit'] if value is not None else tr('engineering.status.SOURCE_REQUIRED')
                 temperature=density.get('reference_temperature_c')
-                if temperature is not None:shown+=' @ '+str(temperature)+' °C'
+                if temperature is not None:shown+=' @ '+format_input_number(temperature)+' °C'
                 text=tr('engineering.density_reference')+': '+shown+'\n'+text
         fluid_profile=c.catalog.completion.profiles.get(context.fluid_id) if hasattr(self,'operating') and context.fluid_id else None
         if fluid_profile is not None:

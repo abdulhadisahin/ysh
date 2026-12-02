@@ -1,6 +1,7 @@
 """Compact source presentation. Callers supply existing provenance/state flags."""
 from tkinter import ttk
 from ui.theme import colors
+from ui.formatting import format_input_number
 
 
 def library_source_name(record, translate):
@@ -14,6 +15,7 @@ def library_source_name(record, translate):
 
 
 def pipe_source_name(translate, standard, nominal, revision):
+    if isinstance(nominal,str) and nominal.startswith('OD '):nominal='OD '+format_input_number(nominal[3:])
     return ' · '.join(part for part in (standard,nominal,
         translate('discharge.pipe.revision')+' '+str(revision)) if part)
 

@@ -63,17 +63,17 @@ def _automatic_page() -> PipeDesignPage:
 def test_automatic_manual_and_automatic_transitions_keep_r_ownership_clear() -> None:
     page = _automatic_page()
     page._refresh_automatic_bend_radius()
-    assert page._fields["r"].get() == "266,70"
+    assert page._fields["r"].get() == "266,7"
 
     page._select_bend_mode("MANUAL")
     assert page._selected_bend_mode_code() == "MANUAL"
-    assert page._fields["r"].get() == "266,70"
+    assert page._fields["r"].get() == "266,7"
     page._fields["r"].set("300,25")
     page._on_bend_radius_change()
 
     page._select_bend_mode("D5")
     assert page._selected_bend_mode_code() == "D5"
-    assert page._fields["r"].get() == "444,50"
+    assert page._fields["r"].get() == "444,5"
     assert page._manual_bend_radius_mm == "300,25"
 
 
@@ -109,7 +109,7 @@ def test_ratio_readout_is_informational_and_flags_only_sub_1d_radius() -> None:
     values = {"r": 159.0, "da": 159.0}
     page._number = lambda key: values[key]
     page._select_bend_mode("D1", preserve_manual=False)
-    assert page._fields["r"].get() == "159,00"
+    assert page._fields["r"].get() == "159"
     page._update_bend_ratio()
     assert page._bend_ratio.get() == "pipe.bend_ratio1,00"  # exactly 1D: no tight-bend note
     page._select_bend_mode("MANUAL", preserve_manual=False)

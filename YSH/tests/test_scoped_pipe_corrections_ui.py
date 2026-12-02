@@ -1,6 +1,7 @@
 """Native material selectors and warning colours at the two accepted sizes."""
 from uuid import uuid4
 import pytest
+from engineering.input_parsing import parse_engineering_float
 from .test_fire_phase5cd_navigation import application, shell
 from ._tk_geometry import settle_geometry
 
@@ -21,7 +22,7 @@ def test_material_roughness_controls_restore_and_fit(shell,size):
         label=next(iter(page._material_ids))
         page._material.set(label);page._load_selected_roughness()
         material=page._materials.get_material(page._material_ids[label])
-        assert float(page._fields[field].get())==material.roughness_mm
+        assert parse_engineering_float(page._fields[field].get(),field_name=field)==material.roughness_mm
         assert str(page._roughness_entry['state'])=='readonly'
         settle_geometry(w._root,page,source,page._material_box,page._roughness_entry)
         for widget in (source,page._material_box,page._roughness_entry):
@@ -44,15 +45,16 @@ def test_material_roughness_controls_restore_and_fit(shell,size):
         manual=page.export_state()
         assert str(page._roughness_entry['state'])=='normal'
         page.load_state(standard)
-        assert float(page._fields[field].get())==material.roughness_mm
+        assert parse_engineering_float(page._fields[field].get(),field_name=field)==material.roughness_mm
         page.load_state(manual)
-        assert float(page._fields[field].get())==.123
+        assert parse_engineering_float(page._fields[field].get(),field_name=field)==.123
     state=w._export_all_page_states()
     w._project_persistence_service.save(state)
     project=w._active_project
     assert w._activate_project(project)
-    assert w._pages['discharge_head_loss']._fields['k'].get()=='.123'
-    assert w._pages['suction_npsh']._fields['roughness'].get()=='.123'
+    # Typed as '.123'; a reopened project shows the same value with a decimal comma.
+    assert w._pages['discharge_head_loss']._fields['k'].get()=='0,123'
+    assert w._pages['suction_npsh']._fields['roughness'].get()=='0,123'
 
 
 def test_historical_warning_styles_are_actually_used(shell):

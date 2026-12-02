@@ -15,7 +15,7 @@ from engineering.transfer_pump.v2_state import TransferPumpPageState
 from engineering.validation import ValidationError
 from i18n.validation import render_validation_issue
 from services.transfer_pump_service import TransferPumpService
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 from ui.widgets.cards import InputCard, ResultCard, ResultMetric
 from ui.widgets.formula_view import FormulaSection
 from ui.widgets.rounded_button import TRANSFER_PRIMARY_PALETTE, NEUTRAL_BUTTON_PALETTE
@@ -85,7 +85,7 @@ class TransferPumpDesignPanel(ttk.Frame):
         try:
             self._state = state
             for key,value in (('volume',state.volume_text),('target_time',state.target_time_text),('pump_capacity',state.pump_capacity_text)):
-                self._fields[key].set(value)
+                self._fields[key].set(format_input_number(value))
             self.__dict__.pop('_last_result', None)
             self._error.set('')
             self._render()
