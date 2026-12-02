@@ -14,6 +14,7 @@ from reporting.transfer_graph import TransferGraph, frozen_transfer_graph
 from engineering.validation import ValidationIssue
 from i18n.validation import render_validation_issue
 from i18n.translator import Translator
+from i18n.messages_tr import MESSAGES as _MESSAGE_KEYS  # TR/EN key sets are identical
 from i18n.catalog_text import fluid_display_name
 
 Scalar: TypeAlias = str | float | int | bool
@@ -93,6 +94,8 @@ def source_rows(source: SourceReference, language: str = 'tr') -> tuple[tuple[st
             value = tr(key) if key == 'sourceaudit.dpo' else value.value + ' · ' + tr(key)
         elif field.name == 'verification_status':
             value = value.value + ' · ' + tr('formula2.verification_status.' + value.value)
+        elif field.name == 'notes' and value in _MESSAGE_KEYS:
+            value = tr(value)  # a note stored as an i18n key
         rows.append((tr('formula2.source.' + field.name), str(value)))
     return tuple(rows)
 

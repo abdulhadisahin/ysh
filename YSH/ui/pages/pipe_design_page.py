@@ -1543,7 +1543,6 @@ class PipeDesignPage(ttk.Frame):
             result = self._wall_result
             if getattr(self,'_wall_stress_basis',{}):
                 sections[4]=FormulaSection('FORMULA','σallow = 68 MPa',stress_stage,'formula')
-                sections[5]=FormulaSection('NOT',self._t('pipe.cuni_direct_user'),stress_stage,'note')
             circuit_context = f"{self._translate('field.circuit')} = {self._selected_circuit_name()}\n{self._translate('result.default_corrosion_allowance')} = {self._circuit_default_c.get()}\n{self._translate('result.used_corrosion_allowance')} = {self._circuit_used_c.get()}"
             weld_factor = format_user_number(self._number("wf"))
             safety_factor = format_user_number(self._number("sf"))

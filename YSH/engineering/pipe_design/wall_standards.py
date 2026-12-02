@@ -48,7 +48,8 @@ def auxiliary_cuni_stress(designation, family):
     return {'value_mpa': 68.0, 'mode': 'DIRECT_ALLOWABLE',
             'source': 'DPO Standardı', 'table': '8.8', 'publication_date': None,
             'verification_date': None, 'url': TL_URL, 'tl_temperature_verified': False,
-            'scope': 'Annealed CuNi10Fe; Table 8.8: 50 °C / 75 °C; auxiliary seawater only'}
+            # i18n key: the Formula window and the Word report show it translated as the source note.
+            'scope': 'pipe.cuni_direct_user'}
 
 
 def minimum_wall(designation, outside_mm):

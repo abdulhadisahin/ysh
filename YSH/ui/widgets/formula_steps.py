@@ -9,6 +9,7 @@ from engineering.provenance import SourceReference
 from engineering.source_verification import source_label_key
 from ui.formula_asset_policy import step_asset_names, STEP_ASSET_KEYS, QUARANTINED_ASSETS
 from ui.widgets.detail_disclosure import DetailDisclosure
+from i18n.messages_tr import MESSAGES as _MESSAGE_KEYS  # TR/EN key sets are identical
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +42,8 @@ def source_rows(source: SourceReference, translate: Callable[[str], str]) -> tup
             value = translate(f"formula2.{field.name}.{value.value}")
         elif hasattr(value, "isoformat"):
             value = value.isoformat()
+        elif field.name == "notes" and value in _MESSAGE_KEYS:
+            value = translate(value)  # a note stored as an i18n key
         rows.append((translate(f"formula2.source.{field.name}"), str(value)))
     return tuple(rows)
 
