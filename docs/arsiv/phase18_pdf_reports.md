@@ -1,7 +1,7 @@
 # V2 Final — Güncel PDF eylem sözleşmesi
 
 Güncel baseline: **D243-V2-FINAL**, `c9c8dfe8096a128302867d2ece630d9ebb3b5dd7`.
-[Release özeti](V2_FINAL_RELEASE.md) ve [kullanıcı kılavuzu](../README.md).
+[Release özeti](../V2_FINAL_RELEASE.md) ve [kullanıcı kılavuzu](../KULLANIM_KILAVUZU.md).
 
 Hesap sayfasındaki Formula View / Geçmiş / PDF ortak ikincil araç grubudur.
 Mevcut sonuç Formula View eylemi geçerli sonuç ister; Geçmiş bağımsız açılır.

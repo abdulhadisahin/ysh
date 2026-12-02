@@ -70,7 +70,7 @@ olmadan qallow/qmüs kullanılmaz.
 ## Devir bağlantıları ve referans dosyası
 
 [Kullanıcı kılavuzu](../README.md) ·
-[Geliştirici handoff'u](../YSH/docs/AI_HANDOVER.md) ·
+[Geliştirici Kılavuzu](GELISTIRICI_KILAVUZU.md) ·
 [Mimari](../ARCHITECTURE.md) · [Paketleme](../build/README_BUILD.md).
 Eski faz belgelerindeki test sayıları ve bekleyen kabuller tarihsel kayıtlardır.
 

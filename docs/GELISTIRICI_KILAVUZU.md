@@ -5,8 +5,7 @@
 Bu kılavuz D243'ü geliştirecek, test edecek ve paketleyecek kişiler içindir.
 Kullanıcıya dönük anlatım için [Kullanım Kılavuzu](KULLANIM_KILAVUZU.md);
 mimari kurallar için [ARCHITECTURE.md](../ARCHITECTURE.md) ve
-[RULES.md](../RULES.md); modül ayrıntıları için
-[YSH/docs/AI_HANDOVER.md](../YSH/docs/AI_HANDOVER.md) dosyalarına bakın.
+[RULES.md](../RULES.md) dosyalarına bakın; modül ayrıntıları bu kılavuzun 3. (mimari) ve 7. (hesap ve Formül) bölümlerindedir.
 Ürün adı **D243**'tür; iç Python paketi ve veri klasörü uyumluluk için **YSH**
 adını korur.
 

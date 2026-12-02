@@ -44,7 +44,7 @@ script directories without changing the Python installation:
 The directories must match the interpreter's linked Tcl/Tk DLL patch versions.
 The Phase 17 build used Tcl/Tk 9.0.4, including upstream license files. Sources,
 archive hashes, actual build command and validation evidence are recorded in
-[YSH/docs/V2_RELEASE_PHASE17.md](../YSH/docs/V2_RELEASE_PHASE17.md).
+[docs/GELISTIRICI_KILAVUZU.md](../docs/GELISTIRICI_KILAVUZU.md).
 No build-time download is performed by the spec or build script.
 
 The wrapper runs the full pytest suite, builds `dist/D243/D243.exe`, copies the
