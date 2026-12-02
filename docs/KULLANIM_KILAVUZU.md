@@ -254,7 +254,9 @@ malzemede akma dayanımı kullanılmaz: izin verilen gerilme **doğrudan 68 MPa*
 emniyet katsayısı B'ye **bölünmez**. Bu yüzden malzemeyi seçince "Akma Dayanımı
 Rp0,2" etiketi **"İzin verilen gerilme σmüs (doğrudan)"** olur ve 68 MPa görünür;
 başka bir malzemeye geçince eski etiket geri gelir. En küçük et kalınlığı TL
-Tablo 8.7'den alınır. Tasarım sıcaklığı sorulmaz; tavlanmış durum ve çalışma
+Tablo 8.7'den alınır. Önerilen standart et kalınlığı
+EEMUA 234/1 **16 bar serisinden** gelir; tasarım basıncı 16 bar'ı aşarsa standart et
+önerilmez. Seri 38 °C'ye kadar akışkan sıcaklığı için geçerlidir, program bunu sormaz. Tasarım sıcaklığı sorulmaz; tavlanmış durum ve çalışma
 sıcaklığının bu kritere uygun olduğunu mühendislik olarak siz doğrulamalısınız.
 
 ![CuNi10Fe1Mn seçili, et kalınlığı girdileri](ekranlar/13_boru_cuni.png)

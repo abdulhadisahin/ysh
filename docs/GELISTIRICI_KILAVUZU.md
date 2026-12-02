@@ -503,11 +503,9 @@ Ayrıntı: `docs/fire_fighting_source_decisions.md`.
 - ASME B36.19M tablosunun **DN350–DN600** değerleri bağımsız doğrulanmadı;
   standardın en güncel baskısı (2025/2026) doğrulanamadı.
 - EN 10220 duvar kalınlıkları satır satır kontrol edilmedi.
-
-**Karar bekleyen.**
-- CuNi boru serisi seçiminde 20 bar serisi yalnızca 38 °C'ye kadar geçerli;
-  arayüzde sıcaklık alanı olmadığı için bu denetim çalışmıyor (`calculate`'in
-  `design_temperature_c` parametresi). Karar bekliyor.
+- CuNi10Fe1Mn için yalnızca EEMUA 234/1 **16 bar serisi** önerilir (20 bar serisi ve sıcaklık
+  denetimi kaldırıldı). Tasarım basıncı 16 bar'ı aşarsa standart et önerilmez; sonuç notu
+  16 bar ve 38 °C sınırını bildirir.
 
 **Kod borcu.**
 - Yaklaşık 295 public sınıf/işlevde (iç içe tanımlar dahil) docstring yok; bunların

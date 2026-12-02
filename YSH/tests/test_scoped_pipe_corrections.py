@@ -100,16 +100,14 @@ def test_cuni10_nominal_wall_from_eemua_144_for_seawater_only():
     assert not verified_nominal_walls('CuNi10Fe',160,'seawater')
 
 
-def test_cuni_series_follows_pressure_and_temperature():
+def test_cuni_only_the_16_bar_series_is_offered():
     from engineering.pipe_design.wall_standards import cuni_series
     assert cuni_series(None) == 16 and cuni_series(8) == 16 and cuni_series(16) == 16
-    assert cuni_series(18, 38) == 20 and cuni_series(18, None) == 20
-    assert cuni_series(18, 50) is None and cuni_series(21) is None
+    assert cuni_series(16.1) is None and cuni_series(18) is None and cuni_series(21) is None
 
 
-def test_cuni_nominal_walls_20_bar_and_large_sizes():
-    walls = lambda od, p=None, t=None: [r.thickness_mm for r in verified_nominal_walls('CuNi10Fe', od, 'seawater', p, t)]
-    assert walls(159) == [3.0] and walls(159, 18, 20) == [3.5]
-    assert walls(219.1, 18, 20) == [4.5] and walls(914) == [15.5]
-    assert walls(159, 18, 60) == [] and walls(168.3) == []  # EEMUA 144 has no 168.3 mm pipe
-    assert [r.standard for r in verified_nominal_walls('CuNi10Fe', 159, 'seawater', 18, 20)][0].startswith('EEMUA 234/1 (2016), 20 bar')
+def test_cuni_nominal_walls_16_bar_and_large_sizes():
+    walls = lambda od, p=None: [r.thickness_mm for r in verified_nominal_walls('CuNi10Fe', od, 'seawater', p)]
+    assert walls(159) == [3.0] and walls(159, 16) == [3.0] and walls(159, 18) == []
+    assert walls(219.1) == [4.0] and walls(914) == [15.5] and walls(168.3) == []  # EEMUA 144 has no 168.3 mm pipe
+    assert [r.standard for r in verified_nominal_walls('CuNi10Fe', 159, 'seawater', 12)][0].startswith('EEMUA 234/1 (2016), 16 bar')

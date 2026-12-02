@@ -71,7 +71,7 @@ class PipeDesignService:
     def get_active_corrosion_allowance_circuits(self) -> Sequence[CorrosionAllowanceCircuit]:
         """Return circuit defaults for the Pipe Design current calculation."""
         return () if self._circuits is None else self._circuits.get_active_circuits()
-    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None, design_temperature_c: float | None = None) -> PipeDesignCalculationResult:
+    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None) -> PipeDesignCalculationResult:
         """Calculate provided sections while retaining errors and traceability."""
         result=PipeDesignCalculationResult(trace={"module_identifier":"pipe_design","module_version":"1","manual_input":manual_input,"constants":self.get_current_constants()})
         material = None
@@ -117,7 +117,7 @@ class PipeDesignService:
                     result.trace['wall_standard']=recommend_wall(result.wall_thickness.final_wall_thickness_mm,
                         material.designation,wall.outside_diameter_mm,system_family,
                         verified_nominal_walls(material.designation,wall.outside_diameter_mm,system_family,
-                            wall.design_pressure_bar,design_temperature_c))
+                            wall.design_pressure_bar))
                     result.wall_thickness.selected_standard_wall_thickness_mm=result.trace['wall_standard']['nominal_wall_mm']
         except ValidationError:
             raise

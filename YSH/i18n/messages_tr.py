@@ -1136,7 +1136,7 @@ MESSAGES.update({'report.source_required':'Kaynak Gerekli','word.status.warning'
 
 MESSAGES["selection.standard"] = 'Standart'
 
-MESSAGES.update({'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
+MESSAGES.update({'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisidir; tasarım basıncı 16 bar değerini, akışkan sıcaklığı 38 °C değerini aşmamalıdır.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
 
 
 # Batch pipe diameter table.
