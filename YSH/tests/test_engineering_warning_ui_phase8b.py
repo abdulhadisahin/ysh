@@ -65,7 +65,7 @@ def test_pipe_actual_calculate_callback_preserves_velocity_without_man_advice() 
 def test_discharge_render_result_reacts_to_context_without_changing_result() -> None:
     page = DischargeHeadLossPage.__new__(DischargeHeadLossPage)
     page._last_result = SimpleNamespace(flow_velocity_m_s=2.30, pipe_friction_loss_m=1.0, local_loss_m=2.0, total_hydraulic_loss_m=3.0, system_head_m=4.0, reynolds_number=1.0, relative_roughness=0.1, friction_factor=0.02, local_loss_coefficient_total=2.0, warnings=[])
-    page._warning_fluid_codes = {"Dizel Yakıt": "DIESEL_FUEL", "Yağlama Yağı": "LUBE_OIL"}
+    page._warning_fluid_codes = {"Dizel Yakıt": "DIESEL_FUEL", "Deniz Suyu": "SEA_WATER"}
     page._warning_fluid = _Value("Dizel Yakıt")
     page._warning_panel = _Panel()
     page._set_semantic_messages = lambda _messages: None
@@ -73,7 +73,7 @@ def test_discharge_render_result_reacts_to_context_without_changing_result() -> 
     page._translate = lambda key, **_kwargs: key
     page._render_result()
     assert page._warning_panel.findings[0].actual_value == 2.30
-    page._warning_fluid.set("Yağlama Yağı")
+    page._warning_fluid.set("Deniz Suyu")
     page._evaluate_velocity_warning()
     assert page._warning_panel.findings == ()
 
@@ -90,8 +90,8 @@ def test_suction_combines_velocity_and_npsh_findings_in_live_page_path() -> None
 
 
 def test_normalized_context_uses_stable_codes_and_turkish_labels() -> None:
-    assert [item.code for item in FLUID_SYSTEMS] == ["DIESEL_FUEL", "LUBE_OIL", "SEA_WATER"]
-    assert [item.turkish_label for item in FLUID_SYSTEMS] == ["Dizel Yakıt", "Yağlama Yağı", "Deniz Suyu"]
+    assert [item.code for item in FLUID_SYSTEMS] == ["DIESEL_FUEL", "SEA_WATER"]
+    assert [item.turkish_label for item in FLUID_SYSTEMS] == ["Dizel Yakıt", "Deniz Suyu"]
     assert [item.code for item in LINE_ROLES] == ["SUCTION", "DELIVERY"]
     assert CIRCUIT_TO_WARNING_FLUID == {"FUEL": "DIESEL_FUEL", "SEA_WATER": "SEA_WATER"}
 

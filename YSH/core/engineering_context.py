@@ -19,7 +19,6 @@ class LineRole:
 
 FLUID_SYSTEMS: tuple[FluidSystem, ...] = (
     FluidSystem("DIESEL_FUEL", "Dizel Yakıt"),
-    FluidSystem("LUBE_OIL", "Yağlama Yağı"),
     FluidSystem("SEA_WATER", "Deniz Suyu"),
 )
 LINE_ROLES: tuple[LineRole, ...] = (

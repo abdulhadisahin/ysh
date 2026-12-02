@@ -30,7 +30,7 @@ def fluid_seeds():
         ('DMA','ISO-F-DMA / MGO','DIESEL_FUEL','ISO','ISO 8217:2024'),('DMZ','ISO-F-DMZ','DIESEL_FUEL','ISO','ISO 8217:2024'),
         ('DMB','ISO-F-DMB / MDO','DIESEL_FUEL','ISO','ISO 8217:2024'),
         ('WATER','Fresh Water','FRESH_WATER','',''),('SEAWATER','Seawater','SEA_WATER','',''),
-        ('LUBE_OIL','Lubricating Oil','LUBE_OIL','',''),('CONTROL_AIR','Control Air','CONTROL_AIR','',''),('STARTING_AIR','Starting Air','STARTING_AIR','','')]:
+        ('CONTROL_AIR','Control Air','CONTROL_AIR','',''),('STARTING_AIR','Starting Air','STARTING_AIR','','')]:
         for parameter,unit in (('density','kg/m³'),('kinematic_viscosity','cSt')):
             limits=ISO_8217_2017_DISTILLATE.get(code)
             if limits and parameter=='kinematic_viscosity':
@@ -87,7 +87,7 @@ def rule_seeds():
         verification='VERIFIED',notes='Internal criterion; not a classification HARD_LIMIT. Does not prevent calculation.',
         is_factory=True,id=identity('rule:D243_FUEL_MAX'))]
     ranges={'DIESEL_FUEL':((.5,1.),(1.5,2.)),
-        'LUBE_OIL':((.5,1.),(1.5,2.5)), 'FRESH_WATER':((1.,2.),(1.5,3.)), 'SEA_WATER':((1.,1.5),(1.5,2.5))}
+        'FRESH_WATER':((1.,2.),(1.5,3.)), 'SEA_WATER':((1.,1.5),(1.5,2.5))}
     for group,pairs in ranges.items():
         for line,(lo,hi) in zip(('SUCTION','DELIVERY'),pairs):
             code='EVERLLENCE_'+group+'_'+line

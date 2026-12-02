@@ -16,7 +16,6 @@ FLUID_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "F76": ("NATO F-76 Naval Distillate", "NATO F-76 Deniz Distilatı"),
     "WATER": ("Fresh Water", "Tatlı Su"),
     "SEAWATER": ("Seawater", "Deniz Suyu"),
-    "LUBE_OIL": ("Lubricating Oil", "Yağlama Yağı"),
     "CONTROL_AIR": ("Control Air", "Kontrol Havası"),
     "STARTING_AIR": ("Starting Air", "Marş Havası"),
 }
@@ -26,7 +25,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
     # Fluid names
     ("NATO F-76 Naval Distillate", "NATO F-76 Deniz Distilatı"),
     ("Fresh Water", "Tatlı Su"), ("Seawater", "Deniz Suyu"),
-    ("Lubricating Oil", "Yağlama Yağı"), ("Control Air", "Kontrol Havası"), ("Starting Air", "Marş Havası"),
+    ("Control Air", "Kontrol Havası"), ("Starting Air", "Marş Havası"),
     # Surface profiles, materials and conditions
     ("Carbon Steel / New Commercial", "Karbon Çelik / Yeni Ticari"),
     ("Stainless Steel / New Clean", "Paslanmaz Çelik / Yeni Temiz"),
@@ -42,8 +41,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
     ("D243 Fuel Velocity Criterion", "D243 Yakıt Hız Kriteri"),
     ("DIESEL FUEL / Suction", "Dizel Yakıt / Emme"), ("DIESEL FUEL / Delivery", "Dizel Yakıt / Basma"),
    
-    ("LUBE OIL / Suction", "Yağlama Yağı / Emme"), ("LUBE OIL / Delivery", "Yağlama Yağı / Basma"),
-    ("FRESH WATER / Suction", "Tatlı Su / Emme"), ("FRESH WATER / Delivery", "Tatlı Su / Basma"),
+        ("FRESH WATER / Suction", "Tatlı Su / Emme"), ("FRESH WATER / Delivery", "Tatlı Su / Basma"),
     ("SEA WATER / Suction", "Deniz Suyu / Emme"), ("SEA WATER / Delivery", "Deniz Suyu / Basma"),
     ("CONTROL AIR", "Kontrol Havası"), ("STARTING AIR", "Marş Havası"),
     ("TL Fire Fighting Ships / Suction", "TL Yangın Söndürme Gemileri / Emme"),

@@ -38,7 +38,7 @@ def test_velocity_values_inside_initial_recommended_ranges_return_no_warning() -
 
 
 def test_other_initial_velocity_ranges_warn_only_when_outside_recommendation() -> None:
-    assert _single_velocity("LUBE_OIL", "DELIVERY", 2.80).severity is WarningSeverity.ENGINEERING_WARNING
+    assert _single_velocity("DIESEL_FUEL", "DELIVERY", 2.80).severity is WarningSeverity.ENGINEERING_WARNING
     assert _single_velocity("SEA_WATER", "SUCTION", 0.80).severity is WarningSeverity.ENGINEERING_WARNING
 
 

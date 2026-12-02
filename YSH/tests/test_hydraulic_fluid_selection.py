@@ -31,7 +31,7 @@ def test_exact_mapping_and_units(catalog,code,temp,salinity,rho,nu):
         assert catalog.hydraulic_references(context.changed(fluid_salinity_g_kg=None))['density']['default_value'] is None
 
 
-@pytest.mark.parametrize('code',['F76','F44','LUBE_OIL','WASTE_OIL','FOAM_SOLUTION','HVAC_AIR','COMPRESSED_AIR'])
+@pytest.mark.parametrize('code',['F76','F44','WASTE_OIL','FOAM_SOLUTION','HVAC_AIR','COMPRESSED_AIR'])
 def test_missing_operating_data_never_uses_specification_midpoint(catalog,code):
     fluid=catalog.completion.resolve_fluid(code)
     context=SystemContext(fluid=reference(fluid),fluid_temperature_c=15,fluid_reference_pressure_mpa=.101325)

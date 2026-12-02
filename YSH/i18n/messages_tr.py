@@ -20,7 +20,6 @@ MESSAGES = {
     'catalog.kind.operating': 'Koşula bağlı yayımlanmış özellik noktası; otomatik hesap varsayılanı değildir.',
     'catalog.kind.specification': 'Spesifikasyon / referans kaydı; gerçek işletme özelliği olarak kabul edilmez.',
     'catalog.kind.mechanical': 'Oda sıcaklığında mekanik özellik; izin verilebilir gerilme değildir.',
-    "catalog.condition.oil": "Yağ sınıfı, ürün belgesi ve işletme sıcaklığı gerekli.",
     "catalog.condition.waste": "Bileşim, su/katı içeriği ve sıcaklık belirlenmeli; sabit fiziksel özellik atanmadı.",
     "catalog.condition.seawater": "Sıcaklık, tuzluluk [g/kg] ve mutlak basınç birlikte belirtilmeli.",
     "catalog.condition.water": "Yayımlanmış S=0 saf su yaklaşımı; gerçek çözünmüş madde içeriği ayrıca değerlendirilir.",
@@ -47,7 +46,6 @@ MESSAGES = {
     "library2.field.concentration_basis": "Konsantrasyon Esası",
     "library2.field.aliases": "Diğer Adlar",
     "library2.field.revision_date": "Belge Revizyon Tarihi",
-    "catalog.classification.LUBE_OIL": "Yağlama Yağı",
     "catalog.classification.WASTE_OIL": "Atık / Kirli Yağ",
     "catalog.classification.SEA_WATER": "Deniz Suyu",
     "catalog.classification.FRESH_WATER": "Tatlı Su",
@@ -1123,7 +1121,7 @@ MESSAGES.update({'engineering.scope.TL_FFS': 'Yangın Söndürme Gemileri (seçi
 
 MESSAGES.update({'library2.group.fluids': 'Akışkanlar / Yakıtlar', 'library2.category.fluids': 'Akışkanlar / Yakıtlar', 'library2.group.engineering_rules': 'Mühendislik Kuralları', 'library2.catalog.no_properties': 'Bu akışkan için özellik referansı kaydedilmemiştir.'})
 
-MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0,2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Bu hesap için değiştir', 'engineering.use_project': 'Proje bağlamını kullan', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma', 'engineering.service.LUBE_OIL': 'Yağlama Yağı'})
+MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0,2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Bu hesap için değiştir', 'engineering.use_project': 'Proje bağlamını kullan', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma'})
 
 MESSAGES["engineering.project_fluid"] = 'Proje akışkanı (değiştirilmedi)'
 MESSAGES['project.system'] = 'Sistem'

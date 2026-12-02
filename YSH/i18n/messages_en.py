@@ -20,7 +20,6 @@ MESSAGES = {
     'catalog.kind.operating': 'Published condition-specific property point; not an automatic calculation default.',
     'catalog.kind.specification': 'Specification / reference record; not assumed to be an actual operating property.',
     'catalog.kind.mechanical': 'Room-temperature mechanical property; not allowable stress.',
-    "catalog.condition.oil": "Oil grade, product data and operating temperature required.",
     "catalog.condition.waste": "Composition, water/solids content and temperature required; no fixed physical properties assigned.",
     "catalog.condition.seawater": "Temperature, salinity [g/kg] and absolute pressure must be specified together.",
     "catalog.condition.water": "Published S=0 pure-water approximation; actual dissolved solids require separate consideration.",
@@ -47,7 +46,6 @@ MESSAGES = {
     "library2.field.concentration_basis": "Concentration basis",
     "library2.field.aliases": "Aliases",
     "library2.field.revision_date": "Document revision date",
-    "catalog.classification.LUBE_OIL": "Lubricating Oil",
     "catalog.classification.WASTE_OIL": "Waste / Dirty Oil",
     "catalog.classification.SEA_WATER": "Seawater",
     "catalog.classification.FRESH_WATER": "Fresh Water",
@@ -1109,7 +1107,7 @@ MESSAGES.update({'engineering.scope.TL_FFS': 'Fire Fighting Ships (explicit scop
 
 MESSAGES.update({'library2.group.fluids': 'Fluids / Fuels', 'library2.category.fluids': 'Fluids / Fuels', 'library2.group.engineering_rules': 'Engineering Rules', 'library2.catalog.no_properties': 'No property references are recorded for this fluid.'})
 
-MESSAGES.update({'engineering.select.fluid': 'Fluid / Fuel', 'engineering.select.material': 'Pipe Material', 'engineering.select.surface': 'Surface Condition', 'engineering.select.service': 'Service / System', 'engineering.select.line_type': 'Line Type', 'engineering.select.profile': 'Rule Profile', 'engineering.strength_material': 'Strength material', 'engineering.edit_project': 'Project context', 'engineering.edit_module': 'Override for this calculation', 'engineering.use_project': 'Use project context', 'engineering.module_notice': 'This selection affects only this calculation. Project fluid and defaults remain unchanged. Manual values are preserved.', 'engineering.density_reference': 'Catalog density', 'field.system_fluid': 'Service / System (velocity reference)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Fuel Delivery', 'engineering.service.DIESEL_FUEL_SUCTION': 'Fuel Suction', 'engineering.service.SEA_WATER_COOLING': 'Seawater Cooling', 'engineering.service.FRESH_WATER_COOLING': 'Fresh Water Cooling', 'engineering.service.LUBE_OIL': 'Lube Oil'})
+MESSAGES.update({'engineering.select.fluid': 'Fluid / Fuel', 'engineering.select.material': 'Pipe Material', 'engineering.select.surface': 'Surface Condition', 'engineering.select.service': 'Service / System', 'engineering.select.line_type': 'Line Type', 'engineering.select.profile': 'Rule Profile', 'engineering.strength_material': 'Strength material', 'engineering.edit_project': 'Project context', 'engineering.edit_module': 'Override for this calculation', 'engineering.use_project': 'Use project context', 'engineering.module_notice': 'This selection affects only this calculation. Project fluid and defaults remain unchanged. Manual values are preserved.', 'engineering.density_reference': 'Catalog density', 'field.system_fluid': 'Service / System (velocity reference)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Fuel Delivery', 'engineering.service.DIESEL_FUEL_SUCTION': 'Fuel Suction', 'engineering.service.SEA_WATER_COOLING': 'Seawater Cooling', 'engineering.service.FRESH_WATER_COOLING': 'Fresh Water Cooling'})
 
 MESSAGES["engineering.project_fluid"] = 'Project fluid (unchanged)'
 MESSAGES['project.system'] = 'System'

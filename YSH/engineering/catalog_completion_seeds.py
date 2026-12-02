@@ -4,7 +4,6 @@ from engineering.catalog_completion import OperatingFluidProperty, MechanicalGra
 
 # Identity aliases are user-requested vocabulary, not a claim of physical equivalence.
 FLUID_IDENTITIES = (
-    ('LUBE_OIL','Yağlama Yağı','Lubricating Oil','LUBE_OIL',('Lube Oil','Lubricating Oil','Yağlama Yağı')),
     ('WASTE_OIL','Atık / Kirli Yağ','Waste / Dirty Oil','WASTE_OIL',('Waste Oil','Dirty Oil','Waste / Dirty Oil','Atık Yağ','Kirli Yağ')),
     ('SEAWATER','Deniz Suyu','Seawater','SEA_WATER',('Seawater','Sea water','Deniz Suyu','DenizSuyu')),
     ('WATER','Tatlı Su','Fresh Water','FRESH_WATER',('Fresh Water','Freshwater','Tatlı Su')),
@@ -17,7 +16,7 @@ FLUID_IDENTITIES = (
     ('COMPRESSED_AIR','Basınçlı Hava','Compressed Air','COMPRESSED_AIR',('Compressed Air','Basınçlı Hava')),
 )
 REQUIREMENTS = {
-    'LUBE_OIL':'catalog.condition.oil', 'WASTE_OIL':'catalog.condition.waste',
+    'WASTE_OIL':'catalog.condition.waste',
     'SEA_WATER':'catalog.condition.seawater', 'FRESH_WATER':'catalog.condition.water',
     'AVIATION_FUEL':'catalog.condition.fuel', 'DIESEL_FUEL':'catalog.condition.fuel',
     'FOAM_SOLUTION':'catalog.condition.foam', 'BLACK_WATER':'catalog.condition.wastewater',

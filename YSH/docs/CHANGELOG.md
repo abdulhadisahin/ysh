@@ -2,6 +2,9 @@
 
 ## D243 V4.0.0 — clean-up before release
 
+- Lubricating oil removed (fluid, its two velocity rules, service option, system-context option);
+  the unreproducible default "Servis / Sistem = Yağlama Yağı" is gone with it. Libraries created
+  before this change keep the rows; delete `libraries.db` (or let a v15 file be retired) to drop them.
 - Library migration chain (v5–v16) replaced by a single baseline: `database/library_schema.py`
   creates the final schema and all factory data in one atomic step. A library file older than
   version 16 is moved (not deleted) to the `backups` folder and a new one is created, so

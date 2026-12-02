@@ -185,7 +185,7 @@ Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
 | **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
 | **Boru Malzemesi** ve **Yüzey Durumu** | Pürüzlülük kaydını seçer (örneğin *Karbon Çelik* → *Yeni, ticari*). Önce malzeme, sonra yüzey durumu seçilir. |
 | **Mekanik Malzeme** | Et kalınlığında kullanılacak malzeme dayanımı (Rp0,2) kaynağı (örneğin AISI 316L). |
-| **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, yağlama yağı vb.) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
+| **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, deniz suyu ya da tatlı su soğutma) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
 | **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
 | **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |
 

@@ -87,9 +87,9 @@ def test_fresh_library_is_created_from_the_baseline_with_explicit_engineering_ca
         assert _version(c) == 16
         assert set(LIBRARY_TABLES) | {"schema_version","fluid_aliases"} | set(TABLES) | set(MODELS) | set(COMPLETION_MODELS) == _tables(c)
         assert all(c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] == 0 for name in TABLES if name not in ("fluids","rule_sets"))
-        assert c.execute("SELECT count(*) FROM fluids").fetchone()[0] == 16
+        assert c.execute("SELECT count(*) FROM fluids").fetchone()[0] == 15
         assert c.execute("SELECT count(*) FROM rule_sets").fetchone()[0] == 6
-        assert [c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] for name in MODELS] == [20,11,22]
+        assert [c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] for name in MODELS] == [18,11,20]
         assert c.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert not c.execute("PRAGMA foreign_key_check").fetchall()
 

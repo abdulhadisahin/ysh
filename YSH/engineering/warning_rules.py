@@ -115,7 +115,7 @@ def _velocity_rule(system: str, line_role: str, lower: float, upper: float) -> W
 from engineering.catalog_seeds import rule_seeds
 VELOCITY_RULES: tuple[WarningRule, ...] = tuple(
     _velocity_rule(rule.fluid_group,rule.line_type,rule.recommended_min,rule.recommended_max)
-    for rule in rule_seeds() if rule.source_authority=='Everllence' and rule.fluid_group in ('DIESEL_FUEL','LUBE_OIL','SEA_WATER'))
+    for rule in rule_seeds() if rule.source_authority=='Everllence' and rule.fluid_group in ('DIESEL_FUEL','SEA_WATER'))
 
 # Kept source-modelled but intentionally inactive: current material selection
 # cannot reliably identify galvanized steel versus CuNi alloy grade.

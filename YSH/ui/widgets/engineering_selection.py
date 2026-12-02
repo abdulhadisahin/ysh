@@ -8,7 +8,7 @@ from engineering.system_context import SystemContext,ContextReference
 from services.library_scope import material_relevant,profile_relevant
 from ui.formatting import format_input_number
 
-SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING','LUBE_OIL')
+SERVICES=('', 'DIESEL_FUEL_DELIVERY','DIESEL_FUEL_SUCTION','SEA_WATER_COOLING','FRESH_WATER_COOLING')
 
 class EngineeringSelectionForm(ttk.Frame):
     def __init__(self,parent,catalog,translate,context=None,*,module=None,family=None,mechanical_row=False):
