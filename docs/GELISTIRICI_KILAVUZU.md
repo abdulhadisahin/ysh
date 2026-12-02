@@ -145,7 +145,14 @@ iki yerden de çalışır. Yeni bir yol ayarı gerekirse **ikisini birden** gün
 ```
 
 Tam paket (yaklaşık 2490 test) Windows'ta makineye göre **25 dakika ile 1,5 saat**
-arasında sürer; çalışırken uygulamayı ya da ağır başka işleri açık tutmayın. Testlerin bir
+arasında sürer; çalışırken uygulamayı ya da ağır başka işleri açık tutmayın.
+
+**Hızlı koşu.** Pencere açan testler (yaklaşık 320 test) sürenin %88'ini tutar. Bunları
+paralel çalıştırmak için bir kez `pip install pytest-xdist` yapın (yalnızca `.venv314`)
+ve `python -m pytest -n 4 -q` kullanın: seri koşu ≈19 dakika, `-n 4` ≈10 dakika (ölçüm
+2026-12-02, 4 çekirdekli makine). Hızı sınırlayan, her işçinin her test modülü için
+uygulamayı yeniden kurmasıdır. Parametre listelerine **rastgele değer koymayın**
+(`uuid4()`, saat, vb.): xdist her işçide farklı test kimliği toplanınca koşuyu başlatmaz. Testlerin bir
 bölümü gerçek Tk pencereleri açar; test çalışırken fareyi ve pencereyi bırakın.
 
 ### 4.2 Tk gerektirmeyen ortam

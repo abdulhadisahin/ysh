@@ -78,7 +78,7 @@ def test_restore_saved_project_and_independent_tab(application, tmp_path, monkey
     assert not persistence.is_dirty
 
 
-@pytest.mark.parametrize('identity', [None, 'not-a-uuid', str(uuid4())])
+@pytest.mark.parametrize('identity', [None, 'not-a-uuid', '3f2b8c1e-6d44-4a8e-9b1e-2c5d7a90f114'])
 def test_missing_project_has_no_fallback(application, tmp_path, monkeypatch, identity):
     window = application._main_window
     window._project_persistence_service.close()
