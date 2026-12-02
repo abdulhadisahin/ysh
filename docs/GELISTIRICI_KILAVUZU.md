@@ -500,9 +500,16 @@ yok) ve deniz suyu özellikleri/Hazen-Williams uygulanabilirliği (kaynak yok).
 Ayrıntı: `docs/fire_fighting_source_decisions.md`.
 
 **Doğrulanmamış ya da eksik veri.**
-- ASME B36.19M tablosunun **DN350–DN600** değerleri bağımsız doğrulanmadı;
-  standardın en güncel baskısı (2025/2026) doğrulanamadı.
-- EN 10220 duvar kalınlıkları satır satır kontrol edilmedi.
+- ASME B36.19M tablosunun **DN350–DN600** değerleri (5S/10S: 3,962/4,775; 4,191/4,775;
+  4,191/4,775; 4,775/5,537; 5,537/6,35 mm) 2026-12-02'de üç ikincil kaynakla (htpipe,
+  Project Materials inç tablosu, Alleima katalog boyutları) karşılaştırıldı ve
+  uyuştu; inç değerleri 25,4 ile çarpılınca tohumdaki milimetre değerleri çıkıyor.
+  Standardın kendi metni görülmedi. Standardın güncel adı **ASME B36.19-2022**
+  ("M" yok; B36.19M-2018'in revizyonu) ve içeriği bu karşılaştırmada incelenemedi;
+  değerlerin 2022 baskısında değişip değişmediği doğrulanmadı.
+- EN 10220 duvar kalınlıkları satır satır kontrol edilmedi (EN 10220:2002 Tablo 1,
+  ISO 4200:1991 Tablo 2 ile aynıdır; standart metni erişilebilir olmadığı için
+  2026-12-02'de de doğrulanamadı).
 - CuNi10Fe1Mn için yalnızca EEMUA 234/1 **16 bar serisi** önerilir (20 bar serisi ve sıcaklık
   denetimi kaldırıldı). Tasarım basıncı 16 bar'ı aşarsa standart et önerilmez; sonuç notu
   16 bar ve 38 °C sınırını bildirir.
