@@ -276,6 +276,14 @@ veritabanı testinde malzeme satırını elle eklemeniz gerekir.
 
 ## 6. Kütüphane verisi ekleme veya değiştirme
 
+**Kaynak önceliği.** Bir hesap kuralı veya veri için kaynak seçerken sıra şudur:
+(1) Türk Loydu'nun (veya proje belgelerinin atıf yaptığı kaynağın) **en güncel baskısı** esas alınır
+ve değer `reporting/reference_catalog.py` içinde atıfla birlikte bildirilir;
+(2) o hesap/veri için hiçbir kaynak metni yoksa proje hesap belgelerindeki değer alınır ve
+**D243 değeri / ölçütü** olarak tanımlanır (örnek: yakıt hattı 7 m/s). Belge ile kaynak metni
+çelişirse kaynak metni geçerlidir ve fark referans satırında not edilir (örnek: TL Tablo 8.7'de
+DN250/DN300 için 3,0 / 3,5 mm; deniz suyu belgesi 4 mm yazar, uygulama TL değerini kullanır).
+
 **Boru standardı / ölçüleri.** `database/en_10220_pipe_size_seed.py` ve
 `asme_b36_19_pipe_size_seed.py` DN, dış çap, et kalınlığı ve iç çap
 (`round(OD − 2·s, 6)`) tablolarını tutar. Standart kodları

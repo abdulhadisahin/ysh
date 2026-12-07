@@ -25,8 +25,8 @@ class Reference:
 
 REFERENCES = (
     Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Tables 8.6, 8.7',
-        'Boru minimum et kalınlığı (DN200 = 3, DN250/DN300 = 4 mm: proje deniz suyu hesap dokümanı Tablo 5)',
-        'Minimum pipe wall thickness (DN200 = 3, DN250/DN300 = 4 mm: project seawater calculation document, Table 5)', 'primary', TL),
+        'Boru minimum et kalınlığı (bakır alaşımı sütunu; proje deniz suyu dokümanındaki DN250/DN300 = 4 mm değeri TL metninden farklıdır, TL esas alınır)',
+        'Minimum pipe wall thickness (copper-alloy column; the 4 mm for DN250/DN300 in the project seawater document differs from the TL text, TL is used)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Table 8.8',
         'CuNi10Fe izin verilen gerilme (68 N/mm²)', 'CuNi10Fe allowable stress (68 N/mm²)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'EEMUA 144 / KME OSNA-10, Wieland offshore brochure', 'Standard wall series (16 / 20 bar)',

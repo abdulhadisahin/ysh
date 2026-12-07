@@ -56,13 +56,12 @@ def minimum_wall(designation, outside_mm):
     """Exact recorded diameter intervals; no interpolation across missing rows."""
     _positive(outside_mm, 'field.pipe_outside_diameter')
     if is_cuni10(designation):
-        # Rows up to OD 219.1 and the DN250/DN300 values (4 mm) follow the project's auxiliary
-        # seawater calculation document (Table 5, "min s / TL Table 8.7" column: DN200 3, DN250 4,
-        # DN300 4). The project document is taken as correct. Above OD 323.9 (and OD 244.5) the
-        # document has no row: 4 mm is carried upward so the minimum never decreases with size.
+        # TL Chapter 107 (Jan 2022) Table 8.7, copper-alloy column. The project seawater document
+        # (Table 5) lists 4 mm for DN250/DN300; the TL text gives 3.0 / 3.5, and the TL text takes
+        # precedence (source priority: TL first, project-document values only where TL is silent).
         rows = ((8,10,.8),(12,20,1.),(25,44.5,1.2),(50,76.1,1.5),
-                (88.9,108,2.),(133,159,2.5),(193.7,219.1,3.),
-                (244.5,457.2,4.),(470,470,4.),(508,508,4.))
+                (88.9,108,2.),(133,159,2.5),(193.7,267,3.),
+                (273,457.2,3.5),(470,470,3.5),(508,508,4.))
         value = next((v for lo,hi,v in rows if lo <= outside_mm <= hi), None)
         return value, '8.7'
     if material_code(designation) in {'316L','AISI316L','14404','304L','AISI304L','14307'}:
