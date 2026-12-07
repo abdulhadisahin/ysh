@@ -55,6 +55,9 @@ def test_minimum_is_not_nominal_and_exact_unrounded_comparison():
     records=verified_nominal_walls('316L',168.3,'seawater')
     assert minimum_wall('CuNi10Fe',159)==(2.5,'8.7')
     assert minimum_wall('CuNi10Fe',168.3)==(None,'8.7')  # Never bridge table gaps.
+    # Project seawater document, Table 5: DN200 -> 3 mm, DN250 and DN300 -> 4 mm.
+    assert [minimum_wall('CuNi10Fe',od)[0] for od in (219.1,267,273,323.9)]==[3.,4.,4.,4.]
+    assert minimum_wall('CuNi10Fe',193.7)[0]==3. and minimum_wall('CuNi10Fe',368)[0]==4.
     for required,expected in [(2.299999999999,2.6),(2.6,3.2),(3.199999999999,3.2),(3.2,4.5)]:
         basis=recommend_wall(required,'316L',168.3,'seawater',records)
         assert basis['nominal_wall_mm']==expected

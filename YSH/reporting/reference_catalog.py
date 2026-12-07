@@ -25,7 +25,8 @@ class Reference:
 
 REFERENCES = (
     Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Tables 8.6, 8.7',
-        'Boru minimum et kalınlığı', 'Minimum pipe wall thickness', 'primary', TL),
+        'Boru minimum et kalınlığı (DN200 = 3, DN250/DN300 = 4 mm: proje deniz suyu hesap dokümanı Tablo 5)',
+        'Minimum pipe wall thickness (DN200 = 3, DN250/DN300 = 4 mm: project seawater calculation document, Table 5)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Table 8.8',
         'CuNi10Fe izin verilen gerilme (68 N/mm²)', 'CuNi10Fe allowable stress (68 N/mm²)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'EEMUA 144 / KME OSNA-10, Wieland offshore brochure', 'Standard wall series (16 / 20 bar)',
@@ -65,6 +66,34 @@ REFERENCES = (
     Reference(('fire_foam_system', 'fire_hazen_williams'), ('fire',), 'Türk Loydu Chapter 11 - Fire Fighting Ships (2019)', 'Section 1 C.5.1, C.5.3.3',
         'Yangın söndürme gemisi gereksinimleri', 'Fire fighting ship requirements', 'primary',
         'https://www.turkloydu.org/pdf-files/turk-loydu-kurallari/cilt-c/chapter-11-fire-fighting-ships-2019-JULY.pdf'),
+    # --- Sources cited by the project calculation documents (fuel, auxiliary seawater, foam). ---
+    # Taken from the documents' reference lists; the licensed texts were not read ('secondary').
+    Reference(('pipe_design',), ALL, 'Türk Loydu Askeri Gemi Kuralları 2022, Cilt E Kısım 107 Bölüm 8', 'C.2.1-C.2.6 (s0, b, c formülü)',
+        'Boru et kalınlığı formülü (proje hesap dokümanlarındaki atıf)', 'Pipe wall formula (as cited by the project calculation documents)', 'secondary', TL),
+    Reference(('pipe_design',), ('fuel',), 'Türk Loydu Askeri Gemi Kuralları 2022, Cilt E Kısım 107 Bölüm 8', 'Table 8.9 (A = 2,7; B = 1,8)',
+        'Çelik boru emniyet gerilmesi katsayıları (yalnızca bilgi penceresi; hesapta Rm/A kullanılmaz)', 'Steel pipe stress coefficients (information window only; Rm/A is not used in the calculation)', 'secondary', TL),
+    Reference(('pipe_design',), ('seawater',), 'TS EN 12449 (CuNi10Fe1Mn, CW352H)', 'Malzeme tanımı',
+        'Yardımcı deniz suyu borusu malzemesi (proje dokümanındaki atıf; güncel baskı EN 12449:2023)', 'Auxiliary seawater tube material (project document citation; current edition EN 12449:2023)', 'secondary'),
+    Reference(('pipe_design',), ('fuel',), 'TS EN 10216-1:2014 (EN 10216-1:2013)', 'P235TR2 (1.0255), P235TR1 (1.0254)',
+        'Yakıt borusu malzeme standardı (Rm = 360 N/mm²)', 'Fuel pipe material standard (Rm = 360 N/mm²)', 'secondary'),
+    Reference(('pipe_design',), ('fuel',), 'TS EN 10025-2 (S235JR, 1.0038)', 'Malzeme tanımı',
+        'P235TR2 bulunamazsa alternatif yapı çeliği (proje dokümanındaki atıf; dokümandaki 2006 baskısı güncel değil, EN 10025-2:2019)',
+        'Alternative structural steel when P235TR2 is unavailable (project document citation; the cited 2006 edition is superseded, EN 10025-2:2019)', 'secondary'),
+    Reference(('pipe_design', 'discharge_head_loss'), ('fuel',), 'STANAG 1310 (dokümanda 2010; güncel baskı 2017)', 'Elektrostatik yük birikimi için akış hızı sınırı',
+        'Yakıt hattı azami akış hızı 7 m/s (D243 ölçütü, proje dokümanı bu kaynağa dayandırıyor)', 'Fuel line maximum velocity 7 m/s (D243 criterion; the project document bases it on this source)', 'secondary'),
+    Reference(('discharge_head_loss', 'suction_npsh', 'transfer_pump'), ('fuel',), 'STANAG 1385 (dokümanda 1996; güncel baskı Ed. 8:2020)', 'F-75 / F-76 kalite şartnamesi',
+        'NATO F-76 yakıt tanımı; yoğunluk ve viskozite uygulamada MIL-DTL-16884R değerlerinden alınır', 'NATO F-76 fuel definition; density and viscosity are taken from MIL-DTL-16884R in the application', 'secondary'),
+    Reference(('discharge_head_loss', 'suction_npsh'), ALL, 'Colebrook-White denklemi / Moody diyagramı', 'Sürtünme katsayısı f',
+        'Sürtünme katsayısı Colebrook-White ile hesaplanır; proje dokümanları f değerini Moody diyagramından okur (küçük fark olabilir)',
+        'Friction factor is computed with Colebrook-White; the project documents read f from the Moody diagram (small differences are possible)', 'secondary'),
+    Reference(('fire_foam_system',), ('fire',), 'Türk Loydu Askeri Gemi Kuralları, Bölüm 9', 'Köpük tankı hacmi = konsantre ihtiyacının %200\'ü',
+        'Köpük konsantresi miktarı ve tank hacmi (proje dokümanındaki atıf)', 'Foam concentrate quantity and tank volume (project document citation)', 'secondary'),
+    Reference(('fire_foam_system',), ('fire',), 'NFPA 11 (dokümanda baskı yok; güncel 2024)', 'Madde 9.7',
+        'Köpük sistemi tasarımı; hidrolik hesabın NFPA 15\'e göre yapılması (proje dokümanındaki atıf)', 'Foam system design; hydraulics per NFPA 15 (project document citation)', 'secondary'),
+    Reference(('fire_hazen_williams',), ('fire',), 'NFPA 15 (dokümanda baskı yok; 2022 baskısı kaynaklarda geçiyor)', 'Madde 8.5.1.1',
+        'Hazen-Williams sürtünme kaybı formülü (proje dokümanındaki atıf)', 'Hazen-Williams friction loss formula (project document citation)', 'secondary'),
+    Reference(('fire_hazen_williams',), ('fire',), 'NFPA 16 (dokümanda baskı yok; 2020 döngüsünde geri çekildi, NFPA 11\'e birleştirildi)', 'Tablo 7.4.1.5',
+        'Hazen-Williams C katsayıları tablosu (proje dokümanındaki atıf; uygulamada C değeri kullanıcı girişidir)', 'Hazen-Williams C-value table (project document citation; C is a user input in the application)', 'secondary'),
 )
 
 
