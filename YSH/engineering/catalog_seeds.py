@@ -85,7 +85,14 @@ def rule_seeds():
     result=[EngineeringRule(code='D243_FUEL_MAX',name='D243 Fuel Velocity Criterion',profile_id=identity('profile:D243'),
         system_family='fuel',rule_nature='D243_CRITERION',recommended_max=7.,source_authority='D243',source_document='D243',
         verification='VERIFIED',notes='Internal criterion; not a classification HARD_LIMIT. Does not prevent calculation.',
-        is_factory=True,id=identity('rule:D243_FUEL_MAX'))]
+        is_factory=True,id=identity('rule:D243_FUEL_MAX')),
+        # Project seawater calculation document, Table 4: maximum velocity 3 m/s. It is lower than the
+        # CDA (3.5) and Wärtsilä (4.5 for 70/30) figures, so the document value is the D243 criterion.
+        EngineeringRule(code='D243_SEAWATER_MAX',name='D243 Seawater Velocity Criterion',profile_id=identity('profile:D243'),
+        system_family='seawater',rule_nature='D243_CRITERION',recommended_max=3.,source_authority='D243',
+        source_document='Auxiliary seawater system calculation document, Table 4',
+        verification='VERIFIED',notes='Internal criterion taken from the project document where it is lower than the other seawater limits; not a classification HARD_LIMIT. Does not prevent calculation.',
+        is_factory=True,id=identity('rule:D243_SEAWATER_MAX'))]
     ranges={'DIESEL_FUEL':((.5,1.),(1.5,2.)),
         'FRESH_WATER':((1.,2.),(1.5,3.)), 'SEA_WATER':((1.,1.5),(1.5,2.5))}
     for group,pairs in ranges.items():
@@ -115,6 +122,9 @@ def rule_seeds():
             verification='LIMITED_APPLICABILITY',notes='Only explicit <500 GT scope. Exact document edition/clause requires confirmation; never universal TL.',is_factory=True,id=identity('rule:'+code)))
     result.extend(cuni_wartsila_rules())
     return tuple(result)
+
+D243_ALWAYS_RULES={'fuel':'D243_FUEL_MAX','seawater':'D243_SEAWATER_MAX'}  # applied in their family whatever profile is selected
+
 
 def d243_rule(): return rule_seeds()[0]
 

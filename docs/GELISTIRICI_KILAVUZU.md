@@ -280,7 +280,7 @@ veritabanı testinde malzeme satırını elle eklemeniz gerekir.
 (1) Türk Loydu'nun (veya proje belgelerinin atıf yaptığı kaynağın) **en güncel baskısı** esas alınır
 ve değer `reporting/reference_catalog.py` içinde atıfla birlikte bildirilir;
 (2) o hesap/veri için hiçbir kaynak metni yoksa proje hesap belgelerindeki değer alınır ve
-**D243 değeri / ölçütü** olarak tanımlanır (örnek: yakıt hattı 7 m/s). Belge ile kaynak metni
+**D243 değeri / ölçütü** olarak tanımlanır (örnek: yakıt hattı 7 m/s; deniz suyu hattı 3 m/s, CDA 3,5 ve Wärtsilä 4,5 m/s değerlerinden küçük olduğu için). Belge ile kaynak metni
 çelişirse kaynak metni geçerlidir ve fark referans satırında not edilir (örnek: TL Tablo 8.7'de
 DN250/DN300 için 3,0 / 3,5 mm; deniz suyu belgesi 4 mm yazar, uygulama TL değerini kullanır).
 

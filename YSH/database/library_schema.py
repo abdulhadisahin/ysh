@@ -214,6 +214,13 @@ def _seed_pipe_sizes(connection: sqlite3.Connection) -> None:
          for dn, od, wall, inside in iter_en_10220_pipe_sizes()])
 
 
+def add_d243_seawater_rule(connection: sqlite3.Connection) -> None:
+    """Step 17: the factory D243 seawater velocity criterion (3 m/s, project document). Idempotent."""
+    for row in rule_seeds():
+        if row.code == "D243_SEAWATER_MAX":
+            insert(connection, "engineering_rules", row)
+
+
 def _seed_corrosion_circuits(connection: sqlite3.Connection) -> None:
     now = datetime.now(timezone.utc).isoformat()
     connection.executemany(

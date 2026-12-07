@@ -3,7 +3,7 @@ from repositories.engineering_catalog_repository import FluidSpecificationReposi
 from repositories.fluid_repository import FluidRepository
 from repositories.rule_set_repository import RuleSetRepository
 from engineering.rule_evaluation import applicable_rules,record_payload
-from engineering.catalog_seeds import identity
+from engineering.catalog_seeds import identity,D243_ALWAYS_RULES
 
 class EngineeringCatalogService:
     """In-memory cache of the active engineering library records, refreshed only on request."""
@@ -158,6 +158,6 @@ class EngineeringCatalogService:
         if grade and family=='seawater':material=grade
         line={'discharge_head_loss':'DELIVERY','suction_npsh':'SUCTION'}.get(module,context.line_type)
         active_profiles={row.id for row in self.profile_records}
-        records=tuple(row for row in self.rule_records if row.profile_id in active_profiles or row.code=='D243_FUEL_MAX')
+        records=tuple(row for row in self.rule_records if row.profile_id in active_profiles or row.code in D243_ALWAYS_RULES.values())
         return applicable_rules(records,family=family,profile_id=context.rule_set_id,
             fluid_group=group,line_type=line,material=material,scope=context.applicability_scope,service=context.service)

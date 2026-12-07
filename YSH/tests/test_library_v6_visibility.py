@@ -51,7 +51,7 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         window._navigation.selection_set('group:engineering_rules');window._choose_navigation();root.update()
         assert window._controller.category=='engineering_rules'
         rules={r.code:r for r in window._controller.records}
-        assert len(rules)==20
+        assert len(rules)==21
         for code in ('D243_FUEL_MAX','EVERLLENCE_DIESEL_FUEL_DELIVERY','TL_FFS_DELIVERY','CUNI_9010','WARTSILA_CUNI9010'):
             row=window._tree.item(str(rules[code].id),'values')
             assert row[0]==rules[code].name
