@@ -70,9 +70,9 @@ def test_source_projection_preserves_scope_edition_and_missing_dates(service):
     assert tl.reference.revision == 'July 2019' and 'TL_FFS' in tl.reference.notes
     assert tl.reference.verification_status is VerificationStatus.PARTIALLY_VERIFIED
     assert tl.reference.effective_date is None and tl.reference.verification_date is None
-    d243 = next(row for row in sources if row.reference.source_type is SourceType.D243_CRITERION)
-    assert d243.reference.source_organization == 'D243'
-    assert d243.reference.document == 'D243'
+    d243_rows = [row for row in sources if row.reference.source_type is SourceType.D243_CRITERION]
+    assert {row.reference.source_organization for row in d243_rows} == {'D243'}
+    assert 'D243' in {row.reference.document for row in d243_rows}
     recorded = service._repos['sources'].create(SourceRecord(reference=SourceReference(
         source_type=SourceType.USER_INPUT, source_organization='User source',
         effective_date=date(2020, 1, 1), verification_date=date(2021, 1, 1), revision='A')))
