@@ -18,7 +18,7 @@ klasöründeki `D243.exe` dosyasını açın; EXE'yi `_internal` klasöründen a
 
 - [Mimari](ARCHITECTURE.md) · [Geliştirme kuralları](RULES.md)
 - [Paketleme](build/README_BUILD.md) · [Değişiklik kaydı](YSH/docs/CHANGELOG.md)
-- [V2 Final release özeti](docs/V2_FINAL_RELEASE.md) (tarihsel kayıt)
+- [V2 Final release özeti](docs/arsiv/V2_FINAL_RELEASE.md) (tarihsel kayıt)
 
 İç Python paketinin ve veri dizininin `YSH` adı uyumluluk için korunur; kullanıcıya sunulan
 ürün adı **D243**'tür.

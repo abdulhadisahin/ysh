@@ -58,9 +58,10 @@ verinizi etkilememek için o ortam değişkenini geçici bir klasöre yönlendir
 main.py                  Giriş noktası (YSH/ klasörünü import yoluna ekler)
 pyproject.toml           Sürüm, bağımlılıklar, pytest ayarı (testpaths = YSH/tests)
 build/                   PyInstaller spec, build_exe.ps1, sürüm bilgisi, kurulum betiği
-docs/                    Kullanıcı/geliştirici kılavuzları, Yangın faz belgeleri
+docs/                    Kullanıcı ve geliştirici kılavuzları (.md ve .docx)
   ekranlar/              Kılavuzun ekran görüntüleri (tools/ekran_goruntuleri.py üretir)
-  arsiv/                 Kaldırılan özelliklerin arşiv notları (PDF raporu, silinen akışkanlar)
+  arsiv/                 Tarihsel notlar: faz/sürüm belgeleri, Yangın faz belgeleri, eski yol
+                         haritası, kaldırılan özellikler (PDF raporu, silinen akışkanlar)
 YSH/
   app.py                 Bileşim kökü (servisler, depolar, günlük, Tk yaşam döngüsü)
   product.py             Ürün adı ve PRODUCT_VERSION
@@ -195,9 +196,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 
 | Betik | Ne yapar |
 | --- | --- |
-| `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. Kılavuz görselleri için bkz. 4.5. |
-| `hizli_test.ps1` | Yalnızca kabuk/düzen/ekran testlerini süzerek koşar; takılan testi 60 sn sonra gösterir. |
-| `test_hatalari.ps1` | Belirli bir test dosyası grubunu koşup her hata için tek satır özet yazar (hata ayıklama yardımcısı; dosya listesi tarihsel). |
+| `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. Kılavuz görselleri için `--kilavuz`; bkz. 4.5. |
 | `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
 
 ### 4.5 Kılavuz ekran görüntülerini güncelleme
@@ -207,14 +206,24 @@ görüntüleri yeniden üretin (Windows, Pillow, sanal ortam açık; çalışır
 oynatmayın ve pencerenin üstünü kapatmayın, yaklaşık 1–2 dakika):
 
 ```powershell
-python YSH\tools\ekran_goruntuleri.py docs\ekranlar
+python YSH\tools\ekran_goruntuleri.py --kilavuz docs\ekranlar
 ```
 
-Betik her aile için sekmeleri (`01_yakit_*`, `02_yangin_*`, `03_deniz_suyu_*`), sayfa
-kaydırılıyorsa alt kısmı (`*_alt`), boru sonucunu ve formül adımlarını (`10_`–`12_`),
-kütüphane pencerelerini (`20_`–`24_`) ile proje ayarları, geçmiş ve yeni proje
-pencerelerini (`30_`, `31_`, `33_`) kaydeder. `rapor.txt` hangi görüntünün üretilemediğini
-yazar. Görüntüler gerçek kullanıcı verisi içermez (geçici veri klasörü kullanılır).
+`--kilavuz` yalnızca `docs\KULLANIM_KILAVUZU.md`'nin bağlandığı PNG'leri (her
+`ekranlar/…png`; şu an 19 dosya) kaydeder; başka görüntü ve `rapor.txt` yazmaz, bu yüzden
+`docs\ekranlar`'da takip dışı dosya oluşmaz ve ardından `git status --short` yalnızca
+değişen PNG'leri gösterir. Kılavuzun bağladığı bir görüntü üretilemezse konsola `FAIL`
+yazılır ve betik 1 ile çıkar. Kılavuza yeni bir görüntü bağlarken önce betiğin o adı
+ürettiğinden emin olun.
+
+Seçeneksiz çalıştırma (`python YSH\tools\ekran_goruntuleri.py [klasör]`, varsayılan
+klasör `ekran_goruntuleri`) inceleme içindir: her aile için sekmeleri (`01_yakit_*`,
+`02_yangin_*`, `03_deniz_suyu_*`), sayfa kaydırılıyorsa alt kısmı (`*_alt`), boru sonucunu
+ve formül adımlarını (`10_`–`13_`), kütüphane pencerelerini (`20_`–`24_`) ile proje
+ayarları, geçmiş ve yeni proje pencerelerini (`30_`, `31_`, `33_`) kaydeder; `rapor.txt`
+hangi görüntünün üretilemediğini yazar. Bu çıktıyı `docs\ekranlar`'a yazdırmayın
+(kılavuzda kullanılmayan dosyalar orada takip dışı kalır). Görüntüler gerçek kullanıcı
+verisi içermez (geçici veri klasörü kullanılır).
 Kılavuzdaki her `ekranlar/…png` bağlantısının
 dosyası olmalıdır; eksik bağlantıyı şöyle bulun:
 
@@ -472,7 +481,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    kullanıcıya Kullanım Kılavuzu 1. bölümdeki notu iletin.
 7. ZIP'in SHA-256 değerini yayın notuna yazın.
 8. Etiket: `git tag -a D243-V4.0.0 -m "…"` ve `git push origin D243-V4.0.0`.
-9. `docs/V2_FINAL_RELEASE.md` benzeri bir yayın kaydı yazın (sürüm, commit, test
+9. `docs/arsiv/V2_FINAL_RELEASE.md` benzeri bir yayın kaydı yazın (sürüm, commit, test
    sonucu, paket boyutu/hash, yapılan ve yapılmayan doğrulamalar).
 
 Kurulum sihirbazı (`build/installer/ysh.iss`, Inno Setup) isteğe bağlıdır ve
@@ -522,7 +531,7 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
 
 **Programda olmayan hesaplar (bilerek).** Nozul debisi (cihaz ve K tanımı kararı
 yok) ve deniz suyu özellikleri/Hazen-Williams uygulanabilirliği (kaynak yok).
-Ayrıntı: `docs/fire_fighting_source_decisions.md`.
+Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 
 **Doğrulanmamış ya da eksik veri.**
 - ASME B36.19M tablosunun **DN350–DN600** değerleri (5S/10S: 3,962/4,775; 4,191/4,775;

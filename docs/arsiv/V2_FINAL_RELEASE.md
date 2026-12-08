@@ -69,9 +69,9 @@ olmadan qallow/qmüs kullanılmaz.
 
 ## Devir bağlantıları ve referans dosyası
 
-[Kullanıcı kılavuzu](../README.md) ·
-[Geliştirici Kılavuzu](GELISTIRICI_KILAVUZU.md) ·
-[Mimari](../ARCHITECTURE.md) · [Paketleme](../build/README_BUILD.md).
+[Kullanıcı kılavuzu](../../README.md) ·
+[Geliştirici Kılavuzu](../GELISTIRICI_KILAVUZU.md) ·
+[Mimari](../../ARCHITECTURE.md) · [Paketleme](../../build/README_BUILD.md).
 Eski faz belgelerindeki test sayıları ve bekleyen kabuller tarihsel kayıtlardır.
 
 `docs/references/Yangın Söndürme.xlsx`: **approved untracked reference input**;

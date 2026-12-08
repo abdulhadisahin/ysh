@@ -8,10 +8,10 @@ Tek başlangıç istisnası `docs/references/Yangın Söndürme.xlsx`:
 **approved untracked reference input**, değişmez/stage edilmez/commit edilmez.
 SHA-256 `bd9aa871454c184afdb45e14bd0c008818d49701d5cc92e1de7ca89126159474`.
 
-Yetkili kontratlar: [analiz](../fire_fighting_module_analysis.md),
-[kaynak kararları](../fire_fighting_source_decisions.md),
-[Phase1](../fire_phase1_domain_contracts.md), [Foam workflow](../fire_phase2_foam_workflow.md),
-[HW workflow](../fire_phase3_hazen_williams_workflow.md).
+Yetkili kontratlar: [analiz](fire_fighting_module_analysis.md),
+[kaynak kararları](fire_fighting_source_decisions.md),
+[Phase1](fire_phase1_domain_contracts.md), [Foam workflow](fire_phase2_foam_workflow.md),
+[HW workflow](fire_phase3_hazen_williams_workflow.md).
 Formüller, source kararları ve su kapsamı bu fazda değiştirilmez.
 
 ## Snapshot mapping ve kayıt

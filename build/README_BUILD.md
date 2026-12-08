@@ -5,7 +5,7 @@
 Current release: **D243-V2-FINAL** at
 `c9c8dfe8096a128302867d2ece630d9ebb3b5dd7`; **2080 passed, 0 failed**;
 Windows smoke **RELEASE_READY**, one normal packaged launch **5.76 s**.
-See [V2 Final release evidence](../docs/V2_FINAL_RELEASE.md) for exact sizes,
+See [V2 Final release evidence](../docs/arsiv/V2_FINAL_RELEASE.md) for exact sizes,
 ZIP hash, build command and the user-assisted smoke scope.
 
 The final acceptance used the existing spec directly, without rerunning the

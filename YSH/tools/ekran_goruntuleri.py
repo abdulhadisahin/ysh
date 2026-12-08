@@ -2,6 +2,12 @@
 
 Usage (from the repository root, with the project's venv):
     python YSH\\tools\\ekran_goruntuleri.py [cikti_klasoru]
+    python YSH\\tools\\ekran_goruntuleri.py --kilavuz [cikti_klasoru]
+
+Without options every tab, its scrolled bottom (*_alt) and the main dialogs are
+saved, with rapor.txt (default folder: ekran_goruntuleri). With --kilavuz only the
+PNGs docs/KULLANIM_KILAVUZU.md links to are saved (default folder: docs/ekranlar),
+and no rapor.txt is written; a linked image that could not be made is a failure.
 
 Your real projects/settings are NOT touched: LOCALAPPDATA is redirected to a
 temporary folder. Needs Pillow (ImageGrab). Do not move the mouse or cover the
@@ -10,6 +16,7 @@ window while it runs (about 30-60 seconds).
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tempfile
 import time
@@ -23,16 +30,28 @@ sys.path.insert(0, str(ROOT))
 TMP = tempfile.mkdtemp(prefix="ysh_shots_")
 os.environ["LOCALAPPDATA"] = TMP  # isolate all user data
 
-OUT = Path(sys.argv[1] if len(sys.argv) > 1 else "ekran_goruntuleri").resolve()
+MANUAL_ONLY = "--kilavuz" in sys.argv[1:]  # only the user manual's images, no rapor.txt
+_POSITIONAL = [arg for arg in sys.argv[1:] if arg != "--kilavuz"]
+if any(arg.startswith("--") for arg in _POSITIONAL):
+    print("Kullanim: python YSH\\tools\\ekran_goruntuleri.py [--kilavuz] [cikti_klasoru]")
+    raise SystemExit(2)
+MANUAL = ROOT / "docs" / "KULLANIM_KILAVUZU.md"
+_DEFAULT_OUT = ROOT / "docs" / "ekranlar" if MANUAL_ONLY else Path("ekran_goruntuleri")
+OUT = Path(_POSITIONAL[0] if _POSITIONAL else _DEFAULT_OUT).resolve()
 OUT.mkdir(parents=True, exist_ok=True)
 LOG = OUT / "rapor.txt"
 _lines: list[str] = []
+# --kilavuz: names (without .png) of every "ekranlar/....png" the user manual links to.
+WANTED = (frozenset(re.findall(r"ekranlar/([^)\s]+?)\.png", MANUAL.read_text(encoding="utf-8")))
+          if MANUAL_ONLY else None)
+_saved: set[str] = set()
 
 
 def log(message: str) -> None:
     print(message)
     _lines.append(message)
-    LOG.write_text("\n".join(_lines), encoding="utf-8")
+    if not MANUAL_ONLY:
+        LOG.write_text("\n".join(_lines), encoding="utf-8")
 
 
 try:  # sharp, correctly positioned screenshots on high-DPI Windows
@@ -72,10 +91,19 @@ def _settle(root: tk.Misc) -> None:
     root.update()
 
 
-def _grab(box: tuple[int, int, int, int], name: str) -> None:
+def _save(image, name: str) -> None:  # noqa: ANN001
+    """Write ``name``.png; with --kilavuz only the images the user manual links to."""
+    if WANTED is not None and name not in WANTED:
+        log(f"--   {name} (kilavuzda yok, kaydedilmedi)")
+        return
     path = OUT / f"{name}.png"
-    ImageGrab.grab(bbox=box).save(path)
+    image.save(path)
+    _saved.add(name)
     log(f"OK   {path.name}")
+
+
+def _grab(box: tuple[int, int, int, int], name: str) -> None:
+    _save(ImageGrab.grab(bbox=box), name)
 
 
 def shot(root: tk.Tk, name: str) -> None:
@@ -133,9 +161,7 @@ def shot_section(root: tk.Misc, canvas: tk.Canvas, top: tk.Misc, bottom: tk.Misc
             break
     if covered < height:
         log(f"UYARI {name}: bolumun yalnizca {covered}/{height} pikseli alinabildi")
-    path = OUT / f"{name}.png"
-    image.crop((0, 0, x1 - x0, max(covered, 1))).save(path)
-    log(f"OK   {path.name}")
+    _save(image.crop((0, 0, x1 - x0, max(covered, 1))), name)
 
 
 def find_scroll_canvas(widget: tk.Misc) -> tk.Canvas | None:
@@ -342,6 +368,11 @@ def run_tour(app: YSHApplication) -> None:
     except Exception:
         _failures += 1
         log(f"FAIL diyalog turu\n{traceback.format_exc()}")
+    if WANTED is not None:
+        for name in sorted(WANTED - _saved):
+            _failures += 1
+            log(f"FAIL {name} (kilavuzun bagladigi goruntu uretilemedi)")
+        log(f"Kilavuz goruntuleri: {len(_saved)}/{len(WANTED)}")
     log(f"\nBitti. Hata sayisi: {_failures}. Klasor: {OUT}")
     root.after(300, root.destroy)
 

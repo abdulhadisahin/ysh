@@ -17,7 +17,7 @@ run on that line passed 2515 tests. The release tag itself is unchanged.
 The internal Python/data namespace remains `YSH`; the product name is D243.
 The [developer guide](docs/GELISTIRICI_KILAVUZU.md) records module boundaries,
 Family/Profile separation, provenance, immutable snapshots and engineering blockers.
-The [user guide](docs/KULLANIM_KILAVUZU.md) and [release summary](docs/V2_FINAL_RELEASE.md) describe
+The [user guide](docs/KULLANIM_KILAVUZU.md) and [release summary](docs/arsiv/V2_FINAL_RELEASE.md) describe
 current behavior and Windows acceptance. Older phase notes are historical evidence.
 
 ## Library data and migrations
