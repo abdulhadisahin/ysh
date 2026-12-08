@@ -17,12 +17,7 @@ TAB_ICON_PATHS = {
     "suction_npsh": ASSET_DIRECTORY / "tab_suction.png",
 }
 BRANDING_RESOURCE_DIRECTORY = "resources"
-YSH_LOGO_FILENAME = "ysh_logo.png"
-D243_LOGO_FILENAME = "d243_logo.png"
-D243_UI_LOGO_FILENAME = "d243_logo_ui.png"
-D243_ICON_FILENAME = "d243_logo.ico"
 D243_LOGO_MAIN = "branding/d243_logo_main.png"
-D243_LOGO_MEDIUM = "branding/d243_logo_medium.png"
 D243_LOGO_SMALL = "branding/d243_logo_small.png"
 D243_LOGO_ICO = "branding/d243_logo.ico"
 BTN_YENI = "btn_yeni.png"
@@ -63,7 +58,6 @@ EMPTY_STATE_FILENAMES = {
     "chart": "grafik_henuz_olusmadi.png.png",
     "workspace": "denizcilik_muhendisligi_hesaplama_alani.png.png",
 }
-YSH_ICON_FILENAME = "ysh.ico"
 YSH_SHIP_TOP_RIGHT_FILENAME = "ysh_ship_top_right.png"
 YSH_SHIP_BOTTOM_LEFT_FILENAME = "ysh_ship_bottom_left.png"
 
@@ -153,29 +147,9 @@ def d243_main_logo_path(resource_root: Path | None = None) -> Path | None:
     return production_branding_path(D243_LOGO_MAIN, resource_root)
 
 
-def d243_small_logo_path(resource_root: Path | None = None) -> Path | None:
-    """Return the approved compact-dialog emblem."""
-    return production_branding_path(D243_LOGO_SMALL, resource_root)
-
-
 def d243_production_icon_path(resource_root: Path | None = None) -> Path | None:
     """Return the approved multi-resolution production Windows icon."""
     return production_branding_path(D243_LOGO_ICO, resource_root)
-
-
-def ysh_logo_path(resource_root: Path | None = None) -> Path | None:
-    """Return the approved YSH header-logo path when available."""
-    return branding_asset_path(YSH_LOGO_FILENAME, resource_root)
-
-
-def d243_logo_path(resource_root: Path | None = None) -> Path | None:
-    """Return the locked D243 emblem when the product owner supplies it."""
-    return branding_asset_path(D243_LOGO_FILENAME, resource_root)
-
-
-def d243_ui_logo_path(resource_root: Path | None = None) -> Path | None:
-    """Return the transparent technical derivative used by the shell lockup."""
-    return branding_asset_path(D243_UI_LOGO_FILENAME, resource_root)
 
 
 def action_icon_path(name: str, resource_root: Path | None = None) -> Path | None:
@@ -222,11 +196,6 @@ def empty_state_path(name: str, resource_root: Path | None = None) -> Path | Non
 def d243_icon_path(resource_root: Path | None = None) -> Path | None:
     """Return the approved multi-resolution D243 Windows icon when packaged."""
     return d243_production_icon_path(resource_root)
-
-
-def ysh_icon_path(resource_root: Path | None = None) -> Path | None:
-    """Return the approved YSH Windows icon path when available."""
-    return branding_asset_path(YSH_ICON_FILENAME, resource_root)
 
 
 def ysh_ship_top_right_path(resource_root: Path | None = None) -> Path | None:

@@ -4,7 +4,7 @@ from engineering.fire.models import FoamSystemInput, FoamSystemResult, HazenWill
 from engineering.fire.validation import positive
 from engineering.validation import ValidationError, ValidationIssue
 
-# docs/fire_fighting_source_decisions.md S03, JCI/SKUM FDS-2017084-04 p.2.
+# docs/arsiv/fire_fighting_source_decisions.md S03, JCI/SKUM FDS-2017084-04 p.2.
 # This coefficient belongs ONLY to L/min, mm, bar/m; not to a head-loss equation.
 HW_COEFFICIENT = 605000.0
 HW_FLOW_EXPONENT = 1.85

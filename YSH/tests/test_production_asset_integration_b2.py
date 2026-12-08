@@ -37,7 +37,6 @@ def test_production_asset_manifest_is_complete_and_resolves_from_package_resourc
     assert sorted(path.name for path in (ROOT / "resources" / "branding").iterdir()) == [
         "d243_logo.ico",
         "d243_logo_main.png",
-        "d243_logo_medium.png",
         "d243_logo_small.png",
     ]
     assert all((ROOT / "resources" / "icons" / "actions" / name).is_file() for name in ACTION_ICON_FILENAMES.values())

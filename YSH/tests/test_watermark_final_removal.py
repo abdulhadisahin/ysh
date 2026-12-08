@@ -123,6 +123,6 @@ def test_dead_renderer_cache_focus_handlers_and_polling_are_removed() -> None:
 
 def test_normal_branding_and_report_header_assets_remain_available() -> None:
     """Workspace removal preserves canonical assets, shell branding and report resources."""
-    from ui.assets import d243_main_logo_path, d243_small_logo_path
-    assert d243_main_logo_path().is_file() and d243_small_logo_path().is_file()
+    from ui.assets import d243_main_logo_path
+    assert d243_main_logo_path().is_file()
     assert 'D243_LOGO_SMALL' in (ROOT / 'reporting/word_renderer.py').read_text(encoding='utf-8')
