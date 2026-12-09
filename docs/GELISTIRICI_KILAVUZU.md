@@ -293,6 +293,17 @@ ve değer `reporting/reference_catalog.py` içinde atıfla birlikte bildirilir;
 çelişirse kaynak metni geçerlidir ve fark referans satırında not edilir (örnek: TL Tablo 8.7'de
 DN250/DN300 için 3,0 / 3,5 mm; deniz suyu belgesi 4 mm yazar, uygulama TL değerini kullanır).
 
+**Yüzey pürüzlülüğü kararı.** TL Kısım 107'nin (Ocak 2022) taranabilen bölümlerinde boru
+pürüzlülüğü, sürtünme katsayısı veya akış hızı verisi bulunmadı (9. bölümün sabit sistem
+sayfaları okunamadı); bu yüzden TL'den alınacak bir değer yoktur.
+Uygulamadaki mutlak pürüzlülük değerleri Hydraulic Institute Data Tool, Tablo 3.A.1
+(2024-07-19) kaynağından gelir ve referans listesinde bildirilidir; ikinci kural (belge değeri)
+yalnızca hiçbir kaynak yokken işler, bu yüzden bu değerler korunur. Proje belgelerinin Moody
+grafiğinden okuduğu pürüzlülükler (karbon çelik 0,035 mm, CuNi 0,002 mm; uygulamada 0,045 ve
+0,0015 mm) Colebrook-White ile sürtünme katsayısını %1'den az değiştirir. Belgedeki
+f değerleri grafik okuma ve yuvarlama farkı taşıdığı için uygulama sonuçlarından biraz
+büyüktür (deniz suyu belgesi 0,0145; uygulama yaklaşık 0,0125).
+
 **Boru standardı / ölçüleri.** `database/en_10220_pipe_size_seed.py` ve
 `asme_b36_19_pipe_size_seed.py` DN, dış çap, et kalınlığı ve iç çap
 (`round(OD − 2·s, 6)`) tablolarını tutar. Standart kodları
