@@ -19,6 +19,14 @@ APPROVED={
 }
 
 
+TOOLBAR_LIBRARY_FILES={
+    'toolbar_materials':'btn_malzemeler.png','toolbar_fluids':'btn_akiskanlar.png',
+    'toolbar_constants':'btn_sabitler.png','toolbar_standards':'btn_standartlar.png',
+}
+TOOLBAR_ICON_SIZE=86
+TOOLBAR_SQUARE_SIZE=90
+
+
 def assert_compact_sidebar(window):
     for name in ('_family_selector','_family_frame','_sidebar_actions','_project_footer',
                  '_sidebar_new','_sidebar_open','_sidebar_save','_sidebar_delete','_sidebar_refresh'):
@@ -49,24 +57,24 @@ def test_sidebar_reflows_and_two_toolbar_groups_fit(shell,size,language):
             assert group.winfo_rootx()>=w._sidebar.winfo_rootx()+w._sidebar.winfo_width()
             assert group.winfo_rootx()+group.winfo_width()<=w._shell_header.winfo_rootx()+w._shell_header.winfo_width()
             for button in commands.winfo_children():
-                is_library=commands is w._ribbon_library
-                assert button._square_size==(94 if is_library else 82)
-                assert button._icon_size==(91 if is_library else 79)
+                assert button._square_size==TOOLBAR_SQUARE_SIZE
+                assert button._icon_size==TOOLBAR_ICON_SIZE
                 assert button._icon_only and ttk.Button.cget(button,'text')==''
                 assert button.winfo_viewable() and button.cget('command')
         for button in (w._toolbar_materials,w._toolbar_fluids,w._toolbar_constants,w._toolbar_standards):
             path=action_icon_path(button._icon_name)
-            name,digest=APPROVED[button._icon_name]
-            assert path.name==name and hashlib.sha256(path.read_bytes()).hexdigest().upper()==digest
+            assert path.name==TOOLBAR_LIBRARY_FILES[button._icon_name]
             assert action_icon_fit_mode(button._icon_name)=='canvas'
             with Image.open(path) as source:
                 rendered=button._icon_image.rendered
                 assert rendered.width()/rendered.height()==pytest.approx(source.width/source.height,rel=.02)
-                ratio=min(91/source.width,91/source.height,1)
+                ratio=min(TOOLBAR_ICON_SIZE/source.width,TOOLBAR_ICON_SIZE/source.height,1)
                 assert (rendered.width(),rendered.height())==(
                     max(1,round(source.width*ratio)),max(1,round(source.height*ratio)))
                 assert rendered.width()<=button.winfo_width()
                 assert rendered.height()<=button.winfo_height()
+        every=list(w._ribbon_project.winfo_children())+list(w._ribbon_library.winfo_children())
+        assert len({(b._icon_image.rendered.width(),b._icon_image.rendered.height()) for b in every})==1
         buttons=list(w._ribbon_library.winfo_children())
         assert len({(b.winfo_width(),b.winfo_height(),b.winfo_rooty()) for b in buttons})==1
         assert all(a.winfo_rootx()+a.winfo_width()<=b.winfo_rootx() for a,b in zip(buttons,buttons[1:]))

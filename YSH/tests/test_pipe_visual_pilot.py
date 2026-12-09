@@ -77,7 +77,7 @@ def test_pipe_semantics_actions_units_and_source_safety_survive_visual_pilot() -
     assert 'save_snapshot_word(self._root,target._word_snapshot,translate=self._translate)' in main.replace(' ', '')
     assert 'ifMainWindow._word_is_current(target)' in main.replace(' ', '')
     assert 'if MainWindow._word_is_current(target) else None' in main
-    assert 'else 79' in main and 'else 82' in main
+    assert 'icon_size=TOOLBAR_ICON_SIZE' in main and 'square_size=TOOLBAR_SQUARE_SIZE' in main
     assert 'icon_size=32' in main and 'minimum_height=44' in main
 
 
