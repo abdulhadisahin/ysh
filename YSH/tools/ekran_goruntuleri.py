@@ -12,6 +12,8 @@ and no rapor.txt is written; a linked image that could not be made is a failure.
 Your real projects/settings are NOT touched: LOCALAPPDATA is redirected to a
 temporary folder. Needs Pillow (ImageGrab). Do not move the mouse or cover the
 window while it runs (about 30-60 seconds).
+
+Ana pencere ekranın alt şeridine uzanmaz; etkinleştirilmemiş Windows'un filigranı görüntüye girmez.
 """
 from __future__ import annotations
 
@@ -289,18 +291,24 @@ def run_dialog_tour(app: YSHApplication) -> None:
     window._create_project("Deneme diyalog", "", "", "fuel")
     window._show_family("fuel")
     host = window._page_host
-    host.select(host._page_keys["pipe_design"])
+    tab = host._page_keys["pipe_design"]
+    host.select(tab)
     root.update()
     page = window._pipe_design_page
     page._fields["q"].set("20")
     page._fields["v"].set("1,5")
     page._calculate_diameter()
-    page._source.set("manual")
+    page._source_box.current(1)  # "Manual", chosen as a user does, so the box shows its label
+    page._set_source_mode()
     for key, value in (("da", "60,3"), ("pc", "10"), ("rp", "180"), ("c", "1")):
         page._fields[key].set(value)
     page._calculate_wall()
     root.update()
-    shot(root, "10_boru_sonuc")
+    # Section 2 only: wall inputs and the wall-thickness result card with its Formula button.
+    canvas = find_scroll_canvas(host.nametowidget(tab))
+    shot_section(root, canvas, page._wall_stage_label, page._wall_inputs,
+                 page._wall_inputs, "10_boru_sonuc")
+    canvas.yview_moveto(0.0)
     formula_dialog = lambda: page._formula_panel._dialog  # noqa: E731
     shot_dialog(root, "11_boru_adim_adim_s", lambda: page._open_formula_step("pipe.wall"),
                 close=False, target=formula_dialog)
@@ -323,14 +331,41 @@ def run_dialog_tour(app: YSHApplication) -> None:
     shot_dialog(root, "33_yeni_proje", window._open_new_project)
 
 
+def fit_above_watermark(root: tk.Tk) -> None:
+    """Screen-wide normal window whose client area ends WATERMARK_STRIP above the screen bottom.
+
+    Windows keeps an invisible resize border left of the client area, so the window is
+    moved left by that border: the client area then starts at x = 0, screen wide.
+    """
+    global _failures
+    width, screen_height = root.winfo_screenwidth(), root.winfo_screenheight()
+    bottom = screen_height - WATERMARK_STRIP
+    root.state("normal")
+    root.geometry(f"{width}x600+0+0")
+    _settle(root)
+    for _ in range(3):
+        # Client-area offsets inside the window frame (invisible border; title bar and menu).
+        # Read against the frame position, they do not depend on where the window is yet.
+        border = root.winfo_rootx() - root.winfo_x()
+        top = root.winfo_rooty() - root.winfo_y()
+        root.geometry(f"{width}x{bottom - top}+{-border}+0")
+        _settle(root)
+        if root.winfo_rootx() == 0 and root.winfo_rooty() + root.winfo_height() == bottom:
+            break
+    else:
+        _failures += 1
+        log("FAIL pencere ekranin alt seridinin ustune yerlestirilemedi")
+    log(f"     Pencere: {root.winfo_width()}x{root.winfo_height()}, istemci alani "
+        f"x {root.winfo_rootx()}-{root.winfo_rootx() + root.winfo_width()}, "
+        f"y {root.winfo_rooty()}-{root.winfo_rooty() + root.winfo_height()} "
+        f"(ekran {width}x{root.winfo_screenheight()}, alt serit {WATERMARK_STRIP})")
+
+
 def run_tour(app: YSHApplication) -> None:
     global _failures
     window = app._main_window
     root = app._root
-    try:
-        root.state("zoomed")
-    except tk.TclError:
-        root.geometry("1600x950+0+0")
+    fit_above_watermark(root)
     root.lift()
     root.attributes("-topmost", True)
     root.update()
