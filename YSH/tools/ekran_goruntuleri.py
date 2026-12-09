@@ -285,7 +285,13 @@ def run_cuni_tour(app: YSHApplication) -> None:
 
 
 def run_dialog_tour(app: YSHApplication) -> None:
-    """Pipe formula view (from the result cards) and the main dialogs, using a fuel project."""
+    """Pipe formula view (from the result cards) and the main dialogs, using a fuel project.
+
+    The pipe values are the user manual's worked example (section 2, steps 3 and 4):
+    Q 120 m3/h, V 2,0 m/s; AISI 316L from the library, da 168,3 mm, 16 bar, safety
+    factor 1,8, weld factor 1,0, corrosion 1 mm, bend radius 3D.
+    """
+    global _failures
     window = app._main_window
     root = app._root
     window._create_project("Deneme diyalog", "", "", "fuel")
@@ -295,15 +301,35 @@ def run_dialog_tour(app: YSHApplication) -> None:
     host.select(tab)
     root.update()
     page = window._pipe_design_page
-    page._fields["q"].set("20")
-    page._fields["v"].set("1,5")
+    page._fields["q"].set("120")
+    page._fields["v"].set("2,0")
     page._calculate_diameter()
-    page._source_box.current(1)  # "Manual", chosen as a user does, so the box shows its label
+    d = page._diameter_result
+    log(f"     Cap: teorik {d.get('diameter_mm')} mm, onerilen {d.get('recommended_dn')}, "
+        f"dis {d.get('recommended_outside_diameter_mm')} mm, ic {d.get('recommended_inside_diameter_mm')} mm")
+    page._source_box.current(0)  # material library, not manual
     page._set_source_mode()
-    for key, value in (("da", "60,3"), ("pc", "10"), ("rp", "180"), ("c", "1")):
+    candidates = [label for label in page._material_ids if "316L" in label]
+    log(f"     316L adaylari: {candidates}")
+    if not candidates:
+        _failures += 1
+        log("FAIL 10_boru_sonuc (316L malzeme listesinde yok)")
+        return
+    page._material.set(next((label for label in candidates if "AISI 316L" in label), candidates[0]))
+    page._load_selected_material()
+    for key, value in (("da", "168,3"), ("pc", "16"), ("sf", "1,8"), ("wf", "1,0"), ("c", "1")):
         page._fields[key].set(value)
+    # Bend radius chosen from the drop-down, as a user does.
+    page._bend_mode_box.set(next(label for label, code in page._bend_mode_codes.items() if code == "D3"))
+    page._on_bend_mode_selected()
     page._calculate_wall()
     root.update()
+    w = page._wall_result
+    log(f"     Malzeme: {page._material.get()}, Rp0,2 {page._fields['rp'].get()}, R {page._fields['r'].get()}")
+    log(f"     Et: sigma_izin {w.get('allowable_stress_mpa')} MPa, temel {w.get('base_wall_thickness_mm')} mm, "
+        f"bukme {w.get('bend_allowance_mm')} mm, korozyon {w.get('corrosion_allowance_mm')} mm, "
+        f"gereken {w.get('final_wall_thickness_mm')} mm")
+    log(f"     Hesap mesaji: {page._message.get()}")
     # Section 2 only: wall inputs and the wall-thickness result card with its Formula button.
     canvas = find_scroll_canvas(host.nametowidget(tab))
     shot_section(root, canvas, page._wall_stage_label, page._wall_inputs,
