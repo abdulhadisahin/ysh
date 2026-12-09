@@ -483,7 +483,7 @@ class FormulaReferencePanel(ttk.Frame):
         ):
             return
         if section.role == "formula" and self._render_mathtext_equations(
-            container, section.text, style_root
+            container, section.text, style_root, self._card_title(section)
         ):
             return
         if section.role == "variables" and self._render_variable_rows(container, section):
@@ -568,16 +568,55 @@ class FormulaReferencePanel(ttk.Frame):
             rendered = True
         return rendered
 
+    def _card_title(self, section: FormulaSection) -> str | None:
+        """Title for a designed equation card: the translated stage without its step number."""
+        from ui.widgets.formula_card import turkish_title
+
+        translate = getattr(self, "_translate", None) or (lambda key: key)
+        stage = FORMULA_STAGE_KEYS.get(section.stage, section.stage)
+        try:
+            title = turkish_title(translate(stage))
+        except Exception:
+            return None
+        return title or None
+
+    def _render_formula_card(
+        self,
+        container: ttk.Frame,
+        lines: list[str],
+        style_root: str,
+        title: str,
+    ) -> bool:
+        """Show the stage's equations as one designed card (navy, gold, bold italic serif)."""
+        try:
+            from ui.widgets.formula_card import card_png_bytes
+
+            items = [_MATHTEXT_LINES[line] if line in _MATHTEXT_LINES else ("text", line) for line in lines]
+            png = card_png_bytes(title, items)
+            if png is None:
+                return False
+            image = tk.PhotoImage(master=container, data=base64.b64encode(png).decode("ascii"))
+        except Exception:
+            return False
+        self._equation_images.append(image)
+        ttk.Label(container, image=image, style=f"{style_root}Text.TLabel").grid(
+            row=1, column=2, columnspan=3, sticky="n", padx=(SM, MD), pady=(SM, 0),
+        )
+        return True
+
     def _render_mathtext_equations(
         self,
         container: ttk.Frame,
         equation_text: str,
         style_root: str,
+        title: str | None = None,
     ) -> bool:
         """Render known display equations at Tk DPI, falling back line-by-line safely."""
         lines = equation_text.splitlines()
         if not any(line in _MATHTEXT_LINES for line in lines):
             return False
+        if title and self._render_formula_card(container, lines, style_root, title):
+            return True
         rendered = False
         for row, line in enumerate(lines, start=1):
             mathtext = _MATHTEXT_LINES.get(line)

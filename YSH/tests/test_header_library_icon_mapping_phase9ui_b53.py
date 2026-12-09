@@ -33,8 +33,26 @@ def test_header_uses_distinct_library_keys_and_larger_fixed_command_surface() ->
     ):
         assert f'icon_name="{name}"' in source
     factory = source.split("def _create_header_button", 1)[1].split("def _add_header_logo", 1)[0]
-    assert "icon_size=round(79 * 1.15) if library_icon else 79" in factory
-    assert "square_size=94 if library_icon else 82" in factory
+    # One shared size for all nine toolbar icons (same asset geometry), ~10 % larger.
+    assert "icon_size=TOOLBAR_ICON_SIZE" in factory
+    assert "square_size=TOOLBAR_SQUARE_SIZE" in factory
+    assert "TOOLBAR_ICON_SIZE = 86" in source
+    assert "TOOLBAR_SQUARE_SIZE = 90" in source
+
+
+def test_toolbar_icons_are_nine_files_with_one_canvas_and_distinct_paths() -> None:
+    from PIL import Image
+
+    from ui.assets import TOOLBAR_ICON_FILENAMES, TOOLBAR_ICON_FIT_MODE
+
+    paths = [action_icon_path(name) for name in TOOLBAR_ICON_FILENAMES]
+    assert len(paths) == 9 and None not in paths
+    assert len({path for path in paths}) == 9
+    assert all(path.is_file() for path in paths)
+    assert all(action_icon_fit_mode(name) == TOOLBAR_ICON_FIT_MODE == "canvas"
+               for name in TOOLBAR_ICON_FILENAMES)
+    sizes = {Image.open(path).size for path in paths}
+    assert len(sizes) == 1, "equal canvases keep every plate and label on one baseline"
 
 
 def test_loader_cache_identity_keeps_path_and_fit_mode_separate() -> None:

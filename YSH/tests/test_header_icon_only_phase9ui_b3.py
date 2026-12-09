@@ -32,8 +32,8 @@ def test_header_starts_commands_without_branding_gap_and_keeps_group_titles() ->
     assert "header.columnconfigure(0, weight=1)" in shell
     assert "icon_only=True" in shell
     assert "tooltip_text=text" in shell
-    assert "else 79" in shell
-    assert "else 82" in shell
+    assert "icon_size=TOOLBAR_ICON_SIZE" in shell
+    assert "square_size=TOOLBAR_SQUARE_SIZE" in shell
     assert 'self._create_ribbon_group(toolbar, "ribbon.project")' in shell
     assert 'self._create_ribbon_group(toolbar, "ribbon.data_library")' in shell
 

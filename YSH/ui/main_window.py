@@ -82,6 +82,19 @@ LOGGER = logging.getLogger(__name__)
 
 SIDEBAR_LOGO_TARGET_SIZE = 176
 SIDEBAR_WIDTH = 220
+TOOLBAR_ICON_SIZE = 86  # plate ≈ 67 px wide: 10 % larger than the former 79/91 px icons
+TOOLBAR_SQUARE_SIZE = 90
+TOOLBAR_ICON_NAMES = {
+    "new": "toolbar_new",
+    "open": "toolbar_open",
+    "save": "toolbar_save",
+    "save_as": "toolbar_save_as",
+    "delete": "toolbar_delete",
+    "library_materials": "toolbar_materials",
+    "library_fluids": "toolbar_fluids",
+    "library_engineering_constants": "toolbar_constants",
+    "library_standards": "toolbar_standards",
+}
 
 FILE_MENU_INDEX = {
     "new": 0,
@@ -343,10 +356,6 @@ class MainWindow:
         icon_name: str,
     ) -> tk.Widget:
         """Create one restrained command inside the unified D243 shell."""
-        library_icon = icon_name in {
-            'library_materials', 'library_fluids',
-            'library_engineering_constants', 'library_standards',
-        }
         return create_rounded_button(
             parent,
             text,
@@ -354,12 +363,13 @@ class MainWindow:
             style="HeaderCommand.TButton",
             palette=HEADER_COMMAND_PALETTE,
             outside_background=colors.HEADER_SURFACE,
-            icon_name=icon_name,
+            # All nine toolbar icons share one asset geometry (same plate, same label
+            # pill, same baseline), so one size serves the project and library groups.
+            icon_name=TOOLBAR_ICON_NAMES.get(icon_name, icon_name),
             icon_only=True,
             tooltip_text=text,
-            # Fit the complete approved Library artwork at 115% (nearest pixel).
-            icon_size=round(79 * 1.15) if library_icon else 79,
-            square_size=94 if library_icon else 82,
+            icon_size=TOOLBAR_ICON_SIZE,
+            square_size=TOOLBAR_SQUARE_SIZE,
         )
 
     def _add_sidebar_logo(self, parent: ttk.Frame) -> None:

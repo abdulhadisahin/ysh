@@ -88,6 +88,21 @@ LIBRARY_CATEGORY_ICON_FILENAMES = {
     "library_standards": "standartlar.png",
 }
 
+# Araç çubuğu ikonları: dokuzu da aynı ölçüde, aynı hizada ve okunur etiketlidir
+# (tools/toolbar_ikonlari_uret.py üretir). Kütüphane/eylem ana dosyalarına dokunmaz.
+TOOLBAR_ICON_FILENAMES = {
+    "toolbar_new": "btn_yeni.png",
+    "toolbar_open": "btn_ac.png",
+    "toolbar_save": "btn_kaydet.png",
+    "toolbar_save_as": "btn_farkli_kaydet.png",
+    "toolbar_delete": "btn_sil.png",
+    "toolbar_materials": "btn_malzemeler.png",
+    "toolbar_fluids": "btn_akiskanlar.png",
+    "toolbar_constants": "btn_sabitler.png",
+    "toolbar_standards": "btn_standartlar.png",
+}
+TOOLBAR_ICON_FIT_MODE = "canvas"
+
 STATUS_ICON_FILENAMES = {
     "ready": STATUS_HAZIR,
     "information": STATUS_BILGI,
@@ -154,6 +169,9 @@ def d243_production_icon_path(resource_root: Path | None = None) -> Path | None:
 
 def action_icon_path(name: str, resource_root: Path | None = None) -> Path | None:
     """Resolve one optional action icon without coupling a command to artwork."""
+    toolbar_filename = TOOLBAR_ICON_FILENAMES.get(name)
+    if toolbar_filename:
+        return branding_asset_path(f"icons/toolbar/{toolbar_filename}", resource_root)
     action_filename = ACTION_ICON_FILENAMES.get(name)
     if action_filename:
         return branding_asset_path(f"icons/actions/{action_filename}", resource_root)
@@ -165,6 +183,8 @@ def action_icon_path(name: str, resource_root: Path | None = None) -> Path | Non
 
 def action_icon_fit_mode(name: str) -> str:
     """Return the safe renderer policy for a production action asset."""
+    if name in TOOLBAR_ICON_FILENAMES:
+        return TOOLBAR_ICON_FIT_MODE
     if name in LIBRARY_CATEGORY_ICON_FILENAMES:
         return LIBRARY_CATEGORY_ICON_FIT_MODE
     return ACTION_ICON_FIT_MODE
