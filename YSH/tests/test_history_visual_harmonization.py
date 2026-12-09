@@ -17,7 +17,7 @@ from engineering.pipe_design.calculator import PipeDesignCalculator
 from services.suction_npsh_service import SuctionNPSHService
 from ui.dialogs.calculation_history import CalculationHistoryWindow, history_summary
 from ui.history_presentation import (primary_result, context_names, frozen_pipe, recorded_checks,
-    recorded_warnings, recorded_state, scalar, timestamp, list_timestamp)
+    recorded_warnings, recorded_state, scalar, timestamp)
 from ui.theme.history_visuals import configure_history_visuals
 from ui.theme.pipe_pilot import MODULE_ACCENTS
 from i18n.translator import Translator
@@ -154,12 +154,6 @@ def test_history_scoped_styles_module_identity_and_localization():
     assert 'History.Primary.TButton' in source and 'History.Secondary.TButton' in source
     assert 'watermark' not in source.lower()
     assert not any(word in source for word in ('calculate_v2','delete_snapshot','update_snapshot','EngineeringLibraryService'))
-
-
-def test_list_timestamp_is_compact_while_the_detail_timestamp_keeps_the_offset():
-    created=minimal().created_at
-    assert list_timestamp(created)==created.astimezone().strftime('%d.%m.%Y %H:%M:%S')
-    assert timestamp(created).endswith(created.astimezone().strftime('%z'))
 
 
 def test_timestamp_preserves_existing_local_conversion_and_explicit_offset():

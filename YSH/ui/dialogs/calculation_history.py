@@ -11,7 +11,7 @@ from ui.widgets.formula_view import FormulaReferencePanel
 from ui.widgets.scrollable_frame import ScrollableFrame
 from ui.widgets.detail_disclosure import DetailDisclosure
 from ui.history_presentation import (MODULE_LABELS, scalar, result_text, context_names,
-    summary_values, primary_result, stage_label, recorded_checks, recorded_warnings, recorded_state, recorded_sources, frozen_pipe, timestamp, list_timestamp, fire_details, historical_override_values)
+    summary_values, primary_result, stage_label, recorded_checks, recorded_warnings, recorded_state, recorded_sources, frozen_pipe, timestamp, fire_details, historical_override_values)
 from ui.theme.history_visuals import configure_history_visuals, HISTORY_SOFT, HISTORY_MODULE_ACCENTS
 from ui.theme.pipe_pilot import MODULE_ACCENTS
 from ui.theme import colors, typography
@@ -52,8 +52,7 @@ class CalculationHistoryWindow(tk.Toplevel):
         self._tree.grid(row=1,column=0,sticky='nsew')
         scrollbar=ttk.Scrollbar(frame,orient='vertical',command=self._tree.yview);scrollbar.grid(row=1,column=1,sticky='ns');self._tree.configure(yscrollcommand=scrollbar.set)
         horizontal=ttk.Scrollbar(frame,orient='horizontal',command=self._tree.xview);horizontal.grid(row=2,column=0,sticky='ew');self._tree.configure(xscrollcommand=horizontal.set)
-        # Every column shrinks with the list pane (down to its minimum), so no recorded value sits behind a horizontal scroll at the default size.
-        for key,width,minimum in zip(self._columns,(150,210,80,80,150,150),(135,150,60,60,100,110)): self._tree.column(key,width=width,minwidth=minimum,stretch=True)
+        for key,width in zip(self._columns,(205,185,130,130,190,160)): self._tree.column(key,width=width,minwidth=100,stretch=key=='summary')
         self._tree.tag_configure('even',background=colors.WHITE);self._tree.tag_configure('odd',background=colors.RESULT_SURFACE)
         for key,accent in HISTORY_MODULE_ACCENTS.items():self._tree.tag_configure(key,foreground=accent)
         self._empty=ttk.Label(self._tree,style='History.Badge.TLabel',wraplength=320,justify='center')
@@ -96,7 +95,7 @@ class CalculationHistoryWindow(tk.Toplevel):
             context=context_names(evidence,lang)
             label=self._translate(MODULE_LABELS.get(snapshot.module_code,'history.module'))
             stage=stage_label(snapshot.stage,self._translate)
-            self._display[key]=(list_timestamp(snapshot.created_at),label+(' · '+stage if stage!='—' else ''),
+            self._display[key]=(timestamp(snapshot.created_at),label+(' · '+stage if stage!='—' else ''),
                 context[0],context[1],primary_result(snapshot.module_code,evidence),recorded_state(evidence,self._translate))
         return self._display[key]
 
