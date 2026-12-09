@@ -18,6 +18,9 @@ from database.library_v9 import create_v9_schema
 from database.library_v10 import create_v10_schema
 from database.library_v11 import create_v11_schema
 from database.library_v12 import create_v12_schema
+from database.library_v13 import create_v13_schema
+from database.library_v14 import create_v14_schema
+from database.library_v15 import create_v15_schema
 from database.en_10220_pipe_size_seed import (
     EN_10220_DESCRIPTION,
     EN_10220_STANDARD,
@@ -30,7 +33,7 @@ from paths import ApplicationPaths
 class LibraryDatabase(BaseDatabase):
     """Creates and migrates the per-user editable engineering library."""
 
-    SCHEMA_VERSION = 12
+    SCHEMA_VERSION = 15
 
     def __init__(self, database_path: Path | None = None) -> None:
         super().__init__(database_path or ApplicationPaths().libraries_database_path)
@@ -50,6 +53,9 @@ class LibraryDatabase(BaseDatabase):
             10: create_v10_schema,
             11: create_v11_schema,
             12: create_v12_schema,
+            13: create_v13_schema,
+            14: create_v14_schema,
+            15: create_v15_schema,
         })
 
     @staticmethod

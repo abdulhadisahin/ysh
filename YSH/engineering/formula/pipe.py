@@ -7,6 +7,18 @@ from engineering.pipe_design.v2_models import PipeDesignV2Input, PipeSelection
 from engineering.provenance import SourceReference, SourceType, VerificationStatus
 
 
+def _standard_label(code):
+    """Readable standard name for a stored standard code (code itself when unknown)."""
+    from database.asme_b36_19_pipe_size_seed import SCH10S_CODE, SCH10S_NAME, SCH5S_CODE, SCH5S_NAME
+    from database.en_10220_pipe_size_seed import EN_10220_STANDARD, EN_10220_STANDARD_CODE
+    return {SCH10S_CODE: SCH10S_NAME, SCH5S_CODE: SCH5S_NAME, EN_10220_STANDARD_CODE: EN_10220_STANDARD}.get(code, code)
+
+
+def _standard_note(code):
+    from database.asme_b36_19_pipe_size_seed import SCH10S_CODE, SCH5S_CODE
+    return "NPS 5 / DN125: OD 141.3 mm" if code in (SCH10S_CODE, SCH5S_CODE) else None
+
+
 def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep, ...]:
     """Read the service-captured inputs, including resolved library strength."""
     steps = []
@@ -20,10 +32,11 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
                           used_values=(used("V", raw["design_velocity_mps"], "m/s"),)
                           if "design_velocity_mps" in raw else ()))
         if diameter.recommended_inside_diameter_mm is not None:
+            code = result.trace.get("pipe_standard_code")
             source = SourceReference(source_type=SourceType.PIPE_STANDARD,
-                                     document=result.trace.get("pipe_standard_code"))
+                                     document=_standard_label(code), notes=_standard_note(code))
             steps.append(step("pipe.Di", "Di", diameter.recommended_inside_diameter_mm, "mm",
-                              "formula2.standard_selection", (), 7,
+                              "formula2.standard_selection", (), 1,
                               selection_reason=SelectionReason.PIPE_STANDARD, sources=(source,)))
     wall = result.wall_thickness
     if wall is not None:
@@ -39,25 +52,29 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
             revision=direct.get('publication_date'),
             verification_status=VerificationStatus.PARTIALLY_VERIFIED if direct.get('tl_temperature_verified') else VerificationStatus.USER_SUPPLIED,
             notes=direct.get('scope')) if direct else None
+        material = result.trace.get("material") or {}
+        material_source = SourceReference(source_type=SourceType.MATERIAL_STANDARD,
+            document=material.get("source") or material.get("standard") or None,
+            notes=material.get("designation")) if material and not direct and (material.get("source") or material.get("standard")) else None
         steps.extend((
             step("pipe.stress", "σallow", wall.allowable_stress_mpa, "MPa", "σallow = 68 MPa" if direct else "σallow = Rp0.2 / B",
-                 () if direct else values(("Rp0.2", "yield_strength_mpa", "MPa"), ("B", "safety_factor", "")), 1,
-                 sources=(direct_source,) if direct_source else ()),
+                 () if direct else values(("Rp0.2", "yield_strength_mpa", "MPa"), ("B", "safety_factor", "")), 2,
+                 sources=(direct_source,) if direct_source else (material_source,) if material_source else ()),
             step("pipe.s0", "s0", wall.base_wall_thickness_mm, "mm",
                  "s0 = (da × pc) / ((20 × σallow × v) + pc)",
                  values(("da", "outside_diameter_mm", "mm"), ("pc", "design_pressure_bar", "bar"),
-                        ("v", "weld_factor", "")) + (stress,), 2),
+                        ("v", "weld_factor", "")) + (stress,), 3),
             step("pipe.b", "b", wall.bend_allowance_mm, "mm",
                  ("b = 0.4 × (da / R) × s0" if raw["bend_allowance_enabled"] else "formula2.no_bend")
                  if "bend_allowance_enabled" in raw else "formula2.precomputed",
                  values(("da", "outside_diameter_mm", "mm"), ("R", "bend_radius_mm", "mm")) + (base,)
-                 if raw.get("bend_allowance_enabled") else (), 3),
+                 if raw.get("bend_allowance_enabled") else (), 4),
             step("pipe.c", "c", wall.corrosion_allowance_mm, "mm", "c",
-                 (), 4, used_values=(used("c", wall.corrosion_allowance_mm, "mm"),)
+                 (), 5, used_values=(used("c", wall.corrosion_allowance_mm, "mm"),)
                  if raw else ()),
             step("pipe.wall", "s", wall.final_wall_thickness_mm, "mm", "s = s0 + c + b",
                  (base, variable("c", wall.corrosion_allowance_mm, "mm"),
-                  variable("b", wall.bend_allowance_mm, "mm")), 6),
+                  variable("b", wall.bend_allowance_mm, "mm")), 7),
         ))
     return tuple(steps)
 
@@ -99,7 +116,7 @@ def pipe_steps(result: PipeSelection, inp: PipeDesignV2Input) -> tuple[FormulaSt
     for name, rule, configured in (("tolerance", result.manufacturing_tolerance, provenance.manufacturing_tolerance),
                                    ("minimum", result.minimum_wall, provenance.minimum_wall)):
         if rule is not None and rule.value is not None:
-            steps.append(replace(step(f"pipe.{name}", name, rule.value, "mm", "formula2.configured_rule", (), 5,
+            steps.append(replace(step(f"pipe.{name}", name, rule.value, "mm", "formula2.configured_rule", (), 6,
                                 used_values=(configured,) if configured else (),
                                 sources=(rule.source,) if rule.source else ()), title_key=f"formula2.{name}"))
     steps.extend(selection_geometry_steps(result))
@@ -112,7 +129,7 @@ def selection_geometry_steps(result: PipeSelection) -> tuple[FormulaStep, ...]:
     if result.selected_pipe is not None:
         source = result.selected_pipe.dimension_source
         steps.append(step("pipe.Di", "Di", result.actual_internal_diameter_mm, "mm",
-                          "formula2.standard_selection", (), 7, selection_reason=SelectionReason.PIPE_STANDARD,
+                          "formula2.standard_selection", (), 1, selection_reason=SelectionReason.PIPE_STANDARD,
                           sources=(source,) if source else ()))
         steps.append(step("pipe.selected_wall", "s", result.selected_wall_thickness_mm, "mm",
                           "formula2.standard_selection", (), 8,

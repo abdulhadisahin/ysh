@@ -51,7 +51,11 @@ class MaterialService:
         self._validate(Material(name="Manual", designation="Manual", yield_strength_mpa=yield_strength_mpa, roughness_mm=roughness_mm))
     def _seed(self) -> None:
         from database.library_v12 import STEEL_DESCRIPTIONS
-        for name, strength, roughness in (("AISI 304L",190.0,0.015),("AISI 316L",195.0,0.015),("ST37",235.0,0.045),("ST52",355.0,0.045)):
+        from database.library_v14 import SS316L_DESCRIPTION, SS316L_SOURCE
+        from database.library_v15 import SS304L_DESCRIPTION, SS304L_SOURCE
+        STEEL_DESCRIPTIONS = {**STEEL_DESCRIPTIONS, "AISI 316L": (SS316L_DESCRIPTION, SS316L_SOURCE),
+                              "AISI 304L": (SS304L_DESCRIPTION, SS304L_SOURCE)}
+        for name, strength, roughness in (("AISI 304L",180.0,0.015),("AISI 316L",190.0,0.015),("ST37",235.0,0.045),("ST52",355.0,0.045)):
             note = STEEL_DESCRIPTIONS.get(name)
             self._repository.create(Material(name=name, designation=name, yield_strength_mpa=strength, roughness_mm=roughness,
                                              description=note[0] if note else "", source=note[1] if note else "YSH Version 1 default", is_system=True))

@@ -23,9 +23,9 @@ def test_fresh_library_creates_and_seeds_the_en_10220_standard(
         version = connection.execute("SELECT version FROM schema_version").fetchone()["version"]
     standard = pipe_size_service.get_standard_by_code(EN_10220_STANDARD_CODE)
 
-    assert version == 12
+    assert version == 15
     assert "standard_id" in columns
-    assert standard.display_name == "EN 10220"
+    assert standard.display_name == "EN 10220 / ISO 4200"
     assert pipe_size_service.get_pipe_sizes_for_standard(standard.id)
 
 
@@ -113,5 +113,5 @@ def test_legacy_editor_create_defaults_to_en_10220(pipe_size_service: PipeSizeSe
         nominal_diameter="DN900", outside_diameter_mm=914.4,
         wall_thickness_mm=10.0, inside_diameter_mm=894.4,
     )
-    assert created.standard == "EN 10220"
+    assert created.standard == "EN 10220 / ISO 4200"
     assert created in pipe_size_service.get_pipe_sizes_for_standard(EN_10220_STANDARD_CODE)

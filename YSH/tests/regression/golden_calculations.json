@@ -193,7 +193,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 7,
+   "display_order": 1,
    "engineering_basis_json": null,
    "formula_text": "formula2.standard_selection",
    "reference_variables": [],
@@ -229,7 +229,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 1,
+   "display_order": 2,
    "engineering_basis_json": null,
    "formula_text": "σallow = Rp0.2 / B",
    "reference_variables": [],
@@ -270,7 +270,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 2,
+   "display_order": 3,
    "engineering_basis_json": null,
    "formula_text": "s0 = (da × pc) / ((20 × σallow × v) + pc)",
    "reference_variables": [],
@@ -333,7 +333,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 3,
+   "display_order": 4,
    "engineering_basis_json": null,
    "formula_text": "b = 0.4 × (da / R) × s0",
    "reference_variables": [],
@@ -385,7 +385,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 4,
+   "display_order": 5,
    "engineering_basis_json": null,
    "formula_text": "c",
    "reference_variables": [],
@@ -429,7 +429,7 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 6,
+   "display_order": 7,
    "engineering_basis_json": null,
    "formula_text": "s = s0 + c + b",
    "reference_variables": [],
