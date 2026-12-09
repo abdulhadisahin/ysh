@@ -185,6 +185,7 @@ MESSAGES = {
     "formula.reference": "Engineering Formula Reference",
     "formula.view_title": "Formula View 2.0 — Calculation Explanation",
     "formula.formula": "FORMULA",
+    "formula.symbol_language": "en",
     "formula.variables": "VARIABLES",
     "formula.current_substitution": "CURRENT SUBSTITUTION",
     "formula.result": "RESULT",

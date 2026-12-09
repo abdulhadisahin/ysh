@@ -48,6 +48,9 @@ FORMULA_STAGE_KEYS = {
 
 
 from reporting.equations import MATHTEXT_LINES as _MATHTEXT_LINES
+from reporting.equations import localize_symbols, localized_mathtext
+
+_DEFAULT_STAGE = "ENGINEERING REFERENCE"
 
 _LONG_EQUATION_CHARACTER_THRESHOLD = 90
 _FORMULA_MARKER_RENDER_SIZE = 32
@@ -60,7 +63,7 @@ class FormulaSection:
 
     heading: str
     text: str
-    stage: str = "ENGINEERING REFERENCE"
+    stage: str = _DEFAULT_STAGE
     role: FormulaSectionRole = "formula"
     asset_names: tuple[str, ...] = ()
 
@@ -71,6 +74,34 @@ class FormulaBlock:
 
     title: str
     sections: tuple[FormulaSection, ...]
+
+
+def _symbol_language(translate: Callable[[str], str] | None) -> str:
+    """Display language for subscript words (``tr`` / ``en``); symbols themselves stay neutral."""
+    try:
+        value = translate("formula.symbol_language") if translate else "en"
+    except Exception:
+        return "en"
+    return value if value in ("tr", "en") else "en"
+
+
+def _card_title(translate: Callable[[str], str] | None, section: "FormulaSection") -> str | None:
+    """Title for a designed equation card: the translated stage without its step number."""
+    from ui.widgets.formula_card import turkish_title
+
+    translate = translate or (lambda key: key)
+    try:
+        key = FORMULA_STAGE_KEYS.get(section.stage)
+        if key is not None:
+            stage = translate(key)
+        elif section.stage == _DEFAULT_STAGE:
+            stage = translate("formula.formula")  # no stage given: a localized generic title
+        else:
+            stage = section.stage  # pages pass already-translated stage names
+        title = turkish_title(stage)
+    except Exception:
+        return None
+    return title or None
 
 
 def active_step_id(steps: tuple, previous: str | None) -> str | None:
@@ -483,14 +514,14 @@ class FormulaReferencePanel(ttk.Frame):
         ):
             return
         if section.role == "formula" and self._render_mathtext_equations(
-            container, section.text, style_root, self._card_title(section)
+            container, section.text, style_root, _card_title(getattr(self, "_translate", None), section)
         ):
             return
         if section.role == "variables" and self._render_variable_rows(container, section):
             return
         ttk.Label(
             container,
-            text=section.text,
+            text=localize_symbols(section.text, _symbol_language(getattr(self, "_translate", None))),
             style=f"{style_root}Text.TLabel",
             justify="left",
             wraplength=260,
@@ -527,7 +558,7 @@ class FormulaReferencePanel(ttk.Frame):
             pady = (SM if row == 1 else SM // 2, 0)
             ttk.Label(
                 container,
-                text=symbol,
+                text=localize_symbols(symbol, _symbol_language(getattr(self, "_translate", None))),
                 style="FormulaVariablesSymbol.TLabel",
             ).grid(row=row, column=2, sticky="w", padx=(SM, SM), pady=pady)
             ttk.Label(
@@ -568,18 +599,6 @@ class FormulaReferencePanel(ttk.Frame):
             rendered = True
         return rendered
 
-    def _card_title(self, section: FormulaSection) -> str | None:
-        """Title for a designed equation card: the translated stage without its step number."""
-        from ui.widgets.formula_card import turkish_title
-
-        translate = getattr(self, "_translate", None) or (lambda key: key)
-        stage = FORMULA_STAGE_KEYS.get(section.stage, section.stage)
-        try:
-            title = turkish_title(translate(stage))
-        except Exception:
-            return None
-        return title or None
-
     def _render_formula_card(
         self,
         container: ttk.Frame,
@@ -591,7 +610,12 @@ class FormulaReferencePanel(ttk.Frame):
         try:
             from ui.widgets.formula_card import card_png_bytes
 
-            items = [_MATHTEXT_LINES[line] if line in _MATHTEXT_LINES else ("text", line) for line in lines]
+            language = _symbol_language(getattr(self, "_translate", None))
+            items = [
+                localized_mathtext(_MATHTEXT_LINES[line], language) if line in _MATHTEXT_LINES
+                else ("text", localize_symbols(line, language))
+                for line in lines
+            ]
             png = card_png_bytes(title, items)
             if png is None:
                 return False
@@ -618,8 +642,11 @@ class FormulaReferencePanel(ttk.Frame):
         if title and self._render_formula_card(container, lines, style_root, title):
             return True
         rendered = False
+        language = _symbol_language(getattr(self, "_translate", None))
         for row, line in enumerate(lines, start=1):
             mathtext = _MATHTEXT_LINES.get(line)
+            if mathtext:
+                mathtext = localized_mathtext(mathtext, language)
             image = self._render_mathtext_image(container, mathtext) if mathtext else None
             if image is not None:
                 self._equation_images.append(image)
@@ -639,7 +666,7 @@ class FormulaReferencePanel(ttk.Frame):
             else:
                 ttk.Label(
                     container,
-                    text=line,
+                    text=localize_symbols(line, language),
                     style=f"{style_root}Text.TLabel",
                     justify="left",
                     wraplength=260,

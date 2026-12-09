@@ -67,7 +67,8 @@ def _load_title_font(size: int):
 
 def _spaced(mathtext: str) -> str:
     """Give ``=``, ``+`` and a binary ``-`` the breathing room the artwork has."""
-    spaced = mathtext.replace("=", r"\;=\;").replace("+", r"\;+\;")
+    # \sum is drawn as the oversized display operator; the plain capital sigma matches the artwork.
+    spaced = mathtext.replace(r"\sum", r"\Sigma").replace("=", r"\;=\;").replace("+", r"\;+\;")
     return re.sub(r"(?<![\^{(])-", r"\;-\;", spaced)
 
 

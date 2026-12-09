@@ -22,3 +22,35 @@ MATHTEXT_LINES = {
     "ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he": r"ENPY_m = \frac{P_E}{\rho g} - \frac{P_b}{\rho g} - H_{E\mathrm{geo}} - h_e",
     "ΔENPY = ENPYm − NPSHr": r"\Delta ENPY = ENPY_m - NPSH_r",
 }
+
+
+# Subscript words of the display equations. The symbol identifiers (σallow, Qpump, ...) stay
+# language-neutral in the engineering layer; only what the person reads is localized.
+SUBSCRIPT_WORDS = {
+    "allow": {"tr": "müs", "en": "allow"},
+    "pump": {"tr": "tulumba", "en": "pump"},
+    "fuel": {"tr": "yakıt", "en": "fuel"},
+    "total": {"tr": "toplam", "en": "total"},
+    "quantity": {"tr": "adet", "en": "quantity"},
+}
+
+
+def localized_mathtext(source: str, language: str) -> str:
+    """Swap English subscript words inside a MathText source for the display language."""
+    for word, names in SUBSCRIPT_WORDS.items():
+        source = source.replace(r"\mathrm{%s}" % word, r"\mathrm{%s}" % names.get(language, names["en"]))
+    return source
+
+
+_SYMBOL_SUFFIX = {word: names for word, names in SUBSCRIPT_WORDS.items() if word != "quantity"}
+
+
+def localize_symbols(text: str, language: str) -> str:
+    """Display-only: σallow → σmüs, Qpump → Qtulumba ... in plain text (never used as a lookup key)."""
+    import re
+
+    if language == "en" or not text:
+        return text
+    pattern = r"(?<=[A-Zσ\u0304])(%s)(?![A-Za-z])" % "|".join(_SYMBOL_SUFFIX)
+    text = re.sub(pattern, lambda m: _SYMBOL_SUFFIX[m.group(1)].get(language, m.group(1)), text)
+    return text.replace("Σ(quantity", "Σ(" + SUBSCRIPT_WORDS["quantity"].get(language, "quantity"))

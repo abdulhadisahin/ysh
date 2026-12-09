@@ -165,7 +165,11 @@ def render_step(panel: object, step: FormulaStep, row: int) -> None:
     header.grid(row=1,column=0,sticky='ew');header.columnconfigure(0,weight=1)
     ttk.Label(header, text=tr(f'formula2.classification.{step.classification.value}'),
               style='FVMetadata.TLabel', wraplength=640).grid(row=0,column=0,sticky='w')
+    from reporting.equations import localize_symbols
     from ui.widgets.formula_view import FormulaSection
+    language = tr('formula.symbol_language')
+    language = language if language in ('tr', 'en') else 'en'
+    shown = lambda text: localize_symbols(text, language)  # display only; lookups keep the neutral symbols
     for index, section in enumerate(step_sections(step, tr), 2):
         if section.details or section.key == 'source':
             summary = source_summary(section,tr) if section.key=='source' else section.text
@@ -185,7 +189,8 @@ def render_step(panel: object, step: FormulaStep, row: int) -> None:
         region.columnconfigure(0,weight=1);body.columnconfigure(0,weight=1)
         if section.key == 'formula':
             panel._render_section_content(body,
-                FormulaSection('FORMULA',section.text,asset_names=step_asset_names(step)), 'FormulaEquation')
+                FormulaSection('FORMULA',section.text,stage=tr(step.title_key),
+                               asset_names=step_asset_names(step)), 'FormulaEquation')
             if STEP_ASSET_KEYS.get(step.step_id) in QUARANTINED_ASSETS:
                 ttk.Label(body,text=tr('formula2.asset_unverified'),wraplength=620,
                           style='FVMetadata.TLabel').grid(row=3,column=0,columnspan=5,sticky='w',pady=(XS,0))
@@ -200,7 +205,7 @@ def render_step(panel: object, step: FormulaStep, row: int) -> None:
                     if section.key=='source': style='FVMetadata.TLabel'
                     if section.key=='used_values' and r>0 and step.used_values[r-1].is_overridden:
                         style='FVOverride.TLabel'
-                    ttk.Label(body,text=value,wraplength=widths[min(c,len(widths)-1)],justify='left',
+                    ttk.Label(body,text=shown(value),wraplength=widths[min(c,len(widths)-1)],justify='left',
                               style=style).grid(row=r,column=c,sticky='nw',padx=(0,SM),pady=2)
         else:
             style = prefix+'Result.TLabel' if section.key=='result' else (
@@ -208,4 +213,4 @@ def render_step(panel: object, step: FormulaStep, row: int) -> None:
             if section.key=='check' and step.check:
                 role={'PASS':'Verified','WARNING':'Warning','FAIL':'Error'}.get(step.check.status.value,'Muted')
                 style='FV'+role+'.TLabel'
-            ttk.Label(body,text=section.text,wraplength=640,justify='left',style=style).grid(sticky='ew')
+            ttk.Label(body,text=shown(section.text),wraplength=640,justify='left',style=style).grid(sticky='ew')

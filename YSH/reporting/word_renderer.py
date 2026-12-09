@@ -123,6 +123,8 @@ def _math_png(formula: str, language: str):
     if not source: return None
     for word, names in MATH_WORDS.items():
         source = source.replace(r"\mathrm{%s}" % word, r"\mathrm{%s}" % names[language if language in names else "en"])
+    from reporting.equations import localized_mathtext
+    source = localized_mathtext(source, language)
     try:
         from matplotlib.mathtext import math_to_image
         buffer = BytesIO(); math_to_image("$" + source + "$", buffer, dpi=300, format="png")
