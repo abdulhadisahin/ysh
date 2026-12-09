@@ -100,6 +100,11 @@ def timestamp(value) -> str:
     return local.strftime('%d.%m.%Y · %H:%M:%S %z')
 
 
+def list_timestamp(value) -> str:
+    """Compact local time for the history list; the detail card keeps the explicit UTC offset."""
+    return value.astimezone().strftime('%d.%m.%Y %H:%M:%S')
+
+
 def fire_details(evidence: dict, translate) -> tuple[str,...]:
     """Explicit historical Fire details; never infer values from current context."""
     fire=(evidence.get('facts') or {}).get('fire') or {}
