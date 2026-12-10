@@ -58,7 +58,8 @@ verinizi etkilememek için o ortam değişkenini geçici bir klasöre yönlendir
 main.py                  Giriş noktası (YSH/ klasörünü import yoluna ekler)
 pyproject.toml           Sürüm, bağımlılıklar, pytest ayarı (testpaths = YSH/tests)
 build/                   PyInstaller spec, build_exe.ps1, sürüm bilgisi, kurulum betiği
-docs/                    Kullanıcı ve geliştirici kılavuzları (.md ve .docx)
+docs/                    Kullanıcı ve geliştirici kılavuzları (.md ve .docx), sürüm kayıtları
+                         (SURUM_KAYDI_V4.md: etiket, ZIP boyutu ve SHA-256, bilinen sınırlar)
   ekranlar/              Kılavuzun ekran görüntüleri (tools/ekran_goruntuleri.py üretir)
   arsiv/                 Tarihsel notlar: faz/sürüm belgeleri, Yangın faz belgeleri, eski yol
                          haritası, kaldırılan özellikler (PDF raporu, silinen akışkanlar)
@@ -74,8 +75,8 @@ YSH/
   ui/                    Tkinter: ana pencere, sayfalar, widget'lar, diyaloglar, tema
   i18n/                  TR/EN mesajlar, terimler, katalog metinleri
   reporting/             Word (.docx) rapor üretimi
-  resources/             Logo, ikonlar, görseller
-  tools/                 Yardımcı betikler (ekran görüntüsü, denetimler)
+  resources/             Logo, ikonlar (icons/toolbar: araç çubuğu), görseller
+  tools/                 Yardımcı betikler (ekran görüntüsü, araç çubuğu ikonları, denetimler)
   tests/                 Pytest paketi (yaklaşık 2490 test; rapor yardımcısı report_text.py)
 ```
 
@@ -176,7 +177,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   messagebox çağrısını doğrulamak istiyorsa kaydedilen çağrılara bakar.
 - Sürüm/şema numarası testlerde sabitlenmiş olabilir: kütüphane şeması
   değiştirdiğinizde `SCHEMA_VERSION` değerini kontrol eden testleri güncelleyin
-  (arama: `SCHEMA_VERSION`, `== 16`).
+  (arama: `SCHEMA_VERSION`, `== 17`).
 - `tests/regression/golden_calculations.json` hesap ve formül adımlarının altın
   değerleridir. Bilinçli bir değişiklikte güncelleyin ve nedenini commit mesajına
   yazın; plansız sapma bir hatadır.
@@ -197,6 +198,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 | Betik | Ne yapar |
 | --- | --- |
 | `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. Kılavuz görselleri için `--kilavuz`; bkz. 4.5. |
+| `toolbar_ikonlari_uret.py` | Dokuz araç çubuğu ikonunu (`resources/icons/toolbar/btn_*.png`) üretir: plakalar onaylı ana dosyalardan (`resources/icons/actions/`, `library/`) alınır, etiket hapları yeniden çizilir (Carlito Bold ya da Calibri Bold, Pillow ve numpy gerekir). Ana dosyalar silinmemeli; testler SHA'larını sabitler. Çalıştırma: `python tools/toolbar_ikonlari_uret.py` (`YSH\` içinden). |
 | `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
 
 ### 4.5 Kılavuz ekran görüntülerini güncelleme
@@ -238,13 +240,19 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **16**, `LibraryDatabase.SCHEMA_VERSION`).
+(şema sürümü **17**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+`LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
   indeksleri ve fabrika tohum verilerini son hâliyle tek adımda
   (`create_library_schema`) oluşturur; `LibraryDatabase.create_schema` bunu
   `database/migrations.py::migrate` ile **tek SAVEPOINT içinde** uygular. Hata olursa
   her şey geri alınır (`MigrationError`). Daha yeni bir sürüm reddedilir.
+- **Numaralı adımlar.** Baseline'dan sonraki her sürüm bir adımdır
+  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an tek adım vardır:
+  **17** = `library_schema.py::add_d243_seawater_rule` (D243 deniz suyu hız ölçütü
+  `D243_SEAWATER_MAX`, 3 m/s; yalnızca eksik satırı ekler, idempotenttir). 16 sürümlü bir
+  kütüphane açılışta bu adımla 17'ye yükselir; kullanıcı düzenlemeleri korunur.
 - **Eski kütüphane dosyası** (16'dan küçük sürüm ya da sürümsüz eski dosya)
   `LibraryDatabase.initialize()` tarafından silinmeden `…\YSH\backups\libraries-v<eski>-<zaman>.db`
   olarak taşınır ve yeni bir kütüphane oluşturulur. Eski kütüphanedeki kullanıcı
@@ -256,11 +264,11 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 
 ### Kütüphane şemasını değiştirmek
 
-Henüz yayımlanmış bir sürüm yokken en basit yol **temel şemayı düzenlemektir**:
-tabloyu/tohumu `database/library_schema.py` içinde değiştirin ve
-`LibraryDatabase.SCHEMA_VERSION` ile `BASELINE_VERSION` değerlerini bir artırın;
-böylece eski dosyalar yedeğe alınır, yeni dosya oluşturulur. Kullanıcıların elindeki
-kütüphaneyi koruyarak değiştirmek gerekiyorsa (yayından sonra):
+**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır. Bu
+yüzden temel şemayı düzenleyip `BASELINE_VERSION`'ı artırmak (eski dosyaların tümünü
+yedeğe alıp kullanıcının düzenlemelerini düşürür) yalnızca bilerek, yayın notunda
+duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesini koruyan
+**numaralı adım** eklemektir:
 
 1. `database/library_v<N>.py` içinde `create_v<N>_schema(connection)` yazın (tip
    ipuçlu, docstring'li). **Veri geçişleri idempotent olmalı** ve yalnızca
@@ -273,9 +281,11 @@ kütüphaneyi koruyarak değiştirmek gerekiyorsa (yayından sonra):
    (yoksa o sürümden eski kütüphaneler yeniden yedeğe alınır).
 3. Fabrika tohum verisini (`library_schema.py`, `MaterialService._seed`) yeni değerle de
    güncelleyin ki yeni kurulumda aynı değer çıksın.
-4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 16`) ve
+4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 17`; örnekler:
+   `test_database_migrations_v2.py`, `test_pipe_standard_phase2a.py`,
+   `test_corrosion_allowance_circuit_phase3.py`) ve
    yeni adım testi (bkz. `tests/test_upgrade_backup.py`).
-5. `YSH/docs/CHANGELOG.md` ve `database/MIGRATIONS.md` dosyasını güncelleyin.
+5. `YSH/docs/CHANGELOG.md` ve `YSH/database/MIGRATIONS.md` dosyasını güncelleyin.
 
 Malzemeler tohumdan değil, **ilk kullanımda** `MaterialService._seed()` ile
 oluşturulur (değerler `services/material_seed.py` içindedir); bu yüzden ham bir
@@ -362,6 +372,28 @@ step("pipe.Di", "Di", value, "mm", "formula2.standard_selection", (), 1,
   `ui/dialogs/word_report.py::save_snapshot_word`; sayfalarda düğme `_word_button`,
   donmuş kayıt `_word_snapshot`, güncellik kapısı `MainWindow._word_is_current`.
   Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
+- **Formül kartları.** Formül penceresindeki formüller `ui/widgets/formula_card.py`
+  içinde kart olarak çizilir: Matplotlib mathtext (STIX, kalın/italik) glif
+  konturlarından Pillow ile 4× aşırı örneklemeyle bir PNG üretir; harfler lacivert
+  (0, 21, 53), kesir çizgileri altın (193, 137, 2), karekök çizgisi lacivert kalır;
+  başlık Segoe UI Bold (yoksa DejaVu Sans Bold), ayraç altın, ortada dümen simidi.
+  Genişlik sınırı 480 px; sığmayan formülde yazı küçülür. `render_formula_card(başlık,
+  denklemler)` MathText metni ya da `("text", not)` çifti alır. Başlık, açık formül
+  adımının adıdır (`formula_steps.py::render_step` `stage=tr(step.title_key)` verir;
+  yedek başlık `formula.formula`). Kartı bir hata durumunda düz metne düşürme satır
+  bazındadır (`formula_view.py::_render_mathtext_equations`). Yeni bir denklem
+  eklerken `tests/test_formula_card.py` tüm bilinen denklemlerin 480 px içinde
+  çizildiğini denetler.
+- **Formül simgelerinin yerelleştirilmesi.** İndis sözcükleri (`allow`, `pump`,
+  `fuel`, `total`, `quantity`) yalnızca **gösterimde** çevrilir: `reporting/equations.py`
+  içindeki `SUBSCRIPT_WORDS`, `localized_mathtext(kaynak, dil)` ve
+  `localize_symbols(metin, dil)` (σallow → σmüs, Qpump → Qtulumba, Σ(quantity → Σ(adet).
+  Mühendislik katmanında, geçmişte ve aramalarda simge kimlikleri (`σallow`, `Qpump`)
+  **nötr İngilizce** kalır; bunları çeviri anahtarı ya da arama anahtarı olarak
+  değiştirmeyin. Arayüz dili `formula.symbol_language` anahtarından okunur (`tr`/`en`,
+  `formula_view.py::_symbol_language`); Word raporu aynı kuralı `word_renderer.py::_math_png`
+  içinde uygular. Yeni bir indis sözcüğü eklemek için `SUBSCRIPT_WORDS` tablosuna iki
+  dilli giriş ekleyin ve `tests/test_formula_localization.py` içine örnek koyun.
 - Yeni bir hesap modülü ekliyorsanız: saf hesap `engineering/<modül>/` içinde,
   servis `services/` içinde, `FormulaStep` üretimi `engineering/formula/` içinde
   olur ve arayüz yalnızca bunları çağırır.
@@ -387,6 +419,15 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 - Düğme, kenar çubuğu ve şerit ölçüleri testlerle sabitlenmiştir
   (`test_project_sidebar_correction_phase16`, `test_ui_polish_phase15` …); ölçü
   değişikliğinde testleri bilinçli güncelleyin.
+- **Araç çubuğu ikonları.** Üstteki dokuz düğme `resources/icons/toolbar/btn_*.png`
+  dosyalarını kullanır (hepsi 464×444, aynı ölçü ve hizada, etiket simgenin üzerindedir).
+  `ui/assets.py` içindeki `TOOLBAR_ICON_FILENAMES` ve `TOOLBAR_ICON_FIT_MODE = "canvas"`
+  bunları çözer; `ui/main_window.py` içinde `TOOLBAR_ICON_NAMES` eski simge adlarını
+  yeni anahtarlara bağlar, `TOOLBAR_ICON_SIZE = 86` ve `TOOLBAR_SQUARE_SIZE = 90`
+  düğme ölçüsünü belirler. İkonları değiştirmek için ana dosyaları değil
+  `tools/toolbar_ikonlari_uret.py` betiğini düzenleyip yeniden çalıştırın; etiketler
+  kısadır ("Malzemeler", "Sabitler"), tam adlar ipucunda kalır. Eski ana dosyalar
+  (`icons/actions`, `icons/library`) başka pencerelerde kullanıldığı için durur.
 - **Sayı gösterimi.** Kullanıcı ondalık ayırıcı olarak nokta ya da virgül yazabilir
   (`engineering/input_parsing.py` ikisini de kabul eder), ama arayüzün **gösterdiği her
   sayı virgüllüdür**. Alanlara ve etiketlere sayı yazarken `str(değer)` ya da f-string
@@ -410,7 +451,10 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 - Tüm kullanıcı metinleri `i18n/messages_tr.py` ve `i18n/messages_en.py` içinde,
   **aynı anahtar kümesiyle** durur. Bir anahtarı yalnızca bir dile eklemek testleri
   bozar. Yeni anahtarları dosyaların **sonuna** `MESSAGES.update({...})` ile
-  ekleyin; mevcut satırları gereksiz yere değiştirmeyin.
+  ekleyin; mevcut satırları gereksiz yere değiştirmeyin. (Tek istisna:
+  `formula.symbol_language` anahtarı iki dosyada da `formula.formula` satırının hemen
+  arkasındadır; yerine dokunmayın, testler anahtarın iki katalogda da bulunduğunu
+  denetler.)
 - Birim ve sembol adları `i18n/terminology.py` içindedir (`TERMS_TR` / `TERMS_EN`,
   örn. `"Pb": "Akışkanın buharlaşma basıncı"`).
 - Arayüz Türkçe önceliklidir; İngilizce karşılık eksiksiz olmalıdır.
@@ -481,7 +525,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
    `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
    (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
-   16 ve üstü sürümlü kütüphane aynen kalmalıdır.
+   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 17) yükselmelidir.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -523,9 +567,15 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
 
 ## 12. Git iş akışı
 
-- Geliştirme dalı: `feature/visual-identity` (V3 öncesi `d243-v2-handoff` ve
-  `V2-FINAL` etiketi `c9c8dfe`). Büyük işleri ayrı dallarda yapıp
-  `--ff-only` ile birleştirmek çakışmayı azaltır.
+- Güncel dal yalnızca **`main`**dir. Eski dallar silinmedi; adlarına "(old)" eklenerek
+  arşivlendi (`feature/visual-identity(old)`, `d243-v2-handoff(old)`,
+  `release/no-watermark(old)`, `archive/visual-identity-wip-a3da(old)` …); bunlara iş
+  yapmayın, gerekirse içeriğe bakın. Etiketler: `D243-V2-FINAL` ve `D243-V4.0.0`
+  (4.0.0 yayını; sonraki yayın için yeni etiket açın, mevcut etiketi taşımayın).
+  Büyük işleri ayrı dallarda yapıp `--ff-only` ile birleştirmek çakışmayı azaltır.
+- Yayın kaydı `docs/SURUM_KAYDI_V4.md` içindedir (etiket, commit, ZIP adı, boyut ve
+  SHA-256, sonda sonucu, bilinen sınırlar); yeni yayında benzer bir kayıt yazın ve ZIP'e
+  koymayın. Kılavuz değişince iki `.docx` dosyası da yeniden üretilir (4.5).
 - Commit'ler küçük ve açıklayıcı olmalı; ne **ve neden** yazın.
 - Çalışma dosyaları ve referans çalışma kitapları depoya girmez
   (`.gitignore`: `YSH/work/`, `docs/references/*.xlsx`, `.venv*`, `dist/`).
@@ -555,6 +605,15 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 - EN 10220 duvar kalınlıkları satır satır kontrol edilmedi (EN 10220:2002 Tablo 1,
   ISO 4200:1991 Tablo 2 ile aynıdır; standart metni erişilebilir olmadığı için
   2026-12-02'de de doğrulanamadı).
+- **TL Kısım 107 Tablo 8.4 ve 8.5** (çelik boruların asgari et kalınlığı, borunun montaj
+  grubuna göre) programda **yoktur**. `engineering/pipe_design/wall_standards.py::minimum_wall`
+  çelikler (ST37, ST52, P235TR2) için `(None, None)` döndürür; sonuç kartı
+  `pipe.minimum_unverified` ("Uygulanabilir TL minimumu / montaj grubu doğrulaması
+  gerekli") notunu yazar ve standart et önerisi (`recommend_wall`) yapılmaz. Kayıtlı olanlar:
+  Tablo 8.6 (AISI 316L/304L) ve Tablo 8.7 (CuNi10Fe1Mn). Eklemek için montaj grubu girdisi
+  ile tablo değerlerinin TL metninden (sayfa atfıyla) alınması gerekir; hepsi
+  `reference_catalog.py` içinde atıfla bildirilmelidir. Kullanım Kılavuzu 9'da kullanıcıya
+  anlatılmıştır.
 - CuNi10Fe1Mn için yalnızca EEMUA 234/1 **16 bar serisi** önerilir (20 bar serisi ve sıcaklık
   denetimi kaldırıldı). Tasarım basıncı 16 bar'ı aşarsa standart et önerilmez; sonuç notu
   16 bar ve 38 °C sınırını bildirir.
@@ -568,7 +627,10 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
   çok büyüktür; bazı sayfalar sıkıştırılmış stilde yazılmıştır.
 - Tip ipuçlarının tamlığı `mypy` ile ölçülmemiştir.
 - Tam test paketi yavaştır (25–30 dk); ayrı bir hızlı küme faydalı olur.
-- "Formül" düğmesi şimdilik yalnızca Boru Tasarımı sayfasında vardır.
+- "Formül" düğmesi tüm hesap sayfalarında vardır, ama yalnızca Boru Tasarımı sonuç
+  kartlarındaki değerler `step_id` ile ilgili formül adımına gider
+  (`pipe_design_page._open_formula_step`). Transfer, Basma, Emme ve Yangın sayfaları
+  sayfanın formül panelini (`FormulaReferencePanel`) açar; adım yönlendirmesi yoktur.
 
 ---
 
@@ -581,6 +643,6 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 | `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
 | PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
-| Geçiş testi "== 16" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Geçiş testi "== 17" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
-| Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası yeniden oluşturulmaz; sürümü artırın (5). Sürüm artınca eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |
+| Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası değişmez; numaralı bir adım ekleyip sürümü artırın (5). Yalnızca `BASELINE_VERSION` artarsa eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |

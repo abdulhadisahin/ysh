@@ -44,8 +44,15 @@ Python, internet ya da başka bir program kurmanız gerekmez.
 
 **Windows uyarısı.** Program dijital olarak imzalı değilse Windows ilk açılışta
 "Windows bilgisayarınızı korudu" (SmartScreen) uyarısı gösterebilir. Dosyanın
-size güvendiğiniz kişiden geldiğinden eminseniz **Ek bilgi → Yine de çalıştır**
-seçeneğini kullanın. Bu uyarı programın hatalı olduğu anlamına gelmez.
+size güvendiğiniz kişiden geldiğinden eminseniz **Daha fazla bilgi → Yine de çalıştır**
+seçeneğini kullanın (düğme adları Windows sürümüne göre biraz değişebilir). Bu uyarı
+programın hatalı olduğu anlamına gelmez.
+
+*Uyarıyı baştan önlemek için:* ZIP dosyasını çıkarmadan önce üzerine sağ tıklayıp
+**Özellikler**'i açın; altta **Engellemeyi kaldır** kutusu varsa işaretleyin ve
+**Tamam**'a basın, sonra dosyayı çıkarın. İnternetten ya da e-postayla gelen dosyalar
+Windows tarafından "engelli" işaretlenir; bu işaret kalkınca ilk açılışta uyarı
+çıkmaz.
 
 **Güncelleme.** Yeni sürümü eski sürümün yanına ayrı bir klasöre çıkarıp
 açabilirsiniz. Projeleriniz ve kütüphaneniz klasörün içinde değil, kullanıcı
@@ -58,7 +65,8 @@ bu yüzden sürüm değiştirince kaybolmaz.
   fabrika değerleriyle **yeni bir kütüphane** oluşturulur. Eski kütüphanede kendiniz
   eklediğiniz ya da değiştirdiğiniz malzeme, akışkan ve sabitleri yeniden girmeniz
   gerekir; yedek dosyadan değerlere bakabilirsiniz (bkz. [10](#10-verileriniz-yedekler-ve-günlük)).
-  4.0.0 ve sonrası sürümlerde kütüphaneniz olduğu gibi kalır.
+  4.0.0 ve sonrası sürümlerde kütüphaneniz korunur; yalnızca fabrika verisinde eksik
+  olan bir kayıt gerekirse eklenir (örnek: 4.0.0'daki D243 deniz suyu hız kuralı, 3 m/s).
 
 ---
 
@@ -120,9 +128,11 @@ etiketler ([8](#8-kaynak-durumları)) değerin nereden geldiğini söyler.
 | **Proje** | Yenile · Hesap Geçmişi · Proje ayarları… |
 | **Yardım** | Hakkında |
 
-**Üst düğme şeridi:** Yeni · Aç · Kaydet · Farklı Kaydet · Sil · Boru Malzemeleri ·
-Akışkanlar · Mühendislik Sabitleri · Standartlar. İlk beşi proje işlemleridir,
-sonraki dördü kütüphaneyi açar. Düğmenin üzerine gelince açıklaması görünür.
+**Üst düğme şeridi:** Yeni · Aç · Kaydet · Farklı Kaydet · Sil · Malzemeler ·
+Akışkanlar · Sabitler · Standartlar. Dokuz düğmenin hepsi aynı boyuttadır ve adı
+simgenin üzerinde yazar. İlk beşi proje işlemleridir, sonraki dördü kütüphaneyi
+açar (Malzemeler, Akışkanlar, Sabitler ve Standartlar; menüdeki **Kütüphane**
+komutlarıyla aynı pencereler). Düğmenin üzerine gelince açıklaması görünür.
 
 **Sol kenar:** Logo ve **PROJELER** listesi. Üstteki kutuya yazdıkça liste
 süzülür. Bir projeyi **çift tıklayarak** ya da seçip **Enter**'a basarak açarsınız;
@@ -268,6 +278,20 @@ bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, stan
 tablodan seçilen ilk uygun et kalınlığı kaynağıyla ve ilgili TL kural notu
 yazılır.
 
+**Asgari et kalınlığı (TL).** Hesaplanan et kalınlığı, Türk Loydu Kısım 107
+Bölüm 8'deki asgari et kalınlığıyla karşılaştırılır; ancak program bu asgari değeri
+**yalnızca tabloları kayıtlı olan malzemeler** için bilir:
+
+| Malzeme | Asgari et kalınlığı kaynağı |
+| --- | --- |
+| AISI 316L, AISI 304L (paslanmaz) | TL Tablo 8.6 (dış çapa göre) |
+| CuNi10Fe1Mn | TL Tablo 8.7 (dış çapa göre) |
+| ST37, ST52, P235TR2 (karbon çelikler) | **Programda yok** (bkz. [9](#9-programda-bulunmayan-hesaplar)) |
+
+Asgari değer bilinmiyorsa sonuç kartı "*Uygulanabilir TL minimumu / montaj grubu
+doğrulaması gerekli*" notunu yazar ve program standart et kalınlığı önermez; asgari
+değeri TL'den siz kontrol edersiniz.
+
 **Önemli ayrımlar.** *Teorik çap*, *DN* ve *gerçek iç çap* farklı şeylerdir;
 sonraki hesaplar gerçek seçilen boruyu kullanır. Program standart tabloda
 olmayan bir ölçü ya da et kalınlığı **üretmez**; uygun et bulunamazsa anma çapını
@@ -392,6 +416,19 @@ Yangın su hattının **sürtünme basınç kaybını** hesaplar.
 etkinleşir. Hesabı adım adım gösterir: her adımda formül, kullanılan değerler ve
 varsa değerin **kaynağı** (malzeme dayanım standardı, boru standardı vb.) yer alır.
 Bu pencere hesabı yeniden yapmaz, kaydedilen adımları gösterir.
+
+Formül düğmesi tüm hesap sayfalarında bulunur: Boru Tasarımı, Yakıt Transfer
+Tulumbası, Tulumba Basma, Tulumba Emme ve ENPY, Köpük Sistemi ve Hazen-Williams.
+Boru Tasarımı'nda sonuç kartındaki bir değere tıklayınca pencere o değerin adımına
+gider; diğer sayfalarda düğme o sayfanın formüllerini açar.
+
+**Formül kartları.** Formüller, üstte koyu lacivert bir başlık, altın rengi bir ayraç
+(ortasında dümen simidi) ve altında koyu lacivert harflerle altın rengi kesir
+çizgilerinden oluşan bir kart olarak çizilir. Kartın başlığı, açık olan hesap
+adımının adıdır. Türkçe arayüzde formül simgelerindeki indis sözcükleri de
+Türkçedir: **σmüs** (izin verilen gerilme), **Qtulumba**, **Vyakıt**, **Σ(adet)**.
+İngilizce arayüzde aynı simgeler σallow, Qpump, Vfuel, Σ(quantity) diye yazılır.
+Word raporundaki formül resimleri de rapor diline göre yazılır.
 
 ### Geçmiş
 
@@ -520,6 +557,12 @@ Aşağıdaki konular programda **yoktur**; güvenilir bir kaynak kararı olmadan
   modeli, orifis çapı ve K katsayısının tanımı (birimi ve geçerli basınç aralığıyla)
   gerekir; K bütün nozullar için ortak değildir. Bu bilgi olmadığı için programda
   nozul hesabı ve sekmesi yoktur.
+- **Çelik boruların TL asgari et kalınlığı (Tablo 8.4 ve 8.5).** TL, çelik boruların
+  asgari et kalınlığını borunun **montaj grubuna** göre bu iki tablodan seçer.
+  Tablolar programa girilmemiştir ve program montaj grubunu sormaz; bu yüzden çelik
+  borularda asgari değer gösterilmez ve standart et kalınlığı önerilmez. Paslanmaz
+  çelik (Tablo 8.6) ve CuNi (Tablo 8.7) için asgari değerler programdadır
+  (bkz. [5.1](#51-boru-tasarımı-yakıt-ve-deniz-suyu)).
 - **Hazen-Williams yalnızca tatlı su içindir.** Yangın hattı hesabında akışkan su
   değilse (deniz suyu, yakıt, köpük konsantresi) program sonuç üretmez.
 - **Deniz suyu özellikleri.** Deniz suyunun yoğunluğu ve viskozitesi sıcaklığa ve
@@ -593,7 +636,19 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   (EN 10216-5). Kaynak, kütüphanede ve Formül penceresinde gösterilir.
 - **ASME DN125 dış çapı 141,3 mm.**
 - **Formül düğmesi:** Boru Tasarımı sonuç kartlarından hesabın adımına gider;
-  formül sırası D → Di → σ → s₀ → b → c → s olarak düzeltildi.
+  formül sırası D → Di → σ → s₀ → b → c → s olarak düzeltildi. Diğer hesap
+  sayfalarında da Formül düğmesi vardır (bkz. [6](#6-formül-geçmiş-uyarılar-ve-word-raporu)).
+- **Formül kartları ve Türkçe simgeler:** Tüm formüller tek bir kart görünümünde
+  (lacivert başlık, altın ayraç ve kesir çizgileri) çizilir; Türkçe arayüzde indis
+  sözcükleri Türkçedir (σmüs, Qtulumba, Vyakıt, Σ(adet)).
+- **Yeni araç çubuğu simgeleri:** Dokuz düğme aynı boyutta ve okunur adlarla yenilendi
+  (Malzemeler, Akışkanlar, Sabitler, Standartlar dahil).
+- **Asgari et kalınlığı:** Paslanmaz çelik (Tablo 8.6) ve CuNi (Tablo 8.7) için
+  TL asgari değeri gösterilir; çelik borular için Tablo 8.4/8.5 programda yoktur
+  (bkz. [9](#9-programda-bulunmayan-hesaplar)).
+- **Deniz suyu hız ölçütü:** Fabrika kütüphanesinde D243 deniz suyu ölçütü (en çok
+  3 m/s; kaynak: yardımcı deniz suyu sistemi hesap belgesi, Tablo 4) bulunur. Bu bir
+  D243 iç ölçütüdür, sınıflandırma sınırı değildir ve hesabı engellemez.
 - **Akışkanlar:** Yoğunluk verisi olmayan dört ağır yakıt sınıfı (RMA 20, RME 180,
   RMG 380, RMK 500) programdan çıkarıldı; akışkan adında aynı bilgi iki kez
   gösterilmez. Nozul stub'ı ve ona bağlı kalıntılar kaldırıldı.

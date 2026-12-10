@@ -39,6 +39,10 @@ the completion tables (`fluid_catalog_profiles`, `operating_fluid_properties`,
 Materials are seeded on first use by `MaterialService._seed()`.
 
 A later schema change adds a numbered step after the baseline (see the developer guide).
+The current library version is **17**: step 17 (`add_d243_seawater_rule`) inserts the factory D243
+seawater velocity criterion `D243_SEAWATER_MAX` (3 m/s, project seawater document, Table 4) with
+`INSERT OR IGNORE`, so a version 16 library is upgraded in place and keeps the user's edits.
+`BASELINE_VERSION` stays 16; only a library older than 16 is retired to `backups`.
 
 New tables (all initially empty):
 

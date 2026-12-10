@@ -20,6 +20,16 @@
   calculation-history ("legacy record") path, `CalculationService`, `ProjectWorkspaceService`,
   `SettingsDatabase`, `DeleteProjectDialog`, `EngineeringResult` and several unused helpers.
 - Project settings: the rule-scope panel is shown only for fire and seawater projects.
+- Library v17: the factory D243 seawater velocity criterion (3 m/s, `D243_SEAWATER_MAX`) is added by
+  numbered step 17 (idempotent; a v16 library is upgraded in place, baseline stays 16).
+- Toolbar: nine icons regenerated at one size with readable labels (`resources/icons/toolbar/`,
+  `tools/toolbar_ikonlari_uret.py`); the labels "Malzemeler" and "Sabitler" are shorter, the full names stay
+  in the tooltips.
+- Formulas: every equation is drawn as a designed card (`ui/widgets/formula_card.py`); the English subscript
+  words (allow, pump, fuel, total, quantity) are shown in Turkish in the Turkish UI and reports
+  (`reporting/equations.py::localized_mathtext`, `localize_symbols`); symbol identifiers stay neutral.
+- Documentation: user and developer guides corrected (schema 17, branch names, formula and icon notes, the
+  missing TL Tables 8.4/8.5 for steel minimum wall).
 
 ## D243 V2 — library v13–v15 and formula sources
 
