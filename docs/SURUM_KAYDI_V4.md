@@ -29,5 +29,5 @@ Get-FileHash .\dist\D243_V4_Windows_x64.zip -Algorithm SHA256
 
 - Derleme testsiz yapıldı (`-SkipTests`); sürüm adayı kaynak kodu ayrıca test edilmişti.
 - Exe imzasızdır; Windows SmartScreen uyarı verebilir.
-- Başka bir bilgisayarda elle kabul denemesi sürüm sahibi tarafından yapılacaktır.
+- Başka bir bilgisayarda deneme (2026-12-10, sürüm sahibi): indirilen dosya uyarısı (SmartScreen) çıktı; "Daha fazla bilgi → Yine de çalıştır" ile açıldı, uygulama çalıştı ve düzgün çalışıyor gibi göründü. Ayrıntılı işlev kabulü yapılmadı; bu yalnızca açılış ve genel çalışma gözlemidir.
 - Yeni kurulumda kütüphaneler boş açılır. Önceki bir kurulumdan kalan `libraries.db` şema sürümü 16'dan eskiyse yedekler klasörüne taşınır ve yeni kütüphane oluşturulur; 16 ve üstü korunur (güncel şema 17).
