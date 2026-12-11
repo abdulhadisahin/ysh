@@ -1297,4 +1297,7 @@ MESSAGES.update({
     'word.combined.file': 'Combined_Calculation_Report',
     'wall.choice.selected_manual': 'Manual wall thickness',
     'report.field.manual_wall': 'Manual wall thickness',
+    'pipe.open_standards_pdf': 'EN 10220 / ISO 4200 (PDF)',
+    'message.standards_pdf_missing': 'The EN 10220 / ISO 4200 PDF is not part of this installation:\n{path}',
+    'message.standards_pdf_failed': 'The PDF could not be opened. Make sure a PDF viewer is installed:\n{path}',
 })

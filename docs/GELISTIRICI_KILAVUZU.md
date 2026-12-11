@@ -558,6 +558,11 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   `<Configure>` olayında yenilenir (Tk'nin `stretch` küçültmesi bu planı bozamaz). Panolar:
   `ui/theme/library_visuals.py::pane_positions` gezinti (196–250 px) ve ayrıntıyı (320–400 px) sınırlar,
   geri kalanını listeye verir.
+- Gömülü referans PDF: `YSH/resources/standards/EN_10220_ISO_4200.pdf` (`ui/standard_documents.py`:
+  `standards_pdf_path`, `open_document`). `build/ysh.spec` tüm `resources` klasörünü pakete aldığı için exe'ye
+  kendiliğinden girer; Boru Tasarımı başlığındaki düğme (`SectionHeader.set_action`) `os.startfile` ile sistem
+  okuyucusunda açar, dosya ya da okuyucu yoksa yolu yazan bir uyarı gösterir. Başka bir PDF eklemek için aynı klasöre koyup
+  `standard_documents.py`'ye ad/yol işlevi ekleyin.
 - Hesap sayfalarının birbirine benzemesi için `ui/widgets/` altındaki ortak
   bileşenleri (`engineering_page_context`, `engineering_selection`,
   `engineering_components`) kullanın.

@@ -437,6 +437,8 @@ class PipeDesignPage(ttk.Frame):
             description_style="PipePageDescription.TLabel",
         )
         self._header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        # A reference document, not a calculation control: it works without a project and is never disabled with the form.
+        self._header.set_action(self._translate("pipe.open_standards_pdf"), self._open_standards_pdf)
 
         inputs = ttk.Frame(self, style="PipePage.TFrame")
         inputs.grid(row=1, column=0, sticky="ew")
@@ -914,6 +916,15 @@ class PipeDesignPage(ttk.Frame):
             icon_size=36,
         )
 
+    def _open_standards_pdf(self) -> None:
+        """Open the bundled EN 10220 / ISO 4200 PDF in the system viewer; say plainly when it cannot be opened."""
+        from tkinter import messagebox
+        from ui.standard_documents import open_document, standards_pdf_path
+        path = standards_pdf_path()
+        problem = open_document(path)
+        if problem is not None:
+            messagebox.showwarning(self._translate("pipe.open_standards_pdf"), self._translate(problem, path=path), parent=self)
+
     def _open_table_8_9(self) -> None:
         """Open an informational reference only; do not mutate inputs or state."""
         TurkLoyduTable89Dialog(self, self._translate)
@@ -1033,6 +1044,7 @@ class PipeDesignPage(ttk.Frame):
         localize_guidance(self, 'pipe', self._translate)
         self._table_89_button.configure(text=self._translate("pipe.source_notes"))
         self._header.set_content(self._translate("page.pipe.title"), self._translate("page.pipe.description"))
+        self._header.set_action_text(self._translate("pipe.open_standards_pdf"))
         self._diameter_stage_label.configure(text=self._translate("pipe.stage.diameter"))
         self._wall_stage_label.configure(text=self._translate("pipe.stage.wall"))
         self._diameter_inputs.set_title(self._translate("section.pipe_diameter_inputs"))

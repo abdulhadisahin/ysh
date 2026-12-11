@@ -1310,4 +1310,7 @@ MESSAGES.update({
     'word.combined.file': 'Birlesik_Hesap_Raporu',
     'wall.choice.selected_manual': 'Manuel et kalınlığı',
     'report.field.manual_wall': 'Manuel et kalınlığı',
+    'pipe.open_standards_pdf': 'EN 10220 / ISO 4200 (PDF)',
+    'message.standards_pdf_missing': 'EN 10220 / ISO 4200 PDF dosyası bu kurulumda bulunamadı:\n{path}',
+    'message.standards_pdf_failed': 'PDF dosyası açılamadı. Bilgisayarda bir PDF okuyucu kurulu olduğundan emin olun:\n{path}',
 })

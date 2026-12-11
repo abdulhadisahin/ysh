@@ -232,6 +232,11 @@ ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
 
 İki aşamalı çalışır: önce **çap**, sonra **et kalınlığı**.
 
+Sayfanın sağ üstündeki **EN 10220 / ISO 4200 (PDF)** düğmesi, programla birlikte gelen standart
+belgesini bilgisayarınızdaki PDF okuyucuda açar (proje açık olmasa da çalışır). Belge
+bu kurulumda yoksa ya da bilgisayarda PDF okuyucu bulunamazsa program nedenini ve
+beklenen dosya yolunu yazar.
+
 **Çap aşaması (Bölüm 1)**
 
 - Girdiler: debi **Q** [m³/h], tasarım hızı **V** [m/s] ve **boru standardı**.

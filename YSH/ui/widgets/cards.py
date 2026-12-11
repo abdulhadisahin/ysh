@@ -6,7 +6,7 @@ import tkinter as tk
 from typing import Literal
 from tkinter import ttk
 
-from ui.theme.spacing import CARD_PADDING, SM
+from ui.theme.spacing import CARD_PADDING, MD, SM
 
 
 class SurfaceCard(ttk.Frame):
@@ -115,10 +115,24 @@ class SectionHeader(ttk.Frame):
             row=1, column=0, sticky="ew", pady=(2, 0)
         )
 
+        self._action = None
         self.bind('<Configure>', self._fit_text, add='+')
 
+    def set_action(self, text: str, command) -> None:
+        """A button at the right edge of the header (for example a reference document)."""
+        if self._action is None:
+            self._action = ttk.Button(self, text=text, command=command)
+            self._action.grid(row=0, column=1, rowspan=2, sticky="ne", padx=(MD, 0))
+        else:
+            self._action.configure(text=text, command=command)
+
+    def set_action_text(self, text: str) -> None:
+        if self._action is not None:
+            self._action.configure(text=text)
+
     def _fit_text(self, event) -> None:
-        width=max(120,event.width-SM)
+        taken = 0 if self._action is None else self._action.winfo_reqwidth() + MD
+        width=max(120,event.width-SM-taken)
         for label in (self._title,self._description):label.configure(wraplength=width)
 
     def set_content(self, title: str, description: str) -> None:
