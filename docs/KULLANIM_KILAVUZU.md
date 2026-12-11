@@ -110,7 +110,8 @@ tüm formüllerini tek pencerede, kaydırarak gösterir.
 ![Formül penceresi](ekranlar/11_boru_adim_adim_s.png)
 
 **6. Raporlayın ve kaydedin.** **Word Raporu** düğmesiyle düzenlenebilir bir `.docx`
-oluşturun, **Projeyi Kaydet** ile projenizi saklayın.
+oluşturun (dört sekmenin tüm hesaplarını tek dosyada almak için **Tüm Hesaplar (Word)**
+düğmesi vardır), **Projeyi Kaydet** ile projenizi saklayın.
 
 Diğer modüller (tulumba, yük kaybı, ENPY, yangın) aynı mantıkla çalışır; ayrıntılar
 [5](#5-hesap-modülleri). Ekrandaki alanların altındaki kısa notlar ve renkli
@@ -543,6 +544,18 @@ Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühe
 Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
 alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz.
 
+**Tüm hesaplar tek Word dosyasında.** Boru Tasarımı, Yakıt Transfer Tulumbası, Tulumba
+Basma Yük Kaybı ve Tulumba Emme Yük Kaybı ve ENPY sekmelerinin hesap sonrası düğme
+satırındaki **Tüm Hesaplar (Word)** düğmesi (ya da **Proje** menüsündeki **Tüm
+Hesaplar için Word Raporu…**) dört sekmenin güncel sonuçlarını tek `.docx` dosyasına
+toplar. İlk sayfada proje bilgisi ve **Kapsam** tablosu bulunur; her hesap (boru çapı,
+et kalınlığı, transfer tasarımı, ampirik referans tahmini, basma hidroliği, emme
+hidroliği, emme + ENPY) kendi sayfasında tek hesap raporuyla aynı bölümlerle yazılır
+ve **Onay / İmza** alanı dosyanın sonunda bir kez yer alır. Henüz hesaplanmamış ya da
+girdisi değiştiği için eskimiş bir hesap rapora yazılmaz; Kapsam tablosunda
+"Hesaplanmadı veya güncel değil" olarak görünür. Hiçbir hesap yoksa dosya oluşturulmaz.
+Proje değiştirildiğinde önceki projenin hesapları rapora girmez.
+
 Bir kural eksikse ya da kaynağı doğrulanmamışsa, **Mühendislik Uyarıları** ve **Kontroller ve
 Notlar** bölümleri hangi kalemin etkilendiğini ve sonucu nasıl etkilediğini yazar (örneğin
 "Üretim toleransı kuralı için doğrulanmış kaynak gerekli; tolerans payı hesaba katılmadı."
@@ -710,6 +723,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | Yeni sürümden sonra eklediğim malzeme/akışkan kayboldu | 4.0.0 eski kütüphaneyi yenisiyle değiştirir; eski dosya `backups` klasöründedir (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). Değerleri kütüphanede yeniden girin. |
 | "Kaynak gerekli" etiketi çıkıyor | Değerin doğrulanmış kaynağı yok; kendi kaynağınızı belgeleyerek girin ya da sonucu bu belirsizlikle değerlendirin. |
 | Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
+| Tüm Hesaplar (Word) raporunda bir hesap eksik | O sekmedeki hesap yapılmamış ya da girdi değiştiği için eskimiş; hesabı yeniden yapıp raporu tekrar alın (Kapsam tablosu eksik hesabı gösterir). |
 | Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
 | Hesap sonucum Excel'den biraz farklı | Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
 | Proje yükseltmesi sonrası veri eksik | Programı kapatın ve `backups` klasöründeki proje yedeğini geri yükleyin (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). |

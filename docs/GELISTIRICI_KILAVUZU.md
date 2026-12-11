@@ -408,6 +408,19 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   boru kaynağı satırı kullanır; testi tohum verileriyle eşleştirir). Değiştirilen kütüphane borusu (`candidate`),
   seçilen borunun (`selected_pipe`) yanında satır olarak yazılmaz.
   Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
+  *Birleşik rapor.* `render_word` üç parçaya bölünmüştür (`_new_document`, `_write_head`/`_write_body`,
+  `_write_approval`); tek rapor çıktısı aynıdır. `render_combined_word(stages, language, ...)` aynı
+  parçalarla dört sekmenin aşamalarını (`CombinedStage(tab, stage, report|None)`) tek `.docx`'e yazar:
+  kapak + Kapsam tablosu, her aşama kendi sayfasında, onay bloğu sonda bir kez. Rapor taşımayan aşama
+  yalnızca Kapsam tablosunda "hesaplanmadı veya güncel değil" olur. `MainWindow` her aşamanın son
+  donmuş kaydını `_stage_snapshots[(modül, aşama)]` içinde tutar (`_capture_calculation` doldurur,
+  `_clear_word_snapshots` proje değişiminde boşaltır); `_combined_word_stages` bir aşamayı yalnızca
+  `_engineering_context_stale` değilse ve kaydın `step_id`'leri sayfanın şu an gösterdiği adımların
+  içindeyse (`_stage_current_steps`: Transfer için mod/aşamaya özel, Emme için `_last_loss`/`_last_enpy`)
+  rapora alır. Düğme: `FormulaReferencePanel.configure_post_tools(on_all_word=...)` (dört yakıt
+  sayfası) ve Proje menüsü; kaydetme `ui/dialogs/word_report.py::save_combined_word`, yazma
+  `reporting/word_export.py::export_combined_word` (mevcut dosyanın üzerine yazmaz). Birleşik rapora
+  yangın sekmeleri girmez. Testler: `tests/test_combined_word_report.py`.
 - **Word'de formüller.** Her formül tasarımlı (lacivert/altın) bir resimdir: önce denetlenmiş
   tasarım görseli (`ui/formula_asset_policy.py::step_asset_names`), yoksa
   `reporting/formula_card.py` kartı (`word_renderer.py::_card_png`; denklem

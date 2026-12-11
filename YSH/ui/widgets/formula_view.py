@@ -155,7 +155,7 @@ class FormulaReferencePanel(ttk.Frame):
         self._section_marker_images: list[LoadedImage] = []
 
     def configure_post_tools(self, *, on_history, on_word, word_available,
-                             history_available=None, formula_available=None):
+                             history_available=None, formula_available=None, on_all_word=None):
         """Opt current calculation pages into one row; retain existing callbacks."""
         from ui.widgets.calculation_presentation import calculation_button
         from ui.widgets.tooltip import Tooltip
@@ -170,10 +170,16 @@ class FormulaReferencePanel(ttk.Frame):
                 style='PostTools.TButton',icon_name='word')
         self._history_button.configure(command=lambda:on_history() if callable(on_history) and self._post_history_available() else None)
         self._word_button.configure(command=lambda:on_word() if self._post_word_available() else None)
-        for column,button in enumerate((self._toggle,self._history_button,self._word_button)):
+        buttons=[self._toggle,self._history_button,self._word_button]
+        if callable(on_all_word):
+            if not hasattr(self,'_all_word_button'):
+                self._all_word_button=calculation_button(self,'',lambda:None,style='PostTools.TButton',icon_name='word')
+            self._all_word_button.configure(command=on_all_word)
+            buttons.append(self._all_word_button)
+        for column,button in enumerate(buttons):
             self.columnconfigure(column,weight=0)
             button.grid(row=0,column=column,sticky='w',padx=(0,8))
-        self.columnconfigure(3,weight=1)
+        self.columnconfigure(len(buttons),weight=1)
         self.refresh_post_tools()
 
     def refresh_post_tools(self):
@@ -188,6 +194,8 @@ class FormulaReferencePanel(ttk.Frame):
         self._post_history_hint.set_text(self._translate('post.history.help'))
         self._word_button.configure(text=self._translate('action.word_current_result'),
             state='normal' if self._post_word_available() else 'disabled')
+        if hasattr(self,'_all_word_button'):
+            self._all_word_button.configure(text=self._translate('word.combined.button'))
 
     def _create_content(self, parent: tk.Misc) -> ttk.LabelFrame:
         content = ttk.LabelFrame(

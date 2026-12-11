@@ -2,6 +2,12 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Combined Word report: a new "Tüm Hesaplar (Word)" button in the post-calculation row of the four fuel tabs and a
+  Project-menu item write the current results of Pipe Design (diameter, wall), Transfer (design, empirical),
+  Discharge and Suction (hydraulics, ENPY) into one `.docx` with a scope table; stages that are not calculated or
+  whose result changed are listed as gaps and never written. `render_word` was split into reusable parts (single-report
+  output is byte-identical); `render_combined_word`, `export_combined_word`, `save_combined_word`,
+  `MainWindow._stage_snapshots`.
 - Factory lists (library version 18, `add_factory_lists`): every installation has the ten reference ships of the
   project's Table 5 (the regression y = 0,0582x + 5,9436, R² = 0,7743 of the document is reproduced) and the four
   local-loss components with their K (Kelebek Valf 2,15; 90° Dirsek 0,50; 45° Dirsek 0,27; T Bağlantı 0,70). The user

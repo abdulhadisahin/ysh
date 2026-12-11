@@ -1,6 +1,8 @@
 """Editable Word report renderer consuming only an immutable EngineeringReport."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+from datetime import datetime
 from io import BytesIO
 import re
 
@@ -260,9 +262,9 @@ def _heading_bar(style):
     border.append(line); pPr.append(border)
 
 
-def render_word(report) -> bytes:
-    """Create an editable A4 DOCX from frozen report data; performs no engineering work."""
-    ui = ReportLanguage(report.language); tr = ui.tr; doc = Document()
+def _new_document(language):
+    """A4 document with the D243 styles, header, footer and logo; returns (document, ReportLanguage, translate)."""
+    ui = ReportLanguage(language); tr = ui.tr; doc = Document()
     section = doc.sections[0]; section.page_width=Cm(21); section.page_height=Cm(29.7)
     section.top_margin=Cm(1.8); section.bottom_margin=Cm(1.7); section.left_margin=Cm(2); section.right_margin=Cm(2)
     normal = doc.styles["Normal"]; normal.font.name="Aptos"; normal.font.size=Pt(10); normal.font.color.rgb=RGBColor.from_string(NAVY)
@@ -272,6 +274,11 @@ def render_word(report) -> bytes:
     header=section.header.paragraphs[0]; header.text="D243  |  "+tr("report.title"); header.runs[0].bold=True; header.runs[0].font.color.rgb=RGBColor.from_string(CYAN)
     footer=section.footer.paragraphs[0]; footer.alignment=WD_ALIGN_PARAGRAPH.RIGHT; footer.add_run("D243  ·  "+tr("word.page")+" "); _page_field(footer,"PAGE")
     _logo(doc)
+    return doc, ui, tr
+
+
+def _write_head(doc, report, ui, tr):
+    """Title, introduction and the project / calculation identity table of one report."""
     title=doc.add_paragraph(style="Title"); title.add_run("D243 — "+tr("report.title")); _banner(title)
     doc.add_paragraph(tr("word.intro",module=ui.text(report.module)))
     doc.add_heading(tr("report.project"),1)
@@ -286,6 +293,9 @@ def render_word(report) -> bytes:
     if report.revision is not None:identity.append((tr("report.revision"),ui.text(report.revision)))
     _table(doc,(tr("report.parameter"),tr("report.value")),identity)
 
+
+def _write_body(doc, report, ui, tr):
+    """Inputs, selections, results, formula steps, graph, warnings, sources and references of one report."""
     input_rows=list(report.inputs)+list(report.transfer_details)
     if input_rows:
         doc.add_heading(tr("report.inputs"),1)
@@ -385,7 +395,73 @@ def render_word(report) -> bytes:
             [(Link(_ref_text(r.document,en),r.url) if r.url else _ref_text(r.document,en),_ref_text(r.table,en),r.use_en if en else r.use_tr,
               ("Primary" if r.basis=="primary" else "Secondary (quoted)") if en else ("Birincil" if r.basis=="primary" else "İkincil (alıntı)")) for r in refs],
             widths=(6.0,3.2,5.8,2.0))
+
+def _write_approval(doc, tr):
+    """Approval table and the frozen-data caption that close every report."""
     doc.add_heading(tr("report.approval"),1)
     _table(doc,(tr("report.checked"),tr("report.signature"),tr("report.date")),[("\n\n", "\n\n", "\n\n")])
     doc.add_paragraph(tr("word.frozen"),style="Caption")
+
+
+def _to_bytes(doc) -> bytes:
     output=BytesIO(); doc.save(output); return output.getvalue()
+
+
+def render_word(report) -> bytes:
+    """Create an editable A4 DOCX from frozen report data; performs no engineering work."""
+    doc, ui, tr = _new_document(report.language)
+    _write_head(doc, report, ui, tr)
+    _write_body(doc, report, ui, tr)
+    _write_approval(doc, tr)
+    return _to_bytes(doc)
+
+
+
+@dataclass(frozen=True)
+class CombinedStage:
+    """One calculation stage of one tab in the combined report; ``report`` is None when it is not included."""
+    tab: str
+    stage: str
+    report: object | None = None
+
+
+def _write_stage_head(doc, entry, ui, tr):
+    """Title band and identity table of one included stage inside the combined report."""
+    report = entry.report
+    title = doc.add_paragraph(style="Title"); title.add_run(f"{entry.tab} — {entry.stage}"); _banner(title)
+    doc.add_heading(tr("word.combined.stage_info"), 1)
+    rows = [(tr("report.field.date"), report.created_at.strftime("%Y-%m-%d %H:%M"))]
+    context_keys = {tr("report.field.system"), tr("report.field.circuit"), tr("report.field.fluid")}
+    rows.extend((ui.text(field.label), ui.plain(field.value)) for field in report.identification
+                if field.label in context_keys and field.value not in (None, ""))
+    if report.revision is not None: rows.append((tr("report.revision"), ui.text(report.revision)))
+    _table(doc, (tr("report.parameter"), tr("report.value")), rows)
+
+
+def render_combined_word(stages, language, *, project_name=None, system_family=None, created_at=None) -> bytes:
+    """One editable A4 DOCX holding every included stage report of the four calculation tabs.
+
+    Stages without a current report appear only in the contents table; the engineering text of each
+    included stage comes from the same frozen report model as the single-stage Word report."""
+    stages = tuple(stages)
+    doc, ui, tr = _new_document(language)
+    included = [entry for entry in stages if entry.report is not None]
+    title = doc.add_paragraph(style="Title"); title.add_run("D243 — " + tr("word.combined.title")); _banner(title)
+    doc.add_paragraph(tr("word.combined.intro"))
+    doc.add_heading(tr("report.project"), 1)
+    identity = []
+    if project_name: identity.append((tr("report.project"), ui.plain(project_name)))
+    if system_family: identity.append((tr("report.family"), tr("word.family." + system_family)))
+    identity.append((tr("report.field.date"), (created_at or datetime.now()).strftime("%Y-%m-%d %H:%M")))
+    identity.append((tr("word.combined.count"), f"{len(included)} / {len(stages)}"))
+    _table(doc, (tr("report.parameter"), tr("report.value")), identity)
+    doc.add_heading(tr("word.combined.contents"), 1)
+    _table(doc, (tr("word.combined.tab"), tr("word.combined.stage"), tr("word.combined.status")),
+        [(entry.tab, entry.stage, tr("word.combined.included" if entry.report is not None else "word.combined.missing")) for entry in stages],
+        widths=(6.5, 5.5, 5.0))
+    for entry in included:
+        doc.add_page_break()
+        _write_stage_head(doc, entry, ui, tr)
+        _write_body(doc, entry.report, ui, tr)
+    _write_approval(doc, tr)
+    return _to_bytes(doc)

@@ -106,6 +106,13 @@ FILE_MENU_INDEX = {
     "exit": 7,
 }
 MENU_CASCADE_INDEX = {"file": 0, "library": 1, "project": 2, "help": 3}
+# Stages that make up the combined Word report, in tab order, and the tab title key of each module.
+COMBINED_WORD_STAGES = (("pipe_design", "diameter"), ("pipe_design", "wall"),
+                        ("transfer_pump", "design"), ("transfer_pump", "empirical"),
+                        ("discharge_head_loss", "hydraulics"),
+                        ("suction_npsh", "hydraulics"), ("suction_npsh", "enpy"))
+COMBINED_WORD_TABS = {"pipe_design": "page.pipe.tab", "transfer_pump": "page.transfer.tab",
+                      "discharge_head_loss": "page.discharge.tab", "suction_npsh": "page.suction.tab"}
 
 class MainWindow:
     """Creates and runs the primary YSH desktop window."""
@@ -777,6 +784,7 @@ class MainWindow:
         project_menu.add_command(label=self._translate("menu.project.refresh"), command=self._refresh_projects)
         project_menu.add_command(label=self._translate("history.title"), command=self._open_calculation_history)
         project_menu.add_command(label=self._translate("context.open_editor"), command=self._open_system_context)
+        project_menu.add_command(label=self._translate("word.combined.menu"), command=self._export_combined_word)
         self._project_menu = project_menu
         menu_bar.add_cascade(label=self._translate("menu.project"), menu=project_menu)
 
@@ -811,6 +819,7 @@ class MainWindow:
         self._project_menu.entryconfigure(0, label=self._translate("menu.project.refresh"))
         self._project_menu.entryconfigure(1, label=self._translate("history.title"))
         self._project_menu.entryconfigure(2, label=self._translate("context.open_editor"))
+        self._project_menu.entryconfigure(3, label=self._translate("word.combined.menu"))
         self._help_menu.entryconfigure(0, label=self._translate("menu.help.about"))
         self._root.configure(menu=self._menu_bar)
         update = getattr(self._root, "update_idletasks", None)
@@ -1395,6 +1404,8 @@ class MainWindow:
 
     def _clear_word_snapshots(self) -> None:
         """A project switch never offers another workspace's last report."""
+        stage_snapshots=getattr(self,'_stage_snapshots',None)
+        if stage_snapshots:stage_snapshots.clear()
         for page in getattr(self, '_pages', {}).values():
             if hasattr(page, '_word_button'):
                 page._word_snapshot = None
@@ -1415,7 +1426,8 @@ class MainWindow:
                     on_history=self._open_calculation_history,
                     history_available=lambda:getattr(self,'_snapshot_history',None) is not None,
                     on_word=lambda target=page:save_snapshot_word(self._root,target._word_snapshot,translate=self._translate) if MainWindow._word_is_current(target) else None,
-                    word_available=lambda target=page:MainWindow._word_is_current(target))
+                    word_available=lambda target=page:MainWindow._word_is_current(target),
+                    on_all_word=lambda:MainWindow._export_combined_word(self))
                 page._word_button=page._formula_panel._word_button
             if code == 'transfer_pump' and hasattr(page,'_design_panel'):
                 page._design_panel._snapshot_listener = listener
@@ -1446,6 +1458,8 @@ class MainWindow:
                                       selection=selection,findings=findings)
             snapshot = MainWindow._freeze_report_identity(self, snapshot)
             self._snapshot_history.append(snapshot)
+            if getattr(self,'_stage_snapshots',None) is None:self._stage_snapshots={}
+            self._stage_snapshots[(module.value,stage)]=snapshot
             page = getattr(self, '_pages', {}).get(module.value)
             if page is not None and hasattr(page, '_word_button'):
                 page._word_snapshot = snapshot
@@ -1454,6 +1468,45 @@ class MainWindow:
             LOGGER.exception('Calculation succeeded but snapshot capture/persistence failed')
             messagebox.showerror(self._translate('history.title'),
                                  self._translate('history.persistence_failed'),parent=self._root)
+
+    @staticmethod
+    def _stage_current_steps(page, module: str, stage: str) -> tuple:
+        """Formula steps the page would show for one stage right now; empty when that stage has no result."""
+        from engineering.snapshots import builders
+        if module=='transfer_pump':
+            result=getattr(getattr(page,'_design_panel',None),'_last_result',None) if stage=='design' else getattr(page,'_empirical_v2_result',None)
+            return builders.transfer_formula_steps(result)
+        if module=='suction_npsh':
+            return builders.suction_formula_steps(getattr(page,'_last_enpy' if stage=='enpy' else '_last_loss',None))
+        return page._formula_steps()
+
+    def _combined_word_stages(self, language: str) -> tuple:
+        """Every stage of the four calculation tabs: a report when its frozen result is still displayed, else a gap."""
+        from reporting.models import adapt_snapshot
+        from reporting.word_renderer import CombinedStage
+        snapshots=getattr(self,'_stage_snapshots',None) or {}
+        pages=getattr(self,'_pages',{})
+        stages=[]
+        for module,stage in COMBINED_WORD_STAGES:
+            page=pages.get(module)
+            snapshot=snapshots.get((module,stage))
+            report=None
+            if page is not None and snapshot is not None and snapshot.formula_steps and not getattr(page,'_engineering_context_stale',False):
+                shown={step.step_id for step in MainWindow._stage_current_steps(page,module,stage)}
+                if shown and all(step.step_id in shown for step in snapshot.formula_steps):
+                    report=adapt_snapshot(snapshot,language)
+            stages.append(CombinedStage(self._translate(COMBINED_WORD_TABS[module]),self._translate('history.stage.'+stage),report))
+        return tuple(stages)
+
+    def _export_combined_word(self) -> None:
+        """One Word file with the current results of the four calculation tabs; stale or missing ones are listed as gaps."""
+        from ui.dialogs.word_report import save_combined_word
+        language=getattr(getattr(self._translate,'__self__',None),'language','tr')
+        project=getattr(self,'_active_project',None)
+        save_combined_word(self._root,MainWindow._combined_word_stages(self,language),
+            project_name=project.name if project else None,
+            system_family=MainWindow._locked_project_family(self) if project else None,
+            translate=self._translate)
 
     def _open_calculation_history(self) -> None:
         """Open lazily; readonly history is independent from current editable page fields."""
