@@ -279,6 +279,7 @@ class WallChoiceController:
             rows=tuple(rows), empty_text='' if rows else t('wall.choice.none'),
             mode=self.ui_mode, manual_text=panel.manual_text() if manual_text is None else manual_text,
             selected_text=f"{fmt(choice.wall_mm)} mm" if choice is not None else t('wall.choice.not_selected'),
+            selected_label_key='wall.choice.selected_manual' if choice is not None and choice.mode == MANUAL else 'wall.choice.selected',
             detail_text=detail, message_text='\n'.join(text for _, text in messages), message_kind=kind)
         panel.grid(row=self.panel_row, column=0, columnspan=_PANEL_COLUMNS, sticky='ew', pady=(12, 0))
         panel.render(view)

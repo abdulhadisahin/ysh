@@ -4,9 +4,9 @@ from i18n.translator import Translator
 from i18n.validation import render_validation_issue
 from engineering.validation import ValidationIssue
 from reporting.context import snapshot_family
-from reporting.models import ReportField, ReportWarning, format_number, OPERATOR_SIGNS, RULE_ITEMS, RULE_STATUSES
+from reporting.models import ReportField, ReportWarning, format_number, OPERATOR_SIGNS, RULE_ITEMS, RULE_STATUSES, tl_minimum_wall
 
-LABEL_KEYS = {'Tarih / saat': 'date', 'Snapshot kimliği': 'snapshot', 'Hesap türü': 'stage', 'Proje kimliği': 'project_id', 'Sistem': 'system', 'Devre': 'circuit', 'Akışkan': 'fluid', 'Bağlı boru seçimi': 'linked_pipe', 'Kaynak / doğrulama': 'source_verification', 'Kullanılan değer': 'used', 'Önerilen değer': 'recommended', 'Seçim gerekçesi': 'selection_reason', 'Override gerekçesi': 'override_reason', 'Seçim dayanağı': 'basis', 'Bükme durumu': 'bend', 'Bükme yarıçapı': 'bend_radius', 'Anma çapı': 'nominal', 'Boru standardı': 'standard', 'Boru dış çapı': 'outside', 'Tavsiye edilen et kalınlığı': 'selected_wall', 'Et kalınlığı seçimi': 'wall_choice', 'Seçim notu': 'wall_choice_note', 'Boru girdi modu': 'input_mode', 'Mevcut değerler korundu': 'kept', 'Kaynak boru seçimi UUID': 'source_uuid', 'Kaynak boru revizyonu': 'source_revision', 'Gözlenen revizyon': 'observed_revision', 'Boru seçimi UUID': 'selection_uuid', 'Boru seçimi revizyonu': 'selection_revision', 'Hesap durumu': 'record_status', 'Kural kontrol durumu': 'rule_status', 'Kaynak boru uygunluk durumu': 'upstream_status', 'Malzeme kimliği': 'material_id', 'Malzeme': 'material', 'Malzeme standardı': 'material_standard', 'Malzeme kaynağı': 'material_source', 'Snapshot şeması': 'schema', 'Hesap modeli': 'model', 'Bağlam revizyonu': 'context_revision', 'Doküman': 'document', 'Notlar': 'notes', 'Hesap / kapasite modu': 'capacity_mode', 'Hesap modu': 'calc_mode', 'Kapasite giriş türü': 'capacity_input'}
+LABEL_KEYS = {'Tarih / saat': 'date', 'Snapshot kimliği': 'snapshot', 'Hesap türü': 'stage', 'Proje kimliği': 'project_id', 'Sistem': 'system', 'Devre': 'circuit', 'Akışkan': 'fluid', 'Bağlı boru seçimi': 'linked_pipe', 'Kaynak / doğrulama': 'source_verification', 'Kullanılan değer': 'used', 'Önerilen değer': 'recommended', 'Seçim gerekçesi': 'selection_reason', 'Override gerekçesi': 'override_reason', 'Seçim dayanağı': 'basis', 'Bükme durumu': 'bend', 'Bükme yarıçapı': 'bend_radius', 'Anma çapı': 'nominal', 'Boru standardı': 'standard', 'Boru dış çapı': 'outside', 'Tavsiye edilen et kalınlığı': 'selected_wall', 'Manuel et kalınlığı': 'manual_wall', 'Et kalınlığı seçimi': 'wall_choice', 'Seçim notu': 'wall_choice_note', 'Boru girdi modu': 'input_mode', 'Mevcut değerler korundu': 'kept', 'Kaynak boru seçimi UUID': 'source_uuid', 'Kaynak boru revizyonu': 'source_revision', 'Gözlenen revizyon': 'observed_revision', 'Boru seçimi UUID': 'selection_uuid', 'Boru seçimi revizyonu': 'selection_revision', 'Hesap durumu': 'record_status', 'Kural kontrol durumu': 'rule_status', 'Kaynak boru uygunluk durumu': 'upstream_status', 'Malzeme kimliği': 'material_id', 'Malzeme': 'material', 'Malzeme standardı': 'material_standard', 'Malzeme kaynağı': 'material_source', 'Snapshot şeması': 'schema', 'Hesap modeli': 'model', 'Bağlam revizyonu': 'context_revision', 'Doküman': 'document', 'Notlar': 'notes', 'Hesap / kapasite modu': 'capacity_mode', 'Hesap modu': 'calc_mode', 'Kapasite giriş türü': 'capacity_input'}
 
 def _has_rule_children(node):
     """An overall status is redundant when a nested rule already names the missing item."""
@@ -39,6 +39,7 @@ def finalize_report(snapshot, report, language):
         raise ValueError('Frozen report family and calculation module differ')
     warnings = []
     stale = False
+    tl_minimum = tl_minimum_wall(snapshot)  # Pipe Design applies the TL table minimum itself
     def notice(severity, message, field=''):
         row = ReportWarning(severity, message, field or report.module)
         if row not in warnings:
@@ -50,7 +51,7 @@ def finalize_report(snapshot, report, language):
             if isinstance(status, str) and status.startswith('LINKED_') and status != 'LINKED_SYNCED':
                 stale = True
                 notice('STALE', tr('discharge.pipe.status.' + status))
-            if status in RULE_STATUSES and not _has_rule_children(node):
+            if status in RULE_STATUSES and not _has_rule_children(node) and not (path.rsplit('.', 1)[-1] == 'minimum_wall' and tl_minimum):
                 severity = {'SOURCE_REQUIRED':'SOURCE_REQUIRED','RULE_NOT_CONFIGURED':'INFO','BLOCKED_APPLICABILITY':'BLOCKED'}[status]
                 message, item = _rule_message(node, status, path, tr)
                 notice(severity, message, f'{report.module} · {item}' if item else '')

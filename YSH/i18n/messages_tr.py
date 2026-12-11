@@ -1308,4 +1308,6 @@ MESSAGES.update({
     'word.combined.none': 'Rapora eklenebilecek güncel bir hesap yok. Önce en az bir sekmede hesap yapın.',
     'word.combined.success': 'Birleşik Word raporu oluşturuldu:\n{path}\n\nRapora eklenen hesap: {included} / {total}',
     'word.combined.file': 'Birlesik_Hesap_Raporu',
+    'wall.choice.selected_manual': 'Manuel et kalınlığı',
+    'report.field.manual_wall': 'Manuel et kalınlığı',
 })

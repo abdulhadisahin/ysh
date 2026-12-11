@@ -421,6 +421,12 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   sayfası) ve Proje menüsü; kaydetme `ui/dialogs/word_report.py::save_combined_word`, yazma
   `reporting/word_export.py::export_combined_word` (mevcut dosyanın üzerine yazmaz). Birleşik rapora
   yangın sekmeleri girmez. Testler: `tests/test_combined_word_report.py`.
+  *Manuel et kalınlığı.* Raporda satır etiketi adayın `dimension_source.notes` değerinden gelir
+  (`engineering/pipe_design/wall_selection.py::WALL_NOTES`): manuel ise `Manuel et kalınlığı`
+  (`report.field.manual_wall`), değilse `Tavsiye edilen et kalınlığı`. Pipe Design TL tablo asgarisini
+  (`minimum_wall_mm`) kendisi uyguladığı için `reporting/models.py::tl_minimum_wall` bulunduğunda
+  "Asgari et kalınlığı" satırı `pipe.minimum_basis` metnini yazar ve "kural tanımlı değil" notu çıkmaz;
+  manuel + listede olmayan seçimde `wall_standard` MATCH satırı yazılmaz (seçim notu açıklar).
 - **Word'de formüller.** Her formül tasarımlı (lacivert/altın) bir resimdir: önce denetlenmiş
   tasarım görseli (`ui/formula_asset_policy.py::step_asset_names`), yoksa
   `reporting/formula_card.py` kartı (`word_renderer.py::_card_png`; denklem
@@ -546,6 +552,12 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   değerini (karşılaştırma ve kaydetme için) ham metin olarak tutun. Aynı Türkçe etiketi
   iki farklı ham metin üretirse çakışmayı ayırt edin. Yeni bir fabrika kaydı eklerken
   Türkçe karşılığını `catalog_text.py::PAIRS` içine ekleyin.
+- Kütüphane listelerinin sütunları `ui/widgets/tree_columns.py::fit_tree_columns` ile boyutlanır: her sütun
+  içeriğine göre genişler (`desired`), başlığı hiçbir zaman kesilmez (`floors` = `minwidth`); ağaç dar kalırsa
+  `plan_widths` en çok boşluğu olan sütunları önce daraltır, tabanlar bile sığmazsa liste yana kayar. Plan her
+  `<Configure>` olayında yenilenir (Tk'nin `stretch` küçültmesi bu planı bozamaz). Panolar:
+  `ui/theme/library_visuals.py::pane_positions` gezinti (196–250 px) ve ayrıntıyı (320–400 px) sınırlar,
+  geri kalanını listeye verir.
 - Hesap sayfalarının birbirine benzemesi için `ui/widgets/` altındaki ortak
   bileşenleri (`engineering_page_context`, `engineering_selection`,
   `engineering_components`) kullanın.

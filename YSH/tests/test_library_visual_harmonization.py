@@ -40,17 +40,23 @@ def test_library_styles_are_scoped_and_reuse_master_geometry():
     assert style.configurations['Library.Data.Treeview.Heading']['background']==colors.NAVY  # identity: navy table heads
     assert style.maps['Library.Data.Treeview']['background'][0]==('selected',LIBRARY_SOFT)
     assert style.configurations['Library.TEntry']['fieldbackground']==colors.WHITE
-    assert PANE_WEIGHTS==(2,4,3)
+    assert PANE_WEIGHTS==(1,6,2)  # the list takes the extra room when the window grows
     assert len(CATEGORIES)==24 and len({c.group for c in CATEGORIES})==10
 
 
-@pytest.mark.parametrize('width',[1068,1334,1568,1668])
-def test_pane_weights_leave_readable_navigation_table_and_details(width):
+@pytest.mark.parametrize('width',[960,1068,1170,1334,1568,1668,1900])
+def test_pane_positions_keep_navigation_and_details_readable_and_give_the_rest_to_the_list(width):
     left,second=pane_positions(width)
-    assert left>=196 and second-left>=320 and width-second>=300
-    assert .20<=left/width<=.23
-    assert .42<=(second-left)/width<=.48
-    assert .30<=(width-second)/width<=.35
+    assert 196<=left<=250 and 320<=width-second<=400 and second-left>=320
+    assert second-left>=width-250-400  # nothing but navigation and details takes room from the list
+
+
+def test_the_list_pane_grows_with_the_window_and_is_the_largest_pane_from_normal_sizes():
+    lists=[(second-left) for left,second in map(pane_positions,(960,1068,1334,1668,1900))]
+    assert lists==sorted(lists) and lists[-1]>=1200
+    for width in (1068,1170,1334,1668):
+        left,second=pane_positions(width)
+        assert second-left>left and second-left>width-second
 
 
 def test_detail_wrap_accepts_native_empty_option_without_data_queries(monkeypatch):

@@ -1295,4 +1295,6 @@ MESSAGES.update({
     'word.combined.none': 'There is no current calculation to include. Run a calculation in at least one tab first.',
     'word.combined.success': 'Combined Word report created:\n{path}\n\nCalculations included: {included} / {total}',
     'word.combined.file': 'Combined_Calculation_Report',
+    'wall.choice.selected_manual': 'Manual wall thickness',
+    'report.field.manual_wall': 'Manual wall thickness',
 })

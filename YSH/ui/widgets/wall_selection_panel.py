@@ -38,6 +38,7 @@ class WallPanelView:
     mode: str = RECOMMENDED
     manual_text: str = ''
     selected_text: str = ''
+    selected_label_key: str = 'wall.choice.selected'
     detail_text: str = ''
     message_text: str = ''
     message_kind: str = ''
@@ -95,7 +96,8 @@ class WallSelectionPanel(SurfaceCard):
                                         command=self._apply)
         self._apply_button.grid(row=1, column=3, sticky='w', padx=(MD, 0), pady=(SM, 0))
 
-        self._selected_label = ttk.Label(body, text=translate('wall.choice.selected'), style='PipeField.TLabel')
+        self._selected_key = 'wall.choice.selected'
+        self._selected_label = ttk.Label(body, text=translate(self._selected_key), style='PipeField.TLabel')
         self._selected_label.grid(row=5, column=0, sticky='w', pady=(MD, 0))
         self._selected_value = ttk.Label(body, textvariable=self._selected, style='PipeInputValue.TLabel')
         self._selected_value.grid(row=5, column=1, sticky='w', padx=(MD, 0), pady=(MD, 0))
@@ -137,7 +139,7 @@ class WallSelectionPanel(SurfaceCard):
         self._recommended_button.configure(text=self._t('wall.choice.mode_recommended'))
         self._manual_button.configure(text=self._t('wall.choice.mode_manual'))
         self._apply_button.configure(text=self._t('wall.choice.apply'))
-        self._selected_label.configure(text=self._t('wall.choice.selected'))
+        self._selected_label.configure(text=self._t(self._selected_key))
 
     def render(self, view: WallPanelView) -> None:
         """Draw one view; user-typed text is only replaced when the page supplies new manual text."""
@@ -167,6 +169,8 @@ class WallSelectionPanel(SurfaceCard):
         self._manual_mode = view.mode == MANUAL
         self._sync_states()
         self._selected.set(view.selected_text)
+        self._selected_key = view.selected_label_key
+        self._selected_label.configure(text=self._t(self._selected_key))
         self._detail.set(view.detail_text)
         style = {'error': 'PipeError.TLabel', 'warning': 'PipeSourceWarning.TLabel'}.get(view.message_kind, 'PipeInfo.TLabel')
         self._message.configure(text=view.message_text, style=style)

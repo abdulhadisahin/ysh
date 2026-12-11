@@ -5,6 +5,7 @@ from uuid import UUID
 
 from engineering.input_parsing import parse_engineering_float
 from engineering.pipe_design.v2_models import PipeDesignV2Input, PipeSelection
+from engineering.pipe_design.wall_selection import WALL_NOTES
 from engineering.validation import ValidationError, ValidationIssue
 from services.pipe_design_service import PipeDesignService
 
@@ -57,11 +58,6 @@ def prepare_discharge_source(
     return result
 
 
-# Fixed texts: report translation matches whole strings, so these must not be formatted per call.
-WALL_NOTES = {
-    "RECOMMENDED": "Pipe Design recommended nominal wall and entered outside diameter.",
-    "MANUAL": "Pipe Design wall chosen by the user and entered outside diameter.",
-}
 
 
 def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -> PipeSelection:

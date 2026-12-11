@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Hand-test findings (dcb51cf): a manual wall is labelled "Manuel et kalınlığı" on the Pipe Design card, the selection
+  card and in the Word report (a recommended wall stays "Tavsiye edilen et kalınlığı"); the report's source line no
+  longer shows the English "Pipe Design"; the Word report writes the TL table minimum that the screen applies
+  ("TL Kısım 107 (Ocak 2022), Tablo 8.6: minimum 2,00 mm.") instead of "rule not configured"; a manual wall that is
+  not in the standard list no longer sits next to "Standart listede bulundu". Library lists: columns keep their
+  headings whole and give way by slack (never leave the window), the plan is redone on every resize, and the list
+  pane takes the free room of a larger window (navigation 196–250 px, details 320–400 px).
 - Combined Word report: a new "Tüm Hesaplar (Word)" button in the post-calculation row of the four fuel tabs and a
   Project-menu item write the current results of Pipe Design (diameter, wall), Transfer (design, empirical),
   Discharge and Suction (hydraulics, ENPY) into one `.docx` with a scope table; stages that are not calculated or

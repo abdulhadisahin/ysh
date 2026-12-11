@@ -51,7 +51,8 @@ def rows(report, label):
 
 def test_the_replaced_library_wall_is_not_listed_next_to_the_chosen_wall():
     report = wall_report('tr')
-    assert [row.value for row in rows(report, 'Tavsiye edilen et kalınlığı')] == [4.5]
+    assert [row.value for row in rows(report, 'Manuel et kalınlığı')] == [4.5]  # the helper's wall is typed by the user
+    assert not rows(report, 'Tavsiye edilen et kalınlığı')
     assert [row.value for row in rows(report, 'Anma çapı')] == ['DN80']
 
 

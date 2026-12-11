@@ -307,7 +307,8 @@ kararı size bırakır:
      basarsınız (Enter da çalışır). Bir satıra tıklarsanız değeri kutuya kopyalanır. Değer
      minimumdan küçükse ya da boruda iç boşluk bırakmıyorsa kabul edilmez ve nedeni
      yazılır; standart listede olmayan bir değer kabul edilir ama kart sizi uyarır.
-4. **Tavsiye edilen et kalınlığı** kartta ve sonuç kartındaki büyük değerde görünür. Bu değer
+4. **Tavsiye edilen et kalınlığı** kartta ve sonuç kartındaki büyük değerde görünür; **Manuel**
+   değer uygulandıysa aynı yerde **Manuel et kalınlığı** yazar (Word raporunda da böyle). Bu değer
    sonraki hesaplara (boru iç çapı ve gerçek hız), Formül penceresine ve Word raporuna
    **nihai et kalınlığı** olarak geçer; raporda ayrıca seçim yöntemi (*Önerilen* /
    *Manuel*) yazılır. Çap aşamasındaki debi ve hız girdiliyse kart gerçek hızı da gösterir
@@ -588,6 +589,11 @@ değeri **değiştirmez**.
 Hiçbir listede **Doğrulama** ve **Aktif** sütunu yoktur; listeler kaydı tanıtan ve
 kayıtları ayıran değerleri gösterir. Bir kaydın doğrulama durumu ve etkinliği sağdaki
 **ayrıntıda** yazar; **Filtreler** ile de bunlara göre süzebilirsiniz.
+
+Pencereyi büyüttüğünüzde fazla yer **listeye** gider; sol gezinti ve sağ ayrıntı alanı
+okunur bir genişlikte kalır. Sütun başlıkları hiçbir zaman kesilmez. Pencere dardır ve
+sütunlar sığmazsa en uzun metinli sütunlar önce daralır (tam metin sağdaki ayrıntıda
+yazar); yine de sığmıyorsa liste yana kayar, sütun gizlenmez.
 
 ![Kütüphane: Malzemeler](ekranlar/20_kutuphane_malzemeler.png)
 

@@ -67,6 +67,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
      "Uygulanan boru seçimi geometrisi; kaynak doğrulaması sağlanmadı."),
     ("Pipe Design recommended nominal wall and entered outside diameter.",
      "Boru Tasarımı'nın önerdiği anma et kalınlığı ve girilen dış çap."),
+    ("Pipe Design", "Boru Tasarımı"),
     ("Pipe Design wall chosen by the user and entered outside diameter.",
      "Kullanıcının Boru Tasarımı'nda seçtiği et kalınlığı ve girilen dış çap."),
     # Sources, documents and clauses

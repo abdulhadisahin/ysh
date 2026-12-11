@@ -6,15 +6,17 @@ from ui.theme.spacing import XS, SM, MD
 
 LIBRARY_ACCENT = colors.SEA_DARK
 LIBRARY_SOFT = colors.GOLD_SOFT
-PANE_WEIGHTS = (2, 4, 3)
+PANE_WEIGHTS = (1, 6, 2)
+NAVIGATION_WIDTH = (196, 250)
+DETAIL_WIDTH = (320, 400)
 
 
 def pane_positions(width: int) -> tuple[int, int]:
-    """Keep weighted panes readable at the supported Library window sizes."""
-    total=sum(PANE_WEIGHTS)
-    left=max(196,round(width*PANE_WEIGHTS[0]/total))
-    second=min(width-300,max(left+320,round(width*sum(PANE_WEIGHTS[:2])/total)))
-    return left,second
+    """Sash positions: navigation and details stay readable, the list gets every pixel that is left over."""
+    left = min(NAVIGATION_WIDTH[1], max(NAVIGATION_WIDTH[0], round(width * 0.19)))
+    detail = min(DETAIL_WIDTH[1], max(DETAIL_WIDTH[0], round(width * 0.27)))
+    second = max(left + 320, width - detail)
+    return left, min(second, width - 300)
 
 
 def verification_role(status: object) -> str:

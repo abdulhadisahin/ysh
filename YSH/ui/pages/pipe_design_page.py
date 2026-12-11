@@ -1652,7 +1652,7 @@ class PipeDesignPage(ttk.Frame):
         choice=getattr(getattr(self,'_wall_choices',None),'choice',None)
         if choice is not None:shown=choice.wall_mm
         if hasattr(self,'_standard_wall_label'):
-            self._standard_wall_label.configure(text=self._t('wall.choice.selected' if choice is not None else 'pipe.minimum_wall' if fallback else 'pipe.standard_wall'))
+            self._standard_wall_label.configure(text=self._t(('wall.choice.selected_manual' if choice.mode == 'MANUAL' else 'wall.choice.selected') if choice is not None else 'pipe.minimum_wall' if fallback else 'pipe.standard_wall'))
         if hasattr(self,'_wall_nominal_value'):self._wall_nominal_value.set('—' if shown is None else format_user_number(shown)+' mm')
         summary=(f"{format_user_number(nominal)} mm · {basis['nominal_standard']} · {self._t('pipe.table')} {basis['nominal_table']}"
                  if nominal is not None else self._t('pipe.nominal_unverified'))

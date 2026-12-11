@@ -11,6 +11,7 @@ from engineering.provenance import SourceReference
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.snapshots.serialization import decode
 from engineering.pipe_design.standard_names import standard_name
+from engineering.pipe_design.wall_selection import MANUAL, WALL_NOTES
 from reporting.transfer_graph import TransferGraph, frozen_transfer_graph
 from engineering.validation import ValidationIssue
 from i18n.validation import render_validation_issue
@@ -175,6 +176,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
               'observed_revision': ('Gözlenen revizyon', ''), 'selection_id': ('Boru seçimi UUID', ''),
               'revision': ('Boru seçimi revizyonu', ''), 'status': ('Hesap durumu', ''),
               'upstream_status': ('Kaynak boru uygunluk durumu', ''), 'material_id': ('Malzeme kimliği', '')}
+    tl_minimum = tl_minimum_wall(snapshot)
     rule_nodes: set[int] = set()
     hidden_rows = [0]  # >0 while visiting a library candidate that a later wall choice replaced
     def visit(node: object) -> None:
@@ -206,11 +208,20 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
             for key, value in node.items():
                 if key in RULE_ITEMS and isinstance(value, dict) and value.get('status') in RULE_ROW_STATUSES and not hidden_rows[0]:
                     rule_nodes.add(id(value))
-                    row = ReportField(tr('report.rule.item.' + key), '', value['status'])
+                    shown = value['status']
+                    if key == 'minimum_wall' and tl_minimum:
+                        # The wall page applies the TL table minimum; never report it as an unconfigured rule.
+                        number = format_number(tl_minimum[0])
+                        shown = tr('pipe.minimum_basis', table=tl_minimum[1], value=number.replace(',', '.') if language == 'en' else number)
+                    elif key == 'wall_standard' and shown == 'MATCH' and _unlisted_manual_wall(node):
+                        continue  # the user's own wall is not the table wall; the selection note says so
+                    row = ReportField(tr('report.rule.item.' + key), '', shown)
                     if row not in selections:
                         selections.append(row)
                 if key in labels and isinstance(value, (str, int, float, bool)) and not hidden_rows[0]:
                     label, unit = labels[key]
+                    if key == 'wall_thickness_mm' and _is_manual_wall(node):
+                        label = 'Manuel et kalınlığı'
                     if key in ('revision', 'source_revision', 'observed_revision') and isinstance(value, (int, float)):
                         value = str(int(value))
                     elif key in ('standard_code', 'selected_standard_code'):
@@ -284,6 +295,37 @@ def frozen_transfer_details(snapshot: CalculationSnapshot, language: str) -> tup
         value=resolution.get(key)
         if value is not None:rows.append(ReportField(tr(label),'',value,unit))
     return tuple(rows)
+
+
+def _is_manual_wall(candidate: dict) -> bool:
+    """A pipe candidate whose wall the user typed in Pipe Design (not the recommended one)."""
+    source = candidate.get('dimension_source')
+    return isinstance(source, dict) and source.get('notes') == WALL_NOTES[MANUAL]
+
+
+def _unlisted_manual_wall(trace: dict) -> bool:
+    """The trace says the user's manual wall is not in the standard list."""
+    choice = trace.get('wall_choice')
+    return isinstance(choice, dict) and choice.get('wall_choice_mode') == MANUAL and bool(choice.get('wall_choice_note'))
+
+
+def tl_minimum_wall(snapshot) -> tuple[float, str] | None:
+    """(minimum mm, TL table) that a Pipe Design wall calculation recorded; None for other modules or no table value."""
+    if snapshot.module_code.value != 'pipe_design':
+        return None
+    found: list[tuple[float, str]] = []
+    def scan(node: object) -> None:
+        if isinstance(node, dict):
+            value, table = node.get('minimum_wall_mm'), node.get('minimum_table')
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and table:
+                found.append((float(value), str(table)))
+            for item in node.values():
+                scan(item)
+        elif isinstance(node, list):
+            for item in node:
+                scan(item)
+    scan(snapshot.evidence.get('facts', {}))
+    return found[0] if found else None
 
 
 def format_number(value: Scalar) -> str:
