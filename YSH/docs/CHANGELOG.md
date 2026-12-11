@@ -23,6 +23,21 @@
 - Library, Pipe sizes list: columns are Standart, DN, Dış Çap, Et, İç Çap (instead of Kayıt / Değer / Kayıt
   sahipliği / Doğrulama / Aktif), sorted by standard and size; ownership and status stay in the detail pane.
 
+- Turkish display: NPSH is written ENPY everywhere it is shown (Turkish only; the English interface keeps NPSH and the
+  engineering symbol ids are unchanged). The required value is shown as ENPYg (symbol `NPSHr`), the available one as
+  ENPYm.
+- Library lists: no list has a Doğrulama or Aktif column any more (`displaycolumns` per category; filters and the detail
+  pane keep both). The corrosion-allowance circuit list lost its Aktif column too.
+- Pipe design, wall thickness selection: after the minimum wall is calculated, a new "Et Kalınlığı Seçimi" card lists
+  the three nearest standard walls that are not below it (material table first - EEMUA 234/1 16 bar for CuNi, ISO 4200
+  for 316L/304L - otherwise the selected pipe standard's rows for the entered outside diameter; the Turk Loydu minimum
+  raises the governing minimum). The user keeps the recommended wall or types a manual one (validated against the
+  minimum and the bore; a non-standard value is accepted with a warning). The final wall is published to the hydraulic
+  pages (`apply_recommended_wall` prefers it over the table nominal), recorded in a new `wall` snapshot and shown in the
+  Word report with the selection method. New: `engineering/pipe_design/wall_selection.py`,
+  `PipeDesignService.wall_options`, `ui/pages/pipe_wall_choice.py`, `ui/widgets/wall_selection_panel.py`; saved page
+  state gains `wall_options`, `wall_choice`, `wall_choice_mode`, `wall_manual_mm`.
+
 ## D243 V4.0.0 — clean-up before release
 
 - Lubricating oil removed (fluid, its two velocity rules, service option, system-context option);

@@ -125,6 +125,35 @@ class PipeDesignService:
             result.errors.append("unexpected_error")
         return result
 
+    def wall_options(self, calculated_wall_mm: float, outside_diameter_mm: float, *, standard_code: str | None = None,
+                     designation: str | None = None, family: str | None = None,
+                     design_pressure_bar: float | None = None):
+        """The nearest adequate standard walls above the governing minimum for one outside diameter.
+
+        Source order: a material-specific verified table (CuNi: EEMUA 234/1 16 bar series only; 316L/304L:
+        ISO 4200 Table 1) when it covers the diameter; otherwise the selected pipe standard's library rows
+        with the same outside diameter. CuNi never falls back to the library, which holds no CuNi data.
+        The Turk Loydu minimum (Tables 8.6/8.7) raises the governing minimum when it is known for the material.
+        """
+        from engineering.pipe_design.wall_selection import StandardWall, wall_options
+        from engineering.pipe_design.wall_standards import is_cuni10, minimum_wall, verified_nominal_walls
+        floor = rows = None
+        scoped: list[StandardWall] = []
+        if designation:
+            floor, _table = minimum_wall(designation, outside_diameter_mm)
+            scoped = [StandardWall(r.thickness_mm, r.standard, r.table, r.status_note)
+                      for r in verified_nominal_walls(designation, outside_diameter_mm, family, design_pressure_bar)]
+        if scoped or (designation and is_cuni10(designation)):
+            rows = scoped
+        else:
+            try:
+                sizes = self._pipe_sizes.get_pipe_sizes_for_standard(standard_code or PipeSizeService.DEFAULT_STANDARD_CODE)
+            except LookupError:
+                sizes = ()
+            rows = [StandardWall(size.wall_thickness_mm, size.standard) for size in sizes
+                    if abs(size.outside_diameter_mm - outside_diameter_mm) <= 0.05]
+        return wall_options(calculated_wall_mm, outside_diameter_mm, floor_mm=floor, standard_walls=rows)
+
     def calculate_v2(
         self, value: PipeDesignV2Input, *,
         pipe_metadata: Mapping[UUID, PipeSizeMetadata] | None = None,

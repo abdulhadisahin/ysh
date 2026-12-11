@@ -62,7 +62,7 @@ REFERENCES = (
         'Su/deniz suyu yoğunluk ve viskozitesi (sıcaklık ve tuzluluktan hesaplanır)', 'Water / seawater density and viscosity (computed from temperature and salinity)', 'primary',
         'https://dspace.mit.edu/handle/1721.1/69157'),
     Reference(('suction_npsh',), ALL, 'ANSI/HI 9.6.1-2024', 'NPSH margin',
-        'NPSH marjı (yalnızca kaynak tanımı; tablolar alınmadı)', 'NPSH margin (edition identified only; tables not obtained)', 'secondary'),
+        'ENPY marjı (yalnızca kaynak tanımı; tablolar alınmadı)', 'NPSH margin (edition identified only; tables not obtained)', 'secondary'),
     Reference(('fire_foam_system', 'fire_hazen_williams'), ('fire',), 'Türk Loydu Chapter 11 - Fire Fighting Ships (2019)', 'Section 1 C.5.1, C.5.3.3',
         'Yangın söndürme gemisi gereksinimleri', 'Fire fighting ship requirements', 'primary',
         'https://www.turkloydu.org/pdf-files/turk-loydu-kurallari/cilt-c/chapter-11-fire-fighting-ships-2019-JULY.pdf'),

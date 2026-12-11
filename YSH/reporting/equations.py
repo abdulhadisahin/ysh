@@ -61,6 +61,8 @@ SUBSCRIPT_WORDS = {
 
 def localized_mathtext(source: str, language: str) -> str:
     """Swap English subscript words inside a MathText source for the display language."""
+    if language == "tr":
+        source = source.replace("NPSH_r", "ENPY_g")  # ENPYm (mevcut) and ENPYg (gerekli)
     for word, names in SUBSCRIPT_WORDS.items():
         source = source.replace(r"\mathrm{%s}" % word, r"\mathrm{%s}" % names.get(language, names["en"]))
     return source
@@ -78,6 +80,7 @@ def localize_symbols(text: str, language: str) -> str:
 
     if language == "en" or not text:
         return text
+    text = re.sub(r"(?<![A-Za-z])NPSHr(?![A-Za-z])", "ENPYg", text)
     pattern = r"(?<=[A-Zσ\u0304])(%s)(?![A-Za-z])" % "|".join(_SYMBOL_SUFFIX)
     text = re.sub(pattern, lambda m: _SYMBOL_SUFFIX[m.group(1)].get(language, m.group(1)), text)
     return text.replace("Σ(quantity", "Σ(" + SUBSCRIPT_WORDS["quantity"].get(language, "quantity"))

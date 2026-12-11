@@ -162,6 +162,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
               'nominal_diameter': ('Anma çapı', ''), 'schedule': ('Schedule', ''),
               'standard_code': ('Boru standardı', ''), 'selected_standard_code': ('Boru standardı', ''),
               'outside_diameter_mm': ('Boru dış çapı', 'mm'), 'wall_thickness_mm': ('Seçilen et kalınlığı', 'mm'),
+              'wall_choice_mode': ('Et kalınlığı seçimi', ''), 'wall_choice_note': ('Seçim notu', ''),
               'mode': ('Boru girdi modu', ''), 'kept_current': ('Mevcut değerler korundu', ''),
               'source_selection_id': ('Kaynak boru seçimi UUID', ''), 'source_revision': ('Kaynak boru revizyonu', ''),
               'observed_revision': ('Gözlenen revizyon', ''), 'selection_id': ('Boru seçimi UUID', ''),
@@ -198,6 +199,10 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                     label, unit = labels[key]
                     if key == 'bend_allowance_enabled':
                         value = tr('report.bend_on') if value else tr('report.bend_off')
+                    elif key == 'wall_choice_mode':
+                        value = tr('wall.choice.tag_recommended' if value == 'RECOMMENDED' else 'wall.choice.mode_manual')
+                    elif key == 'wall_choice_note':
+                        value = tr(str(value))
                     elif key == 'mode':
                         if value in ('VOLUME', 'MASS'):
                             label = 'Kapasite giriş türü'

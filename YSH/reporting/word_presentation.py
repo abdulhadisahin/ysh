@@ -37,10 +37,12 @@ def symbol_segments(text,language):
     """Split text into (string, is_subscript) runs; internal English symbols become localized subscripts."""
     text=str(text if text is not None else '');out=[];position=0
     if text in WHOLE_SYMBOLS:
-        base,sub=WHOLE_SYMBOLS[text];return [(base,False),(sub,True)]
+        base,sub=WHOLE_SYMBOLS[text]
+        if text=='NPSHr' and language=='tr':base,sub='ENPY','g'
+        return [(base,False),(sub,True)]
     matches=sorted([(m.start(),m.end(),m.group(1),SUBSCRIPT_WORDS[m.group(2)].get(language,m.group(2))) for m in SYMBOL_TOKEN.finditer(text)]+
                    [(m.start(),m.end(),m.group(1),m.group(2)) for m in GENERIC_TOKEN.finditer(text)]+
-                   [(m.start(),m.end(),WHOLE_SYMBOLS[m.group(1)][0],WHOLE_SYMBOLS[m.group(1)][1]) for m in TEXT_SYMBOL.finditer(text)])
+                   [(m.start(),m.end())+(('ENPY','g') if m.group(1)=='NPSHr' and language=='tr' else WHOLE_SYMBOLS[m.group(1)]) for m in TEXT_SYMBOL.finditer(text)])
     for start,end,base,sub in matches:
         if start<position:continue
         if start>position:out.append((text[position:start],False))

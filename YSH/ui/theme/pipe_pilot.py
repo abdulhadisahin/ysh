@@ -50,6 +50,12 @@ def configure_pipe_pilot(style: ttk.Style) -> None:
                     font=typography.MUTED, padding=XS)
     style.configure('PipeSourceWarning.TLabel', background=colors.WARNING_SURFACE,
                     foreground=colors.GOLD_DARK, font=typography.MUTED, padding=XS)
+    style.configure('PipeError.TLabel', background=colors.ERROR_SURFACE, foreground=colors.ERROR,
+                    font=typography.MUTED, padding=XS)
+    style.configure('PipeChoice.TRadiobutton', background=colors.WHITE, foreground=colors.TEXT_PRIMARY,
+                    font=typography.BODY)
+    style.map('PipeChoice.TRadiobutton', background=[('active', PIPE_LIGHT_BLUE)],
+              foreground=[('disabled', colors.TEXT_MUTED)])
     style.configure('PipeStage.TLabel', background=PIPE_WORKSPACE, foreground=PIPE_DARK,
                     font=typography.SUBSECTION_TITLE)
     style.configure('PipeResultCard.TFrame', background=PIPE_SOFT, bordercolor=PIPE_BORDER,

@@ -185,7 +185,7 @@ def _formula_block(document, step, line, title, language):
 REF_TR = (("Tables ", "Tablolar "), ("Table ", "Tablo "), (" and ", " ve "), ("distillates", "distilatlar"),
           ("Standard wall series", "Standart et kalınlığı serisi"), ("Dimension tables", "Boyut tabloları"),
           ("Typical maximum velocity table", "Tipik azami hız tablosu"), ("Density Eqs.", "Yoğunluk denk."),
-          ("viscosity Eqs.", "viskozite denk."), ("NPSH margin", "ENPY (NPSH) payı"), ("Section", "Bölüm"),
+          ("viscosity Eqs.", "viskozite denk."), ("NPSH margin", "ENPY payı"), ("Section", "Bölüm"),
           ("series", "seri"), ("Part 107 Ch.8 (Jan 2022)", "Kısım 107 Bölüm 8 (Ocak 2022)"),
           ("Chapter 11 - Fire Fighting Ships (2019)", "Bölüm 11 – Yangın Söndürme Gemileri (2019)"),
           ("Pipe Frictional Losses", "Boru Sürtünme Kayıpları"), ("Data Tool", "Veri Aracı"),

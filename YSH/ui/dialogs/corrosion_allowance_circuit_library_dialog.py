@@ -18,7 +18,7 @@ class CorrosionAllowanceCircuitLibraryDialog(LibraryDialog):
 
         super().__init__(
             parent, "Devre / Korozyon Artımı Kütüphanesi",
-            (("display_name", "Devre"), ("code", "Kod"), ("default_corrosion_allowance_mm", "Varsayılan Korozyon Artımı (mm)"), ("is_active", "Aktif")),
+            (("display_name", "Devre"), ("code", "Kod"), ("default_corrosion_allowance_mm", "Varsayılan Korozyon Artımı (mm)")),
             (("display_name", "Devre"), ("code", "Kod"), ("default_corrosion_allowance_mm", "Varsayılan Korozyon Artımı (mm)"), ("description", "Açıklama"), ("is_active", "Aktif")),
             service.get_all_circuits, service.create_circuit, service.update_circuit,
             service.delete_circuit, get_item,

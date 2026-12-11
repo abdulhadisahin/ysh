@@ -420,6 +420,44 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
 
 ---
 
+### 7.1 Et kalınlığı seçimi (Boru Tasarımı)
+
+Hesaplanan et kalınlığı *minimumdur*; nihai et kalınlığını kullanıcı seçer. Katmanlar:
+
+| Katman | Dosya | Görev |
+| --- | --- | --- |
+| Motor (saf) | `engineering/pipe_design/wall_selection.py` | `wall_options(calculated, outside, floor_mm=, standard_walls=)` en ince **üç** uygun standart değeri verir (`>=`, aynı et bir kez, iç boşluk > 0); `choose_wall(options, mode, manual)` seçimi çözer ve doğrular. Anlamsal hata kodları: `wall_below_minimum` (`params['minimum']` 0,01'e yukarı yuvarlanır), `wall_exceeds_outside`, `required`, `valid_number`. |
+| Servis | `PipeDesignService.wall_options(...)` | Kaynak sırası: malzemeye özel doğrulanmış tablo (`verified_nominal_walls`: CuNi → EEMUA 234/1 16 bar, 316L/304L → ISO 4200) → yoksa seçili standardın `get_pipe_sizes_for_standard` satırları (dış çap ±0,05 mm). **CuNi hiçbir zaman kütüphane satırına düşmez.** TL asgari (`minimum_wall`) varsa yönetici minimum `max(hesaplanan, TL)` olur. |
+| Denetleyici | `ui/pages/pipe_wall_choice.py::WallChoiceController` | Durum (seçenekler, uygulanan tercih, çözümlenen seçim), kullanıcı eylemleri, yayın ve görünüm modeli. Sayfa onu bileşim ile kullanır (`PipeDesignPage._wall_choices`; sayfa olaylarını `_wall_choice_event` iletir, çıplak test sayfalarında yoktur). |
+| Görünüm | `ui/widgets/wall_selection_panel.py::WallSelectionPanel` | Salt çizim: sayfanın hazırladığı `WallPanelView` (hazır biçimli metinler) çizilir. Stiller `ui/theme/pipe_pilot.py` (`PipeChoice.TRadiobutton`, `PipeError.TLabel`). |
+
+Akış ve kurallar:
+
+- `_calculate_wall` sırası: servis hesabı → `_wall_choices.prepare()` (seçenekler + seçim + `trace['wall_choice']`)
+  → `_notify_pipe_selection()` → `notify_success`. Seçim, yayından **önce** çözülmelidir.
+- **Önerileni kullan** hemen uygulanır; **Manuel** yalnızca girişi açar, değer **Uygula** ile (Enter) doğrulanır
+  ve uygulanır. Her uygulama `_publish`: `trace['wall_choice']` yenilenir, `_notify_pipe_selection()` (revizyon
+  artar, aşağı akış bağlantıları `LINKED_STALE` olur), `_update_wall_summary`, formül paneli, **yeni `wall`
+  anlık görüntüsü** (`notify_success`) ve proje kirli işaretlenir.
+- Yeniden hesaplamada uygulanan **manuel** değer yeni minimumdan küçük değilse korunur; küçükse tercih
+  önerilene döner ve `wall.choice.manual_reset` notu çıkar. Girdi değişince sonuç silinir (`invalidate`),
+  tercih saklanır; **Temizle** tercihi de sıfırlar (`reset`).
+- Kayıtlı durum (`export_state`): `wall_options`, `wall_choice` (çözümlenmiş seçim), `wall_choice_mode`,
+  `wall_manual_mm`. Eski projelerde `wall_options` yoksa yükleme sırasında hesaplanır (malzeme/kaynak
+  seçimi geri yüklendikten sonra çağrılır; `load_state` içindeki sıra önemlidir).
+- Aşağı akış: `services/discharge_source_adapter.py::apply_recommended_wall` önce `state['wall_choice']['wall_mm']`
+  değerini, yoksa tablodaki `nominal_wall_mm` değerini kullanır; iç çap = dış çap − 2·et, gerçek hız yeniden
+  hesaplanır. İkisi de yoksa kütüphane tabanlı seçim değişmeden kalır.
+- Rapor: `result.trace['wall_choice']` (`wall_choice_mode`, yalnızca standart dışı manuel için `wall_choice_note`)
+  donar; `reporting/models.py::adapt_snapshot` bunları **Et kalınlığı seçimi** / **Seçim notu** satırlarına çevirir
+  (`LABEL_KEYS`: `wall_choice`, `wall_choice_note`). **Seçilen et kalınlığı** satırı, değişmeden,
+  `published_selection.selected_pipe.wall_thickness_mm` değeridir (yani nihai seçim).
+- Sayfa sınırı: `tests/test_pipe_design_page.py` sayfa kaynağında `.place(` metnini yasaklar (mutlak geometri
+  koruması); bu yüzden denetleyici yöntemi `move_panel` adını taşır.
+
+Test: `tests/test_wall_selection.py` (motor, servis, adaptör, rapor satırları ve `_FakePage` ile denetleyici; Tk
+gerekmez). Gerçek sayfa kontrolleri Tk'li ortamda yapılır (bkz. 4.2).
+
 ## 8. Arayüz kuralları
 
 Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
@@ -436,6 +474,16 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   **5 saniyede bir** en fazla bir uyarı penceresi gösterir. Yine de kendi
   kodunuzda beklenen hataları yakalayıp kullanıcıya anlamlı mesaj verin.
 - Messagebox'ları üst pencere (`parent=`) belirterek açın.
+- **Kütüphane listeleri.** `ui/dialogs/engineering_library_workspace.py::_configure_catalog_columns`
+  her kategori için **görünen** sütunları belirler (`displaycolumns`): Boru Ölçüleri 5 (Standart, DN, Dış Çap, Et,
+  İç Çap), Mühendislik Kuralları 4, Malzeme/Yüzey Pürüzlülüğü 4, diğerleri 3 (Ad, Değer, Sahiplik). **Doğrulama** ve
+  **Aktif** hiçbir listede sütun değildir; satırlar yine 5'li demet olarak eklenir (süzme ve ayrıntı bölmesi bu
+  verilere dayanır). Eski `CorrosionAllowanceCircuitLibraryDialog` listesinden de "Aktif" sütunu kaldırılmıştır
+  (düzenleyici alanı durur).
+- **ENPY görünümü (yalnızca Türkçe).** Mühendislik katmanındaki simge kimlikleri `NPSHr` / `NPSHa` ve sınıf adları
+  (`SuctionNPSH*`) değişmez; ekranda ve Word'de Türkçe çıkarken **ENPYg** (gerekli) ve **ENPYm** (mevcut) görünür:
+  `reporting/equations.py::localize_symbols` ve `localized_mathtext` (`NPSHr`→`ENPYg`, `NPSH_r`→`ENPY_g`),
+  `reporting/word_presentation.py::symbol_segments` (alt simge). İngilizce arayüzde "NPSH" kalır.
 - Düğme, kenar çubuğu ve şerit ölçüleri testlerle sabitlenmiştir
   (`test_project_sidebar_correction_phase16`, `test_ui_polish_phase15` …); ölçü
   değişikliğinde testleri bilinçli güncelleyin.
@@ -629,7 +677,9 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
   grubuna göre) programda **yoktur**. `engineering/pipe_design/wall_standards.py::minimum_wall`
   çelikler (ST37, ST52, P235TR2) için `(None, None)` döndürür; sonuç kartı
   `pipe.minimum_unverified` ("Uygulanabilir TL minimumu / montaj grubu doğrulaması
-  gerekli") notunu yazar ve standart et önerisi (`recommend_wall`) yapılmaz. Kayıtlı olanlar:
+  gerekli") notunu yazar ve tablodan standart et önerisi (`recommend_wall`) yapılmaz; Et Kalınlığı
+  Seçimi kartı (aşağıda) bu durumda `floor_mm=None` ile yalnızca hesaplanan değere göre kütüphane
+  satırlarını listeler ve `wall.choice.floor_unknown` notunu yazar. Kayıtlı olanlar:
   Tablo 8.6 (AISI 316L/304L) ve Tablo 8.7 (CuNi10Fe1Mn). Eklemek için montaj grubu girdisi
   ile tablo değerlerinin TL metninden (sayfa atfıyla) alınması gerekir; hepsi
   `reference_catalog.py` içinde atıfla bildirilmelidir. Kullanım Kılavuzu 9'da kullanıcıya

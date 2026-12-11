@@ -279,9 +279,40 @@ sıcaklığının bu kritere uygun olduğunu mühendislik olarak siz doğrulamal
 ![CuNi10Fe1Mn sonucu: σmüs 68 MPa, et kalınlığı 1,93 mm](ekranlar/13_boru_cuni_sonuc.png)
 
 Sonuç kartında gereken et kalınlığı, izin verilen gerilme, temel et kalınlığı,
-bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, standart
-tablodan seçilen ilk uygun et kalınlığı kaynağıyla ve ilgili TL kural notu
-yazılır.
+bükme ilavesi ve korozyon artımı birlikte gösterilir; kartın altında, seçilen et
+kalınlığı kaynağıyla ve ilgili TL kural notu yazılır.
+
+**Et kalınlığı seçimi.** Et kalınlığı hesaplandıktan sonra sonuç kartının altında
+**Et Kalınlığı Seçimi** kartı açılır. Hesapladığınız değer *minimum* et kalınlığıdır;
+bu kart, o minimuma en yakın ve ondan **az olmayan** standart değerleri gösterip son
+kararı size bırakır:
+
+1. **Hesaplanan minimum et kalınlığı** yazılır. Türk Loydu asgari değeri biliniyorsa
+   ve hesaplanandan büyükse esas alınan odur (kartta belirtilir).
+2. Minimumdan az olmayan **en yakın üç standart et kalınlığı** listelenir (azdan çoğa).
+   Her satırda et kalınlığı, o et kalınlığıyla **iç çap** ve minimuma göre **fark** vardır;
+   ilk satır **Önerilen**dir (en ince uygun değer). Minimuma tam eşit bir standart değer
+   uygundur. Değerler, malzemeye özel doğrulanmış tablodan (CuNi: EEMUA 234/1 16 bar;
+   paslanmaz: ISO 4200) ya da tablo yoksa seçili **boru standardının** kütüphane
+   satırlarından, girdiğiniz **dış çapa** göre alınır. Hiçbiri uygun değilse kart bunu
+   yazar ve **Manuel** değer girmenizi ister.
+3. İki seçenekten birini seçersiniz:
+   - **Önerileni kullan** (varsayılan): ilk satır nihai et kalınlığı olur; hemen uygulanır.
+   - **Manuel**: istediğiniz et kalınlığını yazarsınız (nokta ya da virgül) ve **Uygula**'ya
+     basarsınız (Enter da çalışır). Bir satıra tıklarsanız değeri kutuya kopyalanır. Değer
+     minimumdan küçükse ya da boruda iç boşluk bırakmıyorsa kabul edilmez ve nedeni
+     yazılır; standart listede olmayan bir değer kabul edilir ama kart sizi uyarır.
+4. **Seçilen et kalınlığı** kartta ve sonuç kartındaki büyük değerde görünür. Bu değer
+   sonraki hesaplara (boru iç çapı ve gerçek hız), Formül penceresine ve Word raporuna
+   **nihai et kalınlığı** olarak geçer; raporda ayrıca seçim yöntemi (*Önerilen* /
+   *Manuel*) yazılır. Çap aşamasındaki debi ve hız girdiliyse kart gerçek hızı da gösterir
+   ve seçilen et kalınlığı tasarım hızını aşırtıyorsa uyarır.
+
+Seçimi değiştirdiğinizde bu boruya bağlı sonraki sayfalar *güncel değil* olarak
+işaretlenir; **Bağlı Değerleri Güncelle** ile yeni et kalınlığını alırsınız. Et kalınlığı
+girdilerinden birini değiştirirseniz sonuç silinir; yeniden hesapladığınızda manuel
+değeriniz hâlâ yeni minimumdan küçük değilse korunur, küçükse önerilene dönülür ve kart
+bunu bildirir.
 
 **Asgari et kalınlığı (TL).** Hesaplanan et kalınlığı, Türk Loydu Kısım 107
 Bölüm 8'deki asgari et kalınlığıyla karşılaştırılır; ancak program bu asgari değeri
@@ -294,13 +325,15 @@ Bölüm 8'deki asgari et kalınlığıyla karşılaştırılır; ancak program b
 | ST37, ST52, P235TR2 (karbon çelikler) | **Programda yok** (bkz. [9](#9-programda-bulunmayan-hesaplar)) |
 
 Asgari değer bilinmiyorsa sonuç kartı "*Uygulanabilir TL minimumu / montaj grubu
-doğrulaması gerekli*" notunu yazar ve program standart et kalınlığı önermez; asgari
-değeri TL'den siz kontrol edersiniz.
+doğrulaması gerekli*" notunu yazar; Et Kalınlığı Seçimi kartı seçenekleri yalnızca
+hesaplanan değere göre listeler ve bunu belirtir. Asgari değeri TL'den siz kontrol
+edersiniz.
 
 **Önemli ayrımlar.** *Teorik çap*, *DN* ve *gerçek iç çap* farklı şeylerdir;
 sonraki hesaplar gerçek seçilen boruyu kullanır. Program standart tabloda
 olmayan bir ölçü ya da et kalınlığı **üretmez**; uygun et bulunamazsa anma çapını
-kendiliğinden büyütmez.
+kendiliğinden büyütmez. Standart dışı bir et kalınlığını yalnızca siz **Manuel** olarak
+yazarsanız kullanılır ve kart bunu uyarıyla işaretler.
 
 **Formül düğmesi.** Çap ve et kalınlığı sonuç kartlarındaki **Formül** düğmesi
 hesabın adım adım açıklamasını açar; kartın üzerindeki her değere tıklayınca
@@ -358,7 +391,7 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
 ![Tulumba Emme Yük Kaybı ve ENPY](ekranlar/01_yakit_suction_npsh.png)
 
 İki aşamalı: önce **emme hattı hidrolik kaybı** (Basma sekmesindeki gibi),
-sonra **mevcut ENPY** (NPSH):
+sonra **mevcut ENPY**:
 
 **ENPY = PE/(ρg) − Pb/(ρg) − HEgeo − he**
 
@@ -368,11 +401,11 @@ sonra **mevcut ENPY** (NPSH):
 | Pb | Akışkanın **buharlaşma basıncı** (mutlak) |
 | ρ | Akışkan yoğunluğu |
 | HEgeo | Statik emme yüksekliği. **Pozitif** değer, tulumbanın sıvı seviyesinin **üzerinde** olduğunu gösterir. |
-| NPSHr | Gerekli ENPY — **isteğe bağlıdır** |
+| ENPYg | Gerekli ENPY (tulumba üreticisinin verdiği değer) — **isteğe bağlıdır** |
 
 PE ve Pb **mutlak** basınç olmalıdır (bar veya Pa seçebilirsiniz). Gerekli ENPY
-(NPSHr) girmezseniz ENPY marjı hesaplanamaz ve program "uygun" ya da "yetersiz"
-demez; yalnızca mevcut ENPY'yi gösterir. NPSHr girilmişse ve mevcut ENPY bunu
+(ENPYg) girmezseniz ENPY marjı hesaplanamaz ve program "uygun" ya da "yetersiz"
+demez; yalnızca mevcut ENPY'yi gösterir. ENPYg girilmişse ve mevcut ENPY bunu
 karşılamıyorsa uyarı panelinde uyarı çıkar. Program kendiliğinden bir
 güvenlik payı eklemez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap
 ister.
@@ -440,8 +473,8 @@ gider; diğer sayfalarda düğme o sayfanın formüllerini açar.
 (ortasında dümen simidi) ve altında koyu lacivert harflerle altın rengi kesir
 çizgilerinden oluşan bir kart olarak çizilir. Kartın başlığı, açık olan hesap
 adımının adıdır. Türkçe arayüzde formül simgelerindeki indis sözcükleri de
-Türkçedir: **σmüs** (izin verilen gerilme), **Qtulumba**, **Vyakıt**, **Σ(adet)**.
-İngilizce arayüzde aynı simgeler σallow, Qpump, Vfuel, Σ(quantity) diye yazılır.
+Türkçedir: **σmüs** (izin verilen gerilme), **Qtulumba**, **Vyakıt**, **Σ(adet)**, **ENPYg** (gerekli ENPY; mevcut ENPY için ENPYm).
+İngilizce arayüzde aynı simgeler σallow, Qpump, Vfuel, Σ(quantity), NPSHr diye yazılır.
 Word raporundaki formüller de aynı lacivert-altın kartlardır (düz yazı ya da gri bant
 yoktur); simge sütunları ve yerine koyma satırları da rapor diline göre yazılır
 (σmüs, Cköpük, Qçözelti, Ktoplam). Bir değeri olmayan adımlar Word raporuna yazılmaz.
@@ -503,6 +536,10 @@ değeri **değiştirmez**.
 | **Devre / Korozyon Artımı** | Devre başına varsayılan korozyon artımı (yakıt 1,0 mm; deniz suyu 3,0 mm; kazan blöf 1,5 mm) |
 | **Mühendislik Kuralları** | Hız gibi kriterlerin kural kayıtları, kaynakları ve doğrulama durumları |
 | **Malzeme / Yüzey Pürüzlülüğü** | Malzeme ve yüzey durumuna göre mutlak pürüzlülük kayıtları |
+
+Hiçbir listede **Doğrulama** ve **Aktif** sütunu yoktur; listeler kaydı tanıtan ve
+kayıtları ayıran değerleri gösterir. Bir kaydın doğrulama durumu ve etkinliği sağdaki
+**ayrıntıda** yazar; **Filtreler** ile de bunlara göre süzebilirsiniz.
 
 ![Kütüphane: Malzemeler](ekranlar/20_kutuphane_malzemeler.png)
 
@@ -576,7 +613,9 @@ Aşağıdaki konular programda **yoktur**; güvenilir bir kaynak kararı olmadan
 - **Çelik boruların TL asgari et kalınlığı (Tablo 8.4 ve 8.5).** TL, çelik boruların
   asgari et kalınlığını borunun **montaj grubuna** göre bu iki tablodan seçer.
   Tablolar programa girilmemiştir ve program montaj grubunu sormaz; bu yüzden çelik
-  borularda asgari değer gösterilmez ve standart et kalınlığı önerilmez. Paslanmaz
+  borularda asgari değer gösterilmez; Et Kalınlığı Seçimi kartı seçenekleri yalnızca
+  hesaplanan değere göre listeler ve TL asgarisini sizin ayrıca kontrol etmeniz gerektiğini
+  yazar. Paslanmaz
   çelik (Tablo 8.6) ve CuNi (Tablo 8.7) için asgari değerler programdadır
   (bkz. [5.1](#51-boru-tasarımı-yakıt-ve-deniz-suyu)).
 - **Hazen-Williams yalnızca tatlı su içindir.** Yangın hattı hesabında akışkan su

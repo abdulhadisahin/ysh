@@ -11,6 +11,11 @@ def test_symbols_become_localized_subscripts():
     assert symbol_segments('Qgerekli = Vtransfer / tdef', 'tr')[1] == ('gerekli', True)
 
 
+def test_required_enpy_symbol_follows_the_language():
+    assert symbol_segments('NPSHr', 'tr') == [('ENPY', False), ('g', True)]
+    assert symbol_segments('NPSHr', 'en') == [('NPSH', False), ('r', True)]
+
+
 def test_labels_have_no_symbol_or_unit_garble():
     ui = ReportLanguage('tr')
     assert ui.label('Transfer hacmi Vtransfer (m³)', 'Vtransfer', 'm³') == 'Transfer hacmi'

@@ -58,10 +58,11 @@ def prepare_discharge_source(
 
 
 def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -> PipeSelection:
-    """Hydraulic pages use the Pipe Design page's last recommended nominal wall and its outside diameter.
+    """Hydraulic pages use the wall the user settled on in Pipe Design (or its table nominal) and its outside diameter.
 
-    Only a completed wall calculation with a MATCH nominal wall overrides the library lookup;
-    otherwise the existing library-based selection is kept unchanged.
+    Only a completed wall calculation overrides the library lookup: the user's final wall (recommended or
+    manual) when there is one, otherwise a MATCH table nominal wall. With neither, the existing
+    library-based selection is kept unchanged.
     """
     import math
     from dataclasses import replace
@@ -69,7 +70,10 @@ def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -
     from engineering.pipe_design.v2_models import PipeCandidate
     from engineering.provenance import SourceReference, SourceType, VerificationStatus
     basis = state.get("wall_standard_basis") or {}
-    nominal = basis.get("nominal_wall_mm")
+    chosen = state.get("wall_choice") or {}
+    nominal = chosen.get("wall_mm")
+    if not isinstance(nominal, (int, float)) or isinstance(nominal, bool):
+        chosen, nominal = {}, basis.get("nominal_wall_mm")
     if not state.get("wall_result") or not isinstance(nominal, (int, float)) or isinstance(nominal, bool):
         return selection
     try:
@@ -80,7 +84,7 @@ def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -
     inside = outside - 2 * nominal
     if not (math.isfinite(outside) and nominal > 0 and inside > 0):
         return selection
-    standard = basis.get("nominal_standard") or "Pipe Design"
+    standard = (chosen.get("standard") or "Pipe Design") if chosen else (basis.get("nominal_standard") or "Pipe Design")
     candidate = PipeCandidate(
         id=uuid5(NAMESPACE_URL, f"d243:recommended-wall:{selection.selected_standard_id}:{outside!r}:{nominal!r}"),
         standard_id=selection.selected_standard_id, standard_code=selection.selected_standard_code,
@@ -89,6 +93,7 @@ def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -
         dimension_source=SourceReference(
             source_type=SourceType.CALCULATED, document=str(standard),
             verification_status=VerificationStatus.UNVERIFIED,
-            notes="Pipe Design recommended nominal wall and entered outside diameter."))
+            notes=("Pipe Design wall chosen by the user (%s) and entered outside diameter." % str(chosen.get("mode", "")).lower())
+            if chosen else "Pipe Design recommended nominal wall and entered outside diameter."))
     velocity = selection.flow_rate_m3_h / 3600.0 / (math.pi / 4.0 * (inside / 1000.0) ** 2)
     return replace(selection, selected_pipe=candidate, actual_velocity_m_s=velocity)

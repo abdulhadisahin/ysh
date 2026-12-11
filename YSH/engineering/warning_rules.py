@@ -84,7 +84,7 @@ SOURCE_REGISTRY: dict[str, EngineeringSource] = {
     ),
     HYDRAULIC_INSTITUTE_SOURCE_ID: EngineeringSource(
         HYDRAULIC_INSTITUTE_SOURCE_ID,
-        "ANSI/HI 9.6.1 NPSH ilkesi",
+        "ANSI/HI 9.6.1 ENPY ilkesi",
         "Available NPSH must exceed pump-required NPSH when NPSHr is supplied.",
     ),
     WARTSILA_SOURCE_ID: EngineeringSource(

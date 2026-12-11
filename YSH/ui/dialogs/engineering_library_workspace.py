@@ -313,13 +313,17 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
             headings=('library2.name','engineering.property.absolute_roughness','library2.field.material_name','library2.field.surface_condition','library2.verification')
         elif self._controller.category=='pipe_sizes':
             headings=('library2.field.standard','library2.col.dn','library2.col.od','library2.col.wall','library2.col.id')
-        sizes=self._controller.category=='pipe_sizes'
-        # Pipe sizes are browsed by their dimensions: standard, DN, OD, wall, ID (ownership and status are in the detail pane).
-        layout=((150,'w',True,80),(60,'center',False,50),(100,'center',False,70),(70,'center',False,55),(95,'center',False,70)) if sizes else \
-               ((250,'w',True,80),(70,'w',False,80),(165,'w',False,80),(110,'w',False,80),(70,'w',False,80))
-        for column,key,(width,anchor,stretch,minimum) in zip(('name','value','ownership','verification','active'),headings,layout):
+        # The list shows what identifies and distinguishes a record; verification and active state are in the
+        # detail pane (and in the filters), never as list columns.
+        layout={'pipe_sizes':((150,'w',True,80),(60,'center',False,50),(100,'center',False,70),(70,'center',False,55),(95,'center',False,70)),
+                'engineering_rules':((230,'w',True,80),(120,'w',False,80),(120,'w',False,80),(150,'w',False,80)),
+                'material_surfaces':((230,'w',True,80),(110,'w',False,80),(140,'w',False,80),(140,'w',False,80))
+                }.get(self._controller.category,((280,'w',True,100),(90,'w',False,80),(170,'w',False,100)))
+        columns=('name','value','ownership','verification','active')
+        for column,key,(width,anchor,stretch,minimum) in zip(columns,headings,layout):
             self._tree.heading(column,text=tr(key))
             self._tree.column(column,width=width,minwidth=minimum,anchor=anchor,stretch=stretch)
+        self._tree.configure(displaycolumns=columns[:len(layout)])
 
     def _catalog_row(self,record):
         tr=self._translate

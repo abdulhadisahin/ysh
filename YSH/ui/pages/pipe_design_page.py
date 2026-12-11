@@ -45,6 +45,7 @@ from ui.theme.spacing import MD, SM, LG
 from ui.theme import pipe_pilot as pilot
 
 from ui.widgets.calculation_presentation import calculation_button, set_result_state
+from ui.pages.pipe_wall_choice import WallChoiceController
 
 
 _DN_WARNING_TRANSLATION_KEYS = {
@@ -116,6 +117,7 @@ class PipeDesignPage(ttk.Frame):
         self._wall_corrosion = tk.StringVar(value="—")
         self._wall_standard_basis = {}
         self._wall_stress_basis = {}
+        self._wall_choices = WallChoiceController(self)
         self._wall_standard_text = tk.StringVar(value="—")
         self._wall_nominal_value = tk.StringVar(value="—")
         self._fields = {key: tk.StringVar() for key in ("q","v","da","pc","rp","sf","wf","c","r")}
@@ -185,6 +187,17 @@ class PipeDesignPage(ttk.Frame):
         if self._dirty_callback is not None:
             self._dirty_callback()
 
+    def _wall_choice_event(self, action: str, *args: object) -> None:
+        """Forward a page event to the wall-selection controller (a bare test page has none)."""
+        controller = self.__dict__.get("_wall_choices")
+        if controller is not None:
+            getattr(controller, action)(*args)
+
+    def _wall_choice_state(self) -> dict[str, object]:
+        """The controller's saved state, or nothing on a bare test page."""
+        controller = self.__dict__.get("_wall_choices")
+        return controller.export() if controller is not None else {}
+
     def _on_part1_change(self,*_args:object)->None:
         if not self._suppress_dirty:
             self._diameter_result = {}
@@ -196,6 +209,7 @@ class PipeDesignPage(ttk.Frame):
             self._formula_text = ""
             self._message.set(self._t("message.ready"))
             self._update_diameter_summary()
+            self._wall_choice_event("render")
             if hasattr(self, "_formula_panel"):
                 self._refresh_formula_panel()
             self._mark_dirty()
@@ -204,6 +218,7 @@ class PipeDesignPage(ttk.Frame):
         if not self._suppress_dirty:
             self.__dict__.pop("_formula_selection", None)
             self._wall_result = {}
+            self._wall_choice_event("invalidate")
             self._formula_text = ""
             self._message.set(self._t("message.ready"))
             self._update_wall_summary()
@@ -264,6 +279,9 @@ class PipeDesignPage(ttk.Frame):
         state = "normal" if enabled else "disabled"
         for widget in getattr(self, "_widgets", []):
             self._set_widget_state(widget, state)
+        panel = getattr(self, "_wall_panel", None)
+        if panel is not None:
+            panel.set_enabled(enabled)
     def export_state(self)->dict[str,object]:
         """Return every page-owned input, selection, result, and display state."""
         material_id = self._material_ids.get(self._material.get())
@@ -286,6 +304,7 @@ class PipeDesignPage(ttk.Frame):
             "wall_result": dict(self._wall_result),
             "wall_standard_basis": dict(self._wall_standard_basis),
             "wall_stress_basis": dict(self._wall_stress_basis),
+            **self._wall_choice_state(),
             "message": self._message.get(),
             "formula_text": self._formula_text,
             "display_decimal_places": self._display_places,
@@ -354,6 +373,7 @@ class PipeDesignPage(ttk.Frame):
             if stored_source == "Material Library" and selected:
                 self._load_selected_material()
             self._formula_text = str(state.get("formula_text", ""))
+            self._wall_choice_event("load", state)
             self._message.set(
                 self._t("validation.circuit_not_found") if circuit_missing else self._t("validation.pipe_standard_not_found")
                 if standard_missing or circuit_missing
@@ -364,6 +384,7 @@ class PipeDesignPage(ttk.Frame):
         finally:self._suppress_dirty=False
         self._update_diameter_summary()
         self._update_wall_summary()
+        self._wall_choice_event("render")
         self._refresh_diameter_warning_message()
         self._evaluate_velocity_warning()
         self._refresh_formula_panel()
@@ -372,6 +393,7 @@ class PipeDesignPage(ttk.Frame):
         self._source_selection_id = None
         self._wall_standard_basis = {}
         self._wall_stress_basis = {}
+        self._wall_choice_event("reset")
         self._batch_diameter.load_inputs([])
         self._suppress_dirty=True
         try:
@@ -383,6 +405,7 @@ class PipeDesignPage(ttk.Frame):
         finally:self._suppress_dirty=False
         self._update_diameter_summary()
         self._update_wall_summary()
+        self._wall_choice_event("render")
         self._update_circuit_summary()
 
     def _clear_user_state(self) -> None:
@@ -841,6 +864,10 @@ class PipeDesignPage(ttk.Frame):
         self._wall_empty_result=ttk.Label(wall_metrics,text=self._t('guidance.empty.pipe_wall'),style='PipeMetricLabel.TLabel',wraplength=250)
         self._wall_empty_result.grid(row=0,column=0,columnspan=3,sticky='w',pady=8)
 
+        # Under the result: the nearest standard walls and the user's final choice (hidden until a wall is calculated).
+        self._wall_panel = self._wall_choices.build_panel(wall_form)
+        self._widgets.append(self._wall_panel)
+
         from ui.widgets.batch_pipe_diameter import BatchPipeDiameterTable
         self._batch_diameter=BatchPipeDiameterTable(self,self._service,self._selected_pipe_standard_code,self._translate,self._mark_dirty)
         self._batch_diameter.grid(row=2,column=0,sticky='ew',pady=(12,0))
@@ -993,6 +1020,7 @@ class PipeDesignPage(ttk.Frame):
         self._wall_result_card.grid_configure(
             row=next_row + 1, column=0, columnspan=_WALL_COLUMNS, sticky="ew", padx=0, pady=(MD, 0)
         )
+        self._wall_choices.move_panel(next_row + 2, MD)
 
     def _wrap_wall_result(self, event: tk.Event[tk.Misc]) -> None:
         """Wrap the long standard/source lines to the result card's live width."""
@@ -1075,6 +1103,8 @@ class PipeDesignPage(ttk.Frame):
             self._suppress_dirty = False
         self._update_diameter_summary()
         self._update_wall_summary()
+        self._wall_panel.refresh_texts()
+        self._wall_choice_event("render")
         self._update_circuit_summary()
         self._load_line_roles()
         self._warning_panel.refresh_texts()
@@ -1446,8 +1476,10 @@ class PipeDesignPage(ttk.Frame):
             self._wall_standard_basis = result.trace.get('wall_standard',{})
             self._wall_stress_basis = result.trace.get('allowable_stress_rule',{})
             self._wall_formula_result = result
+            self._wall_choice_event("prepare")
             self._notify_pipe_selection()
             self._update_wall_summary()
+            self._wall_choice_event("render")
             self._message.set(self._t("pipe.wall_calculated", value=format_user_number(result.wall_thickness.final_wall_thickness_mm)))
             self._refresh_formula_panel()
             from services.snapshot_events import notify_success
@@ -1611,13 +1643,19 @@ class PipeDesignPage(ttk.Frame):
         # (it is not a stock size). Only when it governs, i.e. is not below the calculated wall.
         fallback=nominal is None and minimum is not None and minimum>=result['final_wall_thickness_mm']
         shown=nominal if nominal is not None else minimum if fallback else None
+        # The user's final wall (recommended or manual) replaces the table value in the headline slot.
+        choice=getattr(getattr(self,'_wall_choices',None),'choice',None)
+        if choice is not None:shown=choice.wall_mm
         if hasattr(self,'_standard_wall_label'):
-            self._standard_wall_label.configure(text=self._t('pipe.minimum_wall' if fallback else 'pipe.standard_wall'))
+            self._standard_wall_label.configure(text=self._t('wall.choice.selected' if choice is not None else 'pipe.minimum_wall' if fallback else 'pipe.standard_wall'))
         if hasattr(self,'_wall_nominal_value'):self._wall_nominal_value.set('—' if shown is None else format_user_number(shown)+' mm')
         summary=(f"{format_user_number(nominal)} mm · {basis['nominal_standard']} · {self._t('pipe.table')} {basis['nominal_table']}"
                  if nominal is not None else self._t('pipe.nominal_unverified'))
         if nominal is not None and basis.get('nominal_note'):
             summary+='\n'+self._t(basis['nominal_note'])
+        if choice is not None and (nominal is None or abs(choice.wall_mm-nominal)>1e-6):
+            # The table nominal is not what was chosen: describe the choice instead of the table value.
+            summary=f"{format_user_number(choice.wall_mm)} mm · {self._t('wall.choice.mode_'+choice.mode.lower())}"+(f" · {choice.standard}" if choice.standard else '')
         if minimum is not None:
             summary+='\n'+self._t('pipe.minimum_basis',value=format_user_number(minimum),table=basis['minimum_table'])
         else:summary+='\n'+self._t('pipe.minimum_unverified')

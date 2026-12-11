@@ -1210,3 +1210,35 @@ MESSAGES.update({'app.unexpected_error_title': 'Unexpected error',
     'app.unexpected_error_body': 'An unexpected error occurred. Your work stays open; saving the project is recommended.\n\nDetails are in the log file:\n{path}'})
 MESSAGES.update({'engineering.scope_notice_short': 'Manual changes apply to this calculation only. Choosing a profile does not confirm standard compliance for the whole project.'})
 MESSAGES.update({'pipe.cuni_allowable_stress': 'Allowable stress σallow (direct)', 'pipe.cuni_stress_source': 'Standard (DPO)'})
+
+# Wall-thickness selection (Pipe Design).
+MESSAGES.update({
+    'wall.choice.title': 'Wall Thickness Selection',
+    'wall.choice.minimum': 'Calculated minimum wall thickness',
+    'wall.choice.floor_governs': 'The Turk Loydu minimum ({value} mm) is thicker than the calculated value and governs.',
+    'wall.choice.floor_unknown': 'The TL minimum is not defined in the program for this material; the options are listed from the calculated value only. Check the TL minimum separately.',
+    'wall.choice.col.wall': 'Wall (mm)',
+    'wall.choice.col.inside': 'ID (mm)',
+    'wall.choice.col.margin': 'Margin (mm)',
+    'wall.choice.col.note': 'Note / Source',
+    'wall.choice.tag_recommended': 'Recommended',
+    'wall.choice.tag_selected': 'Selected',
+    'wall.choice.none': 'No standard wall thickness meets the minimum for this outside diameter. Enter a manual value.',
+    'wall.choice.mode_recommended': 'Use recommended',
+    'wall.choice.mode_manual': 'Manual',
+    'wall.choice.apply': 'Apply',
+    'wall.choice.selected': 'Selected wall thickness',
+    'wall.choice.not_selected': 'Not selected',
+    'wall.choice.inside': 'Inside diameter',
+    'wall.choice.velocity': 'Actual velocity',
+    'wall.choice.unlisted': 'The entered value is not in the standard list; confirm its availability and suitability.',
+    'wall.choice.manual_reset': 'The earlier manual value fell below the new minimum, so the recommended value is used again.',
+    'wall.choice.velocity_exceeds': 'With this wall thickness the actual velocity ({actual} m/s) exceeds the design velocity ({design} m/s).',
+    'wall.choice.applied': 'Wall thickness selected: {value} mm ({mode}).',
+    'wall.choice.report_unlisted': 'Manual value is not in the standard list.',
+    'report.field.wall_choice': 'Wall thickness selection',
+    'report.field.wall_choice_note': 'Selection note',
+    'validation.wall_below_minimum': '{field_name} must be at least {minimum} mm.',
+    'validation.wall_exceeds_outside': '{field_name} must be less than half the outside diameter.',
+    'field.wall_selection_mode': 'Wall thickness selection method',
+})

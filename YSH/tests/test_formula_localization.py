@@ -34,6 +34,10 @@ def test_plain_text_symbols_follow_the_language_but_english_is_unchanged() -> No
     assert localize_symbols("V̄fuel − Q̄pump", "tr") == "V̄yakıt − Q̄tulumba"
     assert localize_symbols("Ktotal = Σ(quantity × K)", "tr") == "Ktoplam = Σ(adet × K)"
     assert localize_symbols("hhat = hf + hL", "tr") == "hhat = hf + hL"
+    assert localize_symbols("ΔENPY = ENPYm − NPSHr", "tr") == "ΔENPY = ENPYm − ENPYg"   # required ENPY: g = gerekli
+    assert localize_symbols("ΔENPY = ENPYm − NPSHr", "en") == "ΔENPY = ENPYm − NPSHr"
+    assert "ENPY_g" in localized_mathtext(MATHTEXT_LINES["ΔENPY = ENPYm − NPSHr"], "tr")
+    assert "NPSH_r" in localized_mathtext(MATHTEXT_LINES["ΔENPY = ENPYm − NPSHr"], "en")
     # descriptions and prose are never touched
     assert localize_symbols("Estimated pump capacity", "tr") == "Estimated pump capacity"
     for text in ("σallow = 68 MPa", "Qpump | pump capacity | m³/h"):
