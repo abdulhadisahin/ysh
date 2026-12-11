@@ -563,7 +563,6 @@ MESSAGES.update(
  'formula2.technical_details': 'Teknik kaynak ayrıntıları',
  'formula2.details': 'Ayrıntıları aç / kapat',
  'formula2.f_equation': 'Laminer: f = 64/Re; geçiş: mevcut harmanlama; türbülanslı: Colebrook',
- 'formula2.standard_selection': 'Seçilen standarttaki uygun boru kaydı',
  'formula2.configured_stress': 'Uygulanan yapılandırılmış gerilme kuralı',
  'formula2.configured_rule': 'Uygulanan yapılandırılmış kural',
  'formula2.required_wall': 's = max(s0 + c + b + uygulanan tolerans, yapılandırılmış minimum)',

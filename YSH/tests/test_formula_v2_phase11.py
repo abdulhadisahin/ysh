@@ -159,7 +159,7 @@ def test_pipe_active_and_unconfigured_steps_are_honest(bend,rules) -> None:
     assert steps['pipe.b'].result_value==result.wall.bend_allowance_mm
     assert steps['pipe.c'].result_value==result.wall.corrosion_allowance_mm
     assert steps['pipe.wall'].result_value==result.wall.final_required_wall_mm
-    assert steps['pipe.Di'].result_value==result.actual_internal_diameter_mm
+    assert 'pipe.Di' not in steps and 'pipe.selected_wall' not in steps  # table look-ups are not formulas
     assert steps['pipe.actual_velocity'].result_value==result.actual_velocity_m_s
     assert ('pipe.minimum' in steps)==rules and ('pipe.tolerance' in steps)==rules
     if not bend:

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (after D243 V4.0.0)
+
+- Pipe design formula view: the two table look-up steps ("Pipe inside diameter", selected standard "Wall
+  thickness") that had no formula are removed; the pipe record's dimension source moves to the actual velocity
+  step. Saved snapshots keep their frozen steps.
+- Fluid names: the Turkish display name of NATO F-76 is "NATO F-76" (stored name unchanged).
+
 ## D243 V4.0.0 — clean-up before release
 
 - Lubricating oil removed (fluid, its two velocity rules, service option, system-context option);

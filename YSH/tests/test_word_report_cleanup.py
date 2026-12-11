@@ -10,7 +10,7 @@ from reporting.word_renderer import render_word
 def build(language):
     steps = (FormulaStep(step_id='a', title_key='pipe.D', formula_text='D = √((4 × Qm³/s) / (π × V))', result_value=85.15, result_unit='mm', result_symbol='D', display_order=0,
                          variables=(), reference_variables=(), used_values=()),
-             FormulaStep(step_id='b', title_key='pipe.Di', formula_text='formula2.standard_selection', result_value=107.1, result_unit='mm', result_symbol='Di', display_order=1,
+             FormulaStep(step_id='b', title_key='pipe.b', formula_text='formula2.no_bend', result_value=0.0, result_unit='mm', result_symbol='b', display_order=1,
                          variables=(), reference_variables=(), used_values=()))
     return EngineeringReport(snapshot_id='x', module='Boru Tasarımı', stage='selection', created_at=datetime.now(timezone.utc), identification=(), inputs=(),
         selections=(ReportField('Seçim dayanağı', '', 'x'),), formulas=steps, results=(), warnings=(), sources=(), metadata=(), language=language,
@@ -20,7 +20,7 @@ def build(language):
 def test_formula_keys_are_translated_and_info_rows_are_separate():
     doc = Document(BytesIO(render_word(build('tr'))))
     text = '\n'.join(p.text for p in doc.paragraphs)
-    assert 'formula2.standard_selection' not in text and 'Seçilen standarttaki uygun boru kaydı' in text
+    assert 'formula2.no_bend' not in text and 'Bükme yok; bükme ilavesi uygulanmaz' in text
     headings = [p.text for p in doc.paragraphs if p.style.name.startswith('Heading')]
     assert 'Mühendislik Uyarıları' in headings and 'Kontroller ve Notlar' in headings
     cells = ' '.join(c.text for t in doc.tables for r in t.rows for c in r.cells)

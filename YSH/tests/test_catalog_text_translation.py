@@ -18,6 +18,13 @@ def test_pairs_unique_and_catalogs_in_parity():
         assert key in messages_tr.MESSAGES
 
 
+def test_f76_is_shown_as_plain_nato_f76_in_turkish():
+    tr = lambda k: messages_tr.MESSAGES.get(k, k)
+    assert catalog_text(tr, 'NATO F-76 Naval Distillate') == 'NATO F-76'
+    assert fluid_display_name('F76', 'NATO F-76 Naval Distillate') == 'NATO F-76'
+    assert fluid_display_name('F76', 'My F-76') == 'My F-76'
+
+
 def test_fluid_display_name_respects_edits():
     assert fluid_display_name('SEAWATER', 'Seawater') == 'Deniz Suyu'
     assert fluid_display_name('SEAWATER', 'Edited') == 'Edited'

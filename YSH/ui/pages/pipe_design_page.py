@@ -540,9 +540,6 @@ class PipeDesignPage(ttk.Frame):
         )
         self._diameter_steps_button.grid(row=9, column=0, sticky="w", pady=(SM, 0))
         self._bind_step_link("pipe.D", self._diameter_metric_label, self._diameter_metric_value, self._diameter_unit_label)
-        self._bind_step_link("pipe.Di", self._diameter_standard_label, self._diameter_standard_value,
-                             self._diameter_dn_label, self._diameter_dn_value,
-                             self._recommended_outside_label, self._recommended_outside_value)
         self._pipe_result_metrics=(self._diameter_metric_label,self._diameter_metric_value,self._diameter_unit_label,self._diameter_standard_label,self._diameter_standard_value,self._diameter_dn_label,self._diameter_dn_value,self._recommended_outside_label,self._recommended_outside_value,self._use_recommended_pipe_button,self._diameter_steps_button)
         self._pipe_result_empty_state=EmptyState(diameter_metrics,"result",self._translate("guidance.empty.title"),self._translate("guidance.empty.pipe"),image_size=140);self._pipe_result_empty_state.grid(row=0,column=0,columnspan=2,sticky="nsew")
 

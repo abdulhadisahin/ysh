@@ -549,7 +549,6 @@ MESSAGES.update(
  'formula2.technical_details': 'Technical source details',
  'formula2.details': 'Show / hide details',
  'formula2.f_equation': 'Laminar: f = 64/Re; transition: existing blend; turbulent: Colebrook',
- 'formula2.standard_selection': 'Matching pipe record from the selected standard',
  'formula2.configured_stress': 'Applied configured stress rule',
  'formula2.configured_rule': 'Applied configured rule',
  'formula2.required_wall': 's = max(s0 + c + b + applied tolerance, configured minimum)',

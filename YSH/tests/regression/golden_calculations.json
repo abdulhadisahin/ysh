@@ -189,40 +189,6 @@
      "value": 2.0
     }
    ]
-  },
-  {
-   "check": null,
-   "classification": "ENGINEERING_CALCULATION",
-   "display_order": 1,
-   "engineering_basis_json": null,
-   "formula_text": "formula2.standard_selection",
-   "reference_variables": [],
-   "result_symbol": "Di",
-   "result_unit": "mm",
-   "result_value": 82.5,
-   "selection_reason": "PIPE_STANDARD",
-   "sources": [
-    {
-     "article": null,
-     "document": "EN 10220 / ISO 4200",
-     "effective_date": null,
-     "formula": null,
-     "notes": null,
-     "part": null,
-     "revision": null,
-     "section": null,
-     "source_organization": null,
-     "source_type": "PIPE_STANDARD",
-     "table": null,
-     "verification_date": null,
-     "verification_status": null
-    }
-   ],
-   "step_id": "pipe.Di",
-   "substitution": null,
-   "title_key": "engineering.Di",
-   "used_values": [],
-   "variables": []
   }
  ],
  "pipe_formula_steps_wall": [

@@ -43,10 +43,10 @@ material_source_steps=_material_source
 
 
 def apply_selection_geometry(steps: tuple, selection: object) -> tuple:
-    """Replace the generic Di step by the published pipe selection geometry (shared by page and snapshot)."""
+    """Add the published pipe selection's velocity step (shared by page and snapshot)."""
     if selection is None:
         return tuple(steps)
-    return tuple(s for s in steps if s.step_id!='pipe.Di')+selection_geometry_steps(selection)
+    return tuple(steps)+selection_geometry_steps(selection)
 
 
 def discharge_formula_steps(result: DischargeV2Result) -> tuple:

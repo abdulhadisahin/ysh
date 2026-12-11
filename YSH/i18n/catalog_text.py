@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 # Factory fluid identities whose stored ``name_tr`` is English (code -> (stored, Turkish)).
 FLUID_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
-    "F76": ("NATO F-76 Naval Distillate", "NATO F-76 Deniz Distilatı"),
+    "F76": ("NATO F-76 Naval Distillate", "NATO F-76"),
     "WATER": ("Fresh Water", "Tatlı Su"),
     "SEAWATER": ("Seawater", "Deniz Suyu"),
     "CONTROL_AIR": ("Control Air", "Kontrol Havası"),
@@ -23,7 +23,7 @@ FLUID_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
 # (stored English text, Turkish). Matching is exact; user-edited text is never touched.
 PAIRS: tuple[tuple[str, str], ...] = (
     # Fluid names
-    ("NATO F-76 Naval Distillate", "NATO F-76 Deniz Distilatı"),
+    ("NATO F-76 Naval Distillate", "NATO F-76"),
     ("Fresh Water", "Tatlı Su"), ("Seawater", "Deniz Suyu"),
     ("Control Air", "Kontrol Havası"), ("Starting Air", "Marş Havası"),
     # Surface profiles, materials and conditions

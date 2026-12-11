@@ -417,6 +417,13 @@ etkinleşir. Hesabı adım adım gösterir: her adımda formül, kullanılan de�
 varsa değerin **kaynağı** (malzeme dayanım standardı, boru standardı vb.) yer alır.
 Bu pencere hesabı yeniden yapmaz, kaydedilen adımları gösterir.
 
+Pencerede yalnızca **gerçek hesaplar** adım olarak yer alır. Standart tablodan okunan
+değerler (seçilen boru iç çapı ve standart et kalınlığı) formül olmadığı için ayrı
+adım değildir; bunları sonuç kartında ve Word raporunun **Ana Sonuç** tablosunda
+görürsünüz. Seçilen borunun ölçü kaynağı, bu iç çapı kullanan **Ortalama akış hızı**
+adımında görünür. Eski sürümlerde kaydedilmiş sonuçlar bu iki tablo adımını hâlâ
+gösterebilir.
+
 Formül düğmesi tüm hesap sayfalarında bulunur: Boru Tasarımı, Yakıt Transfer
 Tulumbası, Tulumba Basma, Tulumba Emme ve ENPY, Köpük Sistemi ve Hazen-Williams.
 Boru Tasarımı'nda sonuç kartındaki bir değere tıklayınca pencere o değerin adımına

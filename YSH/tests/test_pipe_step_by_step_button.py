@@ -65,8 +65,10 @@ def test_both_result_cards_wire_their_own_step() -> None:
 
 def test_each_result_value_links_to_its_own_step() -> None:
     source = (ROOT / "ui/pages/pipe_design_page.py").read_text(encoding="utf-8")
-    for step_id in ("pipe.D", "pipe.Di", "pipe.stress", "pipe.s0", "pipe.b", "pipe.c", "pipe.wall"):
-        assert f'"{step_id}"' in source.split("def _build", 1)[1].split("def _create_formula_toggle", 1)[0]
+    built = source.split("def _build", 1)[1].split("def _create_formula_toggle", 1)[0]
+    for step_id in ("pipe.D", "pipe.stress", "pipe.s0", "pipe.b", "pipe.c", "pipe.wall"):
+        assert f'"{step_id}"' in built
+    assert '"pipe.Di"' not in built  # the standard-table look-up has no formula step
 
 
 def test_label_is_turkish_first_and_in_both_catalogs() -> None:

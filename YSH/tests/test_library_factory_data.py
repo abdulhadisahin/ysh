@@ -1,5 +1,4 @@
 from database.asme_b36_19_pipe_size_seed import iter_sch10s_pipe_sizes, iter_sch5s_pipe_sizes
-from engineering.formula.pipe import _standard_label
 from services.material_seed import STEEL_DESCRIPTIONS
 
 
@@ -23,6 +22,3 @@ def test_stainless_steel_sources_state_the_standard():
     assert "EN 10216-5" in STEEL_DESCRIPTIONS["AISI 304L"][1] and "180 MPa" in STEEL_DESCRIPTIONS["AISI 304L"][0]
     assert "EN 10216-5" in STEEL_DESCRIPTIONS["AISI 316L"][1] and "190 MPa" in STEEL_DESCRIPTIONS["AISI 316L"][0]
 
-
-def test_standard_label_readable():
-    assert _standard_label("ASME_B36_19_SCH10S") == "ASME B36.19M SCH 10S"

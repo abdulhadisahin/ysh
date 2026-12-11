@@ -347,17 +347,22 @@ donmuş veriden okur.
 `engineering/formula/*.py` (örn. `pipe.py`) `FormulaStep` üretir:
 
 ```python
-step("pipe.Di", "Di", value, "mm", "formula2.standard_selection", (), 1,
-     selection_reason=SelectionReason.PIPE_STANDARD, sources=(source,))
+step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
+     (variable("Q", q, "m³/h"), variable("Di", di, "mm")), 8, sources=(source,))
 ```
 
-- `step_id` (`pipe.D`, `pipe.Di`, `pipe.stress`, `pipe.s0`, `pipe.b`, `pipe.c`,
-  `pipe.wall` …) adım **kimliğidir**; arayüz (örn. "Formül" düğmesinin adıma
+- `step_id` (`pipe.D`, `pipe.stress`, `pipe.s0`, `pipe.b`, `pipe.c`,
+  `pipe.wall`, `pipe.actual_velocity` …) adım **kimliğidir**; arayüz (örn. "Formül" düğmesinin adıma
   gitmesi) sıraya değil kimliğe bağlanmalıdır.
-- `display_order` yalnızca gösterim sırasıdır. Boru için sıra: D(0), Di(1),
-  σallow(2), s0(3), b(4), c(5), tolerans/minimum(6), s(7), seçilen et ve gerçek
-  hız(8). Sırayı değiştirirseniz `tests/regression/golden_calculations.json`
+- `display_order` yalnızca gösterim sırasıdır. Boru için sıra: D(0),
+  σallow(2), s0(3), b(4), c(5), tolerans/minimum(6), s(7), gerçek hız(8). Sırayı değiştirirseniz `tests/regression/golden_calculations.json`
   dosyasını da güncelleyin.
+- **Tablo bakma işlemi adım değildir.** Standart tablodan okunan değerler (seçilen
+  boru iç çapı, seçilen standart et kalınlığı) formülü olmadığı için `FormulaStep`
+  olarak eklenmez; değer sonuç kartında ve raporun Ana Sonuç tablosunda görünür. Bu
+  değerin kaynağı (`dimension_source`) onu kullanan formül adımına bağlanır (Di için
+  gerçek hız adımı). 4.0.0 ve öncesinde kaydedilmiş anlık görüntüler eski `pipe.Di` ve
+  `pipe.selected_wall` adımlarını hâlâ taşır; donmuş veri olduğu için olduğu gibi okunur.
 - **Kaynak gösterimi:** `SourceReference(source_type=…, document=…, notes=…)`.
   Kütüphane malzemesi seçildiğinde σallow adımı `MATERIAL_STANDARD` kaynağını
   (`trace['material']['source']`), Di adımı `PIPE_STANDARD` kaynağını okunur ad
