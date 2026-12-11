@@ -33,14 +33,10 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
             revision=direct.get('publication_date'),
             verification_status=VerificationStatus.PARTIALLY_VERIFIED if direct.get('tl_temperature_verified') else VerificationStatus.USER_SUPPLIED,
             notes=direct.get('scope')) if direct else None
-        material = result.trace.get("material") or {}
-        material_source = SourceReference(source_type=SourceType.MATERIAL_STANDARD,
-            document=material.get("source") or material.get("standard") or None,
-            notes=material.get("designation")) if material and not direct and (material.get("source") or material.get("standard")) else None
         steps.extend((
             step("pipe.stress", "σallow", wall.allowable_stress_mpa, "MPa", "σallow = 68 MPa" if direct else "σallow = Rp0.2 / B",
                  () if direct else values(("Rp0.2", "yield_strength_mpa", "MPa"), ("B", "safety_factor", "")), 2,
-                 sources=(direct_source,) if direct_source else (material_source,) if material_source else ()),
+                 sources=(direct_source,) if direct_source else ()),
             step("pipe.s0", "s0", wall.base_wall_thickness_mm, "mm",
                  "s0 = (da × pc) / ((20 × σallow × v) + pc)",
                  values(("da", "outside_diameter_mm", "mm"), ("pc", "design_pressure_bar", "bar"),

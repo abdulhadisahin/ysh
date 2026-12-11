@@ -515,6 +515,13 @@ Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühe
 Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
 alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz.
 
+Bir kural eksikse ya da kaynağı doğrulanmamışsa, **Mühendislik Uyarıları** ve **Kontroller ve
+Notlar** bölümleri hangi kalemin etkilendiğini ve sonucu nasıl etkilediğini yazar (örneğin
+"Üretim toleransı kuralı için doğrulanmış kaynak gerekli; tolerans payı hesaba katılmadı."
+ve bağlam sütununda "Boru Tasarımı · Üretim toleransı"). **Referanslar** tablosunda uzun web
+adresi yazılmaz; dokümanın altında kısa bir bağlantı (örneğin `turkloydu.org`) bulunur,
+tıklandığında tam adrese gider.
+
 Girdileri değiştirdiyseniz eski sonuç güncelmiş gibi dışa aktarılmaz; önce yeniden
 hesaplayın. Eski bir kaydın raporunu **Hesap Geçmişi**'nden alabilirsiniz; bu rapor
 o kaydın donmuş değerlerini kullanır.

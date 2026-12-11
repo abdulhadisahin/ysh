@@ -4,9 +4,29 @@ from i18n.translator import Translator
 from i18n.validation import render_validation_issue
 from engineering.validation import ValidationIssue
 from reporting.context import snapshot_family
-from reporting.models import ReportField, ReportWarning, format_number, OPERATOR_SIGNS
+from reporting.models import ReportField, ReportWarning, format_number, OPERATOR_SIGNS, RULE_ITEMS, RULE_STATUSES
 
 LABEL_KEYS = {'Tarih / saat': 'date', 'Snapshot kimliği': 'snapshot', 'Hesap türü': 'stage', 'Proje kimliği': 'project_id', 'Sistem': 'system', 'Devre': 'circuit', 'Akışkan': 'fluid', 'Bağlı boru seçimi': 'linked_pipe', 'Kaynak / doğrulama': 'source_verification', 'Kullanılan değer': 'used', 'Önerilen değer': 'recommended', 'Seçim gerekçesi': 'selection_reason', 'Override gerekçesi': 'override_reason', 'Seçim dayanağı': 'basis', 'Bükme durumu': 'bend', 'Bükme yarıçapı': 'bend_radius', 'Anma çapı': 'nominal', 'Boru standardı': 'standard', 'Boru dış çapı': 'outside', 'Seçilen et kalınlığı': 'selected_wall', 'Et kalınlığı seçimi': 'wall_choice', 'Seçim notu': 'wall_choice_note', 'Boru girdi modu': 'input_mode', 'Mevcut değerler korundu': 'kept', 'Kaynak boru seçimi UUID': 'source_uuid', 'Kaynak boru revizyonu': 'source_revision', 'Gözlenen revizyon': 'observed_revision', 'Boru seçimi UUID': 'selection_uuid', 'Boru seçimi revizyonu': 'selection_revision', 'Hesap durumu': 'record_status', 'Kural kontrol durumu': 'rule_status', 'Kaynak boru uygunluk durumu': 'upstream_status', 'Malzeme kimliği': 'material_id', 'Malzeme': 'material', 'Malzeme standardı': 'material_standard', 'Malzeme kaynağı': 'material_source', 'Snapshot şeması': 'schema', 'Hesap modeli': 'model', 'Bağlam revizyonu': 'context_revision', 'Doküman': 'document', 'Notlar': 'notes', 'Hesap / kapasite modu': 'capacity_mode', 'Hesap modu': 'calc_mode', 'Kapasite giriş türü': 'capacity_input'}
+
+def _has_rule_children(node):
+    """An overall status is redundant when a nested rule already names the missing item."""
+    return any(isinstance(value, dict) and value.get('status') in RULE_STATUSES and name in RULE_ITEMS
+               for name, value in node.items())
+
+
+def _rule_message(node, status, path, tr):
+    """Name the rule that is missing or lacks a source instead of repeating the status."""
+    item = path.rsplit('.', 1)[-1]
+    if item not in RULE_ITEMS:
+        return (tr('report.source_required') if status == 'SOURCE_REQUIRED' else tr('formula2.check.NOT_CONFIGURED')), ''
+    label = tr('report.rule.item.' + item)
+    detail = node.get('detail') or ('NOMINAL_WALL_SOURCE_REQUIRED' if item == 'wall_standard' else '')
+    if detail:
+        text = tr('report.rule.detail.' + detail)
+        if text != 'report.rule.detail.' + detail:
+            return text, label
+    key = 'report.rule.source_required' if status == 'SOURCE_REQUIRED' else 'report.rule.not_configured'
+    return tr(key, item=label), label
 
 
 def finalize_report(snapshot, report, language):
@@ -30,9 +50,10 @@ def finalize_report(snapshot, report, language):
             if isinstance(status, str) and status.startswith('LINKED_') and status != 'LINKED_SYNCED':
                 stale = True
                 notice('STALE', tr('discharge.pipe.status.' + status))
-            if status in ('SOURCE_REQUIRED','RULE_NOT_CONFIGURED','BLOCKED_APPLICABILITY'):
-                notice({'SOURCE_REQUIRED':'SOURCE_REQUIRED','RULE_NOT_CONFIGURED':'INFO','BLOCKED_APPLICABILITY':'BLOCKED'}[status],
-                       tr('report.source_required') if status == 'SOURCE_REQUIRED' else tr('formula2.check.NOT_CONFIGURED'))
+            if status in RULE_STATUSES and not _has_rule_children(node):
+                severity = {'SOURCE_REQUIRED':'SOURCE_REQUIRED','RULE_NOT_CONFIGURED':'INFO','BLOCKED_APPLICABILITY':'BLOCKED'}[status]
+                message, item = _rule_message(node, status, path, tr)
+                notice(severity, message, f'{report.module} · {item}' if item else '')
             if 'message_key' in node:
                 key = node['message_key']
                 if node.get('rule_record_json'):

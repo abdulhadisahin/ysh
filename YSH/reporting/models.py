@@ -17,6 +17,10 @@ from i18n.translator import Translator
 from i18n.messages_tr import MESSAGES as _MESSAGE_KEYS  # TR/EN key sets are identical
 from i18n.catalog_text import fluid_display_name
 
+# Frozen rule nodes whose status says a rule is missing or lacks a verified source.
+RULE_STATUSES = ('SOURCE_REQUIRED', 'RULE_NOT_CONFIGURED', 'BLOCKED_APPLICABILITY')
+RULE_ITEMS = ('manufacturing_tolerance', 'minimum_wall', 'allowable_stress', 'wall_standard')
+
 Scalar: TypeAlias = str | float | int | bool
 _TR = Translator('tr').translate
 MODULES = {'pipe_design': 'Boru Tasarımı', 'transfer_pump': 'Yakıt Transfer Tulumbası',
@@ -168,6 +172,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
               'observed_revision': ('Gözlenen revizyon', ''), 'selection_id': ('Boru seçimi UUID', ''),
               'revision': ('Boru seçimi revizyonu', ''), 'status': ('Hesap durumu', ''),
               'upstream_status': ('Kaynak boru uygunluk durumu', ''), 'material_id': ('Malzeme kimliği', '')}
+    rule_nodes: set[int] = set()
     def visit(node: object) -> None:
         if isinstance(node, dict):
             if {'name', 'quantity', 'k_coefficient'} <= node.keys():
@@ -195,6 +200,11 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                     text = str(key)
                 warnings.append(text)
             for key, value in node.items():
+                if key in RULE_ITEMS and isinstance(value, dict) and value.get('status') in RULE_STATUSES:
+                    rule_nodes.add(id(value))
+                    row = ReportField(tr('report.rule.item.' + key), '', value['status'])
+                    if row not in selections:
+                        selections.append(row)
                 if key in labels and isinstance(value, (str, int, float, bool)):
                     label, unit = labels[key]
                     if key == 'bend_allowance_enabled':
@@ -209,7 +219,10 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                         elif value not in ('MANUAL', 'LINKED'):
                             label = 'Hesap modu'
                         value = {'MANUAL': tr('source.state.manual'), 'LINKED': tr('source.state.linked')}.get(value, value)
-                    if key == 'status' and str(value) in ('RULE_NOT_CONFIGURED', 'BLOCKED_APPLICABILITY', 'SOURCE_REQUIRED'):
+                    if key == 'status' and str(value) in RULE_STATUSES:
+                        if id(node) in rule_nodes or any(isinstance(item, dict) and item.get('status') in RULE_STATUSES
+                                                         and name in RULE_ITEMS for name, item in node.items()):
+                            continue  # rules are listed one by one, naming the item
                         label = 'Kural kontrol durumu'
                     row = ReportField(label, '', value, unit)
                     if row not in selections:

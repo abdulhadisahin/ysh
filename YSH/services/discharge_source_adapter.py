@@ -57,6 +57,13 @@ def prepare_discharge_source(
     return result
 
 
+# Fixed texts: report translation matches whole strings, so these must not be formatted per call.
+WALL_NOTES = {
+    "RECOMMENDED": "Pipe Design recommended nominal wall and entered outside diameter.",
+    "MANUAL": "Pipe Design wall chosen by the user and entered outside diameter.",
+}
+
+
 def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -> PipeSelection:
     """Hydraulic pages use the wall the user settled on in Pipe Design (or its table nominal) and its outside diameter.
 
@@ -93,7 +100,6 @@ def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -
         dimension_source=SourceReference(
             source_type=SourceType.CALCULATED, document=str(standard),
             verification_status=VerificationStatus.UNVERIFIED,
-            notes=("Pipe Design wall chosen by the user (%s) and entered outside diameter." % str(chosen.get("mode", "")).lower())
-            if chosen else "Pipe Design recommended nominal wall and entered outside diameter."))
+            notes=WALL_NOTES["MANUAL" if str(chosen.get("mode", "")).upper() == "MANUAL" else "RECOMMENDED"]))
     velocity = selection.flow_rate_m3_h / 3600.0 / (math.pi / 4.0 * (inside / 1000.0) ** 2)
     return replace(selection, selected_pipe=candidate, actual_velocity_m_s=velocity)

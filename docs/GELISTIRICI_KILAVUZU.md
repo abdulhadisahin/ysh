@@ -382,6 +382,11 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   yerel dosya yollarını (`redact`) rapordan çıkarır. Arayüz tarafı
   `ui/dialogs/word_report.py::save_snapshot_word`; sayfalarda düğme `_word_button`,
   donmuş kayıt `_word_snapshot`, güncellik kapısı `MainWindow._word_is_current`.
+  Eksik kural / kaynak uyarıları `presentation.py::_rule_message` ile kalem adıyla yazılır: donmuş kural
+  düğümünün (`manufacturing_tolerance`, `minimum_wall`, `allowable_stress`, `wall_standard`) `detail` kodu
+  `report.rule.detail.<KOD>` anahtarına çevrilir (yeni kod = TR/EN anahtar çifti). Referans adresleri
+  `word_renderer.py::Link` ile kısa bağlantı olarak yazılır. Kayıtta İngilizce saklanan kaynak notları
+  `i18n/catalog_text.py::PAIRS` ile gösterimde Türkçeleşir; biçimlenen (`%s`) not metni kullanmayın.
   Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
 - **Word'de formüller.** Her formül tasarımlı (lacivert/altın) bir resimdir: önce denetlenmiş
   tasarım görseli (`ui/formula_asset_policy.py::step_asset_names`), yoksa

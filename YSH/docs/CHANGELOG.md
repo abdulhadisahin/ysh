@@ -37,6 +37,16 @@
   Word report with the selection method. New: `engineering/pipe_design/wall_selection.py`,
   `PipeDesignService.wall_options`, `ui/pages/pipe_wall_choice.py`, `ui/widgets/wall_selection_panel.py`; saved page
   state gains `wall_options`, `wall_choice`, `wall_choice_mode`, `wall_manual_mm`.
+- Word report review (findings from the report of the previous version): "Kaynak Gerekli" / "Kural yapılandırılmadı"
+  warnings now name the item and the reason ("Üretim toleransı kuralı için doğrulanmış kaynak gerekli; tolerans
+  payı hesaba katılmadı.", context "Boru Tasarımı · Üretim toleransı"; same for minimum wall, allowable stress and the
+  standard nominal wall) from the frozen rule `detail` code (`report.rule.*` keys, TR/EN); the nameless "Kural kontrol
+  durumu" row is replaced by one row per rule. The Referanslar table no longer prints the long Türk Loydu address: the
+  document cell carries a short clickable host link (`turkloydu.org`, full address as link target). The English
+  library notes "Stored library dimensions; verification is not inferred." and the hydraulic wall notes now show Turkish
+  text (`i18n/catalog_text.py`; `WALL_NOTES` in `discharge_source_adapter.py` are fixed strings). The library material
+  standard is listed once in Kaynaklar ve Doğrulama (the second producer in `engineering/formula/pipe.py` is deleted;
+  `pipe_material_source_steps` is the single source). σallow shows as σmüs everywhere (already fixed earlier).
 
 ## D243 V4.0.0 — clean-up before release
 

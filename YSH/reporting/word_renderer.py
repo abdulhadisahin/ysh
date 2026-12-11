@@ -10,6 +10,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Cm, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
+from urllib.parse import urlparse
 
 from reporting.equations import MATHTEXT_LINES, localize_symbols, localized_mathtext
 from reporting.word_presentation import ReportLanguage, basis_explanations, USER_SOURCE_KEYS
@@ -46,6 +48,24 @@ def _page_field(paragraph, instruction: str) -> None:
 class Sym(str):
     """A symbol cell: written with real subscript runs (language set by render_word)."""
     language = "tr"
+
+
+class Link(tuple):
+    """A cell with text and a clickable link; only the host name is printed, never the long address."""
+    def __new__(cls, text, url): return super().__new__(cls, (text, url))
+
+
+def _add_hyperlink(paragraph, url):
+    """Append a short clickable host label; the full address is the link target."""
+    host = (urlparse(url).hostname or url).removeprefix("www.")
+    link = OxmlElement("w:hyperlink"); link.set(qn("r:id"), paragraph.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    run = OxmlElement("w:r"); props = OxmlElement("w:rPr")
+    color = OxmlElement("w:color"); color.set(qn("w:val"), "0563C1")
+    underline = OxmlElement("w:u"); underline.set(qn("w:val"), "single")
+    size = OxmlElement("w:sz"); size.set(qn("w:val"), "16")
+    for node in (color, size, underline): props.append(node)
+    text = OxmlElement("w:t"); text.text = host
+    run.append(props); run.append(text); link.append(run); paragraph._p.append(link)
 
 
 def _symbol(value: str) -> str:
@@ -90,7 +110,10 @@ def _table(document, headers, rows, widths=None, language="tr", highlight_first=
     for row_index,values in enumerate(rows):
         cells = table.add_row().cells; _no_split(table.rows[-1])
         for index, value in enumerate(values):
-            if isinstance(value, Sym):
+            if isinstance(value, Link):
+                cells[index].text = value[0]
+                paragraph = cells[index].add_paragraph(); _add_hyperlink(paragraph, value[1])
+            elif isinstance(value, Sym):
                 cells[index].text = ""; _write_runs(cells[index].paragraphs[0], str(value), language)
             else: cells[index].text = str(value if value is not None else "—")
             cells[index].vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
@@ -356,7 +379,7 @@ def render_word(report) -> bytes:
         en=report.language=='en'
         doc.add_heading("References" if en else "Referanslar",1)
         _table(doc,("Document" if en else "Doküman","Table / clause" if en else "Tablo / madde","Used for" if en else "Kullanım","Basis" if en else "Dayanak"),
-            [(_ref_text(r.document,en)+("\n"+r.url if r.url else ""),_ref_text(r.table,en),r.use_en if en else r.use_tr,
+            [(Link(_ref_text(r.document,en),r.url) if r.url else _ref_text(r.document,en),_ref_text(r.table,en),r.use_en if en else r.use_tr,
               ("Primary" if r.basis=="primary" else "Secondary (quoted)") if en else ("Birincil" if r.basis=="primary" else "İkincil (alıntı)")) for r in refs],
             widths=(6.0,3.2,5.8,2.0))
     doc.add_heading(tr("report.approval"),1)
