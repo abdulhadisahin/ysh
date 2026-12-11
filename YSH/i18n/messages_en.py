@@ -1263,3 +1263,4 @@ MESSAGES.update({
     'report.rule.detail.LEGACY_MATERIAL_DATA_REQUIRED': 'Yield strength and safety factor were not entered; the allowable stress could not be calculated.',
     'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'Standard wall thickness requires a verified source; no suitable nominal wall was found in the stored list for this diameter and material.',
 })
+MESSAGES['report.rule.match'] = 'Found in the standard list'

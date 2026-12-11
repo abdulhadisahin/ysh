@@ -387,6 +387,9 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   `report.rule.detail.<KOD>` anahtarına çevrilir (yeni kod = TR/EN anahtar çifti). Referans adresleri
   `word_renderer.py::Link` ile kısa bağlantı olarak yazılır. Kayıtta İngilizce saklanan kaynak notları
   `i18n/catalog_text.py::PAIRS` ile gösterimde Türkçeleşir; biçimlenen (`%s`) not metni kullanmayın.
+  Kütüphane standart kodlarının okunur adı `engineering/pipe_design/standard_names.py` içindedir (rapor ve Basma
+  boru kaynağı satırı kullanır; testi tohum verileriyle eşleştirir). Değiştirilen kütüphane borusu (`candidate`),
+  seçilen borunun (`selected_pipe`) yanında satır olarak yazılmaz.
   Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
 - **Word'de formüller.** Her formül tasarımlı (lacivert/altın) bir resimdir: önce denetlenmiş
   tasarım görseli (`ui/formula_asset_policy.py::step_asset_names`), yoksa

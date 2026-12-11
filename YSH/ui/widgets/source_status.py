@@ -2,6 +2,7 @@
 from tkinter import ttk
 from ui.theme import colors
 from ui.formatting import format_input_number
+from engineering.pipe_design.standard_names import standard_name
 
 
 def library_source_name(record, translate):
@@ -16,7 +17,7 @@ def library_source_name(record, translate):
 
 def pipe_source_name(translate, standard, nominal, revision):
     if isinstance(nominal,str) and nominal.startswith('OD '):nominal='OD '+format_input_number(nominal[3:])
-    return ' · '.join(part for part in (standard,nominal,
+    return ' · '.join(part for part in (standard_name(standard),nominal,
         translate('discharge.pipe.revision')+' '+str(revision)) if part)
 
 

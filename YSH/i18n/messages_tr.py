@@ -861,7 +861,7 @@ MESSAGES.update({
 })
 
 # Calculation-page visual field captions; engineering keys remain unchanged.
-MESSAGES.update({'transfer.design.volume.label': 'Transfer hacmi Vtransfer', 'transfer.design.target_time.label': 'Hedef transfer süresi tdef', 'transfer.design.pump_capacity.label': 'Seçili tulumba kapasitesi Qtulumba (isteğe bağlı)', 'field.npsh_required_optional': 'Gerekli ENPY NPSHr (isteğe bağlı)'})
+MESSAGES.update({'transfer.design.volume.label': 'Transfer hacmi Vtransfer', 'transfer.design.target_time.label': 'Hedef transfer süresi tdef', 'transfer.design.pump_capacity.label': 'Seçili tulumba kapasitesi Qtulumba (isteğe bağlı)', 'field.npsh_required_optional': 'Gerekli ENPY ENPYg (isteğe bağlı)'})
 
 # Formula View presentation chrome.
 MESSAGES.update({'formula.view_title': 'Formül Görünümü', 'formula.visual.historical': 'Geçmiş Kayıt · Salt Okunur', 'formula.visual.previous': 'Önceki', 'formula.visual.next': 'Sonraki'})
@@ -1276,3 +1276,4 @@ MESSAGES.update({
     'report.rule.detail.LEGACY_MATERIAL_DATA_REQUIRED': 'Akma dayanımı ve emniyet katsayısı girilmedi; müsaade edilen gerilme hesaplanamadı.',
     'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'Standart et kalınlığı için doğrulanmış kaynak gerekli; kayıtlı listede bu çap ve malzeme için uygun anma et kalınlığı bulunamadı.',
 })
+MESSAGES['report.rule.match'] = 'Standart listede bulundu'

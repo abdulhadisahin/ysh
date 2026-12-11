@@ -91,12 +91,15 @@ def apply_recommended_wall(selection: PipeSelection, state: dict[str, object]) -
     inside = outside - 2 * nominal
     if not (math.isfinite(outside) and nominal > 0 and inside > 0):
         return selection
+    # Keep the library DN when the entered outside diameter is that pipe's own; otherwise only the OD is known.
+    library = getattr(selection, "selected_pipe", None) or getattr(selection, "candidate", None)
+    library_name = library.nominal_diameter if library is not None and abs(library.outside_diameter_mm - outside) < 1e-6 else None
     standard = (chosen.get("standard") or "Pipe Design") if chosen else (basis.get("nominal_standard") or "Pipe Design")
     candidate = PipeCandidate(
         id=uuid5(NAMESPACE_URL, f"d243:recommended-wall:{selection.selected_standard_id}:{outside!r}:{nominal!r}"),
         standard_id=selection.selected_standard_id, standard_code=selection.selected_standard_code,
         outside_diameter_mm=outside, wall_thickness_mm=float(nominal), inside_diameter_mm=inside,
-        nominal_diameter=f"OD {outside:g}",
+        nominal_diameter=library_name if library_name else f"OD {outside:g}",
         dimension_source=SourceReference(
             source_type=SourceType.CALCULATED, document=str(standard),
             verification_status=VerificationStatus.UNVERIFIED,

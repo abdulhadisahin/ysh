@@ -25,7 +25,7 @@ def test_edit_invalidates_only_its_row_and_single_calculation_is_preserved(shell
     assert batch.tree.set(first,'dn')=='DN150' and batch.tree.set(second,'dn')=='DN125'
     assert batch.tree.set(first,'wall') and batch.tree.set(second,'wall')   # the catalog wall of the recommended DN
     assert not batch.tree.set(bad,'wall') and not batch.tree.set(large,'wall')
-    assert all(batch.tree.column(c,'anchor')=='center' for c in ('flow','velocity','diameter','dn','wall'))
+    assert all(str(batch.tree.column(c,'anchor'))=='center' for c in ('flow','velocity','diameter','dn','wall'))
     assert batch.tree.set(bad,'dn') and batch.tree.item(bad,'tags')==('invalid',)
     assert batch.tree.set(large,'diameter') and batch.tree.set(large,'dn')=='Uygun DN bulunamadı'
     assert batch.tree.set(blank,'dn')==''

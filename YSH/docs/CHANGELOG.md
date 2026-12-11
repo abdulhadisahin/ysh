@@ -47,6 +47,15 @@
   text (`i18n/catalog_text.py`; `WALL_NOTES` in `discharge_source_adapter.py` are fixed strings). The library material
   standard is listed once in Kaynaklar ve Doğrulama (the second producer in `engineering/formula/pipe.py` is deleted;
   `pipe_material_source_steps` is the single source). σallow shows as σmüs everywhere (already fixed earlier).
+- Hand-test findings on the wall thickness commit: the Boru Tasarımı Word report no longer lists the replaced library pipe
+  next to the chosen wall (one "Seçilen et kalınlığı", one "Anma çapı"); a chosen wall on the same outside diameter keeps
+  the library DN (`apply_recommended_wall`), otherwise the synthetic name is "OD 88,9" (decimal comma in Turkish);
+  "Boru standardı" shows the library name ("EN 10220 / ISO 4200", `engineering/pipe_design/standard_names.py`, also on the
+  Basma pipe-source line); "Boru seçimi revizyonu" is a whole number; the standard wall check is one row "Standart et
+  kalınlığı | Standart listede bulundu" instead of a raw "Hesap durumu | MATCH". Emme: the required-value field reads
+  "Gerekli ENPY ENPYg (isteğe bağlı)". Notebook tabs narrow their padding on small windows so titles are not cut
+  (`tab_padding`); library list columns widen to their headings and cell texts (`ui/widgets/tree_columns.py`) and text
+  columns share the free room. `tests/test_batch_pipe_diameter_ui.py` compares `str(column anchor)` (Tk 9 returns Tcl_Obj).
 
 ## D243 V4.0.0 — clean-up before release
 

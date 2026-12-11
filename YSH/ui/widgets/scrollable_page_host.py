@@ -4,10 +4,23 @@ from __future__ import annotations
 
 import tkinter as tk
 from collections.abc import Callable
-from tkinter import ttk
+from tkinter import font as tkfont, ttk
 
-from ui.theme import colors
+from ui.theme import colors, typography
 from ui.widgets.scrollable_frame import ScrollableFrame
+
+
+TAB_PADDING_MAX = 22
+TAB_PADDING_MIN = 7
+TAB_EDGE_ALLOWANCE = 12  # tab margins (16) and the border/focus space around every tab, per tab
+
+
+def tab_padding(width: int, text_widths: list[int]) -> int:
+    """Largest horizontal tab padding (up to the design value) at which every title still fits."""
+    if width <= 1 or not text_widths:
+        return TAB_PADDING_MAX
+    free = width - 16 - sum(text_widths) - TAB_EDGE_ALLOWANCE * len(text_widths)
+    return max(TAB_PADDING_MIN, min(TAB_PADDING_MAX, free // (2 * len(text_widths))))
 
 
 class ScrollablePageHost(ttk.Notebook):
@@ -19,7 +32,9 @@ class ScrollablePageHost(ttk.Notebook):
         self._hosts: dict[str, ScrollableFrame] = {}
         self._page_hosts: dict[str, ScrollableFrame] = {}
         self._page_keys: dict[str, ScrollableFrame] = {}
+        self._tab_pad = TAB_PADDING_MAX
         self.bind("<<NotebookTabChanged>>", self._on_tab_changed)
+        self.bind("<Configure>", self._fit_tab_padding, add="+")
         self.bind("<Prior>", self._page_up)
         self.bind("<Next>", self._page_down)
         self.bind("<Home>", self._home)
@@ -49,6 +64,20 @@ class ScrollablePageHost(ttk.Notebook):
         host = self._page_keys.get(page_key)
         if host is not None:
             self.tab(host, text=title)
+            self.after_idle(self._fit_tab_padding)
+
+    def _fit_tab_padding(self, _event: object | None = None) -> None:
+        """Narrow the tab padding on small windows so titles are not cut off."""
+        tabs = self.tabs()
+        if not tabs:
+            return
+        if getattr(self, "_tab_font", None) is None:
+            self._tab_font = tkfont.Font(self, font=typography.BODY_BOLD)
+        pad = tab_padding(self.winfo_width(), [self._tab_font.measure(self.tab(tab, "text")) for tab in tabs])
+        if pad != self._tab_pad:
+            self._tab_pad = pad
+            ttk.Style(self).configure("YSH.TNotebook.Tab", padding=(pad, 11))
+            self._apply_active_tab_color()
 
     def _active_host(self) -> ScrollableFrame | None:
         """Return the viewport belonging to the selected calculation tab."""
@@ -92,7 +121,7 @@ class ScrollablePageHost(ttk.Notebook):
             "YSH.TNotebook.Tab",
             background=[("selected", selected_background), ("active", "#1B4468")],
             foreground=[("selected", selected_foreground), ("active", colors.WHITE)],
-            padding=[("selected", (22, 11))],
+            padding=[("selected", (getattr(self, "_tab_pad", TAB_PADDING_MAX), 11))],
         )
 
     def _activate_current_host(self) -> None:

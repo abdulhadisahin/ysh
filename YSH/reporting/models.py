@@ -10,6 +10,7 @@ from engineering.formula.models import FormulaStep, ordered_steps
 from engineering.provenance import SourceReference
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.snapshots.serialization import decode
+from engineering.pipe_design.standard_names import standard_name
 from reporting.transfer_graph import TransferGraph, frozen_transfer_graph
 from engineering.validation import ValidationIssue
 from i18n.validation import render_validation_issue
@@ -20,6 +21,8 @@ from i18n.catalog_text import fluid_display_name
 # Frozen rule nodes whose status says a rule is missing or lacks a verified source.
 RULE_STATUSES = ('SOURCE_REQUIRED', 'RULE_NOT_CONFIGURED', 'BLOCKED_APPLICABILITY')
 RULE_ITEMS = ('manufacturing_tolerance', 'minimum_wall', 'allowable_stress', 'wall_standard')
+# Statuses listed as one row per rule item (a found standard wall is listed too).
+RULE_ROW_STATUSES = RULE_STATUSES + ('MATCH',)
 
 Scalar: TypeAlias = str | float | int | bool
 _TR = Translator('tr').translate
@@ -173,6 +176,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
               'revision': ('Boru seçimi revizyonu', ''), 'status': ('Hesap durumu', ''),
               'upstream_status': ('Kaynak boru uygunluk durumu', ''), 'material_id': ('Malzeme kimliği', '')}
     rule_nodes: set[int] = set()
+    hidden_rows = [0]  # >0 while visiting a library candidate that a later wall choice replaced
     def visit(node: object) -> None:
         if isinstance(node, dict):
             if {'name', 'quantity', 'k_coefficient'} <= node.keys():
@@ -200,13 +204,23 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                     text = str(key)
                 warnings.append(text)
             for key, value in node.items():
-                if key in RULE_ITEMS and isinstance(value, dict) and value.get('status') in RULE_STATUSES:
+                if key in RULE_ITEMS and isinstance(value, dict) and value.get('status') in RULE_ROW_STATUSES and not hidden_rows[0]:
                     rule_nodes.add(id(value))
                     row = ReportField(tr('report.rule.item.' + key), '', value['status'])
                     if row not in selections:
                         selections.append(row)
-                if key in labels and isinstance(value, (str, int, float, bool)):
+                if key in labels and isinstance(value, (str, int, float, bool)) and not hidden_rows[0]:
                     label, unit = labels[key]
+                    if key in ('revision', 'source_revision', 'observed_revision') and isinstance(value, (int, float)):
+                        value = str(int(value))
+                    elif key in ('standard_code', 'selected_standard_code'):
+                        value = standard_name(value)
+                    elif key == 'nominal_diameter' and isinstance(value, str) and value.startswith('OD '):
+                        try:
+                            number = f'{float(value[3:].replace(",", ".")):g}'
+                            value = 'OD ' + (number if language == 'en' else number.replace('.', ','))
+                        except ValueError:
+                            pass
                     if key == 'bend_allowance_enabled':
                         value = tr('report.bend_on') if value else tr('report.bend_off')
                     elif key == 'wall_choice_mode':
@@ -219,15 +233,19 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                         elif value not in ('MANUAL', 'LINKED'):
                             label = 'Hesap modu'
                         value = {'MANUAL': tr('source.state.manual'), 'LINKED': tr('source.state.linked')}.get(value, value)
+                    if key == 'status' and (id(node) in rule_nodes or str(value) in RULE_STATUSES and any(
+                            isinstance(item, dict) and item.get('status') in RULE_ROW_STATUSES and name in RULE_ITEMS
+                            for name, item in node.items())):
+                        continue  # rules are listed one by one, naming the item
                     if key == 'status' and str(value) in RULE_STATUSES:
-                        if id(node) in rule_nodes or any(isinstance(item, dict) and item.get('status') in RULE_STATUSES
-                                                         and name in RULE_ITEMS for name, item in node.items()):
-                            continue  # rules are listed one by one, naming the item
                         label = 'Kural kontrol durumu'
                     row = ReportField(label, '', value, unit)
                     if row not in selections:
                         selections.append(row)
+                replaced = key == 'candidate' and isinstance(node.get('selected_pipe'), dict)
+                hidden_rows[0] += replaced
                 visit(value)
+                hidden_rows[0] -= replaced
         elif isinstance(node, list):
             for item in node:
                 visit(item)

@@ -16,6 +16,7 @@ from services.library_catalog import VISIBLE_CATEGORIES as CATEGORIES, CATEGORY_
 from ui.library_controller import LibraryController, EditMode
 from ui.widgets.identity_stripe import IdentityStripe
 from ui.widgets.scrollable_frame import ScrollableFrame
+from ui.widgets.tree_columns import fit_tree_columns
 from ui.widgets.formula_steps import number, source_rows
 from ui.widgets.detail_disclosure import DetailDisclosure
 from ui.library_presentation import detail_group, ordered_editor_fields
@@ -320,9 +321,12 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 'material_surfaces':((230,'w',True,80),(110,'w',False,80),(140,'w',False,80),(140,'w',False,80))
                 }.get(self._controller.category,((280,'w',True,100),(90,'w',False,80),(170,'w',False,100)))
         columns=('name','value','ownership','verification','active')
+        self._column_bases={}
         for column,key,(width,anchor,stretch,minimum) in zip(columns,headings,layout):
             self._tree.heading(column,text=tr(key))
-            self._tree.column(column,width=width,minwidth=minimum,anchor=anchor,stretch=stretch)
+            # Text columns share the free room; widths are widened to their content after the rows are filled.
+            self._tree.column(column,width=width,minwidth=minimum,anchor=anchor,stretch=stretch or anchor=='w')
+            self._column_bases[column]=width
         self._tree.configure(displaycolumns=columns[:len(layout)])
 
     def _catalog_row(self,record):
@@ -382,6 +386,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 self._translate('engineering.verification.'+row.verification) if hasattr(row,'verification') else self._translate('fire.ui.source.'+row.source_status.value) if c.category in FIRE_CATEGORIES else self._translate(f'formula2.verification_status.{record_verification(row).value}') if record_verification(row) else '',
                 self._translate('library2.active' if active else 'library2.inactive') if active is not None else ''))
         self._record_count.set(f"{len(rows)} {self._translate('library2.record_count')}")
+        fit_tree_columns(self._tree,getattr(self,'_column_bases',{}))
         if rows: self._table_empty.place_forget()
         else:
             filtered=bool(self._search.get()) or any(choices.get(var.get()) is not None for choices,var in zip(self._filters,(self._active,self._ownership,self._verification)))
