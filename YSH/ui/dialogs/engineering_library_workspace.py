@@ -311,10 +311,22 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
             headings=('library2.name','engineering.reference','library2.field.rule_nature','engineering.source','library2.verification')
         elif self._controller.category=='material_surfaces':
             headings=('library2.name','engineering.property.absolute_roughness','library2.field.material_name','library2.field.surface_condition','library2.verification')
-        for column,key in zip(('name','value','ownership','verification','active'),headings):self._tree.heading(column,text=tr(key))
+        elif self._controller.category=='pipe_sizes':
+            headings=('library2.field.standard','library2.col.dn','library2.col.od','library2.col.wall','library2.col.id')
+        sizes=self._controller.category=='pipe_sizes'
+        # Pipe sizes are browsed by their dimensions: standard, DN, OD, wall, ID (ownership and status are in the detail pane).
+        layout=((150,'w',True,80),(60,'center',False,50),(100,'center',False,70),(70,'center',False,55),(95,'center',False,70)) if sizes else \
+               ((250,'w',True,80),(70,'w',False,80),(165,'w',False,80),(110,'w',False,80),(70,'w',False,80))
+        for column,key,(width,anchor,stretch,minimum) in zip(('name','value','ownership','verification','active'),headings,layout):
+            self._tree.heading(column,text=tr(key))
+            self._tree.column(column,width=width,minwidth=minimum,anchor=anchor,stretch=stretch)
 
     def _catalog_row(self,record):
-        tr=self._translate;verification=tr('engineering.verification.'+record.verification)
+        tr=self._translate
+        if self._controller.category=='pipe_sizes':
+            return (record.standard,record.nominal_diameter,number(record.outside_diameter_mm),
+                    number(record.wall_thickness_mm),number(record.inside_diameter_mm))
+        verification=tr('engineering.verification.'+record.verification)
         if self._controller.category=='material_surfaces':
             roughness=number(record.roughness_mm)+' mm' if record.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
             return (record.name,roughness,record.material_name,record.surface_condition,verification)
@@ -352,6 +364,8 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
         self._row_map={}
         c=self._controller
         rows=c.filtered(self._search.get(),*(choices.get(var.get()) for choices,var in zip(self._filters,(self._active,self._ownership,self._verification))))
+        if c.category=='pipe_sizes':   # one standard after the other, smallest pipe first
+            rows=sorted(rows,key=lambda r:(str(r.standard).casefold(),r.outside_diameter_mm,r.wall_thickness_mm))
         for index,row in enumerate(rows):
             key=str(getattr(row,CATEGORY_BY_CODE[c.category].key_field));self._row_map[key]=row
             value=getattr(row,'value',getattr(row,'wall_thickness_mm',None))
@@ -360,7 +374,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 display=number(value*100 if row.parameter_type is FireParameter.CONCENTRATION else value)+' '+('%' if row.parameter_type is FireParameter.CONCENTRATION else row.unit)
             owner=c.service.ownership(c.category,row)
             active=getattr(row,'is_active',None)
-            self._tree.insert('', 'end',iid=key,tags=('even' if index%2==0 else 'odd',),values=self._catalog_row(row) if c.category in ('engineering_rules','material_surfaces') else (record_label(row,self._translate) or self._translate(f'library2.category.{c.category}'),display,self._translate(f'library2.ownership.{owner}'),
+            self._tree.insert('', 'end',iid=key,tags=('even' if index%2==0 else 'odd',),values=self._catalog_row(row) if c.category in ('engineering_rules','material_surfaces','pipe_sizes') else (record_label(row,self._translate) or self._translate(f'library2.category.{c.category}'),display,self._translate(f'library2.ownership.{owner}'),
                 self._translate('engineering.verification.'+row.verification) if hasattr(row,'verification') else self._translate('fire.ui.source.'+row.source_status.value) if c.category in FIRE_CATEGORIES else self._translate(f'formula2.verification_status.{record_verification(row).value}') if record_verification(row) else '',
                 self._translate('library2.active' if active else 'library2.inactive') if active is not None else ''))
         self._record_count.set(f"{len(rows)} {self._translate('library2.record_count')}")

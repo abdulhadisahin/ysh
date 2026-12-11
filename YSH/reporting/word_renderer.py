@@ -11,6 +11,7 @@ from docx.shared import Cm, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
+from reporting.equations import MATHTEXT_LINES, localize_symbols, localized_mathtext
 from reporting.word_presentation import ReportLanguage, basis_explanations, USER_SOURCE_KEYS
 
 SOURCE_LABEL = "Kaynak / doğrulama"
@@ -104,36 +105,32 @@ def _table(document, headers, rows, widths=None, language="tr", highlight_first=
     return table
 
 
-FORMULA_PT = 15
 INTERNAL_FORMULA = re.compile(r"formula2\.[\w.]+")
-# Turkish/English subscript words inside the shared mathtext sources.
-MATH_WORDS = {"fuel": {"tr": "yakıt", "en": "fuel"}, "pump": {"tr": "tulumba", "en": "pump"},
-              "def": {"tr": "hedef", "en": "target"}, "gerekli": {"tr": "gerekli", "en": "required"},
-              "tulumba": {"tr": "tulumba", "en": "pump"}}
-WORD_MATHTEXT = {
-    "Qgerekli = Vtransfer / tdef": r"Q_{\mathrm{gerekli}} = \frac{V_{\mathrm{transfer}}}{t_{\mathrm{def}}}",
-    "ttransfer = Vtransfer / Qtulumba": r"t_{\mathrm{transfer}} = \frac{V_{\mathrm{transfer}}}{Q_{\mathrm{tulumba}}}",
-}
+# The designed artwork and the formula cards share one scale, so equations have the same size on the page.
+FORMULA_CM_PER_PX = 0.006
+CARD_EQUATION_PX = 190.0   # Matplotlib type size that matches the artwork's lettering at that scale
+CARD_MAX_WIDTH_PX = 1800
+MAX_FORMULA_CM = 13.0
 
 
-def _math_png(formula: str, language: str):
-    """Typeset an accepted equation with the application's own mathtext sources (no new engineering)."""
-    from reporting.equations import MATHTEXT_LINES
-    source = WORD_MATHTEXT.get(formula) or MATHTEXT_LINES.get(formula)
-    if not source: return None
-    for word, names in MATH_WORDS.items():
-        source = source.replace(r"\mathrm{%s}" % word, r"\mathrm{%s}" % names[language if language in names else "en"])
-    from reporting.equations import localized_mathtext
-    source = localized_mathtext(source, language)
-    try:
-        from matplotlib.mathtext import math_to_image
-        buffer = BytesIO(); math_to_image("$" + source + "$", buffer, dpi=300, format="png")
-        return buffer.getvalue()
-    except Exception: return None
+def _formula_line(step, tr):
+    """The stored equation as the reader sees it: catalog keys are translated, an unknown key is no equation."""
+    text = step.formula_text or ""
+    if INTERNAL_FORMULA.fullmatch(text):
+        if text in MATHTEXT_LINES: return text
+        shown = tr(text)
+        return "" if shown == text else shown
+    return text
+
+
+def _step_shown(step, line):
+    """A step earns its place with variables, a substitution or a real equation (never a bare symbol or note)."""
+    if step.variables or step.reference_variables or step.substitution: return True
+    return bool(line) and (line in MATHTEXT_LINES or "=" in line)
 
 
 def _asset_png(step):
-    """Audited formula artwork for this stored step (never quarantined ones), trimmed and on white."""
+    """Audited navy/gold artwork for this stored step (never quarantined ones), without its empty margins."""
     try:
         from ui.formula_asset_policy import step_asset_names
         from ui.assets import formula_asset_path
@@ -141,42 +138,47 @@ def _asset_png(step):
         for name in step_asset_names(step):
             path = formula_asset_path(name)
             if not path or not path.exists(): continue
-            image = Image.open(path).convert("RGBA"); box = image.getbbox()
-            if box: image = image.crop(box)
-            sheet = Image.new("RGBA", (image.width + 40, image.height + 40), (255, 255, 255, 255))
-            sheet.alpha_composite(image, (20, 20)); output = BytesIO(); sheet.convert("RGB").save(output, "PNG")
-            return output.getvalue()
+            image = Image.open(path).convert("RGBA")
+            sheet = Image.new("RGBA", image.size, (255, 255, 255, 255)); sheet.alpha_composite(image)
+            sheet = sheet.convert("RGB")
+            ink = sheet.convert("L").point(lambda value: 255 if value < 240 else 0)   # the artwork carries a faint haze
+            sheet.paste((255, 255, 255), mask=ink.point(lambda value: 255 - value))     # that is not content: make it white
+            box = ink.getbbox()
+            if box: sheet = sheet.crop(box)
+            padded = Image.new("RGB", (sheet.width + 40, sheet.height + 40), (255, 255, 255)); padded.paste(sheet, (20, 20))
+            output = BytesIO(); padded.save(output, "PNG")
+            return output.getvalue(), padded.width * FORMULA_CM_PER_PX
     except Exception: return None
     return None
 
 
-def _formula_block(document, step, text, language):
-    """One formula: audited artwork, else typeset image, else large centered text with real subscripts."""
-    png = _asset_png(step); wide = Cm(9.0)
-    if png is None:
-        png = _math_png(step.formula_text, language); wide = None
-    if png is not None:
-        paragraph = document.add_paragraph(); paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        paragraph.paragraph_format.space_before = Pt(6); paragraph.paragraph_format.space_after = Pt(8)
-        run = paragraph.add_run()
-        if wide is not None: run.add_picture(BytesIO(png), width=wide)
-        else:
-            from PIL import Image
-            with Image.open(BytesIO(png)) as image: width_cm = image.width / 300 * 2.54 * 2.4
-            run.add_picture(BytesIO(png), width=Cm(min(max(width_cm, 4.5), 12.0)))
-        return paragraph
-    return _formula_paragraph(document, text, language)
+def _card_png(title, line, language):
+    """Navy/gold formula card (the application's own design) for an equation that has no stored artwork."""
+    try:
+        from reporting.formula_card import render_formula_card, turkish_title
+        from PIL import Image
+        lines = []
+        for part in str(line).split("\n"):
+            mathtext = MATHTEXT_LINES.get(part)
+            lines.append(localized_mathtext(mathtext, language) if mathtext else ("text", localize_symbols(part, language)))
+        card = render_formula_card(turkish_title(title), lines, equation_px=CARD_EQUATION_PX, max_width=CARD_MAX_WIDTH_PX)
+        if card is None: return None
+        sheet = Image.new("RGB", (card.width + 40, card.height + 40), (255, 255, 255))
+        sheet.paste(card, (20, 20), card)
+        output = BytesIO(); sheet.save(output, "PNG")
+        return output.getvalue(), sheet.width * FORMULA_CM_PER_PX
+    except Exception: return None
 
 
-def _formula_paragraph(document, text, language="tr"):
-    """Large, centered, shaded formula line(s); symbols carry real subscripts."""
+def _formula_block(document, step, line, title, language):
+    """One formula, always in the navy/gold design: the audited artwork, else a card drawn from the same sources."""
+    found = _asset_png(step) or (_card_png(title, line, language) if line else None)
+    if found is None: return None
+    png, width_cm = found
     paragraph = document.add_paragraph(); paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     paragraph.paragraph_format.space_before = Pt(6); paragraph.paragraph_format.space_after = Pt(8)
-    shading = OxmlElement("w:shd"); shading.set(qn("w:val"), "clear"); shading.set(qn("w:fill"), "EEF5F8")
-    paragraph._p.get_or_add_pPr().append(shading)
-    for index, line in enumerate(str(text).split("\n")):
-        if index: paragraph.add_run().add_break()
-        _write_runs(paragraph, line, language, size=FORMULA_PT, bold=True)
+    paragraph.paragraph_format.keep_with_next = True
+    paragraph.add_run().add_picture(BytesIO(png), width=Cm(min(max(width_cm, 4.5), MAX_FORMULA_CM)))
     return paragraph
 
 
@@ -289,17 +291,24 @@ def render_word(report) -> bytes:
                 result_rows.append((ui.label(field.label,field.symbol,field.unit),_symbol(field.symbol),ui.number(field.value),ui.text(field.unit)))
         _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.value"),tr("report.unit")),result_rows,language=report.language,highlight_first=True)
 
-    if report.formulas:
+    shown_steps=[]
+    for step in report.formulas:
+        line=_formula_line(step,tr)
+        if _step_shown(step,line): shown_steps.append((step,line))
+    if shown_steps:
         doc.add_heading(tr("report.steps"),1)
-        for index,step in enumerate(report.formulas,1):
-            doc.add_heading(f"{index}. {ui.text(tr(step.title_key))}",2)
-            if step.formula_text:
-                if INTERNAL_FORMULA.fullmatch(step.formula_text): _formula_paragraph(doc,tr(step.formula_text),report.language)
-                else: _formula_block(doc,step,step.formula_text,report.language)
+        for index,(step,line) in enumerate(shown_steps,1):
+            title=ui.text(tr(step.title_key))
+            doc.add_heading(f"{index}. {title}",2)
+            _formula_block(doc,step,line,title,report.language)
             vars_rows=[(ui.label(tr(item.terminology_key),item.symbol,item.unit),_symbol(item.symbol),ui.number(item.value),ui.text(item.unit)) for item in step.variables+step.reference_variables]
             if vars_rows: _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.value"),tr("report.unit")),vars_rows,language=report.language)
-            if step.substitution: doc.add_paragraph(ui.text(step.substitution))
-            if step.result_value is not None: doc.add_paragraph(f"{tr('report.result')}: {ui.number(step.result_value)} {ui.text(step.result_unit)}")
+            if step.substitution:
+                paragraph=doc.add_paragraph(); paragraph.paragraph_format.space_before=Pt(4)
+                _write_runs(paragraph,re.sub(r"\d+\.\d+",lambda m:ui.number(float(m.group())),ui.text(step.substitution)),report.language)
+            if step.result_value is not None:
+                paragraph=doc.add_paragraph(f"{tr('report.result')}: {ui.number(step.result_value)} {ui.text(step.result_unit)}")
+                paragraph.paragraph_format.space_before=Pt(4)
 
     graph=report.transfer_graph
     if graph:

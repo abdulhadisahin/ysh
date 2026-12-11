@@ -87,7 +87,7 @@ def _symbol_language(translate: Callable[[str], str] | None) -> str:
 
 def _card_title(translate: Callable[[str], str] | None, section: "FormulaSection") -> str | None:
     """Title for a designed equation card: the translated stage without its step number."""
-    from ui.widgets.formula_card import turkish_title
+    from reporting.formula_card import turkish_title
 
     translate = translate or (lambda key: key)
     try:
@@ -608,7 +608,7 @@ class FormulaReferencePanel(ttk.Frame):
     ) -> bool:
         """Show the stage's equations as one designed card (navy, gold, bold italic serif)."""
         try:
-            from ui.widgets.formula_card import card_png_bytes
+            from reporting.formula_card import card_png_bytes
 
             language = _symbol_language(getattr(self, "_translate", None))
             items = [

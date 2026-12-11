@@ -80,11 +80,10 @@ def test_real_page_bend_calculation_formula_and_snapshot_freeze(
         assert result.trace['bend_state'] == ('NO_BEND' if mode == 'NO_BEND' else 'BEND_APPLIES')
         raw = result.trace['wall_input']
         wall = result.wall_thickness
-        step = next(s for s in snapshots[-1].formula_steps if s.step_id == 'pipe.b')
+        step = next((s for s in snapshots[-1].formula_steps if s.step_id == 'pipe.b'), None)
         if mode == 'NO_BEND':
             assert raw['bend_radius_mm'] is None and wall.bend_allowance_mm == 0
-            assert step.formula_text == 'formula2.no_bend' and not step.variables
-            assert 'Bükme yok' in Translator('tr').translate(step.formula_text)
+            assert step is None  # no bend: nothing to explain, the wall step lists b = 0
         else:
             assert wall.bend_allowance_mm == .4 * (100 / 300) * wall.base_wall_thickness_mm
             assert step.formula_text == 'b = 0.4 × (da / R) × s0'

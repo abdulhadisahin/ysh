@@ -351,18 +351,18 @@
   {
    "check": null,
    "classification": "ENGINEERING_CALCULATION",
-   "display_order": 5,
+   "display_order": 7,
    "engineering_basis_json": null,
-   "formula_text": "c",
+   "formula_text": "s = s0 + c + b",
    "reference_variables": [],
-   "result_symbol": "c",
+   "result_symbol": "s",
    "result_unit": "mm",
-   "result_value": 1.0,
+   "result_value": 1.867783958370716,
    "selection_reason": null,
    "sources": [],
-   "step_id": "pipe.c",
+   "step_id": "pipe.wall",
    "substitution": null,
-   "title_key": "engineering.c",
+   "title_key": "engineering.s",
    "used_values": [
     {
      "override_policy": "USER_INPUT",
@@ -390,24 +390,6 @@
      "used_value": 1.0
     }
    ],
-   "variables": []
-  },
-  {
-   "check": null,
-   "classification": "ENGINEERING_CALCULATION",
-   "display_order": 7,
-   "engineering_basis_json": null,
-   "formula_text": "s = s0 + c + b",
-   "reference_variables": [],
-   "result_symbol": "s",
-   "result_unit": "mm",
-   "result_value": 1.867783958370716,
-   "selection_reason": null,
-   "sources": [],
-   "step_id": "pipe.wall",
-   "substitution": null,
-   "title_key": "engineering.s",
-   "used_values": [],
    "variables": [
     {
      "context": null,

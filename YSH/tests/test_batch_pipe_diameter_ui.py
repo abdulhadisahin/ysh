@@ -23,6 +23,9 @@ def test_edit_invalidates_only_its_row_and_single_calculation_is_preserved(shell
     batch.calculate()
     first,second,bad,large,blank=batch.tree.get_children()
     assert batch.tree.set(first,'dn')=='DN150' and batch.tree.set(second,'dn')=='DN125'
+    assert batch.tree.set(first,'wall') and batch.tree.set(second,'wall')   # the catalog wall of the recommended DN
+    assert not batch.tree.set(bad,'wall') and not batch.tree.set(large,'wall')
+    assert all(batch.tree.column(c,'anchor')=='center' for c in ('flow','velocity','diameter','dn','wall'))
     assert batch.tree.set(bad,'dn') and batch.tree.item(bad,'tags')==('invalid',)
     assert batch.tree.set(large,'diameter') and batch.tree.set(large,'dn')=='Uygun DN bulunamadı'
     assert batch.tree.set(blank,'dn')==''
@@ -64,7 +67,7 @@ def test_table_geometry_and_saved_inputs_without_automatic_recalculation(shell,s
     right=shell._root.winfo_rootx()+shell._root.winfo_width()
     assert batch.tree.winfo_rootx()+batch.tree.winfo_width()<=right
     assert batch.calculate_button.winfo_rootx()+batch.calculate_button.winfo_width()<=right
-    assert batch.tree['columns']==('name','flow','velocity','diameter','dn')
+    assert batch.tree['columns']==('name','flow','velocity','diameter','dn','wall')
     batch.load_inputs([['Saved line','350','7']]);batch.calculate()
     assert shell._save_project()
     project=shell._active_project

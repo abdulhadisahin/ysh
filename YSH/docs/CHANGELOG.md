@@ -6,6 +6,22 @@
   thickness") that had no formula are removed; the pipe record's dimension source moves to the actual velocity
   step. Saved snapshots keep their frozen steps.
 - Fluid names: the Turkish display name of NATO F-76 is "NATO F-76" (stored name unchanged).
+- Pipe design formula view, second pass: the corrosion allowance (c), the no-bend note and the separate
+  tolerance / minimum steps are gone. The bend step appears only when a bend allowance is used; c, b, the applied
+  tolerance and the configured minimum are variables of the wall thickness step, which also carries their sources.
+  The wall thickness equation with a configured rule (s = max(...)) is now a designed card in the formula view.
+- Word reports: every formula is a designed navy/gold picture (the supplied artwork or a card from
+  `reporting/formula_card.py`); the grey text banner and the black Matplotlib picture are removed (`_formula_paragraph`,
+  `_math_png`, `WORD_MATHTEXT`, `MATH_WORDS`). Colebrook, fire foam, Hazen-Williams, transfer and the configured
+  wall equations were added to `reporting/equations.py::MATHTEXT_LINES`. Steps without a value (saved bare "c", "no bend") are
+  not written. The artwork is trimmed to its content and drawn at the same scale as the cards.
+- Word reports: the symbol columns and substitution lines use the shared subscript words, so σallow, Ktotal,
+  Cfoam, Qsolution, Qwater, Vfoam show as σmüs, Ktoplam, Cköpük, Qçözelti, Qsu, Vköpük; s0, da, pc, Di, hf ... get real
+  subscripts and the numbers in substitution lines are rounded like the tables.
+- Batch pipe diameter table: numbers are centred and a wall thickness column (catalog wall of the recommended DN)
+  is added.
+- Library, Pipe sizes list: columns are Standart, DN, Dış Çap, Et, İç Çap (instead of Kayıt / Değer / Kayıt
+  sahipliği / Doğrulama / Aktif), sorted by standard and size; ownership and status stay in the detail pane.
 
 ## D243 V4.0.0 — clean-up before release
 
@@ -32,7 +48,7 @@
 - Toolbar: nine icons regenerated at one size with readable labels (`resources/icons/toolbar/`,
   `tools/toolbar_ikonlari_uret.py`); the labels "Malzemeler" and "Sabitler" are shorter, the full names stay
   in the tooltips.
-- Formulas: every equation is drawn as a designed card (`ui/widgets/formula_card.py`); the English subscript
+- Formulas: every equation is drawn as a designed card (`reporting/formula_card.py`, moved from `ui/widgets`); the English subscript
   words (allow, pump, fuel, total, quantity) are shown in Turkish in the Turkish UI and reports
   (`reporting/equations.py::localized_mathtext`, `localize_symbols`); symbol identifiers stay neutral.
 - Documentation: user and developer guides corrected (schema 17, branch names, formula and icon notes, the

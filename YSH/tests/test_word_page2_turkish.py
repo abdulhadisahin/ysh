@@ -1,7 +1,7 @@
 from io import BytesIO
 from docx import Document
 from reporting.word_presentation import ReportLanguage, clean_label, symbol_segments
-from reporting.word_renderer import _math_png, _ref_text
+from reporting.word_renderer import _card_png, _ref_text
 
 
 def test_symbols_become_localized_subscripts():
@@ -22,9 +22,9 @@ def test_reference_cells_turkish():
     assert _ref_text('Table 1 (distillates)', True) == 'Table 1 (distillates)'
 
 
-def test_math_png_for_turkish_formula():
-    assert _math_png('Qgerekli = Vtransfer / tdef', 'tr')[:4] == b'\x89PNG'
-    assert _math_png('unknown formula', 'tr') is None
+def test_card_png_for_turkish_formula():
+    png, width_cm = _card_png('Gerekli debi', 'Qgerekli = Vtransfer / tdef', 'tr')
+    assert png[:4] == b'\x89PNG' and 4 < width_cm < 15
 
 
 def test_word_report_carries_identity_accents():

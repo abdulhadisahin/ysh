@@ -156,14 +156,18 @@ def test_pipe_active_and_unconfigured_steps_are_honest(bend,rules) -> None:
     assert steps['pipe.D'].result_value==result.theoretical_internal_diameter_mm
     assert steps['pipe.stress'].result_value==result.allowable_stress.value
     assert steps['pipe.s0'].result_value==result.wall.base_wall_mm
-    assert steps['pipe.b'].result_value==result.wall.bend_allowance_mm
-    assert steps['pipe.c'].result_value==result.wall.corrosion_allowance_mm
+    assert ('pipe.b' in steps)==bend
+    if bend:
+        assert steps['pipe.b'].result_value==result.wall.bend_allowance_mm
+    wall_values={v.symbol:v.value for v in steps['pipe.wall'].variables}
+    assert wall_values['c']==result.wall.corrosion_allowance_mm and wall_values['b']==result.wall.bend_allowance_mm
+    assert 'pipe.c' not in steps  # the corrosion allowance is a chosen value, not a calculation
     assert steps['pipe.wall'].result_value==result.wall.final_required_wall_mm
     assert 'pipe.Di' not in steps and 'pipe.selected_wall' not in steps  # table look-ups are not formulas
     assert steps['pipe.actual_velocity'].result_value==result.actual_velocity_m_s
-    assert ('pipe.minimum' in steps)==rules and ('pipe.tolerance' in steps)==rules
-    if not bend:
-        assert steps['pipe.b'].formula_text=='formula2.no_bend' and steps['pipe.b'].result_value==0
+    assert 'pipe.minimum' not in steps and 'pipe.tolerance' not in steps  # rule look-ups ride on the wall step
+    if rules:
+        assert steps['pipe.wall'].used_values  # the applied rules' provenance is shown with the wall step
     assert all(s.classification is CalculationClassification.ENGINEERING_CALCULATION for s in steps.values())
 
 
@@ -252,8 +256,9 @@ def test_v2_pipe_adapter_never_evaluates_configured_rules(monkeypatch) -> None:
 def test_loaded_legacy_bend_does_not_invent_disabled_state() -> None:
     from engineering.pipe_design.models import WallThicknessResult
     result=PipeDesignCalculationResult(wall_thickness=WallThicknessResult(100,2,.5,1,3.5))
-    bend=indexed(legacy_pipe_steps(result))['pipe.b']
-    assert bend.result_value==.5 and bend.formula_text=='formula2.precomputed'
+    steps=indexed(legacy_pipe_steps(result))
+    assert 'pipe.b' not in steps
+    assert {v.symbol:v.value for v in steps['pipe.wall'].variables}['b']==.5
 
 
 def test_reference_vessel_rows_and_compact_source_summary() -> None:

@@ -564,7 +564,6 @@ MESSAGES.update(
  'formula2.details': 'Ayrıntıları aç / kapat',
  'formula2.f_equation': 'Laminer: f = 64/Re; geçiş: mevcut harmanlama; türbülanslı: Colebrook',
  'formula2.configured_stress': 'Uygulanan yapılandırılmış gerilme kuralı',
- 'formula2.configured_rule': 'Uygulanan yapılandırılmış kural',
  'formula2.required_wall': 's = max(s0 + c + b + uygulanan tolerans, yapılandırılmış minimum)',
  'formula2.tolerance': 'Uygulanan imalat ilavesi',
  'formula2.minimum': 'Yapılandırılmış minimum et',
@@ -631,8 +630,7 @@ MESSAGES.update(
  'engineering.Qgerekli': 'Gerekli transfer debisi',
  'engineering.ttransfer': 'Transfer süresi',
  'engineering.Qpump': 'Tahmini tulumba kapasitesi',
- 'engineering.pc': 'Tasarım basıncı',
- 'formula2.precomputed': 'Kaydedilmiş hesap sonucu'}
+ 'engineering.pc': 'Tasarım basıncı'}
 )
 
 # Optional project context and application module scope.
@@ -755,6 +753,10 @@ MESSAGES.update(
  'library2.field.created_at': 'Oluşturulma Zamanı',
  'library2.field.modified_at': 'Değiştirilme Zamanı',
  'library2.field.nominal_diameter': 'Nominal Çap (DN)',
+ 'library2.col.dn': 'DN',
+ 'library2.col.od': 'Dış Çap (mm)',
+ 'library2.col.wall': 'Et (mm)',
+ 'library2.col.id': 'İç Çap (mm)',
  'library2.field.outside_diameter_mm': 'Boru Dış Çapı (mm)',
  'library2.field.inside_diameter_mm': 'Boru İç Çapı (mm)',
  'library2.field.wall_thickness_mm': 'Et Kalınlığı (mm)',
@@ -799,7 +801,7 @@ MESSAGES.update(
  'history.stage.empirical': 'Ampirik referans tahmini'}
 )
 
-MESSAGES.update({"pipe.bend_mode.NO_BEND": 'Bükme yok', "formula2.no_bend": 'b = 0 — Bükme yok; bükme ilavesi uygulanmaz'})
+MESSAGES.update({"pipe.bend_mode.NO_BEND": 'Bükme yok'})
 
 
 # Formula / Library corrective presentation; no engineering data changes.
@@ -1145,6 +1147,7 @@ MESSAGES.update({
     'batch.velocity': 'Hız (m/s)',
     'batch.diameter': 'Hesaplanan İç Çap (mm)',
     'batch.dn': 'Önerilen DN',
+    'batch.wall': 'Et Kalınlığı (mm)',
     'batch.calculate': 'Tüm Satırları Hesapla',
     'batch.no_dn': 'Uygun DN bulunamadı',
     'batch.guidance': 'İlk üç sütunu düzenleyin. Tab / Shift+Tab: hücreler; Enter: alt satır. Üstte seçili boru kataloğu kullanılır.',

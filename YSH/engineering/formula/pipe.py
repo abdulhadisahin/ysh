@@ -45,17 +45,13 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
                  "s0 = (da × pc) / ((20 × σallow × v) + pc)",
                  values(("da", "outside_diameter_mm", "mm"), ("pc", "design_pressure_bar", "bar"),
                         ("v", "weld_factor", "")) + (stress,), 3),
-            step("pipe.b", "b", wall.bend_allowance_mm, "mm",
-                 ("b = 0.4 × (da / R) × s0" if raw["bend_allowance_enabled"] else "formula2.no_bend")
-                 if "bend_allowance_enabled" in raw else "formula2.precomputed",
-                 values(("da", "outside_diameter_mm", "mm"), ("R", "bend_radius_mm", "mm")) + (base,)
-                 if raw.get("bend_allowance_enabled") else (), 4),
-            step("pipe.c", "c", wall.corrosion_allowance_mm, "mm", "c",
-                 (), 5, used_values=(used("c", wall.corrosion_allowance_mm, "mm"),)
-                 if raw else ()),
+            *((step("pipe.b", "b", wall.bend_allowance_mm, "mm", "b = 0.4 × (da / R) × s0",
+                    values(("da", "outside_diameter_mm", "mm"), ("R", "bend_radius_mm", "mm")) + (base,), 4),)
+              if raw.get("bend_allowance_enabled") else ()),
             step("pipe.wall", "s", wall.final_wall_thickness_mm, "mm", "s = s0 + c + b",
                  (base, variable("c", wall.corrosion_allowance_mm, "mm"),
-                  variable("b", wall.bend_allowance_mm, "mm")), 7),
+                  variable("b", wall.bend_allowance_mm, "mm")), 7,
+                 used_values=(used("c", wall.corrosion_allowance_mm, "mm"),) if raw else ()),
         ))
     return tuple(steps)
 
@@ -78,8 +74,7 @@ def pipe_steps(result: PipeSelection, inp: PipeDesignV2Input) -> tuple[FormulaSt
         (variable("Q", result.flow_rate_m3_h, "m³/h"), variable("V", result.design_velocity_m_s, "m/s")), 0,
         used_values=tuple(v for v in (result.provenance.design_velocity,) if v is not None)))
     provenance = result.provenance
-    by_id = {"pipe.stress": provenance.allowable_stress, "pipe.c": provenance.corrosion_allowance,
-             "pipe.s0": provenance.source_factor}
+    by_id = {"pipe.stress": provenance.allowable_stress, "pipe.s0": provenance.source_factor}
     for index, current in enumerate(steps):
         selected = by_id.get(current.step_id)
         if selected is not None:
@@ -93,13 +88,13 @@ def pipe_steps(result: PipeSelection, inp: PipeDesignV2Input) -> tuple[FormulaSt
                                        key="formula2.tolerance"),)
             if result.wall.minimum_required_wall_mm is not None:
                 variables += (variable("minimum", result.wall.minimum_required_wall_mm, "mm", key="formula2.minimum"),)
-            steps[index] = replace(current, formula_text="formula2.required_wall", variables=variables)
-    for name, rule, configured in (("tolerance", result.manufacturing_tolerance, provenance.manufacturing_tolerance),
-                                   ("minimum", result.minimum_wall, provenance.minimum_wall)):
-        if rule is not None and rule.value is not None:
-            steps.append(replace(step(f"pipe.{name}", name, rule.value, "mm", "formula2.configured_rule", (), 6,
-                                used_values=(configured,) if configured else (),
-                                sources=(rule.source,) if rule.source else ()), title_key=f"formula2.{name}"))
+            configured = tuple(item for item in (
+                provenance.corrosion_allowance,
+                provenance.manufacturing_tolerance if result.wall.manufacturing_allowance_mm is not None else None,
+                provenance.minimum_wall if result.wall.minimum_required_wall_mm is not None else None) if item is not None)
+            sources = tuple(dict.fromkeys(item.source for item in configured if item.source is not None))
+            steps[index] = replace(current, formula_text="formula2.required_wall", variables=variables,
+                                   used_values=configured or current.used_values, sources=sources or current.sources)
     steps.extend(selection_geometry_steps(result))
     return tuple(steps)
 

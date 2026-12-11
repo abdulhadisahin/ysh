@@ -125,7 +125,10 @@ def test_pipe_v2_snapshots_freeze_selection_and_only_applied_optional_rules(conf
     assert frozen['provenance']['source_factor']['used_value']==inp.weld_factor
     assert frozen['allowable_stress']['value']==selection.allowable_stress.value
     steps={s.step_id:s for s in snapshot.formula_steps}
-    assert ('pipe.tolerance' in steps)==configured_rules and ('pipe.minimum' in steps)==configured_rules
+    assert 'pipe.tolerance' not in steps and 'pipe.minimum' not in steps and 'pipe.c' not in steps
+    assert ('pipe.b' in steps)==bend
+    if configured_rules:
+        assert {v.symbol for v in steps['pipe.wall'].variables}>={'tolerance','minimum'}
     assert 'allowance_formula' not in snapshot.to_json()
 
 

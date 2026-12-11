@@ -1,4 +1,6 @@
 """Accepted display equations, shared without importing Tk widgets."""
+_REQUIRED_WALL = r"s = \max\left(s_0+c+b+s_{\mathrm{tol}},\ s_{\mathrm{min}}\right)"
+
 MATHTEXT_LINES = {
     "Qm³/s = Qm³/h / 3600": r"Q_{\mathrm{m^3/s}} = \frac{Q_{\mathrm{m^3/h}}}{3600}",
     "D = √((4 × Qm³/s) / (π × V))": r"D = \sqrt{\frac{4Q_{\mathrm{m^3/s}}}{\pi V}}",
@@ -21,6 +23,23 @@ MATHTEXT_LINES = {
     "he = hf + hL": r"h_e = h_f + h_L",
     "ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he": r"ENPY_m = \frac{P_E}{\rho g} - \frac{P_b}{\rho g} - H_{E\mathrm{geo}} - h_e",
     "ΔENPY = ENPYm − NPSHr": r"\Delta ENPY = ENPY_m - NPSH_r",
+    "σallow = 68 MPa": r"\sigma_{\mathrm{allow}} = 68\,\mathrm{MPa}",
+    "1/√f = −2 log10(k/(3.7Di) + 2.51/(Re√f))":
+        r"\frac{1}{\sqrt{f}} = {-2}\log_{10}\left(\frac{k}{3.7D_i}+\frac{2.51}{Re\sqrt{f}}\right)",
+    "Qgerekli = Vtransfer / tdef": r"Q_{\mathrm{required}} = \frac{V_{\mathrm{transfer}}}{t_{\mathrm{target}}}",
+    "ttransfer = Vtransfer / Qtulumba": r"t_{\mathrm{transfer}} = \frac{V_{\mathrm{transfer}}}{Q_{\mathrm{pump}}}",
+    "Qsolution = A × q": r"Q_{\mathrm{solution}} = A\cdot q",
+    "Qfoam = Cfoam × Qsolution": r"Q_{\mathrm{foam}} = C_{\mathrm{foam}}\cdot Q_{\mathrm{solution}}",
+    "Qwater = (1 - Cfoam) × Qsolution": r"Q_{\mathrm{water}} = (1-C_{\mathrm{foam}})\cdot Q_{\mathrm{solution}}",
+    "Vfoam = Qfoam × t": r"V_{\mathrm{foam}} = Q_{\mathrm{foam}}\cdot t",
+    "rHW = 605000 × Q^1.85 / (CHW^1.85 × Di^4.87)":
+        r"r_{\mathrm{HW}} = \frac{605000\,Q^{1.85}}{C_{\mathrm{HW}}^{1.85}D_i^{4.87}}",
+    "ΔpHW = rHW × L": r"\Delta p_{\mathrm{HW}} = r_{\mathrm{HW}}L",
+    # Wall thickness with the configured tolerance and minimum (the stored step text is a catalog key,
+    # the displayed lines are its Turkish and English translations).
+    "formula2.required_wall": _REQUIRED_WALL,
+    "s = max(s0 + c + b + uygulanan tolerans, yapılandırılmış minimum)": _REQUIRED_WALL,
+    "s = max(s0 + c + b + applied tolerance, configured minimum)": _REQUIRED_WALL,
 }
 
 
@@ -32,6 +51,11 @@ SUBSCRIPT_WORDS = {
     "fuel": {"tr": "yakıt", "en": "fuel"},
     "total": {"tr": "toplam", "en": "total"},
     "quantity": {"tr": "adet", "en": "quantity"},
+    "foam": {"tr": "köpük", "en": "foam"},
+    "solution": {"tr": "çözelti", "en": "solution"},
+    "water": {"tr": "su", "en": "water"},
+    "required": {"tr": "gerekli", "en": "required"},
+    "target": {"tr": "hedef", "en": "target"},
 }
 
 
@@ -42,7 +66,10 @@ def localized_mathtext(source: str, language: str) -> str:
     return source
 
 
-_SYMBOL_SUFFIX = {word: names for word, names in SUBSCRIPT_WORDS.items() if word != "quantity"}
+# Plain text is only touched where an English word follows a capital letter; the Turkish-named
+# transfer symbols (Qgerekli, tdef, ...) and prose are left alone.
+_SYMBOL_SUFFIX = {word: names for word, names in SUBSCRIPT_WORDS.items()
+                  if word in ("allow", "pump", "fuel", "total", "foam", "solution", "water")}
 
 
 def localize_symbols(text: str, language: str) -> str:

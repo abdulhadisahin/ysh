@@ -2,6 +2,7 @@
 import re
 from i18n.translator import Translator
 from i18n.messages_tr import MESSAGES as TR
+from reporting.equations import SUBSCRIPT_WORDS as SHARED_SUBSCRIPT_WORDS
 from i18n.catalog_text import catalog_text
 
 USER_SOURCE_KEYS=('report.not_recorded','source.state.manual','library2.manual_user','formula2.source_type.USER_INPUT',
@@ -15,9 +16,19 @@ SYMBOL_PARTS={'Vfuel':('V',{'tr':'yakıt','en':'fuel'}),'Qpump':('Q',{'tr':'tulu
  'Vtransfer':('V',{'tr':'transfer','en':'transfer'}),'tdef':('t',{'tr':'hedef','en':'target'}),
  'Qgerekli':('Q',{'tr':'gerekli','en':'required'}),'Qtulumba':('Q',{'tr':'tulumba','en':'pump'}),
  'ttransfer':('t',{'tr':'transfer','en':'transfer'})}
-SYMBOL_TOKEN=re.compile(r'(?<![A-Za-z])([VQt]\u0304?)(fuel|pump|transfer|def|gerekli|tulumba)(?![A-Za-z])')
-SUBSCRIPT_WORDS={'fuel':{'tr':'yakıt','en':'fuel'},'pump':{'tr':'tulumba','en':'pump'},'transfer':{'tr':'transfer','en':'transfer'},
+# One list of subscript words for the display equations and the Word symbol columns; the
+# Turkish-named transfer symbols (Qgerekli, tdef, ...) are added here.
+SUBSCRIPT_WORDS={**SHARED_SUBSCRIPT_WORDS,'transfer':{'tr':'transfer','en':'transfer'},
  'def':{'tr':'hedef','en':'target'},'gerekli':{'tr':'gerekli','en':'required'},'tulumba':{'tr':'tulumba','en':'pump'}}
+_WORDS='|'.join(sorted(SUBSCRIPT_WORDS,key=len,reverse=True))
+# any single base letter (optionally with a bar) followed by a subscript word: σallow, Cfoam, Ktotal, Qwater, ...
+SYMBOL_TOKEN=re.compile(r'(?<![A-Za-z])([A-Za-zσΔ]\u0304?)('+_WORDS+r')(?![A-Za-z])')
+# Whole symbols that the display equations typeset with a subscript.
+WHOLE_SYMBOLS={'s0':('s','0'),'da':('d','a'),'pc':('p','c'),'Di':('D','i'),'hf':('h','f'),'hL':('h','L'),'he':('h','e'),
+ 'Hs':('H','s'),'Hgeo':('H','geo'),'HEgeo':('H','Egeo'),'hhat':('h','hat'),'PE':('P','E'),'Pb':('P','b'),'ENPYm':('ENPY','m'),
+ 'NPSHr':('NPSH','r'),'CHW':('C','HW'),'rHW':('r','HW'),'ΔpHW':('Δp','HW')}
+# Symbols that may also stand inside a substitution line (single letters like da, pc stay out: they read as words).
+TEXT_SYMBOL=re.compile(r'(?<![A-Za-z])('+'|'.join(sorted((k for k in WHOLE_SYMBOLS if len(k)>=3 or k=='Di'),key=len,reverse=True))+r')(?![A-Za-z])')
 GENERIC_TOKEN=re.compile(r'(?<![A-Za-z])([QDV])(m³/s|m³/h|i)(?![A-Za-z])')
 UNIT_ONLY=re.compile(r'\((?:m³/h|m³|h)\)')
 UNIT_LEAD=re.compile(r'\((?:m³/h|m³|h),\s*')
@@ -25,8 +36,11 @@ UNIT_LEAD=re.compile(r'\((?:m³/h|m³|h),\s*')
 def symbol_segments(text,language):
     """Split text into (string, is_subscript) runs; internal English symbols become localized subscripts."""
     text=str(text if text is not None else '');out=[];position=0
+    if text in WHOLE_SYMBOLS:
+        base,sub=WHOLE_SYMBOLS[text];return [(base,False),(sub,True)]
     matches=sorted([(m.start(),m.end(),m.group(1),SUBSCRIPT_WORDS[m.group(2)].get(language,m.group(2))) for m in SYMBOL_TOKEN.finditer(text)]+
-                   [(m.start(),m.end(),m.group(1),m.group(2)) for m in GENERIC_TOKEN.finditer(text)])
+                   [(m.start(),m.end(),m.group(1),m.group(2)) for m in GENERIC_TOKEN.finditer(text)]+
+                   [(m.start(),m.end(),WHOLE_SYMBOLS[m.group(1)][0],WHOLE_SYMBOLS[m.group(1)][1]) for m in TEXT_SYMBOL.finditer(text)])
     for start,end,base,sub in matches:
         if start<position:continue
         if start>position:out.append((text[position:start],False))

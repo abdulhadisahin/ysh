@@ -4,7 +4,7 @@ from __future__ import annotations
 from i18n.messages_en import MESSAGES as EN
 from i18n.messages_tr import MESSAGES as TR
 from reporting.equations import MATHTEXT_LINES, SUBSCRIPT_WORDS, localize_symbols, localized_mathtext
-from ui.widgets.formula_card import render_formula_card
+from reporting.formula_card import render_formula_card
 
 
 def test_language_probe_key_exists_in_both_catalogs() -> None:

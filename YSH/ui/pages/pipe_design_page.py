@@ -1574,6 +1574,8 @@ class PipeDesignPage(ttk.Frame):
     def _open_formula_step(self, step_id: str) -> None:
         """Open the existing formula view at the step behind the clicked result."""
         if self._diameter_result or self._wall_result:
+            if step_id in ("pipe.b", "pipe.c") and step_id not in {s.step_id for s in self._formula_steps()}:
+                step_id = "pipe.wall"  # no own step (no bend, or the plain corrosion allowance): c and b are listed there
             self._formula_panel.open_step(step_id)
 
     def _refresh_formula_panel(self) -> None:

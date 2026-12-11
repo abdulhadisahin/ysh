@@ -20,7 +20,7 @@ def test_two_confirmed_cases_share_single_catalog_and_unrounded_results(service,
     for row,result in zip(rows,results):
         single=service.calculate(diameter=PipeDiameterInput(float(row[1]),7),standard_code='EN_10220').diameter
         assert result.diameter_mm==single.diameter_mm
-        assert result.dn==single.recommended_dn
+        assert result.dn==single.recommended_dn and result.wall_thickness_mm==single.recommended_wall_thickness_mm>0
         eligible=[p for p in pipe_size_service.get_pipe_sizes_for_standard('EN_10220') if p.nominal_diameter==result.dn]
         representative=max(eligible,key=lambda p:p.inside_diameter_mm)
         assert actual_velocity(float(row[1]),representative.inside_diameter_mm)<=7
@@ -62,7 +62,7 @@ def test_unrounded_actual_velocity_boundary_is_strict():
 
 def test_batch_localization_keys():
     from i18n.translator import Translator
-    keys=('title','name','flow','velocity','diameter','dn','calculate','no_dn','guidance','complete')
+    keys=('title','name','flow','velocity','diameter','dn','wall','calculate','no_dn','guidance','complete')
     for lang in ('tr','en'):
         for key in keys:
             message=Translator(lang).translate('batch.'+key,count=2,errors=1)

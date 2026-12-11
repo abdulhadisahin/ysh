@@ -236,6 +236,11 @@ ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
   **ilk anma çapını (DN)** önerir. Her DN için en ince et kalınlığı satırı
   (en büyük iç çap) esas alınır. Sonuç kartında teorik çap, önerilen DN, dış çap
   ve standart yazılır.
+- **Toplu hesap.** Sayfanın sonundaki **Toplu Boru Çapı Hesabı** tablosu birden çok hattı
+  aynı anda hesaplar: hat adı, debi ve hızı yazın, **Tüm Satırları Hesapla**'ya basın; her
+  satır için hesaplanan iç çap, önerilen DN ve o DN'in standart **et kalınlığı** (en ince
+  et satırı) yazılır. Sayılar hücrelerde ortalanır. Bu et kalınlığı kataloğun değeridir;
+  basınca göre gerekli et kalınlığını Bölüm 2'de hesaplarsınız.
 - Mevcut boru standartları: **EN 10220 / ISO 4200**, **ASME B36.19M SCH 10S** ve
   **ASME B36.19M SCH 5S**. Standart seçimi sonucu etkiler: örneğin DN125 dış
   çapı EN 10220'de 139,7 mm, ASME B36.19M'de 141,3 mm'dir.
@@ -420,7 +425,9 @@ Bu pencere hesabı yeniden yapmaz, kaydedilen adımları gösterir.
 Pencerede yalnızca **gerçek hesaplar** adım olarak yer alır. Standart tablodan okunan
 değerler (seçilen boru iç çapı ve standart et kalınlığı) formül olmadığı için ayrı
 adım değildir; bunları sonuç kartında ve Word raporunun **Ana Sonuç** tablosunda
-görürsünüz. Seçilen borunun ölçü kaynağı, bu iç çapı kullanan **Ortalama akış hızı**
+görürsünüz. Aynı şekilde korozyon artımı c, imalat toleransı ve yapılandırılmış minimum
+et seçilen değerlerdir; ayrı adım olmazlar, **Et kalınlığı** adımında değişken olarak ve
+kaynaklarıyla listelenir. **Bükme** adımı yalnızca bükme payı kullandığınızda görünür. Seçilen borunun ölçü kaynağı, bu iç çapı kullanan **Ortalama akış hızı**
 adımında görünür. Eski sürümlerde kaydedilmiş sonuçlar bu iki tablo adımını hâlâ
 gösterebilir.
 
@@ -435,7 +442,9 @@ gider; diğer sayfalarda düğme o sayfanın formüllerini açar.
 adımının adıdır. Türkçe arayüzde formül simgelerindeki indis sözcükleri de
 Türkçedir: **σmüs** (izin verilen gerilme), **Qtulumba**, **Vyakıt**, **Σ(adet)**.
 İngilizce arayüzde aynı simgeler σallow, Qpump, Vfuel, Σ(quantity) diye yazılır.
-Word raporundaki formül resimleri de rapor diline göre yazılır.
+Word raporundaki formüller de aynı lacivert-altın kartlardır (düz yazı ya da gri bant
+yoktur); simge sütunları ve yerine koyma satırları da rapor diline göre yazılır
+(σmüs, Cköpük, Qçözelti, Ktoplam). Bir değeri olmayan adımlar Word raporuna yazılmaz.
 
 ### Geçmiş
 
@@ -490,7 +499,7 @@ değeri **değiştirmez**.
 | **Malzemeler** (Boru Malzemeleri) | Malzeme adı, akma dayanımı Rp0,2 [MPa], pürüzlülük [mm], açıklama ve **kaynak** |
 | **Akışkanlar / Yakıtlar** | Akışkanlar, yoğunluk ve viskozite aralıkları ve kaynakları |
 | **Mühendislik Sabitleri** | Hesaplarda kullanılan sabitler (kaynaklarıyla) |
-| **Boru Ölçüleri** (Standartlar) | Boru standartları ve boyut tabloları |
+| **Boru Ölçüleri** (Standartlar) | Boru standartları ve boyut tabloları. Liste **Standart, DN, Dış Çap, Et ve İç Çap** sütunlarını gösterir (standart ve boyuta göre sıralı); sahiplik ve durum sağdaki ayrıntıda yazar |
 | **Devre / Korozyon Artımı** | Devre başına varsayılan korozyon artımı (yakıt 1,0 mm; deniz suyu 3,0 mm; kazan blöf 1,5 mm) |
 | **Mühendislik Kuralları** | Hız gibi kriterlerin kural kayıtları, kaynakları ve doğrulama durumları |
 | **Malzeme / Yüzey Pürüzlülüğü** | Malzeme ve yüzey durumuna göre mutlak pürüzlülük kayıtları |

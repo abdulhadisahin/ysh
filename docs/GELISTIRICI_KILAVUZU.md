@@ -351,12 +351,18 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
      (variable("Q", q, "m³/h"), variable("Di", di, "mm")), 8, sources=(source,))
 ```
 
-- `step_id` (`pipe.D`, `pipe.stress`, `pipe.s0`, `pipe.b`, `pipe.c`,
+- `step_id` (`pipe.D`, `pipe.stress`, `pipe.s0`, `pipe.b`,
   `pipe.wall`, `pipe.actual_velocity` …) adım **kimliğidir**; arayüz (örn. "Formül" düğmesinin adıma
   gitmesi) sıraya değil kimliğe bağlanmalıdır.
 - `display_order` yalnızca gösterim sırasıdır. Boru için sıra: D(0),
-  σallow(2), s0(3), b(4), c(5), tolerans/minimum(6), s(7), gerçek hız(8). Sırayı değiştirirseniz `tests/regression/golden_calculations.json`
-  dosyasını da güncelleyin.
+  σallow(2), s0(3), b(4; yalnızca bükme payı kullanılıyorsa), s(7), gerçek hız(8). Sırayı değiştirirseniz
+  `tests/regression/golden_calculations.json` dosyasını da güncelleyin.
+- **Seçilen ya da yapılandırılan değer adım değildir.** Korozyon artımı c, uygulanan imalat toleransı ve
+  yapılandırılmış minimum et birer hesap değil seçimdir; ayrı adım olmaz, `pipe.wall` adımının
+  değişkenleri olarak yazılır ve kaynakları (`used_values`, `sources`) o adıma bağlanır. Arayüzde
+  "pipe.b" / "pipe.c" etiketine tıklamak adım yoksa `pipe.wall` adımını açar
+  (`pipe_design_page.py::_open_formula_step`). Eski kayıtlardaki `pipe.c`, `pipe.tolerance`, `pipe.minimum`
+  adımları donmuş veri olarak okunur; Word raporu değeri olmayan bu adımları yazmaz.
 - **Tablo bakma işlemi adım değildir.** Standart tablodan okunan değerler (seçilen
   boru iç çapı, seçilen standart et kalınlığı) formülü olmadığı için `FormulaStep`
   olarak eklenmez; değer sonuç kartında ve raporun Ana Sonuç tablosunda görünür. Bu
@@ -377,12 +383,20 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   `ui/dialogs/word_report.py::save_snapshot_word`; sayfalarda düğme `_word_button`,
   donmuş kayıt `_word_snapshot`, güncellik kapısı `MainWindow._word_is_current`.
   Rapor hesap yapmaz; yalnızca donmuş veriyi gösterir.
-- **Formül kartları.** Formül penceresindeki formüller `ui/widgets/formula_card.py`
+- **Word'de formüller.** Her formül tasarımlı (lacivert/altın) bir resimdir: önce denetlenmiş
+  tasarım görseli (`ui/formula_asset_policy.py::step_asset_names`), yoksa
+  `reporting/formula_card.py` kartı (`word_renderer.py::_card_png`; denklem
+  `reporting/equations.py::MATHTEXT_LINES` içinden, bilinmeyen satır kart içinde düz satır olarak).
+  Gri metin bandı ve siyah Matplotlib resmi yoktur. İkisi de aynı ölçekte (`FORMULA_CM_PER_PX`) yazılır;
+  görselin boş kenarları kırpılır. Değişkeni, yerine koymayı ya da gerçek denklemi olmayan adım
+  yazılmaz (`word_renderer.py::_step_shown`). Yeni bir formül metni için `MATHTEXT_LINES`'a satırı ekleyin;
+  katalog anahtarı olan (`formula2.*`) metinler hem anahtar hem çevirileriyle eklenir.
+- **Formül kartları.** Formül penceresindeki formüller `reporting/formula_card.py`
   içinde kart olarak çizilir: Matplotlib mathtext (STIX, kalın/italik) glif
   konturlarından Pillow ile 4× aşırı örneklemeyle bir PNG üretir; harfler lacivert
   (0, 21, 53), kesir çizgileri altın (193, 137, 2), karekök çizgisi lacivert kalır;
   başlık Segoe UI Bold (yoksa DejaVu Sans Bold), ayraç altın, ortada dümen simidi.
-  Genişlik sınırı 480 px; sığmayan formülde yazı küçülür. `render_formula_card(başlık,
+  Genişlik sınırı arayüzde 480 px, Word'de 1800 px (`equation_px=190`); sığmayan formülde yazı küçülür. `render_formula_card(başlık,
   denklemler)` MathText metni ya da `("text", not)` çifti alır. Başlık, açık formül
   adımının adıdır (`formula_steps.py::render_step` `stage=tr(step.title_key)` verir;
   yedek başlık `formula.formula`). Kartı bir hata durumunda düz metne düşürme satır
@@ -390,14 +404,15 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   eklerken `tests/test_formula_card.py` tüm bilinen denklemlerin 480 px içinde
   çizildiğini denetler.
 - **Formül simgelerinin yerelleştirilmesi.** İndis sözcükleri (`allow`, `pump`,
-  `fuel`, `total`, `quantity`) yalnızca **gösterimde** çevrilir: `reporting/equations.py`
+  `fuel`, `total`, `quantity`, `foam`, `solution`, `water`, `required`, `target`) yalnızca **gösterimde** çevrilir: `reporting/equations.py`
   içindeki `SUBSCRIPT_WORDS`, `localized_mathtext(kaynak, dil)` ve
   `localize_symbols(metin, dil)` (σallow → σmüs, Qpump → Qtulumba, Σ(quantity → Σ(adet).
   Mühendislik katmanında, geçmişte ve aramalarda simge kimlikleri (`σallow`, `Qpump`)
   **nötr İngilizce** kalır; bunları çeviri anahtarı ya da arama anahtarı olarak
   değiştirmeyin. Arayüz dili `formula.symbol_language` anahtarından okunur (`tr`/`en`,
-  `formula_view.py::_symbol_language`); Word raporu aynı kuralı `word_renderer.py::_math_png`
-  içinde uygular. Yeni bir indis sözcüğü eklemek için `SUBSCRIPT_WORDS` tablosuna iki
+  `formula_view.py::_symbol_language`); Word raporu aynı tabloyu kullanır: formüllerde `word_renderer.py::_card_png`, simge sütunlarında ve
+  yerine koyma satırlarında `word_presentation.py::symbol_segments` (σallow → σ + alt simge "müs").
+  Düz metinde `localize_symbols` yalnızca büyük harften sonra gelen güvenli sözcükleri çevirir. Yeni bir indis sözcüğü eklemek için `SUBSCRIPT_WORDS` tablosuna iki
   dilli giriş ekleyin ve `tests/test_formula_localization.py` içine örnek koyun.
 - Yeni bir hesap modülü ekliyorsanız: saf hesap `engineering/<modül>/` içinde,
   servis `services/` içinde, `FormulaStep` üretimi `engineering/formula/` içinde

@@ -113,7 +113,11 @@ def test_all_modules_history_and_stale_links_survive_project_reopen(tmp_path, mo
     assert len(stored) == 5 and all(s.context == context() for s in stored)
     frozen_pipe = next(s for s in stored if s.module_code is ModuleCode.PIPE_DESIGN)
     assert frozen_pipe.evidence['facts']['input']['bend_allowance_enabled'] is bend
-    assert next(s.result_value for s in frozen_pipe.formula_steps if s.step_id == 'pipe.b') == pipe.wall.bend_allowance_mm
+    frozen_steps = {s.step_id: s for s in frozen_pipe.formula_steps}
+    assert ('pipe.b' in frozen_steps) is bend   # no bend, no bend step; b is still listed in the wall step
+    if bend:
+        assert frozen_steps['pipe.b'].result_value == pipe.wall.bend_allowance_mm
+    assert {v.symbol: v.value for v in frozen_steps['pipe.wall'].variables}['b'] == pipe.wall.bend_allowance_mm
     for language in ('tr', 'en'):
         for snapshot in stored:
             assert all(step_sections(step, Translator(language).translate) for step in snapshot.formula_steps)

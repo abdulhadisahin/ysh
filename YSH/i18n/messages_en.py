@@ -550,7 +550,6 @@ MESSAGES.update(
  'formula2.details': 'Show / hide details',
  'formula2.f_equation': 'Laminar: f = 64/Re; transition: existing blend; turbulent: Colebrook',
  'formula2.configured_stress': 'Applied configured stress rule',
- 'formula2.configured_rule': 'Applied configured rule',
  'formula2.required_wall': 's = max(s0 + c + b + applied tolerance, configured minimum)',
  'formula2.tolerance': 'Applied manufacturing allowance',
  'formula2.minimum': 'Configured minimum wall',
@@ -617,8 +616,7 @@ MESSAGES.update(
  'engineering.Qgerekli': 'Required transfer flow',
  'engineering.ttransfer': 'Transfer time',
  'engineering.Qpump': 'Estimated pump capacity',
- 'engineering.pc': 'Design pressure',
- 'formula2.precomputed': 'Stored calculation result'}
+ 'engineering.pc': 'Design pressure'}
 )
 
 # Optional project context and application module scope.
@@ -740,6 +738,10 @@ MESSAGES.update(
  'library2.field.created_at': 'Created At',
  'library2.field.modified_at': 'Modified At',
  'library2.field.nominal_diameter': 'Nominal Diameter (DN)',
+ 'library2.col.dn': 'DN',
+ 'library2.col.od': 'OD (mm)',
+ 'library2.col.wall': 'Wall (mm)',
+ 'library2.col.id': 'ID (mm)',
  'library2.field.outside_diameter_mm': 'Pipe Outside Diameter (mm)',
  'library2.field.inside_diameter_mm': 'Pipe Inside Diameter (mm)',
  'library2.field.wall_thickness_mm': 'Wall Thickness (mm)',
@@ -784,7 +786,7 @@ MESSAGES.update(
  'history.stage.empirical': 'Empirical reference estimate'}
 )
 
-MESSAGES.update({"pipe.bend_mode.NO_BEND": 'No bend', "formula2.no_bend": 'b = 0 — No bend; bend allowance is not applied'})
+MESSAGES.update({"pipe.bend_mode.NO_BEND": 'No bend'})
 
 
 # Formula / Library corrective presentation; no engineering data changes.
@@ -1133,6 +1135,7 @@ MESSAGES.update({
     'batch.velocity': 'Velocity (m/s)',
     'batch.diameter': 'Calculated Inside Diameter (mm)',
     'batch.dn': 'Recommended DN',
+    'batch.wall': 'Wall Thickness (mm)',
     'batch.calculate': 'Calculate All Rows',
     'batch.no_dn': 'No suitable DN found',
     'batch.guidance': 'Edit the first three columns. Tab / Shift+Tab: cells; Enter: next row. Uses the pipe catalog selected above.',

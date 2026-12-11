@@ -9,7 +9,7 @@ from ui.formatting import format_input_number, format_user_number
 
 
 class BatchPipeDiameterTable(ttk.LabelFrame):
-    COLUMNS=('name','flow','velocity','diameter','dn')
+    COLUMNS=('name','flow','velocity','diameter','dn','wall')
 
     def __init__(self,parent,service,standard,translate,on_dirty=lambda:None):
         super().__init__(parent,padding=10)
@@ -25,8 +25,9 @@ class BatchPipeDiameterTable(ttk.LabelFrame):
         self.calculate_button.pack(side='left',padx=6)
         self.tree=ttk.Treeview(self,columns=self.COLUMNS,show='headings',height=5,selectmode='extended')
         self.tree.grid(row=1,column=0,sticky='nsew')
-        for column,width in zip(self.COLUMNS,(160,100,90,180,165)):
-            self.tree.column(column,width=width,minwidth=60,stretch=True,anchor='w' if column in ('name','dn') else 'e')
+        for column,width in zip(self.COLUMNS,(170,100,90,170,130,120)):
+            self.tree.column(column,width=width,minwidth=60,stretch=True,anchor='w' if column=='name' else 'center')
+            self.tree.heading(column,anchor='w' if column=='name' else 'center')
         self.scroll=ttk.Scrollbar(self,orient='vertical',command=self._scroll)
         self.scroll.grid(row=1,column=1,sticky='ns');self.tree.configure(yscrollcommand=self.scroll.set)
         self.message=ttk.Label(self,wraplength=600)
@@ -80,15 +81,16 @@ class BatchPipeDiameterTable(ttk.LabelFrame):
 
     def _render(self,identity):
         result=self.results.get(identity)
-        diameter=dn=''
+        diameter=dn=wall=''
         if result:
             if result.issue:
                 dn=render_validation_issue(result.issue,SimpleNamespace(translate=self.tr))
             elif result.diameter_mm is not None:
                 diameter=format_user_number(result.diameter_mm)
                 dn=result.dn or self.tr('batch.no_dn')
+                if result.wall_thickness_mm is not None:wall=format_user_number(result.wall_thickness_mm)
         name,flow,velocity=self.inputs[identity]
-        self.tree.item(identity,values=(name,format_input_number(flow),format_input_number(velocity),diameter,dn),tags=('invalid',) if result and result.issue else ())
+        self.tree.item(identity,values=(name,format_input_number(flow),format_input_number(velocity),diameter,dn,wall),tags=('invalid',) if result and result.issue else ())
 
     def invalidate_results(self,*_args):
         self.results.clear()
@@ -131,7 +133,7 @@ class BatchPipeDiameterTable(ttk.LabelFrame):
         self.tree.selection_set(identity);self.tree.focus(identity)
         self.edit_original=self.inputs[identity][column]
         self.edit_value=tk.StringVar(self,value=self.edit_original)
-        self.editor=ttk.Entry(self.tree,textvariable=self.edit_value,justify='left' if column==0 else 'right')
+        self.editor=ttk.Entry(self.tree,textvariable=self.edit_value,justify='left' if column==0 else 'center')
         self.editor.place(x=bounds[0],y=bounds[1],width=bounds[2],height=bounds[3])
         self.edit_value.trace_add('write',lambda *_:self.set_cell(identity,column,self.edit_value.get()))
         self.editor.bind('<Tab>',lambda e:self._move(1))

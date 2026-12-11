@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from reporting.equations import MATHTEXT_LINES
-from ui.widgets.formula_card import GOLD, NAVY, card_png_bytes, render_formula_card, turkish_title
+from reporting.formula_card import GOLD, NAVY, card_png_bytes, render_formula_card, turkish_title
 
 
 def _count(image, colour, tolerance=40):
