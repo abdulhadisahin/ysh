@@ -355,13 +355,13 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         for identifier,item in self._items.items():self._tree.insert("","end",iid=identifier,values=(item.name,item.quantity,format_input_number(item.k_coefficient),format_user_number(item.subtotal_k)))
         (self._tree_container.grid_remove if not self._items else self._tree_container.grid)();(self._local_loss_empty_state.grid if not self._items else self._local_loss_empty_state.grid_remove)()
     def _add(self)->None:
-        item=LocalLossItemDialog(self,translate=self._translate).show()
+        item=LocalLossItemDialog(self,translate=self._translate,components=self._service.local_loss_components).show()
         if item:self._items[str(uuid4())]=item;self._refresh();self._invalidate_result();self._mark_dirty()
     def _edit(self,event:object|None=None)->str:
         """Edit the selected local-loss item through one shared workflow."""
         selected=self._tree.selection()
         if not selected:return "break"
-        identifier=selected[0];item=LocalLossItemDialog(self,self._items[identifier],translate=self._translate).show()
+        identifier=selected[0];item=LocalLossItemDialog(self,self._items[identifier],translate=self._translate,components=self._service.local_loss_components).show()
         if item:self._items[identifier]=item;self._refresh();self._tree.selection_set(identifier);self._invalidate_result();self._mark_dirty()
         return "break"
     def _delete(self,event:object|None=None)->str:

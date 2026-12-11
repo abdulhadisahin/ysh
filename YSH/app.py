@@ -15,6 +15,7 @@ from YSH.repositories.material_repository import MaterialRepository
 from YSH.repositories.pipe_size_repository import PipeSizeRepository
 from YSH.repositories.project_repository import ProjectRepository
 from YSH.repositories.pump_reference_repository import PumpReferenceRepository
+from YSH.repositories.local_loss_component_repository import LocalLossComponentRepository
 from YSH.repositories.corrosion_allowance_circuit_repository import CorrosionAllowanceCircuitRepository
 from YSH.services.engineering_constant_service import EngineeringConstantService
 from YSH.services.material_service import MaterialService
@@ -22,6 +23,7 @@ from YSH.services.pipe_size_service import PipeSizeService
 from YSH.services.pipe_design_service import PipeDesignService
 from YSH.services.project_service import ProjectService
 from YSH.services.pump_reference_service import PumpReferenceService
+from YSH.services.local_loss_component_service import LocalLossComponentService
 from YSH.services.transfer_pump_service import TransferPumpService
 from YSH.services.discharge_head_loss_service import DischargeHeadLossService
 from YSH.services.suction_npsh_service import SuctionNPSHService
@@ -98,8 +100,11 @@ class YSHApplication:
             CorrosionAllowanceCircuitRepository(self._library_database)
         )
         self._transfer_pump_service = TransferPumpService(self._pump_reference_service)
-        self._discharge_head_loss_service = DischargeHeadLossService(self._material_service)
-        self._suction_npsh_service = SuctionNPSHService(self._material_service)
+        self._local_loss_component_service = LocalLossComponentService(LocalLossComponentRepository(self._library_database))
+        self._discharge_head_loss_service = DischargeHeadLossService(
+            self._material_service, local_loss_components=self._local_loss_component_service)
+        self._suction_npsh_service = SuctionNPSHService(
+            self._material_service, local_loss_components=self._local_loss_component_service)
         self._pipe_design_service = PipeDesignService(
             self._material_service,
             self._pipe_size_service,

@@ -12,38 +12,53 @@ from ui.widgets.formula_view import FormulaReferencePanel
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _panel(expanded: bool) -> tuple[FormulaReferencePanel, list]:
+def _panel(expanded: bool, single: bool = False) -> tuple[FormulaReferencePanel, list]:
     calls: list = []
     panel = FormulaReferencePanel.__new__(FormulaReferencePanel)
     panel._expanded = expanded
-    panel._dialog = None
-    panel._steps = tuple(SimpleNamespace(step_id=i) for i in ("pipe.D", "pipe.stress", "pipe.wall"))
-
-    def toggle() -> None:
-        calls.append("toggle")
-        panel._expanded = True
-
-    panel.toggle = toggle
-    panel._select_step = lambda index: calls.append(("select", index))
+    panel._single_view = single
+    panel._focus_step_ids = ()
+    panel._flip = lambda: calls.append(("flip", panel._focus_step_ids))
+    panel._show = lambda: calls.append(("show", panel._focus_step_ids))
     return panel, calls
 
 
-def test_open_step_opens_a_closed_view_and_selects_the_step() -> None:
+def test_open_step_opens_a_closed_view_on_that_one_formula() -> None:
     panel, calls = _panel(expanded=False)
     panel.open_step("pipe.wall")
-    assert calls == ["toggle", ("select", 2)]
+    assert calls == [("flip", ("pipe.wall",))]
 
 
-def test_open_step_on_an_open_view_only_moves_to_the_step() -> None:
+def test_open_step_on_an_open_view_redraws_it_for_that_one_formula() -> None:
     panel, calls = _panel(expanded=True)
     panel.open_step("pipe.D")
-    assert calls == [("select", 0)]
+    assert calls == [("show", ("pipe.D",))]
 
 
-def test_open_step_with_an_unknown_id_keeps_the_current_step() -> None:
-    panel, calls = _panel(expanded=True)
-    panel.open_step("pipe.unknown")
-    assert calls == []
+def test_page_button_opens_the_view_of_every_formula() -> None:
+    panel, calls = _panel(expanded=False)
+    panel._focus_step_ids = ("pipe.D",)
+    panel.toggle()
+    assert calls == [("flip", ())]
+
+
+def test_page_button_widens_a_single_formula_instead_of_closing_it() -> None:
+    panel, calls = _panel(expanded=True, single=True)
+    panel._focus_step_ids = ("pipe.D",)
+    panel.toggle()
+    assert calls == [("show", ())]
+
+
+def test_page_button_closes_the_all_formulas_view() -> None:
+    panel, calls = _panel(expanded=True, single=False)
+    panel.toggle()
+    assert calls == [("flip", ())]
+
+
+def test_open_steps_shows_the_formulas_of_one_calculation() -> None:
+    panel, calls = _panel(expanded=False)
+    panel.open_steps(("pipe.stress", "pipe.s0", "pipe.wall"))
+    assert calls == [("flip", ("pipe.stress", "pipe.s0", "pipe.wall"))]
 
 
 def test_page_action_targets_the_step_and_needs_a_result() -> None:
@@ -57,10 +72,20 @@ def test_page_action_targets_the_step_and_needs_a_result() -> None:
     assert opened == ["pipe.D"]
 
 
-def test_both_result_cards_wire_their_own_step() -> None:
+def test_wall_button_opens_only_the_wall_calculation_formulas() -> None:
+    opened: list[tuple] = []
+    page = SimpleNamespace(_wall_result={}, _formula_panel=SimpleNamespace(open_steps=opened.append))
+    PipeDesignPage._open_wall_formulas(page)
+    assert opened == []
+    page._wall_result = {"final_wall_thickness_mm": 4.5}
+    PipeDesignPage._open_wall_formulas(page)
+    assert opened == [("pipe.stress", "pipe.s0", "pipe.c", "pipe.b", "pipe.wall")]
+
+
+def test_both_result_cards_wire_their_own_calculation() -> None:
     source = (ROOT / "ui/pages/pipe_design_page.py").read_text(encoding="utf-8")
     assert 'self._open_formula_step("pipe.D")' in source
-    assert 'self._open_formula_step("pipe.wall")' in source
+    assert 'command=self._open_wall_formulas' in source
 
 
 def test_each_result_value_links_to_its_own_step() -> None:

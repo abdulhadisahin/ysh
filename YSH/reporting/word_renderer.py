@@ -363,8 +363,11 @@ def render_word(report) -> bytes:
     if report.sources:
         # One compact line per distinct origin; "entered by the user" is self-evident and is not repeated.
         type_label=tr('formula2.source.source_type'); own={tr(key).casefold() for key in USER_SOURCE_KEYS}; rows=[]
+        status_label=tr('formula2.source.verification_status'); unverified=ui.status('UNVERIFIED').casefold()
         for source in report.sources:
-            values=[(label,ui.text(value)) for label,value in source.rows]
+            # "Unverified" is the default state of a source; the table lists only a positive verification result.
+            values=[(label,text) for label,text in ((label,ui.text(value)) for label,value in source.rows)
+                    if not (label==status_label and text.casefold()==unverified)]
             kind=next((value for label,value in values if label==type_label),'')
             detail=' · '.join(value for label,value in values if label!=type_label and value and value.casefold() not in own)
             if kind.casefold() in own and not detail: continue

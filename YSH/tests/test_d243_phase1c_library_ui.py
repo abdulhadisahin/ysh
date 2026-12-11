@@ -51,7 +51,7 @@ def test_library_editor_and_reference_modals_receive_turkish_translation() -> No
     assert '"description": "project.description"' in library
     assert '"display_name": "library.engineering_constant"' in library
     assert "PumpReferenceDialog(self, self._service._references, translate=self._translate)" in transfer
-    assert "LocalLossItemDialog(self,translate=self._translate)" in discharge
-    assert "LocalLossItemDialog(self, translate=self._translate)" in suction
+    assert "LocalLossItemDialog(self,translate=self._translate,components=self._service.local_loss_components)" in discharge
+    assert "LocalLossItemDialog(self, translate=self._translate, components=self._service.local_loss_components)" in suction
     assert 'Translator("tr").translate' in (ROOT / "ui/dialogs/pump_reference_dialog.py").read_text(encoding="utf-8")
     assert 'Translator("tr").translate' in (ROOT / "ui/dialogs/local_loss_item_dialog.py").read_text(encoding="utf-8")

@@ -104,12 +104,6 @@ def _card_title(translate: Callable[[str], str] | None, section: "FormulaSection
     return title or None
 
 
-def active_step_id(steps: tuple, previous: str | None) -> str | None:
-    """Keep display selection only while its frozen step is still present."""
-    ids = tuple(step.step_id for step in steps)
-    return previous if previous in ids else (ids[0] if ids else None)
-
-
 class FormulaReferencePanel(ttk.Frame):
     """Present FormulaStep explanations on demand without recalculating."""
 
@@ -135,7 +129,8 @@ class FormulaReferencePanel(ttk.Frame):
         self._step_provider = step_provider
         self._module_key = module_key
         self._historical = historical
-        self._active_step_id = None
+        self._focus_step_ids: tuple[str, ...] = ()  # one calculation's formulas (per-result button); () shows every formula
+        self._single_view = False
         self._steps = ()
         self._rendered_signature = None
         from ui.theme.formula_visuals import identity
@@ -204,6 +199,8 @@ class FormulaReferencePanel(ttk.Frame):
 
     def _close_dialog(self) -> None:
         self._expanded = False
+        self._focus_step_ids = ()
+        self._single_view = False
         if self._dialog is not None:
             self._dialog.destroy()
         self._dialog = None
@@ -216,7 +213,7 @@ class FormulaReferencePanel(ttk.Frame):
         self._equation_images.clear()
         self._formula_asset_images.clear()
         self._section_marker_images.clear()
-        self._toggle.configure(text=self._translate("common.show_formula"))
+        self._sync_toggle_text()
 
     def _toggle_dialog(self) -> None:
         from ui.widgets.scrollable_frame import ScrollableFrame
@@ -238,7 +235,7 @@ class FormulaReferencePanel(ttk.Frame):
         self._content.pack(fill="x", expand=True)
         self._expanded = True
         self.refresh()
-        self._toggle.configure(text=self._translate("common.hide_formula"))
+        self._sync_toggle_text()
 
     @staticmethod
     def _create_default_toggle(
@@ -260,7 +257,30 @@ class FormulaReferencePanel(ttk.Frame):
         return self._expanded
 
     def toggle(self) -> None:
-        """Open the requested presentation while retaining the history inline default."""
+        """The page-level button: every formula of the page, scrollable; closes that view when it is open."""
+        self._focus_step_ids = ()
+        if self._expanded and self._single_view:
+            self._show()  # a single formula is open: widen it to all formulas instead of closing
+            return
+        self._flip()
+
+    def open_step(self, step_id: str) -> None:
+        """Show only the formula of one step."""
+        self.open_steps((step_id,))
+
+    def open_steps(self, step_ids: tuple[str, ...]) -> None:
+        """The per-result button: show only the formulas of one calculation, in their stored order.
+
+        Ids without a stored step are ignored; none left shows every formula. Nothing is recalculated.
+        """
+        self._focus_step_ids = tuple(step_ids)
+        if self._expanded:
+            self._show()
+        else:
+            self._flip()
+
+    def _flip(self) -> None:
+        """Open a closed view or close an open one."""
         if self._separate_window:
             self._toggle_dialog()
             return
@@ -268,26 +288,26 @@ class FormulaReferencePanel(ttk.Frame):
         if self._expanded:
             self.refresh()
             self._content.grid(row=1, column=0, sticky="nsew", pady=(SM, 0))
-            self._toggle.configure(text=self._translate("common.hide_formula"))
         else:
             self._content.grid_remove()
-            self._toggle.configure(text=self._translate("common.show_formula"))
+        self._sync_toggle_text()
 
-    def open_step(self, step_id: str) -> None:
-        """Open the explanation (if closed) and show the step with ``step_id``.
-
-        An unknown id leaves the current or first step selected; nothing is recalculated.
-        """
-        if not self._expanded:
-            self.toggle()
-        elif self._dialog is not None:
+    def _show(self) -> None:
+        """Redraw the open view for the current focus, bring its window forward and scroll to the top."""
+        self.refresh()
+        if self._dialog is not None:
             self._dialog.deiconify()
             self._dialog.lift()
-        if self._dialog is not None:
             self._dialog.focus_set()
-        ids = tuple(step.step_id for step in self._steps)
-        if step_id in ids:
-            self._select_step(ids.index(step_id))
+        host = getattr(self, "_scroll_host", None)
+        if host is not None:
+            host.canvas.yview_moveto(0)
+        self._sync_toggle_text()
+
+    def _sync_toggle_text(self) -> None:
+        """"Hide" only while the all-formulas view is open; a single-formula view keeps "Show"."""
+        shown = self._expanded and not self._single_view
+        self._toggle.configure(text=self._translate("common.hide_formula" if shown else "common.show_formula"))
 
     def _configure_toggle_stable_texts(self) -> None:
         """Reserve stable width for the current language's Show and Hide labels."""
@@ -307,11 +327,7 @@ class FormulaReferencePanel(ttk.Frame):
             self._content.configure(text="" if self._step_provider else self._translate("formula.view_title" if self._separate_window else "formula.reference"))
         if self._dialog is not None:
             self._dialog.title(self._translate("formula.view_title" if self._separate_window else "formula.reference"))
-        self._toggle.configure(
-            text=self._translate(
-                "common.hide_formula" if self._expanded else "common.show_formula"
-            )
-        )
+        self._sync_toggle_text()
         self._configure_toggle_stable_texts()
         if self._expanded:
             self._rendered_signature = None
@@ -324,12 +340,14 @@ class FormulaReferencePanel(ttk.Frame):
         available = self._content_available is None or self._content_available()
         provider = getattr(self, "_step_provider", None)
         steps = provider() if available and provider is not None else ()
+        focus: tuple[str, ...] = ()
         if steps:
             from engineering.formula.models import ordered_steps
             steps = ordered_steps(steps)
-            selected_id = active_step_id(steps, self._active_step_id)
-            if getattr(self, '_rendered_signature', None) == (steps, selected_id):
+            focus = tuple(step.step_id for step in steps if step.step_id in self._focus_step_ids)
+            if getattr(self, '_rendered_signature', None) == (steps, focus):
                 return  # Preserve disclosure/focus state on unrelated page reflows.
+        self._single_view = bool(focus)
         self._rendered_signature = None
         self._steps = ()
         self._disclosures = []
@@ -350,17 +368,22 @@ class FormulaReferencePanel(ttk.Frame):
         if steps:
             from ui.widgets.formula_steps import render_step
             self._steps = steps
-            self._active_step_id = active_step_id(self._steps, self._active_step_id)
             self._render_step_header()
-            selected = next(step for step in self._steps if step.step_id == self._active_step_id)
-            render_step(self, selected, 1)
-            self._rendered_signature = (steps, self._active_step_id)
+            shown = tuple(step for step in steps if step.step_id in focus) if focus else steps
+            disclosures, regions = [], {}
+            for row, step in enumerate(shown, 1):
+                render_step(self, step, row)
+                disclosures += self._disclosures
+                for key, found in self._step_regions.items():
+                    regions.setdefault(key, []).extend(found)
+            self._disclosures, self._step_regions = disclosures, regions
+            self._rendered_signature = (steps, focus)
             return
         for row, block in enumerate(self._blocks()):
             self._render_block(block, row)
 
     def _render_step_header(self) -> None:
-        """Compact identity and selection chrome; only stored display steps are read."""
+        """Compact identity chrome; only stored display steps are read."""
         from ui.theme.formula_visuals import identity
         prefix, _, _, _, module_label = identity(self._module_key)
         header = ttk.Frame(self._content, style=prefix+'Header.TFrame')
@@ -371,29 +394,6 @@ class FormulaReferencePanel(ttk.Frame):
         ttk.Label(header, text=self._translate(module_label), style=prefix+'Module.TLabel').grid(row=1,column=1,sticky='w')
         if self._historical:
             ttk.Label(header, text=self._translate('formula.visual.historical'), style='FVMuted.TLabel').grid(row=0,column=2,sticky='e')
-        nav = ttk.Frame(header, style=prefix+'Header.TFrame')
-        nav.grid(row=2,column=0,columnspan=3,sticky='ew',pady=(SM,0)); nav.columnconfigure(1,weight=1)
-        index = next(i for i,s in enumerate(self._steps) if s.step_id == self._active_step_id)
-        self._previous = ttk.Button(nav,text=self._translate('formula.visual.previous'),command=lambda:self._select_step(index-1))
-        self._previous.grid(row=0,column=0,sticky='w',padx=(0,SM))
-        self._previous.configure(state='disabled' if index==0 else 'normal')
-        self._step_selector = ttk.Combobox(nav,state='readonly',width=26,style=prefix+'Selector.TCombobox',
-            values=tuple(f'{i+1}. {self._translate(s.title_key)}' for i,s in enumerate(self._steps)))
-        self._step_selector.grid(row=0,column=1,sticky='ew'); self._step_selector.current(index)
-        self._step_selector.bind('<<ComboboxSelected>>',lambda event:self._select_step(self._step_selector.current()))
-        self._next = ttk.Button(nav,text=self._translate('formula.visual.next'),command=lambda:self._select_step(index+1))
-        self._next.grid(row=0,column=2,sticky='e',padx=(SM,0))
-        self._next.configure(state='disabled' if index==len(self._steps)-1 else 'normal')
-
-    def _select_step(self, index: int) -> None:
-        """Select by position without changing any FormulaStep or evaluating equations."""
-        if not 0 <= index < len(self._steps):
-            return
-        self._active_step_id = self._steps[index].step_id
-        self.refresh()
-        host = getattr(self, '_scroll_host', None)
-        if host is not None:
-            host.canvas.yview_moveto(0)
 
     def _blocks(self) -> tuple[FormulaBlock, ...]:
         """Group consecutive page-owned sections into engineering stages."""

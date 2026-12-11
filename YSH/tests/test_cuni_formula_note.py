@@ -69,7 +69,7 @@ def test_cuni_note_is_the_stress_step_source_note_in_the_formula_window(shell, p
     w._root.update()
     panel = pipe._formula_panel
     try:
-        assert panel._steps[[s.step_id for s in panel._steps].index('pipe.stress')].step_id == panel._active_step_id
+        assert panel._focus_step_ids == ('pipe.stress',) and panel._single_view  # the per-result button shows only that formula
         for disclosure in [d for d in descendants(panel._dialog) if type(d).__name__ == 'DetailDisclosure']:
             if not disclosure.expanded:
                 disclosure.toggle()

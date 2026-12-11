@@ -51,7 +51,7 @@ def rows(report, label):
 
 def test_the_replaced_library_wall_is_not_listed_next_to_the_chosen_wall():
     report = wall_report('tr')
-    assert [row.value for row in rows(report, 'Seçilen et kalınlığı')] == [4.5]
+    assert [row.value for row in rows(report, 'Tavsiye edilen et kalınlığı')] == [4.5]
     assert [row.value for row in rows(report, 'Anma çapı')] == ['DN80']
 
 
@@ -76,6 +76,13 @@ def test_word_text_has_no_raw_codes_or_decimal_revision(language):
     for raw in ('MATCH', 'EN_10220', 'NO_PIPE_CANDIDATE', 'SOURCE_REQUIRED', 'RULE_NOT_CONFIGURED'):
         assert raw not in text
     assert 'EN 10220 / ISO 4200' in text and not re.search(r'revision\D*4[.,]00|revizyonu\D*4,00', text, re.I)
+
+
+@pytest.mark.parametrize('language, word', [('tr', 'Doğrulanmadı'), ('en', 'Unverified')])
+def test_sources_table_does_not_repeat_the_unverified_default(language, word):
+    xml = zipfile.ZipFile(BytesIO(render_word(wall_report(language, match=True)))).read('word/document.xml').decode()
+    text = ' '.join(re.findall(r'<w:t[^>]*>([^<]*)</w:t>', xml))
+    assert word.casefold() not in text.casefold()
 
 
 def test_without_a_library_pipe_of_that_diameter_only_the_od_is_known():

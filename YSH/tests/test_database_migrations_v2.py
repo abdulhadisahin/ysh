@@ -84,8 +84,8 @@ def test_fresh_library_is_created_from_the_baseline_with_explicit_engineering_ca
     db = LibraryDatabase(tmp_path / "fresh.db")
     db.initialize()
     with db.connection() as c:
-        assert _version(c) == 17
-        assert set(LIBRARY_TABLES) | {"schema_version","fluid_aliases"} | set(TABLES) | set(MODELS) | set(COMPLETION_MODELS) == _tables(c)
+        assert _version(c) == 18
+        assert set(LIBRARY_TABLES) | {"schema_version","fluid_aliases","local_loss_components"} | set(TABLES) | set(MODELS) | set(COMPLETION_MODELS) == _tables(c)
         assert all(c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] == 0 for name in TABLES if name not in ("fluids","rule_sets"))
         assert c.execute("SELECT count(*) FROM fluids").fetchone()[0] == 15
         assert c.execute("SELECT count(*) FROM rule_sets").fetchone()[0] == 6
@@ -191,7 +191,8 @@ def test_indexes_exist_exactly_as_documented(tmp_path):
     db.initialize()
     with db.connection() as c:
         explicit = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='index' AND sql IS NOT NULL")}
-        assert explicit == set(INDEXES) | {"idx_fluid_specs_fluid","idx_engineering_rules_profile"}
+        assert explicit == set(INDEXES) | {"idx_fluid_specs_fluid","idx_engineering_rules_profile",
+                                          "ux_pump_references_factory_key","ux_local_loss_components_factory_key"}
 
 
 @pytest.mark.parametrize("database", [LibraryDatabase, ProjectDatabase])

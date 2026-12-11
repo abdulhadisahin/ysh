@@ -22,6 +22,7 @@ from engineering.catalog_completion import (
 )
 from engineering.catalog_completion_seeds import FLUID_IDENTITIES, REQUIREMENTS, mechanical_seeds, operating_seeds
 from engineering.catalog_seeds import PROFILES, fluid_seeds, identity, rule_seeds, surface_seeds
+from core.factory_defaults import FACTORY_LOSS_COMPONENTS, FACTORY_SHIPS, LOSS_SOURCE, SHIP_SOURCE
 from engineering.provenance import SourceType, VerificationStatus
 
 # Values come only from controlled domain enums, never user-provided SQL.
@@ -219,6 +220,35 @@ def add_d243_seawater_rule(connection: sqlite3.Connection) -> None:
     for row in rule_seeds():
         if row.code == "D243_SEAWATER_MAX":
             insert(connection, "engineering_rules", row)
+
+
+def add_factory_lists(connection: sqlite3.Connection) -> None:
+    """Step 18: factory reference ships and local-loss components. Idempotent; existing rows are kept.
+
+    ``factory_key`` ties a stored record to its factory original, so the user can change or delete it and
+    still restore it. A ship the user already stored under a factory name keeps its own values.
+    """
+    if "factory_key" not in {row[1] for row in connection.execute("PRAGMA table_info(pump_references)")}:
+        connection.execute("ALTER TABLE pump_references ADD COLUMN factory_key TEXT")
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_pump_references_factory_key "
+                       "ON pump_references (factory_key) WHERE factory_key IS NOT NULL")
+    connection.execute("""CREATE TABLE IF NOT EXISTS local_loss_components (
+      id TEXT PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE, k_coefficient REAL NOT NULL,
+      description TEXT NOT NULL DEFAULT '', source TEXT NOT NULL, factory_key TEXT,
+      created_at TEXT NOT NULL, modified_at TEXT NOT NULL)""")
+    connection.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_local_loss_components_factory_key "
+                       "ON local_loss_components (factory_key) WHERE factory_key IS NOT NULL")
+    now = datetime.now(timezone.utc).isoformat()
+    connection.executemany(
+        "INSERT OR IGNORE INTO pump_references (id, ship_name, fuel_capacity_m3, pump_capacity_m3h, description, "
+        "source, created_at, modified_at, factory_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(str(uuid4()), ship.name, ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.description, SHIP_SOURCE,
+          now, now, ship.key) for ship in FACTORY_SHIPS])
+    connection.executemany(
+        "INSERT OR IGNORE INTO local_loss_components (id, name, k_coefficient, description, source, factory_key, "
+        "created_at, modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [(str(uuid4()), item.name, item.k_coefficient, item.description, LOSS_SOURCE, item.key, now, now)
+         for item in FACTORY_LOSS_COMPONENTS])
 
 
 def _seed_corrosion_circuits(connection: sqlite3.Connection) -> None:

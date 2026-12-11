@@ -218,7 +218,7 @@ class EngineeringLibraryService:
     def details(self, category: str, record: object) -> LibraryDetails:
         """Compose raw fields and one cached source lookup per selected linkage."""
         data = tuple((f.name,getattr(record,f.name)) for f in fields(record)
-                     if getattr(record,f.name) is not None and f.name not in ('reference','source_key')
+                     if getattr(record,f.name) is not None and f.name not in ('reference','source_key','factory_key')
                      and not (category in FIRE_CATEGORIES and f.name in ('source','system_family')))
         from engineering.catalog import FluidSpecification
         if isinstance(record,OperatingFluidProperty):data += (('data_role','catalog.kind.operating'),)

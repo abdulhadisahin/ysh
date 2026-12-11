@@ -14,7 +14,7 @@ from engineering.head_loss.models import DischargeHeadLossInput,DischargeHeadLos
 from engineering.validation import ValidationError, ValidationIssue
 class SuctionNPSHService:
     """Converts user units and delegates to the pure suction calculator."""
-    def __init__(self,materials:object)->None:self._materials=materials;self._calculator=SuctionNPSHCalculator()
+    def __init__(self,materials:object,local_loss_components:object|None=None)->None:self._materials=materials;self._calculator=SuctionNPSHCalculator();self.local_loss_components=local_loss_components
     def calculate_suction_loss(self,d:float,q:float,viscosity:float,viscosity_unit:str,length:float,roughness:float|None,items:list[LocalLossItem],material_id:UUID|None=None)->DischargeHeadLossResult:
         """Calculate only suction-line hydraulics without ENPY inputs."""
         if material_id is not None:

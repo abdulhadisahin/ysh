@@ -66,7 +66,9 @@ bu yüzden sürüm değiştirince kaybolmaz.
   eklediğiniz ya da değiştirdiğiniz malzeme, akışkan ve sabitleri yeniden girmeniz
   gerekir; yedek dosyadan değerlere bakabilirsiniz (bkz. [10](#10-verileriniz-yedekler-ve-günlük)).
   4.0.0 ve sonrası sürümlerde kütüphaneniz korunur; yalnızca fabrika verisinde eksik
-  olan bir kayıt gerekirse eklenir (örnek: 4.0.0'daki D243 deniz suyu hız kuralı, 3 m/s).
+  olan bir kayıt gerekirse eklenir (örnekler: D243 deniz suyu hız kuralı, 3 m/s; referans
+  gemi listesi ve lokal kayıp eleman listesi). Aynı adı kendiniz kullandıysanız sizin kaydınız
+  korunur.
 
 ---
 
@@ -100,9 +102,10 @@ ilavesi 0,17 mm ve korozyon artımı 1,00 mm olduğundan gereken et kalınlığ�
 
 ![Et kalınlığı sonucu](ekranlar/10_boru_sonuc.png)
 
-**5. Hesabı kontrol edin.** Sonuç kartındaki **Formül** düğmesine basın: her adım
-formülüyle, kullanılan değerlerle ve kaynağıyla (örneğin malzeme dayanımının
-standardı) görünür.
+**5. Hesabı kontrol edin.** Sonuç kartındaki **Formül** düğmesine basın: yalnızca o
+hesabın formülü, kullanılan değerler ve kaynağıyla (örneğin malzeme dayanımının
+standardı) görünür. Sayfanın altındaki **Formülü Göster** düğmesi ise o sekmenin
+tüm formüllerini tek pencerede, kaydırarak gösterir.
 
 ![Formül penceresi](ekranlar/11_boru_adim_adim_s.png)
 
@@ -287,7 +290,8 @@ kalınlığı kaynağıyla ve ilgili TL kural notu yazılır.
 bu kart, o minimuma en yakın ve ondan **az olmayan** standart değerleri gösterip son
 kararı size bırakır:
 
-1. **Hesaplanan minimum et kalınlığı** yazılır. Türk Loydu asgari değeri biliniyorsa
+1. **Hesaplanan minimum et kalınlığı** yazılır (sonuç kartında bu değerin etiketi
+   **Minimum et kalınlığı**dır). Türk Loydu asgari değeri biliniyorsa
    ve hesaplanandan büyükse esas alınan odur (kartta belirtilir).
 2. Minimumdan az olmayan **en yakın üç standart et kalınlığı** listelenir (azdan çoğa).
    Her satırda et kalınlığı, o et kalınlığıyla **iç çap** ve minimuma göre **fark** vardır;
@@ -302,7 +306,7 @@ kararı size bırakır:
      basarsınız (Enter da çalışır). Bir satıra tıklarsanız değeri kutuya kopyalanır. Değer
      minimumdan küçükse ya da boruda iç boşluk bırakmıyorsa kabul edilmez ve nedeni
      yazılır; standart listede olmayan bir değer kabul edilir ama kart sizi uyarır.
-4. **Seçilen et kalınlığı** kartta ve sonuç kartındaki büyük değerde görünür. Bu değer
+4. **Tavsiye edilen et kalınlığı** kartta ve sonuç kartındaki büyük değerde görünür. Bu değer
    sonraki hesaplara (boru iç çapı ve gerçek hız), Formül penceresine ve Word raporuna
    **nihai et kalınlığı** olarak geçer; raporda ayrıca seçim yöntemi (*Önerilen* /
    *Manuel*) yazılır. Çap aşamasındaki debi ve hız girdiliyse kart gerçek hızı da gösterir
@@ -335,9 +339,12 @@ olmayan bir ölçü ya da et kalınlığı **üretmez**; uygun et bulunamazsa an
 kendiliğinden büyütmez. Standart dışı bir et kalınlığını yalnızca siz **Manuel** olarak
 yazarsanız kullanılır ve kart bunu uyarıyla işaretler.
 
-**Formül düğmesi.** Çap ve et kalınlığı sonuç kartlarındaki **Formül** düğmesi
-hesabın adım adım açıklamasını açar; kartın üzerindeki her değere tıklayınca
-formül penceresi o değerin adımına gider.
+**Formül düğmesi.** Çap sonuç kartındaki **Formül** düğmesi yalnızca çap formülünü,
+et kalınlığı sonuç kartındaki düğme yalnızca et kalınlığı hesabının formüllerini
+(müsaade edilen gerilme, temel et kalınlığı, varsa bükme ilavesi ve toplam et kalınlığı)
+gösterir. Karttaki her değere tıklayınca yalnızca o değerin adımı açılır. Sayfanın
+altındaki **Formülü Göster** düğmesi sekmenin tüm formüllerini kaydırılabilir tek
+pencerede açar.
 
 ![Formül penceresi, çap adımı](ekranlar/12_boru_adim_adim_D.png)
 
@@ -353,6 +360,16 @@ formül penceresi o değerin adımına gider.
   referans değeri gösterilir; bu değer asıl sonucun yerine geçmez.
 - **Ampirik referans-gemi tahmini:** Referans gemilerden elde edilen bir
   bağıntıyla kapasite tahmini. Bu **normatif bir kapasite değildir**.
+
+**Referans gemi listesi (fabrika ayarı).** Program on referans gemiyle gelir
+(G, Barbaros, Ada ve İ sınıfı, TCG Alemdar, TCG Akın, Lojistik Destek Gemisi, TVEG, TCG Kılıç,
+A sınıfı mayın gemisi; kaynak: D243 proje belgesi Tablo 5). Bu gemiler listede kullanıcının
+gemileriyle birlikte görünür ve bağıntıya dahildir. Listeyi dilediğiniz gibi
+değiştirebilirsiniz: **Ekle**, **Düzenle**, **Sil**. Listenin altındaki **Fabrika
+Ayarlarına Dön** düğmesi, değiştirdiğiniz ya da sildiğiniz fabrika gemilerini ilk
+değerleriyle geri getirir; kendi eklediğiniz gemilere dokunmaz. Silinen bir fabrika gemisi
+program yeniden açıldığında kendiliğinden geri gelmez. TF-2000 HSHM tasarlanan gemidir,
+referans değildir ve listede yoktur.
 
 Seçilen gerçek tulumba kapasitesini girmek isteğe bağlıdır; girdiğiniz değer
 gerekli tasarım kapasitesinin **yerine geçmez**. Yöntem değiştirmek hesap
@@ -378,7 +395,13 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
   değişirse sonucunuz kendiliğinden değişmez, "Bağlı Değerleri Güncelle" ya da "Mevcut Değeri
   Koru" ile siz karar verirsiniz.
 - **Lokal kayıplar.** Dirsek, vana, süzgeç vb. elemanları adet ve K katsayısıyla
-  ekleyin. Hiç eleman eklenmezse lokal kayıp sıfır alınır, ekranda bu belirtilir.
+  ekleyin. Eleman penceresindeki **Listeden seç** kutusu, programla gelen fabrika elemanlarını
+  (Kelebek Valf K = 2,15; 90° Dirsek (r = 2D) K = 0,50; 45° Dirsek K = 0,27; T Bağlantı K = 0,70;
+  kaynak: D243 proje belgesi Tablo 7–10) ve sizin eklediklerinizi sunar; seçince ad ve K
+  kutulara yazılır (değiştirebilirsiniz), adedi siz girersiniz. **Listeyi Düzenle** ile elemanları
+  ekleyebilir, değiştirebilir, silebilirsiniz; **Fabrika Ayarlarına Dön** değiştirdiğiniz ya da
+  sildiğiniz fabrika elemanlarını geri getirir, kendi elemanlarınıza dokunmaz. Aynı liste Tulumba Emme
+  sekmesinde de kullanılır. Hiç eleman eklenmezse lokal kayıp sıfır alınır, ekranda bu belirtilir.
 - **Hesap:** Darcy–Weisbach; sürtünme faktörü **Colebrook–White** ile bulunur.
   Sonuçta Reynolds sayısı, sürtünme faktörü, boru sürtünme kaybı hf, lokal kayıp
   hL, toplam hat kaybı ve **Hs = Hgeo + toplam kayıp** gösterilir.
@@ -466,8 +489,13 @@ gösterebilir.
 
 Formül düğmesi tüm hesap sayfalarında bulunur: Boru Tasarımı, Yakıt Transfer
 Tulumbası, Tulumba Basma, Tulumba Emme ve ENPY, Köpük Sistemi ve Hazen-Williams.
-Boru Tasarımı'nda sonuç kartındaki bir değere tıklayınca pencere o değerin adımına
-gider; diğer sayfalarda düğme o sayfanın formüllerini açar.
+İki farklı görünüm vardır:
+
+- **Hesaptan sonraki Formül düğmesi** (Boru Tasarımı sonuç kartları) ve karttaki bir
+  değere tıklamak: pencere yalnızca o hesabın (ya da o değerin) formülünü gösterir.
+- **Sayfanın altındaki Formülü Göster düğmesi:** o sekmenin tüm formülleri, sırayla
+  alt alta, kaydırarak okunur. Tek bir formül açıkken bu düğmeye basmak pencereyi
+  tüm formüllere genişletir; tüm formüller açıkken düğme (Formülü Gizle) pencereyi kapatır.
 
 **Formül kartları.** Formüller, üstte koyu lacivert bir başlık, altın rengi bir ayraç
 (ortasında dümen simidi) ve altında koyu lacivert harflerle altın rengi kesir

@@ -168,7 +168,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
     labels = {'bend_allowance_enabled': ('Bükme durumu', ''), 'bend_radius_mm': ('Bükme yarıçapı', 'mm'),
               'nominal_diameter': ('Anma çapı', ''), 'schedule': ('Schedule', ''),
               'standard_code': ('Boru standardı', ''), 'selected_standard_code': ('Boru standardı', ''),
-              'outside_diameter_mm': ('Boru dış çapı', 'mm'), 'wall_thickness_mm': ('Seçilen et kalınlığı', 'mm'),
+              'outside_diameter_mm': ('Boru dış çapı', 'mm'), 'wall_thickness_mm': ('Tavsiye edilen et kalınlığı', 'mm'),
               'wall_choice_mode': ('Et kalınlığı seçimi', ''), 'wall_choice_note': ('Seçim notu', ''),
               'mode': ('Boru girdi modu', ''), 'kept_current': ('Mevcut değerler korundu', ''),
               'source_selection_id': ('Kaynak boru seçimi UUID', ''), 'source_revision': ('Kaynak boru revizyonu', ''),

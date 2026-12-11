@@ -177,7 +177,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   messagebox çağrısını doğrulamak istiyorsa kaydedilen çağrılara bakar.
 - Sürüm/şema numarası testlerde sabitlenmiş olabilir: kütüphane şeması
   değiştirdiğinizde `SCHEMA_VERSION` değerini kontrol eden testleri güncelleyin
-  (arama: `SCHEMA_VERSION`, `== 17`).
+  (arama: `SCHEMA_VERSION`, `== 18`).
 - `tests/regression/golden_calculations.json` hesap ve formül adımlarının altın
   değerleridir. Bilinçli bir değişiklikte güncelleyin ve nedenini commit mesajına
   yazın; plansız sapma bir hatadır.
@@ -240,7 +240,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **17**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+(şema sürümü **18**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
 `LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
@@ -249,10 +249,27 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   `database/migrations.py::migrate` ile **tek SAVEPOINT içinde** uygular. Hata olursa
   her şey geri alınır (`MigrationError`). Daha yeni bir sürüm reddedilir.
 - **Numaralı adımlar.** Baseline'dan sonraki her sürüm bir adımdır
-  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an tek adım vardır:
+  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an iki adım vardır:
   **17** = `library_schema.py::add_d243_seawater_rule` (D243 deniz suyu hız ölçütü
-  `D243_SEAWATER_MAX`, 3 m/s; yalnızca eksik satırı ekler, idempotenttir). 16 sürümlü bir
-  kütüphane açılışta bu adımla 17'ye yükselir; kullanıcı düzenlemeleri korunur.
+  `D243_SEAWATER_MAX`, 3 m/s; yalnızca eksik satırı ekler, idempotenttir) ve
+  **18** = `library_schema.py::add_factory_lists` (`pump_references.factory_key` sütunu,
+  `local_loss_components` tablosu, on fabrika referans gemisi ve dört fabrika lokal kayıp
+  elemanı; `INSERT OR IGNORE` ve `factory_key` benzersiz indeksi ile idempotenttir). 16 ya da 17
+  sürümlü bir kütüphane açılışta bu adımlarla 18'e yükselir; kullanıcı düzenlemeleri ve
+  kendi gemileri korunur, fabrika adıyla önceden kaydedilmiş bir kullanıcı gemisi ezilmez.
+- **Fabrika listeleri.** Veri tek yerdedir: `core/factory_defaults.py` (`FACTORY_SHIPS`,
+  `FACTORY_LOSS_COMPONENTS`); şema adımı ve geri yükleme aynı veriyi kullanır. `factory_key`,
+  kaydı fabrika aslına bağlar; kullanıcı kaydı değiştirebilir ya da silebilir, açılışta yeniden
+  eklenmez (adım yalnızca bir kez çalışır). `PumpReferenceRepository.restore_factory` /
+  `LocalLossComponentRepository.restore_factory` değiştirilmiş kaydı fabrika değerine döndürür,
+  silineni yeniden ekler, fabrika adıyla kaydedilmiş anahtarsız kaydı fabrika kaydı yapar,
+  başka bir kaydın tuttuğu adı atlar ve kullanıcının eklediklerine dokunmaz. Servisler:
+  `PumpReferenceService.restore_factory_references`, `LocalLossComponentService`
+  (`services/local_loss_component_service.py`; adı benzersiz, K ≥ 0). `ship_name`/`name` sütunları
+  `COLLATE NOCASE` benzersizdir; SQLite bu karşılaştırmada yalnızca ASCII harfleri katlar
+  (`ı` ile `I` aynı sayılmaz). Tablo 5'te TF-2000 HSHM tasarlanan gemidir, referans değildir;
+  on gemi proje belgesindeki bağıntıyı (y = 0,0582x + 5,9436; R² = 0,7743) birebir üretir
+  (`tests/test_factory_lists.py`).
 - **Eski kütüphane dosyası** (16'dan küçük sürüm ya da sürümsüz eski dosya)
   `LibraryDatabase.initialize()` tarafından silinmeden `…\YSH\backups\libraries-v<eski>-<zaman>.db`
   olarak taşınır ve yeni bir kütüphane oluşturulur. Eski kütüphanedeki kullanıcı
@@ -264,7 +281,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 
 ### Kütüphane şemasını değiştirmek
 
-**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır. Bu
+**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır (18 sürümlü olanlar bu çalışma sürümüyle gelir). Bu
 yüzden temel şemayı düzenleyip `BASELINE_VERSION`'ı artırmak (eski dosyaların tümünü
 yedeğe alıp kullanıcının düzenlemelerini düşürür) yalnızca bilerek, yayın notunda
 duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesini koruyan
@@ -281,7 +298,7 @@ duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesin
    (yoksa o sürümden eski kütüphaneler yeniden yedeğe alınır).
 3. Fabrika tohum verisini (`library_schema.py`, `MaterialService._seed`) yeni değerle de
    güncelleyin ki yeni kurulumda aynı değer çıksın.
-4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 17`; örnekler:
+4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 18`; örnekler:
    `test_database_migrations_v2.py`, `test_pipe_standard_phase2a.py`,
    `test_corrosion_allowance_circuit_phase3.py`) ve
    yeni adım testi (bkz. `tests/test_upgrade_backup.py`).
@@ -458,7 +475,7 @@ Akış ve kurallar:
   hesaplanır. İkisi de yoksa kütüphane tabanlı seçim değişmeden kalır.
 - Rapor: `result.trace['wall_choice']` (`wall_choice_mode`, yalnızca standart dışı manuel için `wall_choice_note`)
   donar; `reporting/models.py::adapt_snapshot` bunları **Et kalınlığı seçimi** / **Seçim notu** satırlarına çevirir
-  (`LABEL_KEYS`: `wall_choice`, `wall_choice_note`). **Seçilen et kalınlığı** satırı, değişmeden,
+  (`LABEL_KEYS`: `wall_choice`, `wall_choice_note`). **Tavsiye edilen et kalınlığı** satırı (eski adı Seçilen et kalınlığı), değişmeden,
   `published_selection.selected_pipe.wall_thickness_mm` değeridir (yani nihai seçim).
 - Sayfa sınırı: `tests/test_pipe_design_page.py` sayfa kaynağında `.place(` metnini yasaklar (mutlak geometri
   koruması); bu yüzden denetleyici yöntemi `move_panel` adını taşır.
@@ -601,7 +618,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
    `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
    (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
-   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 17) yükselmelidir.
+   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 18) yükselmelidir.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -705,10 +722,15 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
   çok büyüktür; bazı sayfalar sıkıştırılmış stilde yazılmıştır.
 - Tip ipuçlarının tamlığı `mypy` ile ölçülmemiştir.
 - Tam test paketi yavaştır (25–30 dk); ayrı bir hızlı küme faydalı olur.
-- "Formül" düğmesi tüm hesap sayfalarında vardır, ama yalnızca Boru Tasarımı sonuç
-  kartlarındaki değerler `step_id` ile ilgili formül adımına gider
-  (`pipe_design_page._open_formula_step`). Transfer, Basma, Emme ve Yangın sayfaları
-  sayfanın formül panelini (`FormulaReferencePanel`) açar; adım yönlendirmesi yoktur.
+- "Formül" düğmesi tüm hesap sayfalarında vardır. `FormulaReferencePanel` iki görünüm sunar:
+  sayfanın alt düğmesi (`toggle`) o sekmenin **tüm** adımlarını kaydırılabilir tek pencerede
+  alt alta çizer; `open_step` / `open_steps` yalnızca verilen adımları gösterir (`_focus_step_ids`;
+  Önceki/Sonraki ve adım seçici yoktur). Yalnızca Boru Tasarımı sonuç kartlarında hesap düğmesi
+  vardır: çap kartı `pipe.D` adımını, et kalınlığı kartı `_open_wall_formulas` ile
+  `pipe.stress`, `pipe.s0`, `pipe.c`, `pipe.b`, `pipe.wall` adımlarını açar; karttaki bir değere
+  tıklamak (`_open_formula_step`) yalnızca o değerin adımını açar. Tek formül açıkken alt düğme
+  pencereyi tüm formüllere genişletir. Transfer, Basma, Emme ve Yangın sayfalarında hesap düğmesi
+  yoktur; alt düğme sayfanın tüm formüllerini açar.
 
 ---
 
@@ -721,6 +743,6 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 | `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
 | PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
-| Geçiş testi "== 17" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Geçiş testi "== 18" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
 | Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası değişmez; numaralı bir adım ekleyip sürümü artırın (5). Yalnızca `BASELINE_VERSION` artarsa eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |

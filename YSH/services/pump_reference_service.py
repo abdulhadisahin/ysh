@@ -2,6 +2,7 @@
 from __future__ import annotations
 import math
 from uuid import UUID
+from core.factory_defaults import FACTORY_SHIPS
 from core.pump_reference import PumpReference
 from engineering.validation import ValidationError, ValidationIssue
 from repositories.pump_reference_repository import PumpReferenceRepository
@@ -11,6 +12,9 @@ class PumpReferenceService:
     def create_reference(self,ship_name:str,fuel_capacity_m3:float,pump_capacity_m3h:float,description:str="",source:str="User")->PumpReference:
         """Validate and persist one reference ship."""
         item=PumpReference(ship_name.strip(),fuel_capacity_m3,pump_capacity_m3h,description.strip(),source.strip() or "User");self._validate(item);return self._repository.create(item)
+    def restore_factory_references(self)->int:
+        """Restore the factory ships (edited ones return to their values, deleted ones come back); return the count."""
+        return self._repository.restore_factory(FACTORY_SHIPS)
     def get_all_references(self)->tuple[PumpReference,...]:
         """Return all saved references."""
         return self._repository.get_all()

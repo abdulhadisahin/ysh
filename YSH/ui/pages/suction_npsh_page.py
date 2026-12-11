@@ -579,7 +579,7 @@ class SuctionNPSHPage(ttk.Frame):
         (self._local_loss_empty_state.grid if not self._items else self._local_loss_empty_state.grid_remove)()
 
     def _add_loss(self) -> None:
-        item = LocalLossItemDialog(self, translate=self._translate).show()
+        item = LocalLossItemDialog(self, translate=self._translate, components=self._service.local_loss_components).show()
         if item is not None:
             self._items[str(uuid4())] = item
             self._refresh_losses()
@@ -591,7 +591,7 @@ class SuctionNPSHPage(ttk.Frame):
         if not selected:
             return "break"
         identifier = selected[0]
-        item = LocalLossItemDialog(self, self._items[identifier], translate=self._translate).show()
+        item = LocalLossItemDialog(self, self._items[identifier], translate=self._translate, components=self._service.local_loss_components).show()
         if item is not None:
             self._items[identifier] = item
             self._refresh_losses()

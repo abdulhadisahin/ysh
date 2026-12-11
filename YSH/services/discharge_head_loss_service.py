@@ -11,7 +11,7 @@ from engineering.head_loss.models import DischargeHeadLossInput,DischargeHeadLos
 from engineering.validation import ValidationError, ValidationIssue
 class DischargeHeadLossService:
     """Coordinates material roughness with the pure Darcy calculator."""
-    def __init__(self,materials:object,calculator:DischargeHeadLossCalculator|None=None)->None:self._materials=materials;self._calculator=calculator or DischargeHeadLossCalculator()
+    def __init__(self,materials:object,calculator:DischargeHeadLossCalculator|None=None,local_loss_components:object|None=None)->None:self._materials=materials;self._calculator=calculator or DischargeHeadLossCalculator();self.local_loss_components=local_loss_components
     def calculate(self,inside_diameter_mm:float,flow_rate_m3h:float,kinematic_viscosity_m2s:float,pipe_length_m:float,roughness_mm:float|None,geodetic_head_m:float,local_loss_items:list[LocalLossItem],material_id:UUID|None=None)->DischargeHeadLossResult:
         """Calculate with manual roughness or a selected library material."""
         if material_id is not None:

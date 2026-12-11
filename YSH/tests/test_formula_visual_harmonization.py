@@ -10,7 +10,7 @@ from engineering.provenance import SourceReference, SourceType, VerificationStat
 from i18n.messages_tr import MESSAGES as TR
 from i18n.messages_en import MESSAGES as EN
 from ui.theme.formula_visuals import IDENTITIES, identity, configure_formula_visuals
-from ui.widgets.formula_view import FormulaReferencePanel, active_step_id
+from ui.widgets.formula_view import FormulaReferencePanel
 from ui.widgets.formula_steps import step_sections, verification_style, source_summary, source_rows, StepSection
 from .test_pipe_visual_pilot import Style
 
@@ -72,17 +72,32 @@ def test_all_eight_sections_and_precision_survive_presentation():
     assert next(s.text for s in sections if s.key=='check') == TR['formula2.check.NOT_CONFIGURED']
 
 
-def test_selection_retains_identity_and_does_not_mutate_steps():
+def test_focus_shows_one_formula_and_never_mutates_steps():
     first = example(); second = replace(first,step_id='second')
-    assert active_step_id((first,second),'second') == 'second'
-    assert active_step_id((first,), 'removed') == first.step_id
-    assert active_step_id((), 'removed') is None
-    calls=[]
-    owner=SimpleNamespace(_steps=(first,second),_active_step_id=first.step_id,refresh=lambda:calls.append('render'))
-    FormulaReferencePanel._select_step(owner,1)
-    assert owner._active_step_id=='second' and calls==['render']
-    FormulaReferencePanel._select_step(owner,2)
-    assert calls==['render'] and first.result_value==second.result_value==1.23456789
+    shown=[]
+    def render(panel, step, row):
+        shown.append((step.step_id,row)); panel._disclosures=[step.step_id]; panel._step_regions={'formula':[step.step_id]}
+    import ui.widgets.formula_steps as steps_module
+    original=steps_module.render_step
+    steps_module.render_step=render
+    try:
+        owner=SimpleNamespace(_content=SimpleNamespace(winfo_children=lambda:[]),_content_available=lambda:True,
+            _step_provider=lambda:(first,second),_focus_step_ids=('second',),_rendered_signature=None,_steps=(),
+            _disclosures=[],_step_regions={},_formula_strips=[],_equation_images=[],_formula_asset_images=[],
+            _section_marker_images=[],_render_step_header=lambda:None,_single_view=False)
+        FormulaReferencePanel.refresh(owner)
+        assert shown==[('second',1)] and owner._single_view and owner._rendered_signature[1]==('second',)
+        shown.clear(); owner._focus_step_ids=(); FormulaReferencePanel.refresh(owner)
+        assert shown==[(first.step_id,1),('second',2)] and not owner._single_view
+        assert owner._disclosures==[first.step_id,'second'] and owner._step_regions=={'formula':[first.step_id,'second']}
+        shown.clear(); owner._focus_step_ids=('removed',); FormulaReferencePanel.refresh(owner)
+        assert shown==[] and not owner._single_view  # an unknown id is the all-formulas view that is already drawn
+        owner._focus_step_ids=('second',); FormulaReferencePanel.refresh(owner); owner._focus_step_ids=('removed',); shown.clear()
+        FormulaReferencePanel.refresh(owner)
+        assert [step for step,_ in shown]==[first.step_id,'second'] and not owner._single_view
+    finally:
+        steps_module.render_step=original
+    assert first.result_value==second.result_value==1.23456789
 
 
 def test_unrelated_page_refresh_keeps_open_disclosures_and_selection():
@@ -92,9 +107,9 @@ def test_unrelated_page_refresh_keeps_open_disclosures_and_selection():
         raise AssertionError('Unchanged content must remain mounted')
     owner = SimpleNamespace(_content=SimpleNamespace(winfo_children=destroyed),
         _content_available=lambda:True, _step_provider=lambda:(step,),
-        _active_step_id=step.step_id, _rendered_signature=((step,), step.step_id))
+        _focus_step_ids=(), _single_view=False, _rendered_signature=((step,), ()))
     FormulaReferencePanel.refresh(owner)
-    assert owner._active_step_id == step.step_id
+    assert owner._rendered_signature == ((step,), ())
 
 
 def test_unavailable_result_drops_destroyed_step_controls(monkeypatch):
@@ -120,13 +135,12 @@ def test_historical_wiring_is_snapshot_only_and_visibly_readonly():
 
 
 def test_turkish_chrome_is_localized_and_only_selected_step_renders():
-    for key in ('formula.view_title','formula.visual.previous','formula.visual.next','formula.visual.historical'):
+    for key in ('formula.view_title','formula.visual.historical'):
         assert TR[key] and EN[key]
         assert not any(word in TR[key] for word in ('History','Read only','Previous','Next','Formula View'))
     source=(ROOT/'ui/widgets/formula_view.py').read_text(encoding='utf-8')
-    assert 'render_step(self, selected, 1)' in source
-    assert 'self._step_selector.current(index)' in source
-    assert 'self._previous.configure(state=' in source and 'self._next.configure(state=' in source
+    assert 'render_step(self, step, row)' in source
+    assert '_step_selector' not in source and '_previous' not in source  # one scrolling view, no step navigation
     assert 'watermark' not in source.lower()
     renderer=(ROOT/'ui/widgets/formula_steps.py').read_text(encoding='utf-8')
     assert "section.details or section.key == 'source'" in renderer

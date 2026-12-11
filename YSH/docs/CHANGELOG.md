@@ -2,6 +2,21 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Factory lists (library version 18, `add_factory_lists`): every installation has the ten reference ships of the
+  project's Table 5 (the regression y = 0,0582x + 5,9436, R² = 0,7743 of the document is reproduced) and the four
+  local-loss components with their K (Kelebek Valf 2,15; 90° Dirsek 0,50; 45° Dirsek 0,27; T Bağlantı 0,70). The user
+  can change, add and delete them; "Fabrika Ayarlarına Dön" (ship list on the Transfer page, "Listeyi Düzenle" in the
+  local-loss item dialog of the Discharge and Suction pages) restores the factory values and keeps the user's own
+  records. Data: `core/factory_defaults.py`; `pump_references.factory_key`; new table `local_loss_components`
+  (`LocalLossComponentRepository`, `LocalLossComponentService`, `LocalLossComponentsDialog`). The item dialog gained a
+  "Listeden seç" picker; the quantity stays the user's.
+- Formula view: the Formül button after a calculation (Pipe Design) shows only that calculation's formulas (the wall
+  card: σ, s0, c, b, s); the page's bottom button opens one scrollable window with every formula of the tab. The
+  Previous/Next/selector navigation is removed (`FormulaReferencePanel.open_steps`, `_focus_step_ids`).
+- Wall thickness card: "Et kalınlığı" is now "Minimum et kalınlığı" and "Seçilen et kalınlığı" is "Tavsiye edilen
+  et kalınlığı" (also in the Word report row and the selection panel).
+- Word reports: the "Kaynaklar ve Doğrulama" table no longer prints "Doğrulanmadı" (a source that is not verified
+  simply shows no status; verified statuses are still written).
 - Pipe design formula view: the two table look-up steps ("Pipe inside diameter", selected standard "Wall
   thickness") that had no formula are removed; the pipe record's dimension source moves to the actual velocity
   step. Saved snapshots keep their frozen steps.

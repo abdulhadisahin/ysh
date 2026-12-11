@@ -268,7 +268,8 @@ class TransferPumpPage(ttk.LabelFrame):
         self._add_button = create_rounded_button(self._reference_actions, self._translate("common.add"), self._add, style="RoundedAdd.TButton", palette=ADD_BUTTON_PALETTE, icon_name="add", icon_only=True, tooltip_text=self._translate("common.add"), icon_size=30, square_size=38)
         self._edit_button = create_rounded_button(self._reference_actions, self._translate("common.edit"), self._edit, style="RoundedEdit.TButton", palette=EDIT_BUTTON_PALETTE, icon_name="edit", icon_only=True, tooltip_text=self._translate("common.edit"), icon_size=30, square_size=38)
         self._delete_button = create_rounded_button(self._reference_actions, self._translate("common.delete"), self._delete, style="RoundedDelete.TButton", palette=DELETE_BUTTON_PALETTE, icon_name="delete", icon_only=True, tooltip_text=self._translate("common.delete"), icon_size=30, square_size=38)
-        self._reference_action_buttons = (self._add_button, self._edit_button, self._delete_button)
+        self._restore_button = create_rounded_button(self._reference_actions, self._translate("action.restore_factory"), self._restore_factory, style="RoundedNeutral.TButton", palette=NEUTRAL_BUTTON_PALETTE, icon_name="refresh", icon_only=True, tooltip_text=self._translate("action.restore_factory"), icon_size=30, square_size=38)
+        self._reference_action_buttons = (self._add_button, self._edit_button, self._delete_button, self._restore_button)
         for column, button in enumerate(self._reference_action_buttons):
             button.grid(row=0, column=column, sticky="w", padx=(0 if column == 0 else 8, 0))
 
@@ -327,6 +328,7 @@ class TransferPumpPage(ttk.LabelFrame):
         self._add_button.configure(text=self._translate("common.add"))
         self._edit_button.configure(text=self._translate("common.edit"))
         self._delete_button.configure(text=self._translate("common.delete"))
+        self._restore_button.configure(text=self._translate("action.restore_factory"))
         self._estimate_card.configure(text=self._translate("section.new_vessel"))
         self._capacity_mode_label.configure(text=self._translate("field.capacity_input_mode"))
         self._capacity_label.configure(text=self._capacity_input_label())
@@ -679,6 +681,21 @@ class TransferPumpPage(ttk.LabelFrame):
             self._mark_dirty()
         return "break"
 
+
+    def _restore_factory(self) -> None:
+        """Bring the factory ships back; ships the user added stay."""
+        if not messagebox.askyesno(self._translate("dialog.restore_factory"),
+                                   self._translate("confirm.restore_factory_ships"), parent=self):
+            return
+        count = self._service._references.restore_factory_references()
+        self.__dict__.pop("_estimate_result", None)
+        self.__dict__.pop("_empirical_v2_result", None)
+        self.__dict__.pop("_estimate_capacity_m3", None)
+        self._clear_estimate_summary()
+        self.refresh()
+        self._mark_dirty()
+        messagebox.showinfo(self._translate("dialog.restore_factory"),
+                            self._translate("message.factory_restored", count=count), parent=self)
 
     def _calculate(self) -> None:
         """Validate and calculate one authoritative transfer-pump estimate."""

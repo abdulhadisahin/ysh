@@ -828,7 +828,7 @@ class PipeDesignPage(ttk.Frame):
         wall_metrics.columnconfigure(0, weight=0)
         wall_metrics.columnconfigure(1, weight=0)
         wall_metrics.columnconfigure(2, weight=1)  # a wide card or long note widens column 2, never the value column
-        self._wall_metric_label = ttk.Label(wall_metrics, text=self._translate("result.required_wall_thickness"), style="PipeMetricLabel.TLabel")
+        self._wall_metric_label = ttk.Label(wall_metrics, text=self._translate("result.minimum_wall_thickness"), style="PipeMetricLabel.TLabel")
         self._wall_metric_label.grid(row=0, column=0, sticky="w")
         self._wall_metric_value = ttk.Label(wall_metrics, textvariable=self._wall_value, style="PipeMetricValue.TLabel")
         self._wall_metric_value.grid(row=1, column=0, sticky="w")
@@ -857,7 +857,7 @@ class PipeDesignPage(ttk.Frame):
         self._standard_wall_details=ttk.Label(wall_metrics,textvariable=self._wall_standard_text,style='PipeSupportingValue.TLabel',wraplength=380)
         self._standard_wall_details.grid(row=6,column=0,columnspan=3,sticky='w',pady=(SM,0))
         self._wall_steps_button=calculation_button(wall_metrics,text=self._translate("action.step_by_step"),
-            command=lambda:self._open_formula_step("pipe.wall"),style="PipeRoundedNeutral.TButton",
+            command=self._open_wall_formulas,style="PipeRoundedNeutral.TButton",
             icon_name="formula",state="disabled")
         self._wall_steps_button.grid(row=7,column=0,columnspan=3,sticky='w',pady=(SM,0))
         self._wall_metric_widgets=tuple(wall_metrics.winfo_children())
@@ -1067,7 +1067,7 @@ class PipeDesignPage(ttk.Frame):
         )
         self._diameter_steps_button.configure(text=self._translate("action.step_by_step"))
         self._wall_steps_button.configure(text=self._translate("action.step_by_step"))
-        self._wall_metric_label.configure(text=self._translate("result.required_wall_thickness"))
+        self._wall_metric_label.configure(text=self._translate("result.minimum_wall_thickness"))
         for label, key in zip(
             self._wall_supporting_labels,
             (
@@ -1609,6 +1609,11 @@ class PipeDesignPage(ttk.Frame):
             if step_id in ("pipe.b", "pipe.c") and step_id not in {s.step_id for s in self._formula_steps()}:
                 step_id = "pipe.wall"  # no own step (no bend, or the plain corrosion allowance): c and b are listed there
             self._formula_panel.open_step(step_id)
+
+    def _open_wall_formulas(self) -> None:
+        """The wall card's Formül button: the formulas of the wall-thickness calculation only."""
+        if self._wall_result:
+            self._formula_panel.open_steps(("pipe.stress", "pipe.s0", "pipe.c", "pipe.b", "pipe.wall"))
 
     def _refresh_formula_panel(self) -> None:
         """Update an expanded formula reference after result-state changes."""
