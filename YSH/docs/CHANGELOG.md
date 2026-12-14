@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Pipe Design, wall thickness: safety factor, weld factor, corrosion allowance and bend sit behind one "Gelişmiş ▸" line
+  below the always-visible pipe and material inputs. While folded it shows their values on one line (*Emniyet 1,8 · Kaynak 1,0 ·
+  Korozyon 1 mm · Bükme 3D*); a validation error in one of them opens the fold (`AdvancedGroup.expand`). The "TL A/B
+  kaynak doğrulaması gerekli" warning stays visible. The two folded groups sit side by side below the bar and stack on a
+  narrow card. Values and calculations are unchanged.
 - Ribbon: **Sil** sits apart from the other project commands behind a divider line, and its confirmation names the
   project ("“…” projesi silinsin mi?"), shows a warning icon and defaults to *Hayır*, so Enter no longer deletes. Sil still
   acts on the project selected in the list, which the question now makes visible.

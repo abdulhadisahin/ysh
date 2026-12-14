@@ -41,8 +41,9 @@ def test_material_rp_and_source_share_strength_group() -> None:
 
 
 def test_ab_corrosion_bend_and_results_have_distinct_semantic_owners() -> None:
-    """Source notes stay with safety; default c stays beside the editable c input."""
-    assert assigned_parent('_table_89_button') == assigned_parent('_ab_source_status') == 'design_group'
+    """The safety table stays with safety; its unverified-source warning stays visible when that group is folded."""
+    assert assigned_parent('_table_89_button') == 'design_group'
+    assert assigned_parent('_ab_source_status') == 'wall_form'
     assert assigned_parent('_circuit_default_label') == 'corrosion_group'
     assert assigned_parent('_corrosion_source_note') == 'corrosion_group'
     assert assigned_parent('_bend_mode_box') == assigned_parent('_bend_result_label') == 'bend_group'

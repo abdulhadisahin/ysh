@@ -285,6 +285,12 @@ beklenen dosya yolunu yazar.
 | Korozyon artımı c [mm] | Kütüphanedeki devre varsayılanından gelir; değiştirilebilir. |
 | Bükme | Bükme payı kullanılacaksa bükme yarıçapı R (1,5D / 2D / 3D / 5D / 10D ya da elle). D243'te D, boru dış çapı olarak alınır. Bükme yoksa b = 0. |
 
+Boru dış çapı, tasarım basıncı ve malzeme hep görünür. **Emniyet katsayısı, kaynak faktörü,
+korozyon artımı ve bükme** **Gelişmiş ▸** düğmesinin altındadır; kapalıyken tek satırlık özet
+(*Emniyet 1,8 · Kaynak 1,0 · Korozyon 1 mm · Bükme 3D*) değerleri gösterir, düğmeye basınca dört
+girdi açılır. **Et Kalınlığı Hesapla** bu dört girdiden birinde hata bulursa bölüm kendiliğinden
+açılır. "TL A/B kaynak doğrulaması gerekli" uyarısı bölüm kapalıyken de görünür kalır.
+
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
 **s = s₀ + c + b**.
 

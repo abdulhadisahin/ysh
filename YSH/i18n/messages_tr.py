@@ -1330,6 +1330,8 @@ MESSAGES.update({
     'discharge.pipe.goto': "Boru Tasarımı'na git",
     'advanced.roughness_summary': 'Pürüzlülük: {source} · {material} · ε = {value} mm',
     'advanced.roughness_summary_manual': 'Pürüzlülük: {source} · ε = {value} mm',
+    'pipe.advanced_summary': 'Emniyet {sf} · Kaynak {wf} · Korozyon {c} mm · {bend}',
+    'pipe.advanced_bend': 'Bükme {mode}',
 })
 
 MESSAGES.update({

@@ -60,6 +60,11 @@ class Tree:
         assert identifier in self.rows
         self.selected = (identifier,)
 
+    def item(self, identifier, option) -> tuple:
+        """Return a row's displayed values, which the delete question uses to name the project."""
+        assert option == "values"
+        return self.rows[identifier][0]
+
     def exists(self, identifier) -> bool:
         """Resolve exact row identity."""
         return identifier in self.rows

@@ -269,6 +269,7 @@ def run_cuni_tour(app: YSHApplication) -> None:
         return
     page._material.set(cuni)
     page._load_selected_material()
+    page._wall_advanced.expand()  # the manual shows every wall input, so open "Gelişmiş"
     label = page._field_labels["rp"][0].cget("text")
     log(f"     CuNi satiri: '{label}' = {page._rp_entry.get()}")
     canvas = find_scroll_canvas(host.nametowidget(tab))
@@ -317,6 +318,7 @@ def run_dialog_tour(app: YSHApplication) -> None:
         return
     page._material.set(next((label for label in candidates if "AISI 316L" in label), candidates[0]))
     page._load_selected_material()
+    page._wall_advanced.expand()  # the manual shows every wall input, so open "Gelişmiş"
     for key, value in (("da", "168,3"), ("pc", "16"), ("sf", "1,8"), ("wf", "1,0"), ("c", "1")):
         page._fields[key].set(value)
     # Bend radius chosen from the drop-down, as a user does.

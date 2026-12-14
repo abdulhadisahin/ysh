@@ -32,6 +32,12 @@ class AdvancedGroup:
         self.expanded = not self.expanded
         self.refresh()
 
+    def expand(self) -> None:
+        """Open the group, for example when one of the folded inputs needs attention."""
+        if not self.expanded:
+            self.expanded = True
+            self.refresh()
+
     def refresh(self) -> None:
         """Apply the open/closed state and the current texts (also after a language change)."""
         for widget in self._widgets:

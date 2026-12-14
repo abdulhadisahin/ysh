@@ -1317,6 +1317,8 @@ MESSAGES.update({
     'discharge.pipe.goto': 'Go to Pipe Design',
     'advanced.roughness_summary': 'Roughness: {source} · {material} · ε = {value} mm',
     'advanced.roughness_summary_manual': 'Roughness: {source} · ε = {value} mm',
+    'pipe.advanced_summary': 'Safety {sf} · Weld {wf} · Corrosion {c} mm · {bend}',
+    'pipe.advanced_bend': 'Bend {mode}',
 })
 
 MESSAGES.update({

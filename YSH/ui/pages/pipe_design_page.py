@@ -8,6 +8,7 @@ from ui.widgets.input_guidance import localize_guidance
 from uuid import UUID
 from collections.abc import Callable
 from tkinter import ttk
+from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.numeric_input import numeric_entry, numeric_pair
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
@@ -56,6 +57,8 @@ _DN_WARNING_TRANSLATION_KEYS = {
 
 # Wall form grid: up to three input-group columns plus one spare column that takes the slack.
 _WALL_COLUMNS = 4
+# Wall inputs folded behind "Gelişmiş": an error in one of them opens the fold.
+_FOLDED_WALL_FIELDS = frozenset({"field.safety_factor", "field.weld_factor", "field.corrosion_allowance", "field.bend_radius"})
 
 _PIPE_BUTTON_PALETTE = RoundedButtonPalette(
     normal=(pilot.PIPE_DARK, pilot.PIPE_ACCENT),
@@ -598,10 +601,10 @@ class PipeDesignPage(ttk.Frame):
         design_group = ttk.Frame(wall_form, style="PipeSection.TFrame", padding=(MD, SM))
         allowance_group = ttk.Frame(wall_form, style="PipeGroup.TFrame")
         self._wall_groups = (material_group, design_group, allowance_group)
-        for column, group in enumerate(
-            (material_group, design_group, allowance_group)
-        ):
-            group.grid(row=0, column=column, sticky="nsew", padx=(0, SM))
+        # Material first; safety/weld and allowance/bend groups follow below the "Gelişmiş" bar
+        # (placed by _reflow_wall_workspace, which also keeps them folded).
+        for group, row, column in ((material_group, 0, 0), (design_group, 3, 0), (allowance_group, 3, 1)):
+            group.grid(row=row, column=column, sticky="nw", padx=(0, SM))
             group.columnconfigure(1, weight=1)
 
         pipe_group = ttk.Frame(material_group, style="PipeSection.TFrame", padding=(MD, SM))
@@ -755,12 +758,26 @@ class PipeDesignPage(ttk.Frame):
         self._circuit_default_label.grid(row=2, column=0, sticky="w", pady=(SM, 0))
         ttk.Label(corrosion_group, textvariable=self._circuit_default_c, style="PipeInputValue.TLabel").grid(row=2, column=1, sticky="w", padx=(SM, 0), pady=(SM, 0))
 
-        self._ab_source_status = ttk.Label(design_group, text=self._translate("pipe.ab_source_required"),
-                                           wraplength=250, style="PipeSourceWarning.TLabel")
-        self._ab_source_status.grid(row=3, column=0, columnspan=2, sticky="w", pady=(SM, 0))
+        # The unverified-source warning stays in view even while the safety/weld group is folded.
+        self._ab_source_status = ttk.Label(wall_form, text=self._translate("pipe.ab_source_required"),
+                                           wraplength=520, style="PipeSourceWarning.TLabel")
+        self._ab_source_status.grid(row=2, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(SM, 0))
         self._corrosion_source_note = ttk.Label(corrosion_group,
             text=self._translate("pipe.corrosion_source_note"), wraplength=270, style="PipeInfo.TLabel")
         self._corrosion_source_note.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
+
+        # Safety factor, weld factor, corrosion allowance and bend sit behind one "Gelişmiş" line
+        # that keeps their current values in view.
+        advanced_bar = ttk.Frame(wall_form, style="PipeInputCardContent.TFrame")
+        advanced_bar.grid(row=1, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
+        advanced_bar.columnconfigure(1, weight=1)
+        self._wall_advanced = AdvancedGroup(
+            advanced_bar, 0, self._translate, (design_group, allowance_group),
+            self._wall_advanced_summary, columns=2, summary_style="PipeUnit.TLabel")
+        for key in ("sf", "wf", "c"):
+            self._fields[key].trace_add("write", self._refresh_wall_advanced)
+        self._bend_mode.trace_add("write", self._refresh_wall_advanced)
+        wall_form.bind("<Configure>", self._fit_wall_notes, add="+")
 
         self._diameter_button = calculation_button(
             diameter_form,
@@ -781,7 +798,7 @@ class PipeDesignPage(ttk.Frame):
 
         action_row = ttk.Frame(wall_form, style="PipeInputCardContent.TFrame")
         self._wall_action_row = action_row
-        action_row.grid(row=1, column=0, columnspan=3, sticky="w", pady=(MD, 0))
+        action_row.grid(row=4, column=0, columnspan=3, sticky="w", pady=(MD, 0))
         self._wall_button = calculation_button(
             action_row,
             text=self._translate("calculation.calculate_wall_thickness"),
@@ -824,7 +841,7 @@ class PipeDesignPage(ttk.Frame):
             padding=(10, 8),
         )
         wall_result = self._wall_result_card
-        self._wall_result_card.grid(row=2, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
+        self._wall_result_card.grid(row=5, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
         self._wall_result_card.bind("<Configure>", self._wrap_wall_result, add="+")
         wall_metrics = wall_result.content
         wall_metrics.columnconfigure(0, weight=0)
@@ -986,23 +1003,16 @@ class PipeDesignPage(ttk.Frame):
         )
 
     def _reflow_wall_workspace(self, available_width: int) -> None:
-        """Reflow the wall input groups (three columns, two columns or one stack).
+        """Place the wall input groups: material first, then the folded groups below the "Gelişmiş" bar.
 
-        The result card is never one of these columns: it sits under the inputs on a
-        full-width row, so a long result (standard wall, source notes) cannot overflow.
+        The safety/weld and allowance/bend groups sit side by side when they fit and stack otherwise.
+        The result card is never one of these columns: it sits under the inputs on a full-width row,
+        so a long result (standard wall, source notes) cannot overflow.
         """
         material, design, allowances = self._wall_groups
-        wide_width = sum(
-            widget.winfo_reqwidth() for widget in (material, design, allowances)
-        ) + (SM * 2)
-        two_column_width = max(material.winfo_reqwidth(), allowances.winfo_reqwidth()) + design.winfo_reqwidth() + SM
+        side_by_side_width = max(material.winfo_reqwidth(), design.winfo_reqwidth()) + allowances.winfo_reqwidth() + SM
         content_width = max(1, available_width - (MD * 2))
-        if content_width >= wide_width:
-            mode = "wall-wide"
-        elif content_width >= two_column_width:
-            mode = "wall-two-column"
-        else:
-            mode = "wall-stacked"
+        mode = "wall-two-column" if content_width >= side_by_side_width else "wall-stacked"
         if getattr(self, "_wall_layout_mode", "") == mode:
             return
         self._wall_layout_mode = mode
@@ -1010,21 +1020,16 @@ class PipeDesignPage(ttk.Frame):
             self._wall_form.columnconfigure(column, minsize=0, weight=0)
         # The spare column takes the remaining width so the full-width rows fill the card.
         self._wall_form.columnconfigure(_WALL_COLUMNS - 1, weight=1)
-        if mode == "wall-wide":
-            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM), pady=0)
-            design.grid_configure(row=0, column=1, sticky="nw", padx=(0, SM), pady=0)
-            allowances.grid_configure(row=0, column=2, sticky="nw", padx=0, pady=0)
-            next_row = 1
-        elif mode == "wall-two-column":
-            material.grid_configure(row=0, column=0, sticky="nw", padx=(0, SM), pady=0)
-            design.grid_configure(row=0, column=1, sticky="nw", padx=0, pady=0)
-            allowances.grid_configure(row=1, column=0, sticky="nw", padx=(0, SM), pady=(SM, 0))
-            next_row = 2
+        material.grid_configure(row=0, column=0, sticky="nw", padx=0, pady=0)
+        if mode == "wall-two-column":
+            design.grid_configure(row=3, column=0, sticky="nw", padx=(0, SM), pady=(SM, 0))
+            allowances.grid_configure(row=3, column=1, sticky="nw", padx=0, pady=(SM, 0))
+            next_row = 4
         else:
-            material.grid_configure(row=0, column=0, sticky="nw", padx=0, pady=0)
-            design.grid_configure(row=1, column=0, sticky="nw", padx=0, pady=(SM, 0))
-            allowances.grid_configure(row=2, column=0, sticky="nw", padx=0, pady=(SM, 0))
-            next_row = 3
+            design.grid_configure(row=3, column=0, sticky="nw", padx=0, pady=(SM, 0))
+            allowances.grid_configure(row=4, column=0, sticky="nw", padx=0, pady=(SM, 0))
+            next_row = 5
+        self._wall_advanced.refresh()  # grid_configure above shows the groups again; keep them folded
         self._wall_action_row.grid_configure(
             row=next_row, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(MD, 0)
         )
@@ -1032,6 +1037,30 @@ class PipeDesignPage(ttk.Frame):
             row=next_row + 1, column=0, columnspan=_WALL_COLUMNS, sticky="ew", padx=0, pady=(MD, 0)
         )
         self._wall_choices.move_panel(next_row + 2, MD)
+
+    def _wall_advanced_summary(self) -> str:
+        """One line with the folded wall inputs, so a hidden value is never a surprise."""
+        def value(key: str) -> str:
+            return self._fields[key].get().strip() or "—"
+        if self._selected_bend_mode_code() == "NO_BEND":
+            bend = self._translate("pipe.bend_mode.NO_BEND")
+        else:
+            bend = self._translate("pipe.advanced_bend", mode=self._selected_bend_mode_label())
+        return self._translate("pipe.advanced_summary", sf=value("sf"), wf=value("wf"), c=value("c"), bend=bend)
+
+    def _refresh_wall_advanced(self, *_args: object) -> None:
+        self._wall_advanced.refresh_summary()
+
+    def _fit_wall_notes(self, event: tk.Event[tk.Misc]) -> None:
+        """Wrap the wall notes and the folded summary to the card width, so a narrow window never clips them."""
+        width = max(240, event.width - 2 * MD)
+        self._ab_source_status.configure(wraplength=width)
+        self._wall_advanced.summary_label.configure(wraplength=max(160, width - 140))
+
+    def _reveal_wall_field(self, field_key: str | None) -> None:
+        """Open the fold when a folded input is the one that needs attention."""
+        if field_key in _FOLDED_WALL_FIELDS:
+            self._wall_advanced.expand()
 
     def _wrap_wall_result(self, event: tk.Event[tk.Misc]) -> None:
         """Wrap the long standard/source lines to the result card's live width."""
@@ -1052,6 +1081,7 @@ class PipeDesignPage(ttk.Frame):
         for label, key in zip(self._wall_group_labels, self._wall_group_keys):
             label.configure(text=self._translate(key))
         self._ab_source_status.configure(text=self._translate("pipe.ab_source_required"))
+        self._wall_advanced.refresh()
         self._standard_wall_label.configure(text=self._t('pipe.minimum_wall' if getattr(self,'_wall_standard_basis',{}).get('nominal_wall_mm') is None and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm') is not None and self._wall_result and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm')>=self._wall_result.get('final_wall_thickness_mm',0) else 'pipe.standard_wall'))
         self._corrosion_source_note.configure(text=self._translate("pipe.corrosion_source_note"))
         self._bend_result_label.configure(text=self._translate("result.bend_allowance"))
@@ -1496,7 +1526,9 @@ class PipeDesignPage(ttk.Frame):
             self._refresh_formula_panel()
             from services.snapshot_events import notify_success
             notify_success(self,"wall",result,selection=getattr(self,"_formula_selection",None))
-        except ValidationError as error:self._message.set(render_validation_issue(error.issue, self._translator_proxy()));self._center_error_text=self._message.get()
+        except ValidationError as error:
+            self._reveal_wall_field(error.issue.field_key)
+            self._message.set(render_validation_issue(error.issue, self._translator_proxy()));self._center_error_text=self._message.get()
         except ValueError as error:self._message.set(self._t("validation.unexpected_error"));self._center_error_text=self._message.get()
 
     def _use_recommended_pipe(self) -> None:

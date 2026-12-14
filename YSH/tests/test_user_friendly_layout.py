@@ -332,3 +332,12 @@ def test_the_context_line_flags_a_fluid_that_is_not_in_the_list(monkeypatch) -> 
     panel.fluid_choices = {'NATO F-76 Naval Distillate': F76_ID}
     panel._refresh_line(tr, 'linked')
     assert '(listede yok)' not in line_text(panel)
+
+
+def test_advanced_group_expand_opens_once_and_is_idempotent() -> None:
+    group, widgets = folded_group()
+    group.expand()
+    assert group.expanded and all(widget.grid.called for widget in widgets)
+    calls = [widget.grid.call_count for widget in widgets]
+    group.expand()
+    assert group.expanded and [widget.grid.call_count for widget in widgets] == calls
