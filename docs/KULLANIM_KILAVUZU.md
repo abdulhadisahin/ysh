@@ -243,7 +243,9 @@ bir akışkan seçin.
   yanında nedeni görünür (ör. "Hacimsel debi sıfırdan büyük olmalıdır."); sayıyı düzeltir düzeltmez kırmızılık kalkar.
   Henüz hiç yazmadığınız boş alanlar kırmızı olmaz; **Hesapla** boş kalan alanı yine adıyla söyler. Kırmızı işaret yalnızca
   bir uyarıdır: **Hesapla** ile aynı sınırları kullanır, hesabı ya da kaydı değiştirmez.
-- Alanların üzerine geldiğinizde ya da altındaki kısa notta açıklama bulursunuz.
+- Alanların üzerine geldiğinizde ya da altındaki kısa notta açıklama bulursunuz. Adı yanında yazmayan kısaltmaların
+  (**ΣK**, **ENPYg**, **ENPY marjı**, **Rp0,2**) etiketi üzerine gelince (imleç soru işaretine döner) kısa bir açıklama
+  çıkar; adı zaten yazılı olanlara (ör. "Boru sürtünme kaybı hf") ipucu konmamıştır.
 - Boş sonuç alanındaki kısa mesaj bir sonraki adımı söyler.
 - Bir girdiyi değiştirirseniz önceki sonuç geçersiz olabilir; yeniden hesaplayın.
 - Sayfa pencereye sığmazsa dikey kaydırma çubuğuyla aşağı inin; sonuç kartları

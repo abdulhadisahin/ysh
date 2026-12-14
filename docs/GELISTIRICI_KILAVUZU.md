@@ -518,6 +518,10 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   **5 saniyede bir** en fazla bir uyarı penceresi gösterir. Yine de kendi
   kodunuzda beklenen hataları yakalayıp kullanıcıya anlamlı mesaj verin.
 - Messagebox'ları üst pencere (`parent=`) belirterek açın.
+- **Kısaltma ipuçları.** Ekranda adı yanında yazmayan bir sembol için etiketine `guidance.*` ipucu bağlanır:
+  `ui/widgets/input_guidance.py::localize_guidance` içindeki modül listesine `(etiket, anahtar)` çifti ekleyin; anahtar TR ve
+  EN'de bulunmalı ve ≤ 120 karakter olmalıdır (`test_input_guidance_clarity`). Adı zaten yazan etikete ipucu eklemeyin.
+  Lokal kayıp ipucu formül içermez (hesap "YSH katsayı biçimi"ni kullanır).
 - **Girdi doğrulaması (kırmızı alan).** `ui/widgets/inline_validation.py` yalnızca **gösterim** katmanıdır: bir `FieldRule`
   (alan adı anahtarı, alt sınır `POSITIVE`/`NON_NEGATIVE`/`ANY`, isteğe bağlı `optional`, `active()`) ile girişin metnini
   **Hesapla ile aynı** `parse_engineering_float` ayrıştırıcısından geçirir; hata varsa girişe ttk `invalid` durumunu verir

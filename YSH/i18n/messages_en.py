@@ -1015,7 +1015,10 @@ MESSAGES.update({'guidance.velocity': 'The target mean flow velocity inside the 
  'guidance.roughness': 'Absolute roughness of the inner pipe surface (mm).',
  'guidance.suction_height': 'The elevation difference between the pump suction and the free '
                             'surface.',
- 'guidance.optional_npshr': 'Optional; used for comparison with the pump’s required NPSH.',
+ 'guidance.optional_npshr': 'NPSHr: the pump’s required NPSH. Optional; used for the margin.',
+ 'guidance.sum_k': 'ΣK: the sum of the K coefficients of all local fittings (bends, valves and so on).',
+ 'guidance.npsh_margin': 'Available NPSH minus required NPSH (m); a positive value is a margin against cavitation.',
+ 'guidance.rp02': 'Rp0.2: the yield strength at 0.2 % permanent strain (MPa).',
  'guidance.foam_density': 'The required solution flow per unit of protected area.',
  'guidance.hw_c': 'The Hazen-Williams coefficient.',
  'guidance.inside_diameter': 'Enter the actual flow-carrying inside diameter in mm.',

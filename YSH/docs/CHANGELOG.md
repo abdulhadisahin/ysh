@@ -2,6 +2,10 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Abbreviation hints: the symbols that were not spelled out on screen now explain themselves on hover - ΣK (Basma and Emme
+  toolbars and result lists), "ENPY marjı" (Emme details), ENPYg (Emme, text now expands it) and Rp0,2 (Boru Tasarımı value
+  and source labels), TR and EN, each ≤ 120 characters. Labels that already carry their name (hf, Vtransfer, tdef, Re, DN) get
+  none. Same `guidance.*` mechanism as the existing hints (`localize_guidance`), so values and calculations are unchanged.
 - Inline input validation: an entry whose text the calculation would reject turns red (border and pale fill) and, once
   typing rests for 600 ms, a hint beside the caret gives Hesapla's own reason (e.g. "Hacimsel debi sıfırdan büyük olmalıdır.");
   correcting the number clears the mark at once. Untouched empty fields stay neutral, values set by the program (project

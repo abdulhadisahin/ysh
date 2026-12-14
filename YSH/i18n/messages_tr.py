@@ -1029,8 +1029,10 @@ MESSAGES.update({'guidance.velocity': 'Boru içindeki hedef ortalama akış hız
  'guidance.discharge_height': 'Kaynak ile tüketici arasındaki kot farkıdır.',
  'guidance.roughness': 'Boru iç yüzeyinin mutlak pürüzlülüğü (mm).',
  'guidance.suction_height': 'Tulumba emişi ile serbest yüzey arasındaki kot farkıdır.',
- 'guidance.optional_npshr': 'İsteğe bağlıdır; tulumbanın gerekli ENPY değeriyle karşılaştırma '
-                            'içindir.',
+ 'guidance.optional_npshr': 'ENPYg: tulumbanın gerekli Net Pozitif Emme Yüksekliği. İsteğe bağlıdır; marj için kullanılır.',
+ 'guidance.sum_k': 'ΣK: dirsek, vana gibi tüm lokal elemanların K katsayılarının toplamı.',
+ 'guidance.npsh_margin': 'Mevcut ENPY ile gerekli ENPYg arasındaki fark (m); pozitifse kavitasyona karşı pay vardır.',
+ 'guidance.rp02': 'Rp0,2: %0,2 kalıcı uzamaya karşılık gelen akma dayanımı (MPa).',
  'guidance.foam_density': 'Korunan alan başına gerekli çözelti debisidir.',
  'guidance.hw_c': 'Hazen-Williams katsayısıdır.',
  'guidance.inside_diameter': 'Akışkanın geçtiği gerçek iç çapı mm olarak girin.',
