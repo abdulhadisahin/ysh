@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -107,7 +107,12 @@ def test_every_module_with_a_tab_mark_has_its_stages_listed() -> None:
 
 def folded_group(summary=lambda: 'Pürüzlülük: Standart'):
     widgets = tuple(MagicMock() for _ in range(3))
-    group = AdvancedGroup(MagicMock(), 4, Translator('tr').translate, widgets, summary)
+    # The group builds its button and label from ttk; real Tk would create real widgets here, so ttk is replaced
+    # explicitly and the tests behave the same with a real display, a stub or none.
+    with patch('ui.widgets.advanced_group.ttk') as fake_ttk:
+        fake_ttk.Button.side_effect = lambda *args, **kwargs: MagicMock()
+        fake_ttk.Label.side_effect = lambda *args, **kwargs: MagicMock()
+        group = AdvancedGroup(MagicMock(), 4, Translator('tr').translate, widgets, summary)
     return group, widgets
 
 
