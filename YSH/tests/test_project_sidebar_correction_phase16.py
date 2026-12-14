@@ -9,7 +9,7 @@ from repositories.project_repository import ProjectRepository
 from repositories.project_state_repository import ProjectStateRepository
 from services.project_persistence_service import ProjectPersistenceService
 from services.project_service import ProjectService
-from ui.main_window import MainWindow
+from ui.main_window import TOOLBAR_ICON_SIZE, TOOLBAR_SQUARE_SIZE, MainWindow
 from ui.theme import colors
 from ui.assets import action_icon_path
 from ui.widgets.asset_loader import AssetImageLoader
@@ -195,7 +195,7 @@ def test_shell_button_constructors_keep_factory_contract_and_interaction_states(
     assert palette.disabled != palette.normal and palette.focus_border != background
     if area == 'header':
         assert palette is HEADER_COMMAND_PALETTE
-        assert options['icon_size'] == 79 and options['square_size'] == 82
+        assert options['icon_size'] == TOOLBAR_ICON_SIZE and options['square_size'] == TOOLBAR_SQUARE_SIZE
         assert options['tooltip_text'] == 'Visible command'
     else:
         assert options['icon_size'] == 32 and options['minimum_height'] == 44
