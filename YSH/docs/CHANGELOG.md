@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Example project: **Dosya → Örnek Projeyi Aç** (and a button in the empty project list) creates "Örnek proje" - an F-76 fuel
+  project whose four tabs are filled and calculated: Boru Tasarımı (AISI 316L, 120 m³/h, 168,3 mm, 16 bar, 3D bend),
+  Transfer (480 m³ in 4 h = 120 m³/h; %115 block 138 m³/h), Basma (85 m, 12 m, 6 × 90° elbow, 2 × butterfly valve, 1 × tee)
+  and Emme (12 m, 1,5 m, PE 1,013 bar, Pb 100 Pa, 2 × elbow, 1 × butterfly valve); Basma and Emme take diameter and flow
+  from the Pipe Design result. Description: "Gösterim amaçlı değerler; gerçek gemi verisi değildir." Each tab is filled on
+  its own and a tab that fails is named in a warning. A second example becomes "Örnek proje (2)". Nothing in a formula or
+  a library changes (`ui/example_project.py`; `EmptyState.set_action`).
 - Abbreviation hints: the symbols that were not spelled out on screen now explain themselves on hover - ΣK (Basma and Emme
   toolbars and result lists), "ENPY marjı" (Emme details), ENPYg (Emme, text now expands it) and Rp0,2 (Boru Tasarımı value
   and source labels), TR and EN, each ≤ 120 characters. Labels that already carry their name (hf, Vtransfer, tdef, Re, DN) get

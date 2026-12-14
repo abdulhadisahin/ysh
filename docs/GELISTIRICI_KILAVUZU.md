@@ -518,6 +518,14 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   **5 saniyede bir** en fazla bir uyarı penceresi gösterir. Yine de kendi
   kodunuzda beklenen hataları yakalayıp kullanıcıya anlamlı mesaj verin.
 - Messagebox'ları üst pencere (`parent=`) belirterek açın.
+- **Örnek proje.** `ui/example_project.py::ExampleProject.build()` yeni projeyi `MainWindow._create_project` ile açar (F-76
+  bağlamı New Project penceresindeki gibi `controller.apply(context)` ile), dört sekmeyi **sayfaların kendi genel
+  yollarıyla** doldurur ve kaydeder; her sekme ayrı denenir, başarısız olan `ExampleReport.failed` içinde raporlanır. Boru
+  Tasarımı'nın yayımladığı boru kaynağı Basma ve Emme'de `_pipe_source_panel` ile bağlanır (bağlanamazsa sessizce elle
+  değer yazılmaz, hata sayılır). Değerler modül sabitleridir (`PIPE_FIELDS`, `TRANSFER_*`, `DISCHARGE_*`, `SUCTION_*`);
+  yeni bir sayfa alanı eklerseniz örneği de gözden geçirin. Girişler: Dosya menüsü (`FILE_MENU_INDEX["example"]`) ve
+  boş proje listesindeki `EmptyState.set_action`. Ekransız mantık `tests/test_example_project.py` içindedir; gerçek
+  pencereyle uçtan uca kontrol `tests/test_example_project_realtk.py` içindedir (yalnızca gerçek Tk'de çalışır).
 - **Kısaltma ipuçları.** Ekranda adı yanında yazmayan bir sembol için etiketine `guidance.*` ipucu bağlanır:
   `ui/widgets/input_guidance.py::localize_guidance` içindeki modül listesine `(etiket, anahtar)` çifti ekleyin; anahtar TR ve
   EN'de bulunmalı ve ≤ 120 karakter olmalıdır (`test_input_guidance_clarity`). Adı zaten yazan etikete ipucu eklemeyin.

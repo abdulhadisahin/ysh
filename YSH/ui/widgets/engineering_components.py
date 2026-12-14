@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import tkinter as tk
 from tkinter import ttk
 
@@ -51,10 +52,18 @@ class EmptyState(ttk.Frame):
         self._helper = ttk.Label(self, text=helper_text, style="EmptyStateHelper.TLabel", justify="center", wraplength=360)
         if helper_text:
             self._helper.grid(row=3, column=0, sticky="n", pady=(3, 0))
+        self._action: ttk.Button | None = None
         parent = self.master
         if isinstance(parent, tk.Misc):
             # Follow the container, never this widget's own width: its width depends on the wrapped text.
             parent.bind("<Configure>", self._fit_text, add="+")
+
+    def set_action(self, text: str, command: Callable[[], object]) -> None:
+        """Offer one next step below the text (for example, open the example project)."""
+        if self._action is None:
+            self._action = ttk.Button(self, command=command)
+            self._action.grid(row=4, column=0, pady=(12, 0))
+        self._action.configure(text=text, command=command)
 
     def _fit_text(self, event: tk.Event) -> None:
         """Wrap body text to the container width so narrow panels never clip it."""

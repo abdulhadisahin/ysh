@@ -103,7 +103,8 @@ FILE_MENU_INDEX = {
     "save_as": 3,
     "close": 4,
     "delete": 5,
-    "exit": 7,
+    "example": 6,
+    "exit": 8,
 }
 MENU_CASCADE_INDEX = {"file": 0, "library": 1, "project": 2, "help": 3}
 # Stages that make up the combined Word report, in tab order, and the tab title key of each module.
@@ -304,6 +305,7 @@ class MainWindow:
                 "Başlamak için yeni bir proje oluşturun veya mevcut bir projeyi açın.",
                 "Yeni ve Aç komutlarını kullanabilirsiniz.", image_size=145,
             )
+            self._project_empty_state.set_action(self._translate("menu.file.open_example"), self._open_example_project)
             self._project_empty_state.grid(row=3, column=0, sticky="nsew")
             self._project_empty_state.grid_remove()
         self._projects_tree.bind("<Double-1>", self._open_selected_project)
@@ -820,6 +822,7 @@ class MainWindow:
             command=self._close_project,
         )
         self._file_menu.add_command(label=self._translate("menu.file.delete_project"), command=self._delete_project)
+        self._file_menu.add_command(label=self._translate("menu.file.open_example"), command=self._open_example_project)
         self._file_menu.add_separator()
         self._file_menu.add_command(label=self._translate("menu.file.exit"), command=self._close)
         menu_bar.add_cascade(label=self._translate("menu.file"), menu=self._file_menu)
@@ -868,6 +871,7 @@ class MainWindow:
             (FILE_MENU_INDEX["save_as"], "menu.file.save_project_as"),
             (FILE_MENU_INDEX["close"], "menu.file.close_project"),
             (FILE_MENU_INDEX["delete"], "menu.file.delete_project"),
+            (FILE_MENU_INDEX["example"], "menu.file.open_example"),
             (FILE_MENU_INDEX["exit"], "menu.file.exit"),
         ):
             self._file_menu.entryconfigure(index, label=self._translate(key))
@@ -949,6 +953,24 @@ class MainWindow:
             if created and context is not None and controller is not None:
                 controller.apply(context)
                 self._save_project()
+
+    def _open_example_project(self) -> None:
+        """Create the demonstration project that fills all four tabs, after resolving an unsaved change."""
+        if not self._resolve_unsaved_changes():
+            return
+        from ui.example_project import TAB_TITLE_KEYS, ExampleProject
+        try:
+            report = ExampleProject(self).build()
+        except Exception:
+            LOGGER.exception("Unable to create the example project.")
+            messagebox.showerror(self._translate("dialog.error"), self._translate("validation.unexpected_error"), parent=self._root)
+            return
+        if report.failed and report.created:
+            tabs = ", ".join(self._translate(TAB_TITLE_KEYS[key]) for key in report.failed if key in TAB_TITLE_KEYS)
+            messagebox.showwarning(self._translate("dialog.warning"),
+                                   self._translate("example.project.partial", tabs=tabs or "-"), parent=self._root)
+        elif report.complete:
+            self._status_bar.set_message(self._translate("example.project.ready"))
 
     def _open_project(self) -> None:
         if not self._resolve_unsaved_changes():

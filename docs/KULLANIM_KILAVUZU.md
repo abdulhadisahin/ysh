@@ -178,6 +178,16 @@ seçmez**. Bunları siz seçer ya da girersiniz.
 5. İsterseniz **Açıklama (İsteğe Bağlı)** yazın ve **Kaydet**'e basın. Proje
    listede görünür ve açık kalır.
 
+### Örnek proje
+
+Programı ilk kez kullanıyorsanız **Dosya → Örnek Projeyi Aç** (proje listesi boşken listedeki **Örnek Projeyi Aç**
+düğmesi) dört sekmesi de doldurulmuş ve hesaplanmış bir **yakıt (F-76)** projesi oluşturur: Boru Tasarımı (AISI 316L,
+168,3 mm, 16 bar), Yakıt Transfer Tulumbası (480 m³ / 4 saat → 120 m³/h ve %115 debide boşaltma), Basma ve Emme
+(boru çapı ve debi Boru Tasarımı sonucundan alınır; 6 × 90° dirsek, 2 × kelebek valf, 1 × T bağlantı gibi lokal
+kayıplar; Emme'de Pb = 100 Pa). Proje **"Örnek proje"** adıyla (varsa "Örnek proje (2)") kaydedilir ve açıklaması
+"Gösterim amaçlı değerler; gerçek gemi verisi değildir." der. Değerleri değiştirip yeniden hesaplayabilir ya da projeyi
+silebilirsiniz. Bir sekme doldurulamazsa program hangisi olduğunu söyler; diğer sekmeler hazır kalır.
+
 ### Açma, kaydetme, kapatma, silme
 
 | İşlem | Nasıl |
