@@ -7,6 +7,7 @@ from ui.widgets.module_visuals import apply_module_visuals
 import tkinter as tk
 from ui.widgets.input_guidance import localize_guidance
 from ui.widgets.advanced_group import AdvancedGroup
+from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
@@ -41,6 +42,18 @@ from ui.widgets.cards import CalculationCard, InputCard, ResultCard, ResultMetri
 
 
 from ui.widgets.calculation_presentation import calculation_button as create_rounded_button, set_result_state
+
+
+# What the suction-loss and ENPY calculations accept in each field; the entries are marked red against these limits.
+INPUT_RULES = {
+    "diameter": FieldRule("field.pipe_inside_diameter"), "flow": FieldRule("field.flow_rate"),
+    "viscosity": FieldRule("field.kinematic_viscosity"), "length": FieldRule("field.pipe_length", NON_NEGATIVE),
+    "roughness": FieldRule("field.roughness", NON_NEGATIVE),
+    "pressure": FieldRule("field.suction_pressure", NON_NEGATIVE), "vapour": FieldRule("field.vapour_pressure", NON_NEGATIVE),
+    "density": FieldRule("field.fluid_density"), "height": FieldRule("field.static_suction_height", ANY),
+    "required": FieldRule("field.npsh_required", ANY, optional=True),
+}
+
 
 class SuctionNPSHPage(ttk.Frame):
     """Collect suction inputs and delegate every calculation to the service."""
@@ -97,7 +110,9 @@ class SuctionNPSHPage(ttk.Frame):
         self._suppress_dirty = True
         self._workflow = SuctionWorkflow()
         self._pipe_entries: dict[str, ttk.Entry] = {}
+        self._enpy_entries: dict[str, ttk.Entry] = {}
         self._build()
+        self._attach_validation()
         self._load_warning_fluids()
         self._load_materials()
         self._set_roughness_source()
@@ -225,7 +240,9 @@ class SuctionNPSHPage(ttk.Frame):
             label_widget = ttk.Label(enpy, text=f"{self._translate(label)}{suffix}")
             label_widget.grid(row=row, column=0, sticky="w", pady=3)
             setattr(self, f"_field_label_{key}", (label_widget, label, suffix))
-            numeric_entry(enpy, textvariable=self._fields[key]).grid(row=row, column=1, sticky="e", padx=(12, 0), pady=3)
+            entry = numeric_entry(enpy, textvariable=self._fields[key])
+            entry.grid(row=row, column=1, sticky="e", padx=(12, 0), pady=3)
+            self._enpy_entries[key] = entry
             unit = {"density":"kg/m³", "height":"m", "required":"m"}.get(key)
             if unit: ttk.Label(enpy, text=unit).grid(row=row, column=2, sticky="w", padx=8)
             if key == "density":
@@ -319,6 +336,11 @@ class SuctionNPSHPage(ttk.Frame):
         self.after_idle(self._reflow_layout)
         self._sync_result_empty_state()
         apply_module_visuals(self, "suction_npsh")
+
+    def _attach_validation(self) -> None:
+        """Mark a field red while its text could not be calculated (same limits as the calculations)."""
+        entries = {**self._pipe_entries, **self._enpy_entries, "roughness": self._roughness_entry}
+        self._validators = attach_rules(entries, self._fields, INPUT_RULES, self._translate)
 
     def _advanced_summary(self) -> str:
         """What the folded roughness settings currently say, so a hidden value is never a surprise."""

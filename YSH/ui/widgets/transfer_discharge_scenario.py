@@ -7,10 +7,15 @@ from engineering.transfer_pump.discharge_scenario import calculate_discharge_115
 from engineering.validation import ValidationError
 from i18n.validation import render_validation_issue
 from ui.formatting import format_input_number, format_user_number
+from ui.widgets.inline_validation import FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_pair
 from ui.widgets.cards import InputCard,ResultCard,ResultMetric
 from ui.widgets.calculation_presentation import calculation_button,set_result_state
 from ui.widgets.rounded_button import TRANSFER_PRIMARY_PALETTE,NEUTRAL_BUTTON_PALETTE
+
+
+# What the 115 % calculation accepts in each field; the entries are marked red against these limits.
+INPUT_RULES={'volume':FieldRule('transfer.scenario115.volume'),'nominal':FieldRule('transfer.scenario115.nominal')}
 
 
 class TransferDischargeScenario(InputCard):
@@ -28,6 +33,7 @@ class TransferDischargeScenario(InputCard):
             label=ttk.Label(self.form);label.grid(row=row,column=0,sticky='w',pady=4);self.labels[key]=label
             pair,entry=numeric_pair(self.form,textvariable=self.fields[key],unit=unit)
             pair.grid(row=row,column=1,sticky='w',padx=8,pady=4);self.entries[key]=entry
+        self._validators=attach_rules(self.entries,self.fields,INPUT_RULES,self.tr)
         actions=ttk.Frame(self);actions.grid(row=1,column=0,sticky='nw',pady=(8,0))
         self.calculate_button=calculation_button(actions,'',self.calculate,primary=True,style='TransferRoundedPrimary.TButton',palette=TRANSFER_PRIMARY_PALETTE,icon_name='calculate')
         self.calculate_button.grid(row=0,column=0,sticky='w')

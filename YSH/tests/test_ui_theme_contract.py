@@ -75,7 +75,7 @@ def test_theme_uses_navy_structure_and_native_input_state_treatment() -> None:
     assert "foreground=colors.GOLD" in source
     assert 'style.configure("Status.TFrame", background=colors.NAVY)' in source
     assert 'style.configure("YSH.TNotebook.Tab", background=colors.NAVY' in source
-    assert 'style.map("TEntry", bordercolor=[("focus", colors.PRIMARY)' in source
+    assert 'style.map("TEntry", bordercolor=[("invalid", colors.ERROR), ("focus", colors.PRIMARY)' in source
     assert 'fieldbackground=[("readonly", colors.SURFACE_ALT)' in source
 
 

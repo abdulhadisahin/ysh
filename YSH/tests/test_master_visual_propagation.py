@@ -30,7 +30,7 @@ def test_module_card_controls_result_and_action_share_one_identity(key, palette)
     assert style.configurations[prefix+'ResultCard.TLabelframe']['background'] == soft
     assert style.configurations[prefix+'ResultMetricValue.TLabel']['foreground'] == dark
     assert style.configurations[prefix+'ResultMetricValue.TLabel']['font'][1] > style.configurations[secondary+'Value.TLabel']['font'][1]
-    assert style.maps[prefix+'.TEntry']['bordercolor'] == [('focus', accent)]
+    assert style.maps[prefix+'.TEntry']['bordercolor'] == [('invalid', colors.ERROR), ('focus', accent)]
     assert palette.normal == (dark, accent) and palette.focus_border == accent
     assert not any(name.startswith(('Pipe', 'Library', 'Formula', 'Warning', 'Critical')) for name in style.configurations)
 

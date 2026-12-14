@@ -48,8 +48,8 @@ def configure_module_visuals(style: ttk.Style) -> None:
             name=prefix+'.'+control
             style.configure(name, fieldbackground=colors.WHITE, foreground=colors.TEXT_PRIMARY,
                             bordercolor=PIPE_INPUT_BORDER, padding=(SM, XS))
-            style.map(name, bordercolor=[('focus', accent)],
-                      fieldbackground=[('disabled', colors.SURFACE_ALT), ('readonly', colors.WHITE)],
+            style.map(name, bordercolor=[('invalid', colors.ERROR), ('focus', accent)],
+                      fieldbackground=[('invalid', colors.ERROR_SURFACE), ('disabled', colors.SURFACE_ALT), ('readonly', colors.WHITE)],
                       foreground=[('disabled', colors.TEXT_MUTED), ('readonly', colors.TEXT_PRIMARY)])
         style.configure(prefix+'Secondary.TButton', padding=(MD, SM),
                         foreground=colors.NAVY, background=colors.WHITE, bordercolor=PIPE_INPUT_BORDER)

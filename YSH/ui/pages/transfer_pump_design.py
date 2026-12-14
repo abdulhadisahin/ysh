@@ -18,9 +18,14 @@ from services.transfer_pump_service import TransferPumpService
 from ui.formatting import format_input_number, format_user_number
 from ui.widgets.cards import InputCard, ResultCard, ResultMetric
 from ui.widgets.formula_view import FormulaSection
+from ui.widgets.inline_validation import FieldRule, attach_rules
 from ui.widgets.rounded_button import TRANSFER_PRIMARY_PALETTE, NEUTRAL_BUTTON_PALETTE
 
 from ui.widgets.calculation_presentation import calculation_button as create_rounded_button, set_result_state
+
+
+# What the design calculation accepts in each field; the entries are marked red against these limits.
+INPUT_RULES = {'volume': FieldRule('transfer.design.volume'), 'target_time': FieldRule('transfer.design.target_time')}
 
 
 class TransferPumpDesignPanel(ttk.Frame):
@@ -40,6 +45,7 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._inputs.workspace_surface_role="input"
         self._inputs.grid(row=0, column=0, sticky='new')
         self._labels = {}
+        self._entry_widgets = {}
         # The optional selected-pump capacity is no longer asked for; the field
         # variable stays only so older saved projects keep loading.
         for row,key in enumerate(('volume','target_time')):
@@ -49,6 +55,8 @@ class TransferPumpDesignPanel(ttk.Frame):
                 unit={'volume':'m³', 'target_time':'h'}[key])
             pair.grid(row=row, column=1, columnspan=2, sticky='w', padx=8, pady=4)
             self._labels[key] = label
+            self._entry_widgets[key] = entry
+        self._validators = attach_rules(self._entry_widgets, self._fields, INPUT_RULES, self._translate)
         self._buttons = ttk.Frame(self._inputs)
         self._buttons.grid(row=3, column=0, columnspan=3, sticky='w', pady=8)
         self._calculate = create_rounded_button(self._buttons, '', self.calculate,

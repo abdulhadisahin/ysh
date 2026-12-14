@@ -83,7 +83,7 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("EngineeringCriticalWarningTitle.TLabel", background=colors.CRITICAL_ENGINEERING_SURFACE, foreground=colors.CRITICAL_ENGINEERING, font=typography.BODY_BOLD)
     style.configure("EngineeringCriticalWarning.TLabel", background=colors.CRITICAL_ENGINEERING_SURFACE, foreground=colors.TEXT_PRIMARY, font=typography.BODY)
     style.configure("TEntry", padding=(SM // 2, SM // 4), fieldbackground=colors.CARD_SURFACE, foreground=colors.TEXT_PRIMARY, bordercolor=colors.BORDER, insertcolor=colors.TEXT_PRIMARY)
-    style.map("TEntry", bordercolor=[("focus", colors.PRIMARY), ("disabled", colors.DIVIDER)], fieldbackground=[("disabled", colors.SURFACE_ALT)])
+    style.map("TEntry", bordercolor=[("invalid", colors.ERROR), ("focus", colors.PRIMARY), ("disabled", colors.DIVIDER)], fieldbackground=[("disabled", colors.SURFACE_ALT), ("invalid", colors.ERROR_SURFACE)])
     style.configure("TCombobox", padding=(SM // 2, SM // 4), fieldbackground=colors.CARD_SURFACE, foreground=colors.TEXT_PRIMARY, bordercolor=colors.BORDER)
     style.map(
         "TCombobox",

@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Inline input validation: an entry whose text the calculation would reject turns red (border and pale fill) and, once
+  typing rests for 600 ms, a hint beside the caret gives Hesapla's own reason (e.g. "Hacimsel debi sıfırdan büyük olmalıdır.");
+  correcting the number clears the mark at once. Untouched empty fields stay neutral, values set by the program (project
+  load, clear) reset the mark, and the bend radius is checked only for a manual radius. Applies to Boru Tasarımı, Basma,
+  Emme (loss and ENPY), the Transfer design and empirical capacity inputs and the %115 block. It is presentation only: the
+  rules (`INPUT_RULES`) use the same parser and limits as the calculations and a test compares each table with the real
+  validators, so Hesapla, saving, Word output and unsaved-change tracking are untouched
+  (`ui/widgets/inline_validation.py`; `Tooltip` accepts a callable text and `show_now()`/`hide()`).
 - Pipe Design, wall thickness: safety factor, weld factor, corrosion allowance and bend sit behind one "Gelişmiş ▸" line
   below the always-visible pipe and material inputs. While folded it shows their values on one line (*Emniyet 1,8 · Kaynak 1,0 ·
   Korozyon 1 mm · Bükme 3D*); a validation error in one of them opens the fold (`AdvancedGroup.expand`). The "TL A/B

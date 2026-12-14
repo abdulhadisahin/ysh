@@ -75,7 +75,8 @@ def configure_pipe_pilot(style: ttk.Style) -> None:
                     font=typography.RESULT_SECONDARY)
     style.configure('Pipe.TEntry', padding=(SM, XS), fieldbackground=colors.WHITE,
                     foreground=colors.TEXT_PRIMARY, bordercolor=PIPE_INPUT_BORDER)
-    style.map('Pipe.TEntry', bordercolor=[('focus', PIPE_ACCENT), ('disabled', colors.DIVIDER)])
+    style.map('Pipe.TEntry', bordercolor=[('invalid', colors.ERROR), ('focus', PIPE_ACCENT), ('disabled', colors.DIVIDER)],
+              fieldbackground=[('invalid', colors.ERROR_SURFACE)])
     style.configure('Pipe.TCombobox', padding=(SM, XS), fieldbackground=colors.WHITE,
                     foreground=colors.TEXT_PRIMARY, bordercolor=PIPE_INPUT_BORDER)
     style.map('Pipe.TCombobox', fieldbackground=[('readonly', colors.WHITE), ('disabled', colors.SURFACE_ALT)],

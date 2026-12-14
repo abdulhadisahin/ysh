@@ -5,6 +5,7 @@ from ui.widgets.module_visuals import apply_module_visuals
 import tkinter as tk
 from ui.widgets.input_guidance import localize_guidance
 from ui.widgets.advanced_group import AdvancedGroup
+from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
@@ -38,13 +39,21 @@ from ui.widgets.rounded_button import ADD_BUTTON_PALETTE, CLEAR_ALL_BUTTON_PALET
 from ui.widgets.cards import CalculationCard, InputCard, ResultCard, ResultMetric, SectionHeader
 from ui.widgets.calculation_presentation import calculation_button as create_rounded_button, set_result_state
 
+# What the discharge calculation accepts in each field; the entries are marked red against these limits.
+INPUT_RULES={"d":FieldRule("field.pipe_inside_diameter"),"q":FieldRule("field.flow_rate"),"nu":FieldRule("field.kinematic_viscosity"),
+    "l":FieldRule("field.pipe_length",NON_NEGATIVE),"h":FieldRule("field.geodetic_head",ANY),"k":FieldRule("field.roughness",NON_NEGATIVE)}
+
+
 class DischargeHeadLossPage(ttk.LabelFrame):
     """Collects discharge inputs and delegates all results to its service."""
     def __init__(self,parent:tk.Misc,service:object,constants:object,materials:object,translate:Callable[[str],str]|None=None)->None:
         """Build the enabled page without project dependencies."""
-        self._translate=translate or Translator().translate;super().__init__(parent,padding=12);self._service=service;self._constants=constants;self._materials=materials;self._items:dict[str,LocalLossItem]={};self._fields={key:tk.StringVar() for key in ("d","q","nu","l","k","h")};self._viscosity_unit=tk.StringVar(value="cSt");self._warning_fluid=tk.StringVar(value=self._translate("message.select"));self._warning_fluid_codes:dict[str,str]={};self._status_messages:list[ValidationIssue]=[];self._message=tk.StringVar(value="");self._result_summary=tk.StringVar(value=self._translate("message.no_current_calculation"));self._system_head_summary=tk.StringVar(value="—");self._local_loss_summary=tk.StringVar(value="—");self._pipe_loss_summary=tk.StringVar(value="—");self._total_loss_summary=tk.StringVar(value="—");self._reynolds_summary=tk.StringVar(value="—");self._relative_roughness_summary=tk.StringVar(value="—");self._friction_factor_summary=tk.StringVar(value="—");self._k_total_summary=tk.StringVar(value="—");self._source_mode="material";self._source=tk.StringVar(value=self._translate("selection.standard"));self._material=tk.StringVar();self._material_ids:dict[str,object]={};self._dirty_callback=None;self._suppress_dirty=True;self._velocity_summary=tk.StringVar(value="—");self._workflow=DischargeWorkflow();self._entries={};self._build();self._load_warning_fluids();self._load_materials();self._set_source_mode();self._suppress_dirty=False
+        self._translate=translate or Translator().translate;super().__init__(parent,padding=12);self._service=service;self._constants=constants;self._materials=materials;self._items:dict[str,LocalLossItem]={};self._fields={key:tk.StringVar() for key in ("d","q","nu","l","k","h")};self._viscosity_unit=tk.StringVar(value="cSt");self._warning_fluid=tk.StringVar(value=self._translate("message.select"));self._warning_fluid_codes:dict[str,str]={};self._status_messages:list[ValidationIssue]=[];self._message=tk.StringVar(value="");self._result_summary=tk.StringVar(value=self._translate("message.no_current_calculation"));self._system_head_summary=tk.StringVar(value="—");self._local_loss_summary=tk.StringVar(value="—");self._pipe_loss_summary=tk.StringVar(value="—");self._total_loss_summary=tk.StringVar(value="—");self._reynolds_summary=tk.StringVar(value="—");self._relative_roughness_summary=tk.StringVar(value="—");self._friction_factor_summary=tk.StringVar(value="—");self._k_total_summary=tk.StringVar(value="—");self._source_mode="material";self._source=tk.StringVar(value=self._translate("selection.standard"));self._material=tk.StringVar();self._material_ids:dict[str,object]={};self._dirty_callback=None;self._suppress_dirty=True;self._velocity_summary=tk.StringVar(value="—");self._workflow=DischargeWorkflow();self._entries={};self._build();self._attach_validation();self._load_warning_fluids();self._load_materials();self._set_source_mode();self._suppress_dirty=False
         for variable in (*self._fields.values(),self._viscosity_unit,self._source,self._material):variable.trace_add("write",self._mark_dirty);variable.trace_add("write",self._invalidate_result)
         self._warning_fluid.trace_add("write",self._on_warning_context_changed)
+    def _attach_validation(self)->None:
+        """Mark a field red while its text could not be calculated (same limits as the calculation)."""
+        self._validators=attach_rules({**self._entries,"k":self._roughness_entry},self._fields,INPUT_RULES,self._translate)
     def _advanced_summary(self)->str:
         """What the folded roughness settings currently say, so a hidden value is never a surprise."""
         value=self._fields["k"].get().strip() or "—";source=self._source.get().strip() or "—"

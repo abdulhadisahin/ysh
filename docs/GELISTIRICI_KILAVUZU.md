@@ -518,6 +518,16 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   **5 saniyede bir** en fazla bir uyarı penceresi gösterir. Yine de kendi
   kodunuzda beklenen hataları yakalayıp kullanıcıya anlamlı mesaj verin.
 - Messagebox'ları üst pencere (`parent=`) belirterek açın.
+- **Girdi doğrulaması (kırmızı alan).** `ui/widgets/inline_validation.py` yalnızca **gösterim** katmanıdır: bir `FieldRule`
+  (alan adı anahtarı, alt sınır `POSITIVE`/`NON_NEGATIVE`/`ANY`, isteğe bağlı `optional`, `active()`) ile girişin metnini
+  **Hesapla ile aynı** `parse_engineering_float` ayrıştırıcısından geçirir; hata varsa girişe ttk `invalid` durumunu verir
+  ve nedeni `render_validation_issue` ile (Hesapla'nın iletisiyle) bir `Tooltip.show_now()` ipucunda gösterir. Yazma
+  durunca `PAUSE_MS` (600 ms) sonra denetler, düzeltme **hemen** temizler; program tarafından yazılan değer (proje yükleme,
+  Temizle) işareti sıfırlar; hiç yazılmamış boş alan nötr kalır. Yeni sayısal sayfada kuralları **modül düzeyinde**
+  `INPUT_RULES` sözlüğü olarak tanımlayıp `attach_rules(girişler, değişkenler, kurallar, translate)` çağırın ve
+  `tests/test_inline_validation.py` içindeki "kural = hesabın doğrulaması" testine ekleyin: bir kural hesabın doğrulamasından
+  gevşek ya da sıkı olursa test başarısız olur. `invalid` durumu üç giriş stilinde tanımlıdır (`TEntry`, `Pipe.TEntry`,
+  `<Önek>.TEntry/TCombobox`); yeni bir giriş stili eklerseniz haritaya `invalid`'i de ekleyin.
 - **Kütüphane listeleri.** `ui/dialogs/engineering_library_workspace.py::_configure_catalog_columns`
   her kategori için **görünen** sütunları belirler (`displaycolumns`): Boru Ölçüleri 5 (Standart, DN, Dış Çap, Et,
   İç Çap), Mühendislik Kuralları 4, Malzeme/Yüzey Pürüzlülüğü 4, diğerleri 3 (Ad, Değer, Sahiplik). **Doğrulama** ve

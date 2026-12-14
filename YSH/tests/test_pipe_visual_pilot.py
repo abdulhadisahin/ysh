@@ -34,7 +34,7 @@ def test_pilot_registers_only_pipe_prefixed_styles() -> None:
     assert all(name.startswith('Pipe') for name in style.configurations | style.maps)
     assert style.configurations['PipeResultAccent.TFrame']['background'] == pilot.PIPE_ACCENT
     assert style.configurations['PipeMetricValue.TLabel']['foreground'] == pilot.PIPE_DARK
-    assert style.maps['Pipe.TEntry']['bordercolor'][0] == ('focus', pilot.PIPE_ACCENT)
+    assert style.maps['Pipe.TEntry']['bordercolor'][:2] == [('invalid', colors.ERROR), ('focus', pilot.PIPE_ACCENT)]
     assert colors.PIPE == colors.GOLD  # Existing compatibility tokens are not propagated.
     assert len(set(pilot.MODULE_ACCENTS.values())) == 1  # one shared module identity
 

@@ -9,6 +9,7 @@ from uuid import UUID
 from collections.abc import Callable
 from tkinter import ttk
 from ui.widgets.advanced_group import AdvancedGroup
+from ui.widgets.inline_validation import NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry, numeric_pair
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
@@ -157,6 +158,7 @@ class PipeDesignPage(ttk.Frame):
         self._dirty_callback: Callable[[], None] | None = None
         self._suppress_dirty = True
         self._widgets: list[tk.Misc] = []
+        self._entries: dict[str, tk.Misc] = {}
         # Keep a visible, parseable engineering default even if library-default
         # loading is temporarily unavailable during page construction.
         self._fields["wf"].set(format_input_number(1.0))
@@ -653,6 +655,7 @@ class PipeDesignPage(ttk.Frame):
                                        style="Pipe.TEntry", unit_style="PipeUnit.TLabel")
             pair.grid(row=target_row, column=1, columnspan=2, padx=(SM, 0), pady=3, sticky="w")
             self._widgets.append(entry)
+            self._entries[key] = entry
             if key == "rp":
                 self._rp_entry = entry
             if key == "r":
@@ -728,6 +731,7 @@ class PipeDesignPage(ttk.Frame):
             entry = numeric_entry(diameter_form, textvariable=self._fields[key], style="Pipe.TEntry")
             entry.grid(row=target_row, column=label_column + 1, padx=(SM, 0), pady=3, sticky="w")
             self._widgets.append(entry)
+            self._entries[key] = entry
 
         self._source_label = ttk.Label(
             strength_group,
@@ -912,6 +916,17 @@ class PipeDesignPage(ttk.Frame):
         self._layout_container.bind("<Configure>", self._on_layout_configure, add="+")
         self.after_idle(self._reflow_layout)
         self._sync_pipe_result_empty_state()
+        self._validators = attach_rules(self._entries, self._fields, self._input_rules(), self._translate)
+
+    def _input_rules(self) -> dict[str, FieldRule]:
+        """What the two calculations accept in each field (the same limits as the calculation itself)."""
+        return {
+            "q": FieldRule("field.flow_rate"), "v": FieldRule("field.design_velocity"),
+            "da": FieldRule("field.pipe_outside_diameter"), "pc": FieldRule("field.design_pressure"),
+            "rp": FieldRule("field.yield_strength"), "sf": FieldRule("field.safety_factor"),
+            "wf": FieldRule("field.weld_factor"), "c": FieldRule("field.corrosion_allowance", NON_NEGATIVE),
+            "r": FieldRule("field.bend_radius", active=lambda: self._selected_bend_mode_code() == "MANUAL"),
+        }
 
     @staticmethod
     def _create_formula_toggle(

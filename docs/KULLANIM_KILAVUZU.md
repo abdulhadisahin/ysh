@@ -239,6 +239,10 @@ bir akışkan seçin.
   **Binlik ayırıcı kullanmayın** ve virgül ile noktayı bir arada yazmayın.
 - Her alanın yanında birimi yazar. Birimi değiştirebiliyorsanız (bar, cSt gibi)
   açılır kutudan seçin.
+- Yanlış bir sayı yazarsanız kutu **kırmızıya** döner ve yazmayı bıraktığınızda (yaklaşık yarım saniye sonra) imlecin
+  yanında nedeni görünür (ör. "Hacimsel debi sıfırdan büyük olmalıdır."); sayıyı düzeltir düzeltmez kırmızılık kalkar.
+  Henüz hiç yazmadığınız boş alanlar kırmızı olmaz; **Hesapla** boş kalan alanı yine adıyla söyler. Kırmızı işaret yalnızca
+  bir uyarıdır: **Hesapla** ile aynı sınırları kullanır, hesabı ya da kaydı değiştirmez.
 - Alanların üzerine geldiğinizde ya da altındaki kısa notta açıklama bulursunuz.
 - Boş sonuç alanındaki kısa mesaj bir sonraki adımı söyler.
 - Bir girdiyi değiştirirseniz önceki sonuç geçersiz olabilir; yeniden hesaplayın.

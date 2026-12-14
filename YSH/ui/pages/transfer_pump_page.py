@@ -36,6 +36,7 @@ from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
 from ui.widgets.rounded_button import ADD_BUTTON_PALETTE, DELETE_BUTTON_PALETTE, EDIT_BUTTON_PALETTE, FORMULA_BUTTON_PALETTE, NEUTRAL_BUTTON_PALETTE, TRANSFER_PRIMARY_PALETTE, create_rounded_button
 from ui.widgets.transfer_pump_chart import TransferPumpChart, TransferPumpChartModel
 from ui.widgets.advanced_group import AdvancedGroup
+from ui.widgets.inline_validation import FieldRule, attach_rules
 from ui.widgets.mode_cards import ModeCards
 from core.factory_defaults import FACTORY_SHIPS
 from ui.widgets.cards import (
@@ -82,6 +83,9 @@ class TransferPumpPage(ttk.LabelFrame):
         self._dirty_callback: object | None = None
         self._suppress_dirty = True
         self._build()
+        self._capacity_rule = FieldRule(lambda: "field.fuel_capacity_mass" if self._selected_capacity_mode() == CAPACITY_MODE_MASS else "field.fuel_capacity")
+        self._validators = attach_rules({"capacity": self._capacity_entry}, {"capacity": self._capacity},
+                                        {"capacity": self._capacity_rule}, self._translate)
         self._load_capacity_modes()
         self.refresh()
         self._load_calculation_modes()
@@ -128,9 +132,8 @@ class TransferPumpPage(ttk.LabelFrame):
         self._capacity_mode_box.grid(row=0, column=1, sticky="w", padx=(8, 0))
         self._capacity_label = ttk.Label(estimate, text=self._translate("chart.fuel_capacity"))
         self._capacity_label.grid(row=1, column=0, sticky="w", pady=(5, 0))
-        numeric_entry(estimate, textvariable=self._capacity).grid(
-            row=1, column=1, sticky="w", padx=(8, 0), pady=(5, 0)
-        )
+        self._capacity_entry = numeric_entry(estimate, textvariable=self._capacity)
+        self._capacity_entry.grid(row=1, column=1, sticky="w", padx=(8, 0), pady=(5, 0))
         self._estimate_actions = ttk.Frame(estimate)
         self._estimate_actions.grid(row=2, column=0, columnspan=2, sticky="w", pady=(7, 0))
         self._calculate_button = create_rounded_button(self._estimate_actions, self._translate("calculation.calculate"), self._calculate, style="TransferRoundedPrimary.TButton", palette=TRANSFER_PRIMARY_PALETTE, primary=True, icon_name="calculate", icon_size=36)
