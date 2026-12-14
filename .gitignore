@@ -15,3 +15,6 @@ database/*.db
 YSH/work/
 docs/references/*.xlsx
 test_tam.txt
+
+# licensed standards PDFs: copied next to the application by hand, never committed
+YSH/resources/standards/*.pdf

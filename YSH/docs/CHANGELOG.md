@@ -5,7 +5,8 @@
 - Pipe Design: an "EN 10220 / ISO 4200 (PDF)" button in the page header opens the bundled
   `resources/standards/EN_10220_ISO_4200.pdf` in the system PDF viewer (new `ui/standard_documents.py`,
   `SectionHeader.set_action`). The folder is packaged with the exe; a missing file or viewer gives a message with the
-  expected path.
+  expected path. The PDF itself is a licensed document: `.gitignore` keeps `resources/standards/*.pdf` out of git, so it
+  is copied into that folder by hand (README.txt there) and is bundled when the exe is built.
 - Hand-test findings (dcb51cf): a manual wall is labelled "Manuel et kalınlığı" on the Pipe Design card, the selection
   card and in the Word report (a recommended wall stays "Tavsiye edilen et kalınlığı"); the report's source line no
   longer shows the English "Pipe Design"; the Word report writes the TL table minimum that the screen applies
