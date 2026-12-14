@@ -2,6 +2,8 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Tab marks: the "done" mark is now "●" instead of "✓" (it came from another font and looked thin and small next to "○");
+  the open mark stays "○".
 - Example project: **Dosya → Örnek Projeyi Aç** (and a button in the empty project list) creates "Örnek proje" - an F-76 fuel
   project whose four tabs are filled and calculated: Boru Tasarımı (AISI 316L, 120 m³/h, 168,3 mm, 16 bar, 3D bend),
   Transfer (480 m³ in 4 h = 120 m³/h; %115 block 138 m³/h), Basma (85 m, 12 m, 6 × 90° elbow, 2 × butterfly valve, 1 × tee)

@@ -112,7 +112,7 @@ COMBINED_WORD_STAGES = (("pipe_design", "diameter"), ("pipe_design", "wall"),
                         ("transfer_pump", "design"), ("transfer_pump", "empirical"),
                         ("discharge_head_loss", "hydraulics"),
                         ("suction_npsh", "hydraulics"), ("suction_npsh", "enpy"))
-TAB_DONE_MARK = "\u2713 "
+TAB_DONE_MARK = "\u25cf "  # filled/hollow circles come from one font family, so both marks look alike
 TAB_OPEN_MARK = "\u25cb "
 COMBINED_WORD_TABS = {"pipe_design": "page.pipe.tab", "transfer_pump": "page.transfer.tab",
                       "discharge_head_loss": "page.discharge.tab", "suction_npsh": "page.suction.tab"}

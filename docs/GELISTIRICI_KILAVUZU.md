@@ -593,8 +593,8 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   `EngineeringPageContext` tek satır özet (`context_line`) + açılır `editor`; `DischargePipeSourcePanel` durum + `Değiştir`
   (sonuç yoksa `Boru Tasarımı'na git`, `<<YSHShowPipeDesign>>` olayıyla ana pencereyi yönlendirir);
   `AdvancedGroup` (`ui/widgets/advanced_group.py`) mevcut grid satırlarını `Gelişmiş ▸` arkasına katlar ve kapalıyken
-  özet gösterir (`expand()` hatalı bir katlı girdi için bölümü açar; Boru Tasarımı'nda `_reveal_wall_field`). Etiket, giriş kutusu ve birim her zaman tek satırda kalır. Sekme başlıklarındaki ✓/○ işareti
-  `MainWindow._tab_mark` ile hesaplanır (`_stage_is_current`: kayıtlı sonuç sayfada hâlâ gösteriliyorsa ✓) ve
+  özet gösterir (`expand()` hatalı bir katlı girdi için bölümü açar; Boru Tasarımı'nda `_reveal_wall_field`). Etiket, giriş kutusu ve birim her zaman tek satırda kalır. Sekme başlıklarındaki ●/○ işareti
+  `MainWindow._tab_mark` ile hesaplanır (`_stage_is_current`: kayıtlı sonuç sayfada hâlâ gösteriliyorsa ●) ve
   değişiklikler `_schedule_tab_status` ile 300 ms'de bir toplanır.
   Yöntem seçimi açılır kutu yerine `ModeCards` (`ui/widgets/mode_cards.py`) ile yapılır: her seçenek bir başlık ve tek satırlık
   ipucu taşır, seçili kartın yalnızca kenar rengi değişir (sayfa oynamaz), sığmayınca kartlar metni sarmak yerine alt alta dizilir.
