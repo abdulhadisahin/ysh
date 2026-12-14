@@ -159,6 +159,7 @@ def apply_theme(root: tk.Misc) -> None:
     _configure_card(style, "ErrorCard.TLabelframe", colors.ERROR_SURFACE, colors.ERROR, colors.ERROR)
     _configure_card(style, "CriticalCard.TLabelframe", colors.CRITICAL_ENGINEERING_SURFACE, colors.CRITICAL_ENGINEERING, colors.CRITICAL_ENGINEERING)
     _configure_card(style, "FormulaStage.TLabelframe", colors.CARD_SURFACE, colors.BORDER, colors.NAVY)
+    _configure_mode_cards(style)
     style.configure("FormulaStrip.TFrame", background=colors.SURFACE)
     style.configure("FormulaDocument.TFrame", background=colors.CARD_SURFACE)
     style.configure("FormulaDocument.TLabel", background=colors.CARD_SURFACE, foreground=colors.TEXT_PRIMARY, font=typography.BODY)
@@ -462,6 +463,22 @@ def _configure_card(style: ttk.Style, name: str, background: str, border: str, f
     """Configure one semantic light-surface card style."""
     style.configure(name, background=background, bordercolor=border, relief="solid", borderwidth=1)
     style.configure(f"{name}.Label", background=background, foreground=foreground, font=typography.SECTION_TITLE)
+
+
+def _configure_mode_cards(style: ttk.Style) -> None:
+    """Selectable cards that replace a dropdown: a coloured edge, a body, a title and a one-line hint.
+
+    The edge is a 2 px frame whose colour alone changes, so choosing a card never moves anything.
+    """
+    for name, edge in (("ModeCardEdge", colors.STRONG_BORDER), ("ModeCardEdgeHover", colors.TEXT_MUTED),
+                       ("ModeCardEdgeSelected", colors.SEA)):
+        style.configure(f"{name}.TFrame", background=edge)
+    for suffix, surface, accent in (("", colors.CARD_SURFACE, colors.CARD_SURFACE), ("Selected", colors.INFO_SURFACE, colors.SEA)):
+        style.configure(f"ModeCardBody{suffix}.TFrame", background=surface)
+        style.configure(f"ModeCardAccent{suffix}.TFrame", background=accent)
+        style.configure(f"ModeCardTitle{suffix}.TLabel", background=surface,
+                        foreground=colors.NAVY if suffix else colors.TEXT_PRIMARY, font=typography.SECTION_TITLE)
+        style.configure(f"ModeCardHint{suffix}.TLabel", background=surface, foreground=colors.TEXT_SECONDARY, font=typography.BODY)
 
 
 def _configure_result_metric(

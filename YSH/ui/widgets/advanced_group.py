@@ -14,14 +14,17 @@ class AdvancedGroup:
     """
 
     def __init__(self, parent: tk.Misc, row: int, translate: Callable[..., str],
-                 widgets: Iterable[tk.Misc], summary: Callable[[], str], *, columns: int = 3) -> None:
+                 widgets: Iterable[tk.Misc], summary: Callable[[], str], *, columns: int = 3,
+                 labels: tuple[str, str] = ("disclosure.advanced_open", "disclosure.advanced_close"),
+                 summary_style: str = "Info.TLabel") -> None:
         self._translate = translate
         self._widgets = tuple(widgets)
         self._summary = summary
+        self._labels = labels
         self.expanded = False
         self.button = ttk.Button(parent, command=self.toggle)
         self.button.grid(row=row, column=0, sticky="w", pady=(8, 3))
-        self.summary_label = ttk.Label(parent, style="Info.TLabel")
+        self.summary_label = ttk.Label(parent, style=summary_style)
         self.summary_label.grid(row=row, column=1, columnspan=max(1, columns - 1), sticky="w", padx=(8, 0), pady=(8, 3))
         self.refresh()
 
@@ -33,7 +36,7 @@ class AdvancedGroup:
         """Apply the open/closed state and the current texts (also after a language change)."""
         for widget in self._widgets:
             (widget.grid if self.expanded else widget.grid_remove)()
-        self.button.configure(text=self._translate("disclosure.advanced_close" if self.expanded else "disclosure.advanced_open"))
+        self.button.configure(text=self._translate(self._labels[1] if self.expanded else self._labels[0]))
         self.refresh_summary()
 
     def refresh_summary(self) -> None:

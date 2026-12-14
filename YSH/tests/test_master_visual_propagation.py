@@ -103,7 +103,7 @@ def test_presentation_walker_preserves_variables_commands_states_and_excluded_co
 def test_transfer_methods_and_hydraulic_stages_remain_separate():
     """The visual system cannot merge methodology or introduce automatic link writes."""
     transfer = (ROOT/'ui/pages/transfer_pump_page.py').read_text(encoding='utf-8')
-    for marker in ('TransferPumpMode.DESIGN', '_method_box', '_method_explanation', '_show_calculation_mode'):
+    for marker in ('TransferPumpMode.DESIGN', '_mode_cards', '_show_calculation_mode'):
         assert marker in transfer
     for filename in ('discharge_head_loss_page', 'suction_npsh_page'):
         source = (ROOT/f'ui/pages/{filename}.py').read_text(encoding='utf-8')

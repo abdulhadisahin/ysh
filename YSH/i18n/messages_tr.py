@@ -519,10 +519,8 @@ MESSAGES.update({
 MESSAGES.update({
     'transfer.mode.DESIGN': 'Tasarım Kapasitesi',
     'transfer.mode.EMPIRICAL': 'Ampirik Kapasite Tahmini',
-    'transfer.mode.help.DESIGN': 'Transfer hacmi ve hedef süreye göre gerekli kapasite. Varsayılan tasarım marjı uygulanmaz.',
-    'transfer.mode.help.EMPIRICAL': 'Referans gemi verilerine göre tahmini kapasite; tasarım gereksinimi, klas onayı veya üretici seçimi değildir.',
-    'transfer.design.inputs': 'Tasarım Girdileri',
-    'transfer.design.results': 'Tasarım Sonuçları',
+    'transfer.design.inputs': 'TASARIM GİRDİLERİ',
+    'transfer.design.results': 'TASARIM SONUCU',
     'transfer.design.volume': 'Transfer hacmi Vtransfer (m³)',
     'transfer.design.target_time': 'Hedef transfer süresi tdef (h)',
     'transfer.design.pump_capacity': 'Seçili tulumba kapasitesi Qtulumba (m³/h, isteğe bağlı)',
@@ -1165,10 +1163,10 @@ MESSAGES.update({
 
 # Independent constant-flow 115 percent scenario.
 MESSAGES.update({
-    'transfer.scenario115.title': '%115 Debide Depo Boşaltma Süresi',
-    'transfer.scenario115.notice': 'Sabit debi senaryosu: Q₁₁₅ = 1,15 × Qnominal. Boşaltılacak hacmi ve nominal debiyi belirtin.',
-    'transfer.scenario115.volume': 'Boşaltılacak Hacim',
-    'transfer.scenario115.nominal': 'Nominal Tulumba Debisi',
+    'transfer.scenario115.title': '%115 DEBİDE DEPO BOŞALTMA SÜRESİ',
+    'transfer.scenario115.notice': 'Sabit debi senaryosu: Q₁₁₅ = 1,15 × Qnominal.',
+    'transfer.scenario115.volume': 'Boşaltılacak hacim',
+    'transfer.scenario115.nominal': 'Nominal tulumba debisi',
     'transfer.scenario115.flow': '%115 Senaryo Debisi (m³/h)',
     'transfer.scenario115.time': 'Tahmini Boşaltma Süresi (saat)',
 })
@@ -1332,4 +1330,15 @@ MESSAGES.update({
     'discharge.pipe.goto': "Boru Tasarımı'na git",
     'advanced.roughness_summary': 'Pürüzlülük: {source} · {material} · ε = {value} mm',
     'advanced.roughness_summary_manual': 'Pürüzlülük: {source} · ε = {value} mm',
+})
+
+MESSAGES.update({
+    'transfer.mode.card.DESIGN': 'Hacim ve süreden gerekli debi',
+    'transfer.mode.card.EMPIRICAL': 'Referans gemilere göre tahmini kapasite',
+    'transfer.design.note': 'Varsayılan tasarım marjı uygulanmaz.',
+    'transfer.empirical.note': 'Bu bir tahmindir; tasarım gereksinimi, klas onayı veya üretici seçimi değildir.',
+    'transfer.references.fold_open': 'Referans gemiler ve regresyon ▸',
+    'transfer.references.fold_close': 'Referans gemiler ve regresyon ▾',
+    'transfer.references.summary_factory': '{count} gemi · fabrika listesi',
+    'transfer.references.summary_custom': '{count} gemi · özelleştirilmiş liste',
 })

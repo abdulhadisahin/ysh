@@ -38,7 +38,7 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._status = tk.StringVar(value=''); self._error = tk.StringVar(value='')
         self._inputs = InputCard(self, '')
         self._inputs.workspace_surface_role="input"
-        self._inputs.grid(row=0, column=0, sticky='new', padx=(0,8))
+        self._inputs.grid(row=0, column=0, sticky='new')
         self._labels = {}
         # The optional selected-pump capacity is no longer asked for; the field
         # variable stays only so older saved projects keep loading.
@@ -66,12 +66,24 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._flow_metric.grid(row=0,column=0,sticky='ew')
         self._time_metric = ResultMetric(self._results, '', self._time, 'h', normal_style_prefix='TransferSecondaryMetric')
         self._time_metric.grid(row=1,column=0,sticky='ew',pady=6)
-        ttk.Label(self._results,textvariable=self._status,wraplength=720).grid(row=2,column=0,sticky='w')
+        self._status_label=ttk.Label(self._results,textvariable=self._status,wraplength=720)
+        self._status_label.grid(row=2,column=0,sticky='w')
+        # What the number is and is not belongs next to the number, not in a paragraph above the page.
+        self._note=ttk.Label(self._results,style='TransferResultNote.TLabel',wraplength=720)
+        self._note.grid(row=3,column=0,sticky='w',pady=(6,0))
+        self._results.bind('<Configure>',self._fit_notes,add='+')
         ttk.Label(self,textvariable=self._error,wraplength=720).grid(row=2,column=0,sticky='w',pady=6)
         self.columnconfigure(0,weight=1)
         for variable in self._fields.values():
             variable.trace_add('write', self._invalidate)
         self.refresh_texts()
+
+    def _fit_notes(self, event: tk.Event) -> None:
+        """Wrap result texts at the card width, so a narrow window never clips them."""
+        if event.widget is self._results:
+            width=max(240,event.width-40)
+            for label in (self._empty_result,self._status_label,self._note):
+                label.configure(wraplength=width)
 
     def form_state(self) -> TransferPumpPageState:
         """Return raw form inputs with their configured source/context facts."""
@@ -127,6 +139,7 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._inputs.configure(text=self._translate('transfer.design.inputs'))
         self._results.configure(text=self._translate('transfer.design.results'))
         self._empty_result.configure(text=self._translate('guidance.empty.transfer_design'))
+        self._note.configure(text=self._translate('transfer.design.note'))
         for key,label in self._labels.items():
             label.configure(text=self._translate(f'transfer.design.{key}.label'))
         self._calculate.configure(text=self._translate('calculation.calculate'))

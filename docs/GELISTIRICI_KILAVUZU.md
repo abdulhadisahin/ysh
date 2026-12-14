@@ -574,6 +574,12 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   özet gösterir. Etiket, giriş kutusu ve birim her zaman tek satırda kalır. Sekme başlıklarındaki ✓/○ işareti
   `MainWindow._tab_mark` ile hesaplanır (`_stage_is_current`: kayıtlı sonuç sayfada hâlâ gösteriliyorsa ✓) ve
   değişiklikler `_schedule_tab_status` ile 300 ms'de bir toplanır.
+  Yöntem seçimi açılır kutu yerine `ModeCards` (`ui/widgets/mode_cards.py`) ile yapılır: her seçenek bir başlık ve tek satırlık
+  ipucu taşır, seçili kartın yalnızca kenar rengi değişir (sayfa oynamaz), sığmayınca kartlar metni sarmak yerine alt alta dizilir.
+  Yakıt Transfer sayfası bunu kullanır (`_choose_calculation_mode(index)`); referans gemi listesi ve grafik, `AdvancedGroup`
+  `labels=` / `summary_style=` parametreleriyle `Referans gemiler ve regresyon ▸` satırının arkasına katlanır ve yalnızca
+  ampirik yöntemde görünür (`_reference_section`). Bir hesabın "ne olduğu / ne olmadığı" notu sonuç kartında durur
+  (`TransferResultNote.TLabel`).
 
 ---
 

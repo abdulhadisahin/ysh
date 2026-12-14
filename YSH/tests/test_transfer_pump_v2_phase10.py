@@ -192,6 +192,14 @@ class Group(Widget):
     def grid_remove(self) -> None: self.visible=False
 
 
+class ModeCardsStub:
+    """Remember which card is shown as chosen, without a display."""
+    def __init__(self) -> None:
+        self.selected=0;self.texts=None
+    def select(self,index: int) -> None: self.selected=index
+    def set_texts(self,options: object) -> None: self.texts=list(options)
+
+
 def design_panel() -> TransferPumpDesignPanel:
     """Use actual panel callbacks with no Tk interpreter or reference dependency."""
     panel=TransferPumpDesignPanel.__new__(TransferPumpDesignPanel)
@@ -225,8 +233,8 @@ def transfer_page() -> TransferPumpPage:
     page._service=service();page._translate=Translator('tr').translate
     page._calculation_mode=TransferPumpMode.DESIGN
     page._discharge_115=ScenarioPreferenceStub()
-    page._design_panel=design_panel();page._method_box=Group();page._method_explanation=Var()
-    page._upper=Group();page._analysis=Group()
+    page._design_panel=design_panel();page._mode_cards=ModeCardsStub()
+    page._upper=Group();page._reference_section=Group()
     page._capacity=Var('250');page._capacity_mode=Var('VOLUME')
     page._capacity_mode_labels={'VOLUME':'VOLUME','MASS':'MASS'}
     page._capacity_mode_codes={'VOLUME':'VOLUME','MASS':'MASS'}
@@ -261,15 +269,17 @@ def test_mode_switch_keeps_independent_inputs_and_results() -> None:
     page=transfer_page();page._design_panel.calculate();design=page._design_panel._last_result
     page._calculate();empirical=page._estimate_result
     assert empirical.predicted_pump_capacity_m3h==35
-    page._method_box.current(1);page._choose_calculation_mode()
-    assert page._upper.visible and not page._design_panel.visible
+    page._choose_calculation_mode(1)
+    assert page._upper.visible and page._reference_section.visible and not page._design_panel.visible
+    assert page._mode_cards.selected==1
     assert page._has_active_result()
     assert page._design_panel._last_result is design
     page._capacity.set('450');page._invalidate_estimate()
     assert page._design_panel._last_result is design
     page._calculate();empirical=page._estimate_result
-    page._method_box.current(0);page._choose_calculation_mode()
-    assert page._design_panel.visible and not page._upper.visible
+    page._choose_calculation_mode(0)
+    assert page._design_panel.visible and not page._upper.visible and not page._reference_section.visible
+    assert page._mode_cards.selected==0
     assert page._estimate_result is empirical
     assert page._capacity.get()=='450' and page._design_panel._fields['volume'].get()=='120'
     assert 'Qgerekli' in '\n'.join(s.text for s in page._formula_sections())
@@ -317,7 +327,7 @@ def test_empirical_classification_is_explicit_and_not_a_tl_rule() -> None:
         translate=Translator(language).translate
         assert translate('transfer.mode.DESIGN')!=translate('transfer.mode.EMPIRICAL')
         assert 'emp' in translate('transfer.mode.EMPIRICAL').lower() or 'ampirik' in translate('transfer.mode.EMPIRICAL').lower()
-        assert '12' not in translate('transfer.mode.help.DESIGN')
+        assert '12' not in translate('transfer.mode.card.DESIGN')+translate('transfer.design.note')
     assert 'Türk Loydu formülü' in Translator('tr').translate('formula.regression_model_note')
     assert 'değildir' in Translator('tr').translate('formula.regression_model_note')
     assert service().calculate_v2(TransferPumpEmpiricalInput(source_capacity=250)).references[0].source.source_type is not SourceType.TL_RULE

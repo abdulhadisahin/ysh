@@ -375,16 +375,31 @@ pencerede açar.
 
 ![Yakıt Transfer Tulumbası](ekranlar/01_yakit_transfer_pump.png)
 
-İki **ayrı** yöntem vardır; ikisini karıştırmayın:
+Sayfanın üstündeki **iki kart** hesap yöntemini seçer; seçili kart mavi çerçeve ve
+açık mavi zeminle işaretlidir (varsayılan: *Tasarım kapasitesi*). İki yöntem **ayrıdır**,
+ikisini karıştırmayın; kart değiştirmek hesap yapmaz ve diğer yöntemin girdilerine ya da
+sonucuna dokunmaz:
 
-- **Tasarım kapasitesi:** Yakıt hacmi (ya da kütlesi) ve boşaltma süresinden
-  gerekli tulumba kapasitesi hesaplanır. Kütle girerseniz hacme sabit
-  **0,83 ton/m³** yoğunlukla çevrilir. Ayrıca bilgi olarak **Q₁₂ = V / 12**
-  referans değeri gösterilir; bu değer asıl sonucun yerine geçmez.
-- **Ampirik referans-gemi tahmini:** Referans gemilerden elde edilen bir
-  bağıntıyla kapasite tahmini. Bu **normatif bir kapasite değildir**.
+- **Tasarım kapasitesi** (*Hacim ve süreden gerekli debi*): Transfer hacmi V [m³] ve hedef
+  transfer süresi t [h] girilir; gerekli kapasite **Qgerekli = V / t** olarak hesaplanır.
+  Sonuç kartında *Varsayılan tasarım marjı uygulanmaz.* notu yazar.
+- **Ampirik kapasite tahmini** (*Referans gemilere göre tahmini kapasite*): Yakıt kapasitesi hacim
+  [m³] ya da kütle [ton] olarak girilir (kütle sabit **0,83 ton/m³** ile hacme çevrilir);
+  referans gemilerden elde edilen bağıntıyla tulumba kapasitesi ve boşaltma süresi tahmin edilir.
+  Bilgi olarak **Q₁₂ = V / 12** referans değeri de gösterilir; bu değer asıl sonucun yerine
+  geçmez. Bu bir tahmindir, **normatif bir kapasite değildir**; sonuç kartındaki not bunu söyler.
 
-**Referans gemi listesi (fabrika ayarı).** Program on referans gemiyle gelir
+Transfer sonucu **başka bir sekmeye aktarılmaz**: Basma ve Emme sekmeleri Boru Tasarımı
+sonucundan beslenir, Transfer sonucundan değil.
+
+Sayfanın altındaki **%115 Debide Depo Boşaltma Süresi** bölümü iki yöntemden de
+bağımsızdır: boşaltılacak hacmi ve nominal tulumba debisini yazın; süre
+**Q₁₁₅ = 1,15 × Qnominal** ile hesaplanır.
+
+**Referans gemi listesi (fabrika ayarı).** Liste ve regresyon grafiği yalnızca *Ampirik* kart seçiliyken
+görünür ve **Referans gemiler ve regresyon ▸** satırının arkasında kapalı durur; açmak için satıra
+tıklayın. Satırın yanında gemi sayısı ve listenin hâlâ fabrika listesi olup olmadığı yazar
+(*10 gemi · fabrika listesi* ya da *… · özelleştirilmiş liste*). Program on referans gemiyle gelir
 (G, Barbaros, Ada ve İ sınıfı, TCG Alemdar, TCG Akın, Lojistik Destek Gemisi, TVEG, TCG Kılıç,
 A sınıfı mayın gemisi; kaynak: D243 proje belgesi Tablo 5). Bu gemiler listede kullanıcının
 gemileriyle birlikte görünür ve bağıntıya dahildir. Listeyi dilediğiniz gibi
@@ -394,9 +409,8 @@ değerleriyle geri getirir; kendi eklediğiniz gemilere dokunmaz. Silinen bir fa
 program yeniden açıldığında kendiliğinden geri gelmez. TF-2000 HSHM tasarlanan gemidir,
 referans değildir ve listede yoktur.
 
-Seçilen gerçek tulumba kapasitesini girmek isteğe bağlıdır; girdiğiniz değer
-gerekli tasarım kapasitesinin **yerine geçmez**. Yöntem değiştirmek hesap
-yapmaz; hesabı siz başlatırsınız.
+Hesabı her zaman siz başlatırsınız; girdiyi değiştirmek eski sonucu siler, kendiliğinden yeni
+sonuç üretmez.
 
 ### 5.3 Tulumba Basma Yük Kaybı (Yakıt ve Deniz suyu)
 

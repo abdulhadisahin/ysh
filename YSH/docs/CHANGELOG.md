@@ -9,6 +9,13 @@
   the mode/source choices behind "Değiştir ▸" and, without a Pipe Design result, offers "Boru Tasarımı'na git"; the
   roughness source, pipe material, roughness and service fluid of Basma and Emme sit behind "Gelişmiş ▸" with a one-line
   summary (`ui/widgets/advanced_group.py`). Labels, boxes and units stay on one line. Values and calculations are unchanged.
+- Yakıt Transfer Tulumbası page: the dropdown and its help paragraph are replaced by two selectable cards
+  (*Tasarım kapasitesi*, chosen by default, and *Ampirik kapasite tahmini*; `ui/widgets/mode_cards.py`, they stack instead
+  of wrapping text on a narrow window). What each estimate is not now sits in its result card (*Varsayılan tasarım marjı
+  uygulanmaz.* / *Bu bir tahmindir…*); the reference ships and the regression chart are folded behind
+  "Referans gemiler ve regresyon ▸" (empirical mode only, with a one-line summary: count and factory/customised list);
+  the %115 block uses the same card as the other inputs and carries its assumption in its result card. Calculations,
+  saved states and snapshots are unchanged; the Transfer result is still not passed to any other tab.
 - Basma / Emme: **Hesapla** no longer stops with "İşlem kullanılamıyor…" when the project's fluid is not among the
   fluids the page can offer (removed, inactive or without density data, typically in an older project). The page then
   uses the typed density and viscosity as entered, and the context line marks the fluid "(listede yok)". A real

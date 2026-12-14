@@ -35,6 +35,9 @@ from ui.widgets.engineering_components import EmptyState
 from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
 from ui.widgets.rounded_button import ADD_BUTTON_PALETTE, DELETE_BUTTON_PALETTE, EDIT_BUTTON_PALETTE, FORMULA_BUTTON_PALETTE, NEUTRAL_BUTTON_PALETTE, TRANSFER_PRIMARY_PALETTE, create_rounded_button
 from ui.widgets.transfer_pump_chart import TransferPumpChart, TransferPumpChartModel
+from ui.widgets.advanced_group import AdvancedGroup
+from ui.widgets.mode_cards import ModeCards
+from core.factory_defaults import FACTORY_SHIPS
 from ui.widgets.cards import (
     CalculationCard,
     InputCard,
@@ -62,8 +65,6 @@ class TransferPumpPage(ttk.LabelFrame):
         self._service = service
         self._constants = constant_service
         self._calculation_mode = TransferPumpMode.DESIGN
-        self._method = tk.StringVar()
-        self._method_explanation = tk.StringVar()
         self._capacity = tk.StringVar()
         self._capacity_mode = tk.StringVar(value=CAPACITY_MODE_VOLUME)
         self._capacity_mode_codes: dict[str, str] = {}
@@ -92,24 +93,19 @@ class TransferPumpPage(ttk.LabelFrame):
 
     def _build(self) -> None:
         self.columnconfigure(0, weight=1)
-        heading = ttk.Frame(self)
-        heading.grid(row=0, column=0, sticky="ew")
-        heading.columnconfigure(0, weight=1)
         self._header = SectionHeader(
-            heading,
+            self,
             self._translate("page.transfer.title"),
             self._translate("page.transfer.description"),
         )
-        self._header.grid(row=0, column=0, sticky="ew", pady=(0, 6))
-        self._method_box = ttk.Combobox(heading, textvariable=self._method, state="readonly", width=36)
-        self._method_box.grid(row=1, column=0, sticky="w", pady=(0,6))
-        self._method_box.bind("<<ComboboxSelected>>", self._choose_calculation_mode)
-        ttk.Label(heading, textvariable=self._method_explanation, wraplength=900).grid(
-            row=2, column=0, sticky="w", pady=(0,8))
+        self._header.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        # Two ways of calculating, each said in one line; choosing one never touches the other's inputs or result.
+        self._mode_cards = ModeCards(self, 2, self._choose_calculation_mode, style="TransferWorkspace.TFrame")
+        self._mode_cards.grid(row=1, column=0, sticky="ew", pady=(0, 10))
         self._design_panel = TransferPumpDesignPanel(self, self._service, self._translate, self._design_changed)
-        self._design_panel.grid(row=1, column=0, sticky="ew")
+        self._design_panel.grid(row=2, column=0, sticky="ew")
         upper = ttk.Frame(self)
-        upper.grid(row=1, column=0, sticky="ew")
+        upper.grid(row=2, column=0, sticky="ew")
         self._upper = upper
         upper.columnconfigure(0, weight=2)
         upper.columnconfigure(1, weight=3)
@@ -218,11 +214,18 @@ class TransferPumpPage(ttk.LabelFrame):
         )
         self._r_squared_metric.grid(row=3, column=0, sticky="ew", pady=(4, 0))
         self._result_metrics = (self._pump_result_metric, self._required_12h_metric, self._emptying_result_metric, self._r_squared_metric)
+        self._result_note = ttk.Label(results, text=self._translate("transfer.empirical.note"), style="TransferResultNote.TLabel", wraplength=420)
+        self._result_note.grid(row=4, column=0, sticky="w", pady=(8, 0))
         self._result_empty_state = EmptyState(results, "result", self._translate("guidance.empty.title"), self._translate("guidance.empty.transfer_empirical"), image_size=150)
         self._result_empty_state.grid(row=0, column=0, sticky="nsew")
 
-        analysis = ttk.Frame(self)
-        analysis.grid(row=2, column=0, sticky="ew", pady=(8, 0))
+        self._reference_section = ttk.Frame(self, style="TransferWorkspace.TFrame")
+        self._reference_section.grid(row=3, column=0, sticky="ew", pady=(8, 0))
+        self._reference_section.columnconfigure(0, weight=1)
+        reference_bar = ttk.Frame(self._reference_section, style="TransferWorkspace.TFrame")
+        reference_bar.grid(row=0, column=0, sticky="ew")
+        analysis = ttk.Frame(self._reference_section)
+        analysis.grid(row=1, column=0, sticky="ew", pady=(6, 0))
         self._analysis = analysis
         analysis.columnconfigure(0, weight=3)
         analysis.columnconfigure(1, weight=4)
@@ -288,11 +291,16 @@ class TransferPumpPage(ttk.LabelFrame):
             self._chart_card, textvariable=self._message, wraplength=680, style="Info.TLabel"
         )
         self._model_message.grid(row=1, column=0, sticky="w", pady=(8, 0))
+        self._all_references: list[PumpReference] = []
+        self._references_group = AdvancedGroup(
+            reference_bar, 0, self._translate, (self._analysis,), self._references_summary, columns=2,
+            labels=("transfer.references.fold_open", "transfer.references.fold_close"),
+            summary_style="TransferPageDescription.TLabel")
         from ui.widgets.transfer_discharge_scenario import TransferDischargeScenario
         self._discharge_115=TransferDischargeScenario(self,self._translate,self._mark_dirty)
-        self._discharge_115.grid(row=3,column=0,sticky='ew',pady=(12,0))
+        self._discharge_115.grid(row=4,column=0,sticky='ew',pady=(12,0))
         self._formula_panel = FormulaReferencePanel(self, self._formula_sections, self._translate, self._create_formula_toggle, self._has_active_result, step_provider=self._formula_steps, separate_window=True, module_key="transfer_pump")
-        self._formula_panel.grid(row=4, column=0, sticky="ew", pady=(8, 0))
+        self._formula_panel.grid(row=5, column=0, sticky="ew", pady=(8, 0))
         self._responsive_layout_mode = ""
         self._upper.bind("<Configure>", self._on_upper_configure, add="+")
         self._analysis.bind("<Configure>", self._on_upper_configure, add="+")
@@ -339,6 +347,8 @@ class TransferPumpPage(ttk.LabelFrame):
         self._clear_button.configure(text=self._translate("common.clear"))
         self._chart_card.configure(text=self._translate("section.regression_chart"))
         self._results_card.configure(text=self._translate("section.estimate_results"))
+        self._result_note.configure(text=self._translate("transfer.empirical.note"))
+        self._references_group.refresh()
         self._pump_result_metric.set_label(
             self._translate("result.predicted_pump_capacity")
         )
@@ -601,6 +611,7 @@ class TransferPumpPage(ttk.LabelFrame):
             self._tree.delete(item)
         query = self._reference_search.get().casefold().strip()
         all_records = self._service._references.get_all_references()
+        self._all_references = list(all_records)
         records = [
             record
             for record in all_records
@@ -622,8 +633,22 @@ class TransferPumpPage(ttk.LabelFrame):
             )
             self._set_model_ready_status(model_result.regression_model)
         self._refresh_chart(all_records)
+        if hasattr(self, "_references_group"):
+            self._references_group.refresh_summary()
         if hasattr(self, "_formula_panel"):
             self._refresh_formula_panel()
+
+    def _references_summary(self) -> str:
+        """How many reference ships there are, and whether the list is still the factory list."""
+        records = self._all_references
+        factory = {ship.key: ship for ship in FACTORY_SHIPS}
+        kept = {record.factory_key: record for record in records if record.factory_key in factory}
+        original = len(records) == len(factory) == len(kept) and all(
+            (record.ship_name, record.fuel_capacity_m3, record.pump_capacity_m3h)
+            == (factory[key].name, factory[key].fuel_capacity_m3, factory[key].pump_capacity_m3h)
+            for key, record in kept.items())
+        return self._translate("transfer.references.summary_factory" if original else "transfer.references.summary_custom",
+                               count=len(records))
 
     def _set_reference_empty_state(self, is_empty: bool) -> None:
         (self._tree_container.grid_remove if is_empty else self._tree_container.grid)()
@@ -965,22 +990,25 @@ class TransferPumpPage(ttk.LabelFrame):
         return type("TranslatorProxy", (), {"translate": self._translate})()
 
     def _load_calculation_modes(self) -> None:
-        self._method_box.configure(values=tuple(self._translate(f"transfer.mode.{mode.value}")
-                                               for mode in TransferPumpMode))
-        self._method_box.current(0 if self._calculation_mode is TransferPumpMode.DESIGN else 1)
+        """Say each way of calculating in one line, in the active language."""
+        self._mode_cards.set_texts([
+            (self._translate(f"transfer.mode.{mode.value}"), self._translate(f"transfer.mode.card.{mode.value}"))
+            for mode in TransferPumpMode])
+        self._mode_cards.select(0 if self._calculation_mode is TransferPumpMode.DESIGN else 1)
 
-    def _choose_calculation_mode(self, _event: object = None) -> None:
-        self._calculation_mode = (TransferPumpMode.DESIGN if self._method_box.current() == 0
-                                  else TransferPumpMode.EMPIRICAL)
+    def _choose_calculation_mode(self, index: int) -> None:
+        """A card was chosen: show that way of calculating; nothing is calculated or overwritten."""
+        self._calculation_mode = TransferPumpMode.DESIGN if index == 0 else TransferPumpMode.EMPIRICAL
         self._show_calculation_mode()
         self._mark_dirty()
 
     def _show_calculation_mode(self) -> None:
+        """Only the chosen way of calculating is on the page; the reference ships belong to the estimate."""
         design = self._calculation_mode is TransferPumpMode.DESIGN
+        self._mode_cards.select(0 if design else 1)
         (self._design_panel.grid if design else self._design_panel.grid_remove)()
-        for group in (self._upper, self._analysis):
+        for group in (self._upper, self._reference_section):
             (group.grid_remove if design else group.grid)()
-        self._method_explanation.set(self._translate(f"transfer.mode.help.{self._calculation_mode.value}"))
         self._refresh_formula_panel()
 
     def _design_changed(self) -> None:

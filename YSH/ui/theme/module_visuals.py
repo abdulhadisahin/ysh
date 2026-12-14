@@ -41,6 +41,7 @@ def configure_module_visuals(style: ttk.Style) -> None:
             style.configure(prefix+role+'.TFrame', background=surface)
             style.configure(prefix+role+'.TLabel', background=surface,
                             foreground=colors.TEXT_PRIMARY, font=typography.BODY)
+        style.configure(prefix+'ResultNote.TLabel', background=soft, foreground=colors.GOLD_DARK, font=typography.MUTED)
         style.configure(prefix+'Info.TLabel', background=colors.INFO_SURFACE,
                         foreground=colors.NAVY, padding=XS, font=typography.MUTED)
         for control in ('TEntry', 'TCombobox'):

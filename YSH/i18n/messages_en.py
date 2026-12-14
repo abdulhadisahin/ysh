@@ -505,10 +505,8 @@ MESSAGES.update({
 MESSAGES.update({
     'transfer.mode.DESIGN': 'Design Capacity',
     'transfer.mode.EMPIRICAL': 'Empirical Capacity Estimate',
-    'transfer.mode.help.DESIGN': 'Required capacity from transfer volume and target time. No default design margin is applied.',
-    'transfer.mode.help.EMPIRICAL': 'Estimated capacity from reference-vessel data; not a design requirement, classification approval or manufacturer selection.',
-    'transfer.design.inputs': 'Design Inputs',
-    'transfer.design.results': 'Design Results',
+    'transfer.design.inputs': 'DESIGN INPUTS',
+    'transfer.design.results': 'DESIGN RESULT',
     'transfer.design.volume': 'Transfer volume Vtransfer (m³)',
     'transfer.design.target_time': 'Target transfer time tdef (h)',
     'transfer.design.pump_capacity': 'Selected pump capacity Qtulumba (m³/h, optional)',
@@ -1153,10 +1151,10 @@ MESSAGES.update({
 
 # Independent constant-flow 115 percent scenario.
 MESSAGES.update({
-    'transfer.scenario115.title': 'Tank Discharge Time at 115% Flow',
-    'transfer.scenario115.notice': 'Constant-flow scenario: Q115 = 1.15 × Qnominal. Enter the discharge volume and nominal flow.',
-    'transfer.scenario115.volume': 'Volume to Discharge',
-    'transfer.scenario115.nominal': 'Nominal Pump Flow',
+    'transfer.scenario115.title': 'TANK DISCHARGE TIME AT 115% FLOW',
+    'transfer.scenario115.notice': 'Constant-flow scenario: Q115 = 1.15 × Qnominal.',
+    'transfer.scenario115.volume': 'Volume to discharge',
+    'transfer.scenario115.nominal': 'Nominal pump flow',
     'transfer.scenario115.flow': '115% Scenario Flow (m³/h)',
     'transfer.scenario115.time': 'Estimated Discharge Time (hours)',
 })
@@ -1319,4 +1317,15 @@ MESSAGES.update({
     'discharge.pipe.goto': 'Go to Pipe Design',
     'advanced.roughness_summary': 'Roughness: {source} · {material} · ε = {value} mm',
     'advanced.roughness_summary_manual': 'Roughness: {source} · ε = {value} mm',
+})
+
+MESSAGES.update({
+    'transfer.mode.card.DESIGN': 'Required flow from volume and time',
+    'transfer.mode.card.EMPIRICAL': 'Estimated capacity from reference vessels',
+    'transfer.design.note': 'No default design margin is applied.',
+    'transfer.empirical.note': 'This is an estimate; not a design requirement, classification approval or manufacturer selection.',
+    'transfer.references.fold_open': 'Reference vessels and regression ▸',
+    'transfer.references.fold_close': 'Reference vessels and regression ▾',
+    'transfer.references.summary_factory': '{count} vessels · factory list',
+    'transfer.references.summary_custom': '{count} vessels · customised list',
 })
