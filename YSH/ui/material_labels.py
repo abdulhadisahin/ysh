@@ -2,7 +2,7 @@
 import re
 
 # Equivalent designations shown only when the record itself does not already carry one.
-ALIASES = {'AISI316L': '1.4404', 'AISI304L': '1.4307', 'CUNI10FE1MN': 'CW352H'}
+ALIASES = {'AISI316': '1.4401', 'AISI316L': '1.4404', 'AISI304L': '1.4307', 'CUNI10FE1MN': 'CW352H'}
 
 
 def _code(text):

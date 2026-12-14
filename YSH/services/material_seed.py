@@ -1,6 +1,8 @@
-"""Factory steel descriptions and the P235TR2 record used to seed the material library."""
+"""Factory steel descriptions and the P235TR2 and AISI 316 records used to seed the material library."""
 from uuid import NAMESPACE_URL, uuid5
 
+from core.factory_defaults import (AISI_316_DESCRIPTION, AISI_316_ID, AISI_316_NAME, AISI_316_ROUGHNESS_MM,
+                                   AISI_316_SOURCE, AISI_316_YIELD_MPA)
 from core.material import Material
 
 P235TR2_DESCRIPTION = (
@@ -31,3 +33,10 @@ def p235tr2_material() -> Material:
     return Material(name='P235TR2', designation='TS EN 10216-1', standard='EN 10216-1:2013 (TS EN 10216-1)',
                     yield_strength_mpa=235.0, roughness_mm=0.045, description=P235TR2_DESCRIPTION,
                     source='EN 10216-1:2013 Table 5', is_system=True, id=uuid5(NAMESPACE_URL, 'd243:material:P235TR2'))
+
+
+def aisi316_material() -> Material:
+    """The factory AISI 316 (EN 1.4401) pipe material with a fixed identity (see library step 19)."""
+    return Material(name=AISI_316_NAME, designation=AISI_316_NAME, yield_strength_mpa=AISI_316_YIELD_MPA,
+                    roughness_mm=AISI_316_ROUGHNESS_MM, description=AISI_316_DESCRIPTION, source=AISI_316_SOURCE,
+                    is_system=True, id=AISI_316_ID)

@@ -28,6 +28,11 @@ def cuni_wall_material():
         uuid5(NAMESPACE_URL,'d243:wall-reference:tl107:2022:CuNi10Fe'))
 
 
+# Austenitic stainless pipe materials of the library (AISI 316L / 1.4404, AISI 304L / 1.4307, AISI 316 / 1.4401).
+# TL Table 8.6 is titled "Minimum wall thicknesses for austenitic stainless steel pipes", so it is not limited to the L grades.
+STAINLESS_CODES = frozenset({'316L', 'AISI316L', '14404', '304L', 'AISI304L', '14307', '316', 'AISI316', '14401'})
+
+
 def material_code(designation):
     return re.sub(r'[^A-Z0-9]', '', designation.upper())
 
@@ -64,7 +69,7 @@ def minimum_wall(designation, outside_mm):
                 (273,457.2,3.5),(470,470,3.5),(508,508,4.))
         value = next((v for lo,hi,v in rows if lo <= outside_mm <= hi), None)
         return value, '8.7'
-    if material_code(designation) in {'316L','AISI316L','14404','304L','AISI304L','14307'}:
+    if material_code(designation) in STAINLESS_CODES:
         rows = ((17.2,1.),(48.3,1.6),(88.9,2.),(168.3,2.3),(219.1,2.6),
                 (273,2.9),(406,3.6),(float('inf'),4.))
         return next(v for hi,v in rows if outside_mm <= hi), '8.6'
@@ -148,7 +153,7 @@ def verified_nominal_walls(designation, outside_mm, family, design_pressure_bar=
                 f'EEMUA 234/1 (2016), {series} bar, via KME / Wieland catalogues', f'{series} bar',
                 publication_date='2016', url=EEMUA_URL,
                 status_note='pipe.nominal_secondary_source'),)
-    if family not in {'fuel','fire','seawater'} or material_code(designation) not in {'316L','AISI316L','14404','304L','AISI304L','14307'}:
+    if family not in {'fuel','fire','seawater'} or material_code(designation) not in STAINLESS_CODES:
         return ()
     rows = {48.3:(1.6,2.,2.6,3.6,5.),60.3:(1.6,2.,2.3,2.9,4.,5.6),
             76.1:(1.6,2.3,2.6,2.9,5.,7.1),88.9:(2.,2.3,2.9,3.2,5.6,8.),

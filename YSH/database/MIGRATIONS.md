@@ -39,13 +39,16 @@ the completion tables (`fluid_catalog_profiles`, `operating_fluid_properties`,
 Materials are seeded on first use by `MaterialService._seed()`.
 
 A later schema change adds a numbered step after the baseline (see the developer guide).
-The current library version is **18**: step 17 (`add_d243_seawater_rule`) inserts the factory D243
+The current library version is **19**: step 17 (`add_d243_seawater_rule`) inserts the factory D243
 seawater velocity criterion `D243_SEAWATER_MAX` (3 m/s, project seawater document, Table 4) with
 `INSERT OR IGNORE`, so a version 16 library is upgraded in place and keeps the user's edits. Step 18
 (`add_factory_lists`) adds `pump_references.factory_key`, the `local_loss_components` table and the factory
 lists of `core/factory_defaults.py` (ten reference ships of the project's Table 5; four local-loss components
 with their K), again with `INSERT OR IGNORE` and unique `factory_key` indexes: a ship or component the user
-already stored under a factory name is kept, and nothing the user deleted comes back on a later start.
+already stored under a factory name is kept, and nothing the user deleted comes back on a later start. Step 19
+(`add_aisi_316`) inserts the factory material AISI 316 (EN 1.4401, Rp0,2 205 MPa; data in `core/factory_defaults.py`) with
+`INSERT OR IGNORE`, only into a library that already holds materials: an empty material table is filled on first use by
+`MaterialService._seed`, whose list contains the same record (fixed id), so a new library gets it exactly once.
 `BASELINE_VERSION` stays 16; only a library older than 16 is retired to `backups`.
 
 New tables (all initially empty):

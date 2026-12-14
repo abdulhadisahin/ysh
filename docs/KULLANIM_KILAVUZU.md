@@ -371,7 +371,7 @@ Bölüm 8'deki asgari et kalınlığıyla karşılaştırılır; ancak program b
 
 | Malzeme | Asgari et kalınlığı kaynağı |
 | --- | --- |
-| AISI 316L, AISI 304L (paslanmaz) | TL Tablo 8.6 (dış çapa göre) |
+| AISI 316L, AISI 304L, AISI 316 (paslanmaz) | TL Tablo 8.6 (dış çapa göre) |
 | CuNi10Fe1Mn | TL Tablo 8.7 (dış çapa göre) |
 | ST37, ST52, P235TR2 (karbon çelikler) | **Programda yok** (bkz. [9](#9-programda-bulunmayan-hesaplar)) |
 
@@ -675,8 +675,9 @@ almak için Proje ayarları'ndaki **Kütüphaneyi Yenile** düğmesini ve ilgili
 
 **Bazı değerler (sürüm 4.0.0).**
 
-- **AISI 304L** Rp0,2 = **180 MPa** (EN 10216-5). **AISI 316L** = **190 MPa**
-  (EN 10216-5 / EN 10217-7). Aynı çelikler için ASTM A312 daha düşük (170 MPa)
+- **AISI 304L** (1.4307) Rp0,2 = **180 MPa** (EN 10216-5). **AISI 316L** (1.4404) = **190 MPa**
+  (EN 10216-5 / EN 10217-7). **AISI 316** (1.4401, L'siz) = **205 MPa** (aynı standartlar; kütüphaneye
+  sonradan eklendi, mevcut kütüphaneler ilk açılışta alır). Aynı çelikler için ASTM A312 daha düşük (170 MPa)
   verir. Boruyu hangi standarda göre alıyorsanız onun değerini kullanın;
   gerekiyorsa kütüphanede kendi değerinizi girin. Ayrıca **ST37** (235 MPa),
   **ST52** (355 MPa) ve **P235TR2** (235 MPa, EN 10216-1) tanımlıdır.
@@ -802,7 +803,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 - **Yeni boru standartları:** ASME B36.19M SCH 10S ve SCH 5S (DN10–DN600).
   Mevcut "EN 10220" standardı "EN 10220 / ISO 4200" adını aldı.
 - **Malzeme dayanımları kaynaklarıyla:** AISI 304L 180 MPa, AISI 316L 190 MPa
-  (EN 10216-5). Kaynak, kütüphanede ve Formül penceresinde gösterilir.
+  (EN 10216-5); AISI 316 (1.4401) 205 MPa eklendi. Kaynak, kütüphanede ve Formül penceresinde gösterilir.
 - **ASME DN125 dış çapı 141,3 mm.**
 - **Formül düğmesi:** Boru Tasarımı sonuç kartlarından hesabın adımına gider;
   formül sırası D → Di → σ → s₀ → b → c → s olarak düzeltildi. Diğer hesap

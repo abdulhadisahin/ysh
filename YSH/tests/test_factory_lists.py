@@ -84,7 +84,7 @@ def test_a_library_of_the_previous_version_gets_the_lists_and_keeps_the_users_sh
     assert (own.fuel_capacity_m3, own.pump_capacity_m3h, own.factory_key) == (500, 40, None)
     assert len(LocalLossComponentService(LocalLossComponentRepository(LibraryDatabase(path))).get_all()) == 4
     with closing(sqlite3.connect(path)) as c:
-        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == 18
+        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION
 
 
 def test_a_reopen_does_not_bring_back_what_the_user_deleted(tmp_path):

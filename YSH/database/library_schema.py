@@ -22,7 +22,9 @@ from engineering.catalog_completion import (
 )
 from engineering.catalog_completion_seeds import FLUID_IDENTITIES, REQUIREMENTS, mechanical_seeds, operating_seeds
 from engineering.catalog_seeds import PROFILES, fluid_seeds, identity, rule_seeds, surface_seeds
-from core.factory_defaults import FACTORY_LOSS_COMPONENTS, FACTORY_SHIPS, LOSS_SOURCE, SHIP_SOURCE
+from core.factory_defaults import (AISI_316_DESCRIPTION, AISI_316_ID, AISI_316_NAME, AISI_316_ROUGHNESS_MM,
+                                   AISI_316_SOURCE, AISI_316_YIELD_MPA, FACTORY_LOSS_COMPONENTS, FACTORY_SHIPS,
+                                   LOSS_SOURCE, SHIP_SOURCE)
 from engineering.provenance import SourceType, VerificationStatus
 
 # Values come only from controlled domain enums, never user-provided SQL.
@@ -249,6 +251,24 @@ def add_factory_lists(connection: sqlite3.Connection) -> None:
         "created_at, modified_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
         [(str(uuid4()), item.name, item.k_coefficient, item.description, LOSS_SOURCE, item.key, now, now)
          for item in FACTORY_LOSS_COMPONENTS])
+
+
+def add_aisi_316(connection: sqlite3.Connection) -> None:
+    """Step 19: the factory AISI 316 (EN 1.4401) pipe material. Idempotent; existing rows are kept.
+
+    Only a library that already holds materials gets the row here. A library whose material table is still
+    empty (a new file) is filled on first use by ``MaterialService``, whose list includes this record, so nothing
+    is inserted for it. ``INSERT OR IGNORE`` keeps a material the user already stored under the same designation,
+    and a record the user deletes is not brought back on a later start (the step runs once).
+    """
+    if connection.execute("SELECT 1 FROM materials LIMIT 1").fetchone() is None:
+        return
+    now = datetime.now(timezone.utc).isoformat()
+    connection.execute(
+        "INSERT OR IGNORE INTO materials (id, name, designation, standard, yield_strength_mpa, roughness_mm, "
+        "description, source, is_system, created_at, modified_at) VALUES (?, ?, ?, '', ?, ?, ?, ?, 1, ?, ?)",
+        (str(AISI_316_ID), AISI_316_NAME, AISI_316_NAME, AISI_316_YIELD_MPA, AISI_316_ROUGHNESS_MM,
+         AISI_316_DESCRIPTION, AISI_316_SOURCE, now, now))
 
 
 def _seed_corrosion_circuits(connection: sqlite3.Connection) -> None:

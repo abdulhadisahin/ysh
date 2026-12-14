@@ -7,6 +7,7 @@ can be restored. The data lives here, in one place, for the schema step and for 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from uuid import NAMESPACE_URL, uuid5
 
 SHIP_SOURCE = "D243 Tablo 5"
 LOSS_SOURCE = "D243 Tablo 7–10"
@@ -57,3 +58,15 @@ FACTORY_LOSS_COMPONENTS: tuple[FactoryLossComponent, ...] = (
     FactoryLossComponent("elbow_45", "45° Dirsek", 0.27),
     FactoryLossComponent("tee", "T Bağlantı", 0.70),
 )
+
+# AISI 316 (EN 1.4401) pipe material, added by library step 19. The record is defined once so that a new library
+# (seeded on first use) and an upgraded one (step 19) hold the very same material.
+AISI_316_ID = uuid5(NAMESPACE_URL, "d243:material:AISI316")
+AISI_316_NAME = "AISI 316"
+AISI_316_YIELD_MPA = 205.0
+AISI_316_ROUGHNESS_MM = 0.015  # same stainless value as AISI 304L and AISI 316L
+AISI_316_SOURCE = "EN 10216-5 / EN 10217-7 (1.4401)"
+AISI_316_DESCRIPTION = (
+    "X5CrNiMo17-12-2 (1.4401), UNS S31600: minimum Rp0,2 205 MPa at 20 °C in EN 10216-5 and EN 10217-7 "
+    "(solution annealed). Not a low-carbon grade (C up to 0,07 %); 1.4404 (AISI 316L) is the low-carbon version. "
+    "ASTM A249 TP316 lists 205 MPa as well; use the value of the standard the pipe is bought to.")

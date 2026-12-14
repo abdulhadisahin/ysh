@@ -177,7 +177,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   messagebox çağrısını doğrulamak istiyorsa kaydedilen çağrılara bakar.
 - Sürüm/şema numarası testlerde sabitlenmiş olabilir: kütüphane şeması
   değiştirdiğinizde `SCHEMA_VERSION` değerini kontrol eden testleri güncelleyin
-  (arama: `SCHEMA_VERSION`, `== 18`).
+  (arama: `SCHEMA_VERSION`; yeni testlerde sabit sayı yerine `LibraryDatabase.SCHEMA_VERSION` kullanın).
 - `tests/regression/golden_calculations.json` hesap ve formül adımlarının altın
   değerleridir. Bilinçli bir değişiklikte güncelleyin ve nedenini commit mesajına
   yazın; plansız sapma bir hatadır.
@@ -240,7 +240,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **18**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+(şema sürümü **19**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
 `LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
@@ -249,14 +249,19 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   `database/migrations.py::migrate` ile **tek SAVEPOINT içinde** uygular. Hata olursa
   her şey geri alınır (`MigrationError`). Daha yeni bir sürüm reddedilir.
 - **Numaralı adımlar.** Baseline'dan sonraki her sürüm bir adımdır
-  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an iki adım vardır:
+  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an üç adım vardır:
   **17** = `library_schema.py::add_d243_seawater_rule` (D243 deniz suyu hız ölçütü
   `D243_SEAWATER_MAX`, 3 m/s; yalnızca eksik satırı ekler, idempotenttir) ve
   **18** = `library_schema.py::add_factory_lists` (`pump_references.factory_key` sütunu,
   `local_loss_components` tablosu, on fabrika referans gemisi ve dört fabrika lokal kayıp
-  elemanı; `INSERT OR IGNORE` ve `factory_key` benzersiz indeksi ile idempotenttir). 16 ya da 17
-  sürümlü bir kütüphane açılışta bu adımlarla 18'e yükselir; kullanıcı düzenlemeleri ve
+  elemanı; `INSERT OR IGNORE` ve `factory_key` benzersiz indeksi ile idempotenttir) ve
+  **19** = `library_schema.py::add_aisi_316` (fabrika malzemesi AISI 316 / 1.4401, Rp0,2 = 205 MPa;
+  yalnızca zaten malzeme içeren bir kütüphaneye eklenir, çünkü boş malzeme tablosunu ilk kullanımda
+  `MaterialService._seed` doldurur ve aynı kaydı içerir; `INSERT OR IGNORE` olduğundan aynı
+  tanımla kullanıcı kaydı ezilmez, silinen kayıt geri gelmez). 16, 17 ya da 18
+  sürümlü bir kütüphane açılışta bu adımlarla 19'a yükselir; kullanıcı düzenlemeleri ve
   kendi gemileri korunur, fabrika adıyla önceden kaydedilmiş bir kullanıcı gemisi ezilmez.
+  Malzeme verisi tek yerdedir: `core/factory_defaults.py` (`AISI_316_*`).
 - **Fabrika listeleri.** Veri tek yerdedir: `core/factory_defaults.py` (`FACTORY_SHIPS`,
   `FACTORY_LOSS_COMPONENTS`); şema adımı ve geri yükleme aynı veriyi kullanır. `factory_key`,
   kaydı fabrika aslına bağlar; kullanıcı kaydı değiştirebilir ya da silebilir, açılışta yeniden
@@ -281,7 +286,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 
 ### Kütüphane şemasını değiştirmek
 
-**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır (18 sürümlü olanlar bu çalışma sürümüyle gelir). Bu
+**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır (18 ve 19 sürümlü olanlar bu çalışma sürümüyle gelir). Bu
 yüzden temel şemayı düzenleyip `BASELINE_VERSION`'ı artırmak (eski dosyaların tümünü
 yedeğe alıp kullanıcının düzenlemelerini düşürür) yalnızca bilerek, yayın notunda
 duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesini koruyan
@@ -298,7 +303,7 @@ duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesin
    (yoksa o sürümden eski kütüphaneler yeniden yedeğe alınır).
 3. Fabrika tohum verisini (`library_schema.py`, `MaterialService._seed`) yeni değerle de
    güncelleyin ki yeni kurulumda aynı değer çıksın.
-4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`, `== 18`; örnekler:
+4. Testleri güncelleyin: şema sürümü numaraları (`SCHEMA_VERSION`; sabit sayı yazılmış testler; örnekler:
    `test_database_migrations_v2.py`, `test_pipe_standard_phase2a.py`,
    `test_corrosion_allowance_circuit_phase3.py`) ve
    yeni adım testi (bkz. `tests/test_upgrade_backup.py`).
@@ -342,8 +347,10 @@ Mevcut bir DN'nin değerini düzeltmek için tohumu değiştirin ve şema sürü
 **Malzeme.** Değerler `MaterialService._seed()` ve `services/material_seed.py`
 (`STEEL_DESCRIPTIONS`, `p235tr2_material`) içindedir. Her değerin
 **kaynağı** (`source`) ve açıklaması olmalı; Formül görünümü bu kaynağı gösterir
-(bkz. 7). Mevcut kararlar: AISI 304L Rp0,2 = 180 MPa ve AISI 316L = 190 MPa
-(EN 10216-5; ASTM A312 her ikisi için 170 MPa verir); ST37 = 235; ST52 = 355.
+(bkz. 7). Mevcut kararlar: AISI 304L (1.4307) Rp0,2 = 180 MPa, AISI 316L (1.4404) = 190 MPa ve
+AISI 316 (1.4401) = 205 MPa (EN 10216-5 / EN 10217-7; ASTM A312 304L ve 316L için 170 MPa verir);
+ST37 = 235; ST52 = 355. AISI 316 kaydı `aisi316_material()` ile kurulur (sabit kimlik; yeni kütüphane
+ilk kullanımda, mevcut kütüphane 19. adımla alır).
 
 **Akışkan.** Yoğunluk kayıtları `property_records` içindeki `density` satırlarıdır.
 Hidrolik sekmelerde, yakıt ailesi için **yoğunluk bilgisi olmayan** akışkanlar
@@ -471,7 +478,7 @@ Hesaplanan et kalınlığı *minimumdur*; nihai et kalınlığını kullanıcı 
 | Katman | Dosya | Görev |
 | --- | --- | --- |
 | Motor (saf) | `engineering/pipe_design/wall_selection.py` | `wall_options(calculated, outside, floor_mm=, standard_walls=)` en ince **üç** uygun standart değeri verir (`>=`, aynı et bir kez, iç boşluk > 0); `choose_wall(options, mode, manual)` seçimi çözer ve doğrular. Anlamsal hata kodları: `wall_below_minimum` (`params['minimum']` 0,01'e yukarı yuvarlanır), `wall_exceeds_outside`, `required`, `valid_number`. |
-| Servis | `PipeDesignService.wall_options(...)` | Kaynak sırası: malzemeye özel doğrulanmış tablo (`verified_nominal_walls`: CuNi → EEMUA 234/1 16 bar, 316L/304L → ISO 4200) → yoksa seçili standardın `get_pipe_sizes_for_standard` satırları (dış çap ±0,05 mm). **CuNi hiçbir zaman kütüphane satırına düşmez.** TL asgari (`minimum_wall`) varsa yönetici minimum `max(hesaplanan, TL)` olur. |
+| Servis | `PipeDesignService.wall_options(...)` | Kaynak sırası: malzemeye özel doğrulanmış tablo (`verified_nominal_walls`: CuNi → EEMUA 234/1 16 bar, 316L/304L/316 → ISO 4200) → yoksa seçili standardın `get_pipe_sizes_for_standard` satırları (dış çap ±0,05 mm). **CuNi hiçbir zaman kütüphane satırına düşmez.** TL asgari (`minimum_wall`) varsa yönetici minimum `max(hesaplanan, TL)` olur. |
 | Denetleyici | `ui/pages/pipe_wall_choice.py::WallChoiceController` | Durum (seçenekler, uygulanan tercih, çözümlenen seçim), kullanıcı eylemleri, yayın ve görünüm modeli. Sayfa onu bileşim ile kullanır (`PipeDesignPage._wall_choices`; sayfa olaylarını `_wall_choice_event` iletir, çıplak test sayfalarında yoktur). |
 | Görünüm | `ui/widgets/wall_selection_panel.py::WallSelectionPanel` | Salt çizim: sayfanın hazırladığı `WallPanelView` (hazır biçimli metinler) çizilir. Stiller `ui/theme/pipe_pilot.py` (`PipeChoice.TRadiobutton`, `PipeError.TLabel`). |
 
@@ -684,7 +691,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
    `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
    (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
-   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 18) yükselmelidir.
+   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 19) yükselmelidir.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -771,7 +778,7 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
   gerekli") notunu yazar ve tablodan standart et önerisi (`recommend_wall`) yapılmaz; Et Kalınlığı
   Seçimi kartı (aşağıda) bu durumda `floor_mm=None` ile yalnızca hesaplanan değere göre kütüphane
   satırlarını listeler ve `wall.choice.floor_unknown` notunu yazar. Kayıtlı olanlar:
-  Tablo 8.6 (AISI 316L/304L) ve Tablo 8.7 (CuNi10Fe1Mn). Eklemek için montaj grubu girdisi
+  Tablo 8.6 (austenitik paslanmaz borular: AISI 316L/304L/316; `wall_standards.STAINLESS_CODES`) ve Tablo 8.7 (CuNi10Fe1Mn). Eklemek için montaj grubu girdisi
   ile tablo değerlerinin TL metninden (sayfa atfıyla) alınması gerekir; hepsi
   `reference_catalog.py` içinde atıfla bildirilmelidir. Kullanım Kılavuzu 9'da kullanıcıya
   anlatılmıştır.
@@ -809,6 +816,6 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 | `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
 | PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
-| Geçiş testi "== 18" diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Geçiş testi sabit bir sürüm numarası (ör. "== 19") diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
 | Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası değişmez; numaralı bir adım ekleyip sürümü artırın (5). Yalnızca `BASELINE_VERSION` artarsa eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |

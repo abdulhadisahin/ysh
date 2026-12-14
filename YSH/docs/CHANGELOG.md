@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Material library: **AISI 316 (EN 1.4401, X5CrNiMo17-12-2, UNS S31600)**, Rp0,2 205 MPa (EN 10216-5 / EN 10217-7), roughness
+  0,015 mm like the other stainless entries. A new library seeds it on first use; an existing library gets it once through
+  library step 19 (`add_aisi_316`, `INSERT OR IGNORE`; a material the user stored under the same designation is kept and a deleted
+  one does not return). EN 1.4307 (X2CrNi18-9, 304L, 180 MPa) was already in the library as AISI 304L and is not duplicated; the
+  list shows "AISI 316 (1.4401)". Wall thickness: TL Table 8.6 is titled for austenitic stainless steel pipes in general, so
+  AISI 316 / 1.4401 takes the same minimum wall and ISO 4200 rows as 316L/304L (`wall_standards.STAINLESS_CODES`).
+  Library schema version 19.
 - Tab marks: the "done" mark is now "●" instead of "✓" (it came from another font and looked thin and small next to "○");
   the open mark stays "○".
 - Example project: **Dosya → Örnek Projeyi Aç** (and a button in the empty project list) creates "Örnek proje" - an F-76 fuel

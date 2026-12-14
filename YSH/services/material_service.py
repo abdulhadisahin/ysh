@@ -5,7 +5,7 @@ from uuid import UUID
 from core.material import Material
 from engineering.validation import ValidationError, ValidationIssue
 from repositories.material_repository import MaterialRepository, MaterialRepositoryConflictError
-from services.material_seed import STEEL_DESCRIPTIONS, p235tr2_material
+from services.material_seed import STEEL_DESCRIPTIONS, aisi316_material, p235tr2_material
 
 class MaterialValidationError(ValidationError):
     """Raised when material data is unsuitable for storage or use."""
@@ -53,6 +53,7 @@ class MaterialService:
             self._repository.create(Material(name=name, designation=name, yield_strength_mpa=strength, roughness_mm=roughness,
                                              description=description, source=source, is_system=True))
         self._repository.create(p235tr2_material())
+        self._repository.create(aisi316_material())
     @staticmethod
     def _normalise(item: Material) -> None:
         item.name=item.name.strip(); item.designation=item.designation.strip(); item.standard=item.standard.strip(); item.description=item.description.strip(); item.source=item.source.strip() or "User"
