@@ -134,7 +134,8 @@ etiketler ([8](#8-kaynak-durumları)) değerin nereden geldiğini söyler.
 
 **Üst düğme şeridi:** Yeni · Aç · Kaydet · Farklı Kaydet · Sil · Malzemeler ·
 Akışkanlar · Sabitler · Standartlar. Dokuz düğmenin hepsi aynı boyuttadır ve adı
-simgenin üzerinde yazar. İlk beşi proje işlemleridir, sonraki dördü kütüphaneyi
+simgenin üzerinde yazar. İlk beşi proje işlemleridir (Sil, yanlışlıkla basılmasın diye ayırıcı bir çizgiyle
+Kaydet'ten ayrı durur), sonraki dördü kütüphaneyi
 açar (Malzemeler, Akışkanlar, Sabitler ve Standartlar; menüdeki **Kütüphane**
 komutlarıyla aynı pencereler). Düğmenin üzerine gelince açıklaması görünür.
 
@@ -185,7 +186,7 @@ seçmez**. Bunları siz seçer ya da girersiniz.
 | **Kaydet** | **Dosya → Projeyi Kaydet** ya da **Kaydet** düğmesi. Hesap geçmişi proje **kayıtlıyken** saklanır; çalışmanızı sık sık kaydedin. |
 | **Farklı Kaydet** | Projenin bir kopyasını yeni adla oluşturur. |
 | **Kapat** | **Dosya → Projeyi Kapat**. |
-| **Sil** | Seçili projeyi siler; önce onay ister ve **geri alınamaz**. |
+| **Sil** | **Soldaki listede seçili** projeyi siler (açık olan proje olması gerekmez). Onay penceresi projeyi adıyla sorar ve varsayılan düğmesi **Hayır**'dır; silinen projenin kayıtlı hesapları da gider ve işlem **geri alınamaz**. |
 
 ### Proje ayarları
 

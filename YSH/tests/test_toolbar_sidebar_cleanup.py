@@ -27,6 +27,11 @@ TOOLBAR_ICON_SIZE=86
 TOOLBAR_SQUARE_SIZE=90
 
 
+def command_buttons(commands):
+    """The ribbon's command buttons, without the divider frame between Kaydet and Sil."""
+    return [child for child in commands.winfo_children() if hasattr(child,'_square_size')]
+
+
 def assert_compact_sidebar(window):
     for name in ('_family_selector','_family_frame','_sidebar_actions','_project_footer',
                  '_sidebar_new','_sidebar_open','_sidebar_save','_sidebar_delete','_sidebar_refresh'):
@@ -50,13 +55,19 @@ def test_sidebar_reflows_and_two_toolbar_groups_fit(shell,size,language):
         settle_geometry(root,w._sidebar,w._toolbar_delete)
         assert_compact_sidebar(w)
         assert not hasattr(w,'_ribbon_help') and not hasattr(w,'_toolbar_about')
-        assert len(w._ribbon_project.winfo_children())==5
+        # Five project commands plus the divider that sets Sil apart from Kaydet.
+        assert len(command_buttons(w._ribbon_project))==5
+        assert len(w._ribbon_project.winfo_children())==6
         assert len(w._ribbon_library.winfo_children())==4
+        assert w._ribbon_divider.winfo_viewable()
+        project_order=sorted(command_buttons(w._ribbon_project),key=lambda b:b.winfo_rootx())
+        assert project_order[-1] is w._toolbar_delete
+        assert project_order[-2].winfo_rootx()+project_order[-2].winfo_width()<=w._ribbon_divider.winfo_rootx()<=w._toolbar_delete.winfo_rootx()
         for commands in (w._ribbon_project,w._ribbon_library):
             group=commands._ribbon_group
             assert group.winfo_rootx()>=w._sidebar.winfo_rootx()+w._sidebar.winfo_width()
             assert group.winfo_rootx()+group.winfo_width()<=w._shell_header.winfo_rootx()+w._shell_header.winfo_width()
-            for button in commands.winfo_children():
+            for button in command_buttons(commands):
                 assert button._square_size==TOOLBAR_SQUARE_SIZE
                 assert button._icon_size==TOOLBAR_ICON_SIZE
                 assert button._icon_only and ttk.Button.cget(button,'text')==''
@@ -73,7 +84,7 @@ def test_sidebar_reflows_and_two_toolbar_groups_fit(shell,size,language):
                     max(1,round(source.width*ratio)),max(1,round(source.height*ratio)))
                 assert rendered.width()<=button.winfo_width()
                 assert rendered.height()<=button.winfo_height()
-        every=list(w._ribbon_project.winfo_children())+list(w._ribbon_library.winfo_children())
+        every=command_buttons(w._ribbon_project)+command_buttons(w._ribbon_library)
         assert len({(b._icon_image.rendered.width(),b._icon_image.rendered.height()) for b in every})==1
         buttons=list(w._ribbon_library.winfo_children())
         assert len({(b.winfo_width(),b.winfo_height(),b.winfo_rooty()) for b in buttons})==1
@@ -142,3 +153,26 @@ def test_create_save_open_and_family_lock_need_no_sidebar_selector(shell,family)
     w._show_family('fire' if family=='fuel' else 'fuel')
     assert w._family==family
     assert not hasattr(w,'_family_selector')
+
+
+def test_delete_confirmation_names_the_project_and_defaults_to_no(monkeypatch):
+    """Sil removes the project selected in the list, so the question names it and Enter must not confirm."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+    from uuid import uuid4
+    import ui.main_window as view
+    from i18n.translator import Translator
+    project_id=uuid4()
+    tree=MagicMock()
+    tree.selection.return_value=(str(project_id),)
+    tree.item.return_value=('\u25cf Deneme F-76','2026-12-14 10:00')
+    window=SimpleNamespace(_project_persistence_service=MagicMock(),_projects_tree=tree,_active_project=None,
+        _root=object(),_translate=Translator('tr').translate)
+    asked=[]
+    monkeypatch.setattr(view.messagebox,'askyesno',lambda *a,**k:asked.append((a,k)) or False)
+    assert view.MainWindow._delete_project(window)=='break'
+    (title,message),options=asked[0]
+    assert 'Deneme F-76' in message and '\u25cf' not in message
+    assert 'geri alınamaz' in message
+    assert options['default']=='no' and options['icon']=='warning'
+    window._project_persistence_service.delete.assert_not_called()

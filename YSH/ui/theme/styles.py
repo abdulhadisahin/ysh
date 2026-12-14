@@ -50,6 +50,7 @@ def apply_theme(root: tk.Misc) -> None:
         "CommandGroupCommands.TFrame",
         background=colors.HEADER_SURFACE,
     )
+    style.configure("RibbonDivider.TFrame", background=colors.SHELL_CYAN_DARK)
     style.configure(
         "CommandGroupTitle.TLabel",
         background=colors.HEADER_SURFACE,

@@ -399,7 +399,7 @@ MESSAGES = {
     "dialog.clear_local_losses": "Yerel Kayıpları Temizle",
     "dialog.delete_pump_reference": "Tulumba Referansını Sil",
     "dialog.delete_library_record": "Kütüphane Kaydını Sil",
-    "confirm.delete_project": "Seçili projeyi silmek istediğinize emin misiniz?",
+    "confirm.delete_project": "“{name}” projesi silinsin mi?\n\nProjenin kayıtlı hesapları da silinir. Bu işlem geri alınamaz.",
     "confirm.delete_local_loss": "Seçili elemanı silmek istiyor musunuz?",
     "confirm.clear_local_losses": "Tüm yerel kayıp elemanlarını temizlemek istiyor musunuz?",
     "confirm.delete_pump_reference": "Seçili referansı silmek istiyor musunuz?",

@@ -2,6 +2,9 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Ribbon: **Sil** sits apart from the other project commands behind a divider line, and its confirmation names the
+  project ("“…” projesi silinsin mi?"), shows a warning icon and defaults to *Hayır*, so Enter no longer deletes. Sil still
+  acts on the project selected in the list, which the question now makes visible.
 - Calmer pages (first slice of the usability plan): tab titles carry a mark - "✓" once the tab holds a current result,
   "○" while it has none (`MainWindow._tab_mark`, refreshed 300 ms after edits and calculations); the fluid/material band
   of Pipe Design, Basma and Emme is one summary line (Akışkan · Boru · Kaynak) with "Değiştir ▸" opening the choices,

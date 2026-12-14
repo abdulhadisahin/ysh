@@ -212,8 +212,11 @@ class MainWindow:
         self._toolbar_save.pack(side="left", padx=(SM, 0))
         self._toolbar_save_as = self._create_header_button(self._ribbon_project, self._translate("action.save_as"), self._save_project_as, style="RoundedNeutral.TButton", palette=NEUTRAL_BUTTON_PALETTE, icon_name="save_as")
         self._toolbar_save_as.pack(side="left", padx=(SM, 0))
+        # Delete acts on the project selected in the list, not on the open one, so it stands apart.
+        self._ribbon_divider = ttk.Frame(self._ribbon_project, style="RibbonDivider.TFrame", width=2)
+        self._ribbon_divider.pack(side="left", fill="y", padx=LG, pady=SM)
         self._toolbar_delete = self._create_header_button(self._ribbon_project, self._translate("action.delete"), self._delete_project, style="RoundedDelete.TButton", palette=DELETE_BUTTON_PALETTE, icon_name="delete")
-        self._toolbar_delete.pack(side="left", padx=(SM, 0))
+        self._toolbar_delete.pack(side="left")
         self._ribbon_library = self._create_ribbon_group(toolbar, "ribbon.data_library")
         self._toolbar_materials = self._create_header_button(self._ribbon_library, self._translate("menu.library.materials"), self._open_material_library, style="RoundedNeutral.TButton", palette=NEUTRAL_BUTTON_PALETTE, icon_name="library_materials")
         self._toolbar_materials.pack(side="left")
@@ -1295,7 +1298,13 @@ class MainWindow:
         if self._active_project is not None and self._active_project.id == project_id:
             if not self._resolve_unsaved_changes():
                 return "break"
-        if not messagebox.askyesno(self._translate("dialog.delete_project"), self._translate("confirm.delete_project"), parent=self._root):
+        values = self._projects_tree.item(selected[0], "values")
+        name = str(values[0]).removeprefix("● ") if values else ""
+        if not messagebox.askyesno(
+            self._translate("dialog.delete_project"),
+            self._translate("confirm.delete_project", name=name),
+            icon="warning", default="no", parent=self._root,
+        ):
             return "break"
         try:
             self._project_persistence_service.delete(project_id)

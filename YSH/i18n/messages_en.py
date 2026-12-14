@@ -404,7 +404,7 @@ MESSAGES = {
     "dialog.clear_local_losses": "Clear Local Losses",
     "dialog.delete_pump_reference": "Delete Pump Reference",
     "dialog.delete_library_record": "Delete Library Record",
-    "confirm.delete_project": "Are you sure you want to delete the selected project?",
+    "confirm.delete_project": "Delete “{name}”?\n\nThe project's saved calculations are deleted too. This cannot be undone.",
     "confirm.delete_local_loss": "Delete selected item?",
     "confirm.clear_local_losses": "Clear all local-loss items?",
     "confirm.delete_pump_reference": "Delete selected reference?",
