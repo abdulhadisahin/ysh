@@ -1310,6 +1310,8 @@ MESSAGES.update({
     'context.line.override': 'this calculation only',
     'context.line.manual': 'entered by hand',
     'context.line.none': 'not selected',
+    'context.line.fluid_missing': '(not in the list)',
+    'engineering.action_detail': 'Details: {reason}',
     'disclosure.change_open': 'Change ▸',
     'disclosure.change_close': 'Hide ▾',
     'disclosure.advanced_open': 'Advanced ▸',

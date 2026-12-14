@@ -75,10 +75,21 @@ class EngineeringPageContext(ttk.Frame):
         except Exception:
             pass
 
+    def _fluid_not_listed(self):
+        """True when the page's fluid is set but is not among the fluids this page can offer."""
+        try:
+            context=self.controller.context_for(self.module)
+            choices=getattr(self,'fluid_choices',None)
+            return bool(hasattr(self,'operating') and choices is not None and self.controller.family() and context.fluid_id is not None
+                        and context.fluid_id not in set(choices.values()))
+        except Exception:
+            return False
+
     def _refresh_line(self,tr,state_key):
         """The always-visible summary: fluid, pipe material and where the values come from."""
         none=tr('context.line.none')
         fluid=self.fluid_box.get().strip() or none
+        if self._fluid_not_listed():fluid+=' '+tr('context.line.fluid_missing')
         material=self.material_box.get().strip() or none
         source=tr('context.line.'+state_key)
         self.context_line.configure(text=tr('context.line.fluid')+': '+fluid+'  ·  '+tr('context.line.material')+': '+material+'  ·  '+tr('context.line.source')+': '+source)
@@ -173,17 +184,22 @@ class EngineeringPageContext(ttk.Frame):
         try:
             if not self.controller.family():return True
             values={k:parse_engineering_float(v.get(),field_name=k) if v.get().strip() else None for k,v in self.conditions.items()}
-            if self.controller.context_for(self.module).fluid is None and self.fluid_box.get() not in self.fluid_choices and not any(v is not None for v in values.values()):
-                # Legacy manual calculations need no invented fluid identity.
+            fluid_id=self.fluid_choices.get(self.fluid_box.get())
+            if fluid_id is None and not any(v is not None for v in values.values()):
+                # No offered fluid is picked: either none is chosen, or the project's own fluid is no longer in the
+                # list (removed, inactive, no density data). Nothing can be bound then, so the typed density and
+                # viscosity are used as entered instead of refusing to calculate.
                 if self.module not in self.controller.hydraulic_modules:
                     self.controller.hydraulic_modules.add(self.module)
                     self.controller._apply_module_context(self.module,fluid_only=True)
                 return True
-            self.controller.select_fluid(self.module,self.fluid_choices.get(self.fluid_box.get()),values['temperature'],values['salinity'],values['pressure'])
+            self.controller.select_fluid(self.module,fluid_id,values['temperature'],values['salinity'],values['pressure'])
             return True
-        except ValueError:
+        except ValueError as error:
             tr=self.controller.window._translate
-            messagebox.showerror(tr('engineering.context_title'),tr('engineering.action_unavailable'),parent=self)
+            if 'fluid' in str(error).lower():text=tr('engineering.fluid_required')
+            else:text=tr('engineering.action_unavailable')+'\n\n'+tr('engineering.action_detail',reason=str(error))
+            messagebox.showerror(tr('engineering.context_title'),text,parent=self)
             return False
 
     def _draft_changed(self,*_args):

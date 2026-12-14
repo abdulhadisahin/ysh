@@ -1323,6 +1323,8 @@ MESSAGES.update({
     'context.line.override': 'bu hesaba özel',
     'context.line.manual': 'elle girilmiş',
     'context.line.none': 'seçilmedi',
+    'context.line.fluid_missing': '(listede yok)',
+    'engineering.action_detail': 'Ayrıntı: {reason}',
     'disclosure.change_open': 'Değiştir ▸',
     'disclosure.change_close': 'Gizle ▾',
     'disclosure.advanced_open': 'Gelişmiş ▸',

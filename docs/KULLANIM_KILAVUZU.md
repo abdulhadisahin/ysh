@@ -222,6 +222,12 @@ seçimi **Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırl
 kartında kullanılabilir bir Boru Tasarımı sonucu yoksa **Boru Tasarımı'na git**
 düğmesi sizi o sekmeye götürür.
 
+Projede seçili akışkan Basma ya da Emme sekmesinin akışkan listesinde yoksa (kütüphaneden
+kaldırılmış ya da yoğunluk verisi olmayan bir akışkan) bağlam satırında akışkan adının yanında
+*(listede yok)* yazar. **Hesapla** bu durumda reddedilmez; elle girdiğiniz yoğunluk ve
+viskozite aynen kullanılır. Kütüphane değerlerine bağlamak için **Değiştir ▸** ile listeden
+bir akışkan seçin.
+
 ---
 
 ## 5. Hesap modülleri

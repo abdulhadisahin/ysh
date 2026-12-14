@@ -9,6 +9,10 @@
   the mode/source choices behind "Değiştir ▸" and, without a Pipe Design result, offers "Boru Tasarımı'na git"; the
   roughness source, pipe material, roughness and service fluid of Basma and Emme sit behind "Gelişmiş ▸" with a one-line
   summary (`ui/widgets/advanced_group.py`). Labels, boxes and units stay on one line. Values and calculations are unchanged.
+- Basma / Emme: **Hesapla** no longer stops with "İşlem kullanılamıyor…" when the project's fluid is not among the
+  fluids the page can offer (removed, inactive or without density data, typically in an older project). The page then
+  uses the typed density and viscosity as entered, and the context line marks the fluid "(listede yok)". A real
+  refusal now names its cause (fluid required, or the technical reason).
 - Pipe Design: an "EN 10220 / ISO 4200 (PDF)" button in the page header opens the bundled
   `resources/standards/EN_10220_ISO_4200.pdf` in the system PDF viewer (new `ui/standard_documents.py`,
   `SectionHeader.set_action`). The folder is packaged with the exe; a missing file or viewer gives a message with the

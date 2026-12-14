@@ -17,6 +17,7 @@ NEW_KEYS = (
     'context.line.override', 'context.line.manual', 'context.line.none', 'disclosure.change_open',
     'disclosure.change_close', 'disclosure.advanced_open', 'disclosure.advanced_close',
     'discharge.pipe.goto', 'advanced.roughness_summary', 'advanced.roughness_summary_manual',
+    'context.line.fluid_missing', 'engineering.action_detail',
 )
 
 
@@ -247,3 +248,82 @@ def test_the_shortcut_asks_the_window_to_show_pipe_design() -> None:
     panel.event_generate = MagicMock()
     panel._goto_pipe_design()
     panel.event_generate.assert_called_once_with('<<YSHShowPipeDesign>>', when='tail')
+
+
+# --- Hesapla must not be refused over a fluid the page cannot offer ---------------------------------------
+
+F76_ID = 'f76-id'
+
+
+def calc_panel(monkeypatch, *, box, listed=True, hydraulic=False, select_error=None, context_fluid=F76_ID):
+    widget_classes_or_skip()
+    from ui.widgets import engineering_page_context as module
+    from ui.widgets.engineering_page_context import EngineeringPageContext
+    shown, calls = [], SimpleNamespace(select=[], bound=[])
+    monkeypatch.setattr(module, 'messagebox', SimpleNamespace(showerror=lambda title, text, parent=None: shown.append(text)))
+
+    def select_fluid(name, fluid_id, temperature, salinity, pressure):
+        calls.select.append(fluid_id)
+        if select_error:
+            raise ValueError(select_error)
+
+    panel = EngineeringPageContext.__new__(EngineeringPageContext)
+    panel.module = 'discharge_head_loss'
+    panel.operating = MagicMock()
+    panel.fluid_box = MagicMock()
+    panel.fluid_box.get.return_value = box
+    panel.fluid_choices = {'NATO F-76 Naval Distillate': F76_ID} if listed else {}
+    panel.conditions = {name: SimpleNamespace(get=lambda: '') for name in ('temperature', 'salinity', 'pressure')}
+    panel.controller = SimpleNamespace(
+        family=lambda: 'fuel', hydraulic_modules={'discharge_head_loss'} if hydraulic else set(), select_fluid=select_fluid,
+        _apply_module_context=lambda name, fluid_only: calls.bound.append((name, fluid_only)),
+        context_for=lambda name: SimpleNamespace(fluid=object() if context_fluid else None, fluid_id=context_fluid),
+        window=SimpleNamespace(_translate=Translator('tr').translate))
+    return panel, shown, calls
+
+
+def test_a_listed_fluid_is_applied_before_calculating(monkeypatch) -> None:
+    panel, shown, calls = calc_panel(monkeypatch, box='NATO F-76 Naval Distillate')
+    assert panel._apply_fluid() is True
+    assert calls.select == [F76_ID] and not shown
+
+
+def test_a_project_fluid_missing_from_the_list_does_not_block_the_calculation(monkeypatch) -> None:
+    panel, shown, calls = calc_panel(monkeypatch, box='Eski akışkan adı', listed=True)
+    assert panel._apply_fluid() is True
+    assert calls.select == [] and not shown  # nothing to bind, and no refusal
+    assert calls.bound == [('discharge_head_loss', True)]  # typed density and viscosity are used as entered
+    assert 'discharge_head_loss' in panel.controller.hydraulic_modules
+
+
+def test_the_manual_path_binds_the_page_only_once(monkeypatch) -> None:
+    panel, _, calls = calc_panel(monkeypatch, box='Seçilmedi', hydraulic=True, context_fluid=None)
+    assert panel._apply_fluid() is True
+    assert calls.bound == []
+
+
+def test_a_fluid_the_project_cannot_use_says_so(monkeypatch) -> None:
+    panel, shown, _ = calc_panel(monkeypatch, box='NATO F-76 Naval Distillate', select_error='Incompatible fluid')
+    assert panel._apply_fluid() is False
+    assert shown == [TR['engineering.fluid_required']]
+
+
+def test_any_other_refusal_names_its_reason(monkeypatch) -> None:
+    panel, shown, _ = calc_panel(monkeypatch, box='NATO F-76 Naval Distillate', select_error='Unsupported module override')
+    assert panel._apply_fluid() is False
+    assert shown[0].startswith(TR['engineering.action_unavailable'])
+    assert shown[0].endswith('Ayrıntı: Unsupported module override')
+
+
+def test_the_context_line_flags_a_fluid_that_is_not_in_the_list(monkeypatch) -> None:
+    panel, _, _ = calc_panel(monkeypatch, box='Eski akışkan adı')
+    panel.fluid_choices = {'Başka akışkan': 'other-id'}
+    panel.context_line, panel.material_box = MagicMock(), MagicMock()
+    panel.material_box.get.return_value = 'AISI 316L'
+    tr = panel.controller.window._translate
+    panel._refresh_line(tr, 'linked')
+    assert line_text(panel).startswith('Akışkan: Eski akışkan adı (listede yok)  ·  Boru: AISI 316L')
+    panel.fluid_box.get.return_value = 'NATO F-76 Naval Distillate'
+    panel.fluid_choices = {'NATO F-76 Naval Distillate': F76_ID}
+    panel._refresh_line(tr, 'linked')
+    assert '(listede yok)' not in line_text(panel)
