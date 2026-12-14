@@ -24,6 +24,7 @@ def test_material_roughness_controls_restore_and_fit(shell,size):
         material=page._materials.get_material(page._material_ids[label])
         assert parse_engineering_float(page._fields[field].get(),field_name=field)==material.roughness_mm
         assert str(page._roughness_entry['state'])=='readonly'
+        if not page._advanced.expanded:page._advanced.toggle()  # the roughness settings sit behind Gelişmiş
         settle_geometry(w._root,page,source,page._material_box,page._roughness_entry)
         for widget in (source,page._material_box,page._roughness_entry):
             assert widget.winfo_ismapped()

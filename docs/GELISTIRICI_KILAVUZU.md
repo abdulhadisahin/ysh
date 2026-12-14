@@ -559,13 +559,21 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   `ui/theme/library_visuals.py::pane_positions` gezinti (196–250 px) ve ayrıntıyı (320–400 px) sınırlar,
   geri kalanını listeye verir.
 - Gömülü referans PDF: `YSH/resources/standards/EN_10220_ISO_4200.pdf` (`ui/standard_documents.py`:
-  `standards_pdf_path`, `open_document`). `build/ysh.spec` tüm `resources` klasörünü pakete aldığı için exe'ye
-  kendiliğinden girer; Boru Tasarımı başlığındaki düğme (`SectionHeader.set_action`) `os.startfile` ile sistem
+  `standards_pdf_path`, `open_document`). Dosya lisanslı bir belge olduğu için `.gitignore` ile git dışındadır
+  (`YSH/resources/standards/*.pdf`); elle bu klasöre kopyalanır. `build/ysh.spec` tüm `resources` klasörünü pakete
+  aldığı için klasörde duran PDF exe'ye girer; Boru Tasarımı başlığındaki düğme (`SectionHeader.set_action`) `os.startfile` ile sistem
   okuyucusunda açar, dosya ya da okuyucu yoksa yolu yazan bir uyarı gösterir. Başka bir PDF eklemek için aynı klasöre koyup
   `standard_documents.py`'ye ad/yol işlevi ekleyin.
 - Hesap sayfalarının birbirine benzemesi için `ui/widgets/` altındaki ortak
   bileşenleri (`engineering_page_context`, `engineering_selection`,
   `engineering_components`) kullanın.
+- Sade sayfa kalıbı (en çok iki seviye): ilk seviye hep görünür bir özet satırıdır, seçimler isteğe bağlı açılır.
+  `EngineeringPageContext` tek satır özet (`context_line`) + açılır `editor`; `DischargePipeSourcePanel` durum + `Değiştir`
+  (sonuç yoksa `Boru Tasarımı'na git`, `<<YSHShowPipeDesign>>` olayıyla ana pencereyi yönlendirir);
+  `AdvancedGroup` (`ui/widgets/advanced_group.py`) mevcut grid satırlarını `Gelişmiş ▸` arkasına katlar ve kapalıyken
+  özet gösterir. Etiket, giriş kutusu ve birim her zaman tek satırda kalır. Sekme başlıklarındaki ✓/○ işareti
+  `MainWindow._tab_mark` ile hesaplanır (`_stage_is_current`: kayıtlı sonuç sayfada hâlâ gösteriliyorsa ✓) ve
+  değişiklikler `_schedule_tab_status` ile 300 ms'de bir toplanır.
 
 ---
 

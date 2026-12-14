@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Calmer pages (first slice of the usability plan): tab titles carry a mark - "✓" once the tab holds a current result,
+  "○" while it has none (`MainWindow._tab_mark`, refreshed 300 ms after edits and calculations); the fluid/material band
+  of Pipe Design, Basma and Emme is one summary line (Akışkan · Boru · Kaynak) with "Değiştir ▸" opening the choices,
+  while a pending Update/Keep decision stays in view; the Boru Kaynağı card shows its status and applied values, folds
+  the mode/source choices behind "Değiştir ▸" and, without a Pipe Design result, offers "Boru Tasarımı'na git"; the
+  roughness source, pipe material, roughness and service fluid of Basma and Emme sit behind "Gelişmiş ▸" with a one-line
+  summary (`ui/widgets/advanced_group.py`). Labels, boxes and units stay on one line. Values and calculations are unchanged.
 - Pipe Design: an "EN 10220 / ISO 4200 (PDF)" button in the page header opens the bundled
   `resources/standards/EN_10220_ISO_4200.pdf` in the system PDF viewer (new `ui/standard_documents.py`,
   `SectionHeader.set_action`). The folder is packaged with the exe; a missing file or viewer gives a message with the

@@ -6,6 +6,7 @@ from ui.widgets.module_visuals import apply_module_visuals
 
 import tkinter as tk
 from ui.widgets.input_guidance import localize_guidance
+from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.numeric_input import numeric_entry
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
@@ -150,27 +151,36 @@ class SuctionNPSHPage(ttk.Frame):
         self._viscosity_box.grid(row=2, column=2, sticky="w", padx=8)
         self._viscosity_box.bind("<<ComboboxSelected>>", self._invalidate_hydraulics)
         self._roughness_source_label = ttk.Label(fluid, text=self._translate("field.roughness_source"))
-        self._roughness_source_label.grid(row=4, column=0, sticky="w", pady=(10, 3))
+        self._roughness_source_label.grid(row=5, column=0, sticky="w", pady=(10, 3))
         self._roughness_source_box = ttk.Combobox(
             fluid, textvariable=self._roughness_source,
             values=(self._translate("selection.standard"), self._translate("message.manual_source")), state="readonly", width=18,
         )
-        self._roughness_source_box.grid(row=4, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=(10, 3))
+        self._roughness_source_box.grid(row=5, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=(10, 3))
         self._roughness_source_box.bind("<<ComboboxSelected>>", self._select_roughness_source)
         self._material_label = ttk.Label(fluid, text=self._translate("selection.pipe_material"))
-        self._material_label.grid(row=5, column=0, sticky="w", pady=3)
+        self._material_label.grid(row=6, column=0, sticky="w", pady=3)
         self._material_box = ttk.Combobox(fluid, textvariable=self._material, state="readonly", width=34)
-        self._material_box.grid(row=5, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=3)
+        self._material_box.grid(row=6, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=3)
         self._material_box.bind("<<ComboboxSelected>>", self._load_selected_roughness)
         self._active_roughness_label = ttk.Label(fluid, text=self._translate("selection.absolute_roughness"))
-        self._active_roughness_label.grid(row=6, column=0, sticky="w", pady=3)
+        self._active_roughness_label.grid(row=7, column=0, sticky="w", pady=3)
         self._roughness_entry = numeric_entry(fluid, textvariable=self._fields["roughness"])
-        self._roughness_entry.grid(row=6, column=1, sticky="e", padx=(12, 0), pady=3)
-        ttk.Label(fluid, text="mm").grid(row=6, column=2, sticky="w", padx=8)
+        self._roughness_entry.grid(row=7, column=1, sticky="e", padx=(12, 0), pady=3)
+        self._roughness_unit_label = ttk.Label(fluid, text="mm")
+        self._roughness_unit_label.grid(row=7, column=2, sticky="w", padx=8)
         self._warning_fluid_label = ttk.Label(fluid, text=self._translate("field.system_fluid"))
-        self._warning_fluid_label.grid(row=7, column=0, sticky="w", pady=3)
+        self._warning_fluid_label.grid(row=8, column=0, sticky="w", pady=3)
         self._warning_fluid_box = ttk.Combobox(fluid, textvariable=self._warning_fluid, state="readonly", width=22)
-        self._warning_fluid_box.grid(row=7, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=3)
+        self._warning_fluid_box.grid(row=8, column=1, columnspan=2, sticky="w", padx=(12, 0), pady=3)
+        # Rarely changed settings (roughness source, material, roughness, service fluid) sit behind one line.
+        self._advanced = AdvancedGroup(
+            fluid, 4, self._translate,
+            (self._roughness_source_label, self._roughness_source_box, self._material_label, self._material_box,
+             self._active_roughness_label, self._roughness_entry, self._roughness_unit_label),
+            self._advanced_summary)
+        for variable in (self._fields["roughness"], self._roughness_source, self._material):
+            variable.trace_add("write", lambda *_args: self._advanced.refresh_summary())
 
         self._losses_card = InputCard(self, self._translate("section.local_losses"))
         losses = self._losses_card
@@ -310,6 +320,14 @@ class SuctionNPSHPage(ttk.Frame):
         self._sync_result_empty_state()
         apply_module_visuals(self, "suction_npsh")
 
+    def _advanced_summary(self) -> str:
+        """What the folded roughness settings currently say, so a hidden value is never a surprise."""
+        value = self._fields["roughness"].get().strip() or "—"
+        source = self._roughness_source.get().strip() or "—"
+        if self._roughness_source_box.current() == 1:
+            return self._translate("advanced.roughness_summary_manual", source=source, value=value)
+        return self._translate("advanced.roughness_summary", source=source, material=self._material.get().strip() or "—", value=value)
+
     @staticmethod
     def _create_formula_toggle(parent: tk.Misc, text: str, command: Callable[[], None]) -> ttk.Button:
         """Create the Suction-only rounded tertiary Formula toggle."""
@@ -434,6 +452,8 @@ class SuctionNPSHPage(ttk.Frame):
         self._suction_metric.set_label(self._translate("result.suction_head_loss"))
         self._enpy_metric.set_label(self._translate("result.available_npsh"))
         self._roughness_source_label.configure(text=self._translate("field.roughness_source"))
+        if getattr(self, "_advanced", None) is not None:
+            self._advanced.refresh()
         self._material_label.configure(text=self._translate("selection.pipe_material"))
         self._active_roughness_label.configure(text=self._translate("selection.absolute_roughness"))
         self._warning_fluid_label.configure(text=self._translate("field.system_fluid"))

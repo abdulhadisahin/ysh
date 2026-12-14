@@ -302,6 +302,7 @@ def panel_stub(page: DischargeHeadLossPage) -> DischargePipeSourcePanel:
     panel._source_box=Widget();panel._mode_box=Widget()
     panel._source=Var();panel._mode=Var();panel._status=Var();panel._details=Var();panel._error=Var()
     panel._status_label=Widget();panel._normal_status_style='Info.TLabel'
+    panel._editor=Widget();panel._toggle_button=Widget();panel._goto_button=Widget();panel._editor_open=False
     panel._buttons={key:Widget() for key in ('update','keep','publish','link')}
     page._pipe_source_panel=panel
     return panel

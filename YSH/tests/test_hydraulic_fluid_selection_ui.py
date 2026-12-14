@@ -51,6 +51,7 @@ def test_selector_geometry_filter_and_draft_preservation(shell,size):
     for module in ('discharge_head_loss','suction_npsh'):
         panel=w._pages[module]._engineering_panel
         w._page_host.select(w._page_host._page_keys[module])
+        if not panel._editor_open:panel._toggle_editor()  # the fluid choice sits behind Değiştir
         settle_geometry(w._root,panel,panel.fluid_box)
         assert set(panel.fluid_choices.values())=={f.id}
         assert panel.fluid_box.get().endswith('SEAWATER')

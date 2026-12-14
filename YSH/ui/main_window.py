@@ -111,6 +111,8 @@ COMBINED_WORD_STAGES = (("pipe_design", "diameter"), ("pipe_design", "wall"),
                         ("transfer_pump", "design"), ("transfer_pump", "empirical"),
                         ("discharge_head_loss", "hydraulics"),
                         ("suction_npsh", "hydraulics"), ("suction_npsh", "enpy"))
+TAB_DONE_MARK = "\u2713 "
+TAB_OPEN_MARK = "\u25cb "
 COMBINED_WORD_TABS = {"pipe_design": "page.pipe.tab", "transfer_pump": "page.transfer.tab",
                       "discharge_head_loss": "page.discharge.tab", "suction_npsh": "page.suction.tab"}
 
@@ -322,6 +324,8 @@ class MainWindow:
             content.rowconfigure(1, weight=1)
             self.register_localizable(self._context_panel)
         self._page_host.bind('<<NotebookTabChanged>>', self._remember_module, add='+')
+        self._page_host.bind('<<NotebookTabChanged>>', lambda _e: MainWindow._schedule_tab_status(self), add='+')
+        self._root.bind('<<YSHShowPipeDesign>>', lambda _e: self._page_host.select_page('pipe_design'), add='+')
         self._refresh_family_selector()
         if self._pipe_design_service is not None:
             self._pipe_design_page = self._add_scrollable_page("pipe_design", self._translate("page.pipe.tab"),lambda parent:PipeDesignPage(parent,self._pipe_design_service, self._translate))
@@ -638,11 +642,65 @@ class MainWindow:
         from engineering.module_registry import MODULES
         page_titles = {module.code.value: module.name_key for module in MODULES}
         selected_tab = self._page_host.select()
+        shown = {}
         for page_name in getattr(self, "_pages", {}):
-            self._page_host.set_page_title(page_name, self._translate(page_titles[page_name]))
+            title = MainWindow._tab_mark(self, page_name) + self._translate(page_titles[page_name])
+            shown[page_name] = title
+            self._page_host.set_page_title(page_name, title)
+        self._tab_titles_shown = shown
         if selected_tab:
             self._page_host.select(selected_tab)
         MainWindow._refresh_family_selector(self)
+
+    def _stage_is_current(self, module: str, stage: str) -> bool:
+        """True while the frozen result of one stage is still what its page shows (nothing edited or stale since)."""
+        snapshot = (getattr(self, '_stage_snapshots', None) or {}).get((module, stage))
+        page = getattr(self, '_pages', {}).get(module)
+        if page is None or snapshot is None or not snapshot.formula_steps or getattr(page, '_engineering_context_stale', False):
+            return False
+        shown = {step.step_id for step in MainWindow._stage_current_steps(page, module, stage)}
+        return bool(shown) and all(step.step_id in shown for step in snapshot.formula_steps)
+
+    def _tab_mark(self, page_name: str) -> str:
+        """The mark in front of a tab title: done once it holds a current result, open while it has none."""
+        if page_name not in COMBINED_WORD_TABS:
+            return ''
+        try:
+            done = any(MainWindow._stage_is_current(self, module, stage)
+                       for module, stage in COMBINED_WORD_STAGES if module == page_name)
+        except Exception:
+            LOGGER.debug('Tab status could not be read', exc_info=True)
+            done = False
+        return TAB_DONE_MARK if done else TAB_OPEN_MARK
+
+    def _schedule_tab_status(self) -> None:
+        """Refresh the tab marks once things settle (edits arrive key by key)."""
+        root = getattr(self, '_root', None)
+        if root is None or getattr(self, '_tab_status_job', None) is not None:
+            return
+        try:
+            self._tab_status_job = root.after(300, lambda: MainWindow._refresh_tab_marks(self))
+        except Exception:
+            self._tab_status_job = None
+
+    def _refresh_tab_marks(self) -> None:
+        """Rewrite only the tab captions whose mark changed; the selected tab and page state stay untouched."""
+        self._tab_status_job = None
+        host = getattr(self, '_page_host', None)
+        if host is None:
+            return
+        from engineering.module_registry import MODULES
+        page_titles = {module.code.value: module.name_key for module in MODULES}
+        shown = getattr(self, '_tab_titles_shown', None)
+        if shown is None:
+            shown = self._tab_titles_shown = {}
+        for page_name in getattr(self, '_pages', {}):
+            if page_name not in COMBINED_WORD_TABS or page_name not in page_titles:
+                continue
+            title = MainWindow._tab_mark(self, page_name) + self._translate(page_titles[page_name])
+            if shown.get(page_name) != title:
+                shown[page_name] = title
+                host.set_page_title(page_name, title)
 
     def _export_all_page_states(self) -> dict[str, object]:
         """Collect page-owned persistence contracts into one V1 workspace."""
@@ -1104,6 +1162,7 @@ class MainWindow:
 
     def _mark_workspace_dirty(self) -> None:
         """Enable saving after a genuine calculation-page edit."""
+        MainWindow._schedule_tab_status(self)
         if self._project_persistence_service is not None and self._active_project is not None:
             self._project_persistence_service.mark_dirty()
             self._file_menu.entryconfigure(FILE_MENU_INDEX["save"], state="normal")
@@ -1460,6 +1519,7 @@ class MainWindow:
             self._snapshot_history.append(snapshot)
             if getattr(self,'_stage_snapshots',None) is None:self._stage_snapshots={}
             self._stage_snapshots[(module.value,stage)]=snapshot
+            MainWindow._schedule_tab_status(self)
             page = getattr(self, '_pages', {}).get(module.value)
             if page is not None and hasattr(page, '_word_button'):
                 page._word_snapshot = snapshot
@@ -1485,16 +1545,12 @@ class MainWindow:
         from reporting.models import adapt_snapshot
         from reporting.word_renderer import CombinedStage
         snapshots=getattr(self,'_stage_snapshots',None) or {}
-        pages=getattr(self,'_pages',{})
         stages=[]
         for module,stage in COMBINED_WORD_STAGES:
-            page=pages.get(module)
             snapshot=snapshots.get((module,stage))
             report=None
-            if page is not None and snapshot is not None and snapshot.formula_steps and not getattr(page,'_engineering_context_stale',False):
-                shown={step.step_id for step in MainWindow._stage_current_steps(page,module,stage)}
-                if shown and all(step.step_id in shown for step in snapshot.formula_steps):
-                    report=adapt_snapshot(snapshot,language)
+            if snapshot is not None and MainWindow._stage_is_current(self,module,stage):
+                report=adapt_snapshot(snapshot,language)
             stages.append(CombinedStage(self._translate(COMBINED_WORD_TABS[module]),self._translate('history.stage.'+stage),report))
         return tuple(stages)
 

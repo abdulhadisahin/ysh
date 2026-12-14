@@ -59,6 +59,12 @@ class ScrollablePageHost(ttk.Notebook):
         self.after_idle(self._apply_active_tab_color)
         return page
 
+    def select_page(self, page_key: str) -> None:
+        """Show the tab registered under a stable page key."""
+        host = self._page_keys.get(page_key)
+        if host is not None:
+            self.select(host)
+
     def set_page_title(self, page_key: str, title: str) -> None:
         """Update a stable-key tab label without rebuilding its page or state."""
         host = self._page_keys.get(page_key)

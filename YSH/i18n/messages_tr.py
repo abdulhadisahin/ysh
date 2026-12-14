@@ -1314,3 +1314,20 @@ MESSAGES.update({
     'message.standards_pdf_missing': 'EN 10220 / ISO 4200 PDF dosyası bu kurulumda bulunamadı:\n{path}',
     'message.standards_pdf_failed': 'PDF dosyası açılamadı. Bilgisayarda bir PDF okuyucu kurulu olduğundan emin olun:\n{path}',
 })
+
+MESSAGES.update({
+    'context.line.fluid': 'Akışkan',
+    'context.line.material': 'Boru',
+    'context.line.source': 'Kaynak',
+    'context.line.linked': 'proje ayarları',
+    'context.line.override': 'bu hesaba özel',
+    'context.line.manual': 'elle girilmiş',
+    'context.line.none': 'seçilmedi',
+    'disclosure.change_open': 'Değiştir ▸',
+    'disclosure.change_close': 'Gizle ▾',
+    'disclosure.advanced_open': 'Gelişmiş ▸',
+    'disclosure.advanced_close': 'Gelişmiş ▾',
+    'discharge.pipe.goto': "Boru Tasarımı'na git",
+    'advanced.roughness_summary': 'Pürüzlülük: {source} · {material} · ε = {value} mm',
+    'advanced.roughness_summary_manual': 'Pürüzlülük: {source} · ε = {value} mm',
+})

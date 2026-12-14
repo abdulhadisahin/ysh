@@ -303,9 +303,12 @@ class EngineeringContextController:
                     widget=getattr(page,name,None)
                     if widget is not None:widget.grid_remove()
                 if module in FIELD_MAP:
-                    for name in ('_source_label','_source_box','_roughness_source_label','_roughness_source_box','_material_label','_material_box'):
-                        widget=getattr(page,name,None)
-                        if widget is not None:widget.grid()
+                    advanced=getattr(page,'_advanced',None)
+                    if advanced is not None:advanced.refresh()  # the folded group decides what is shown
+                    else:
+                        for name in ('_source_label','_source_box','_roughness_source_label','_roughness_source_box','_material_label','_material_box'):
+                            widget=getattr(page,name,None)
+                            if widget is not None:widget.grid()
                 elif module=='pipe_design':page._material_label.configure(text=tr('engineering.strength_material'))
             else:(label.grid if text else label.grid_remove)()
     def service_label(self,code):

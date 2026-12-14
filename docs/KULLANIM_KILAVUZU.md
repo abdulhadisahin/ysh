@@ -208,9 +208,19 @@ getirir. **Kaydet** seçimleri projeye yazar. Penceredeki "Manuel değişiklik
 yalnızca bu hesap içindir" notu, hesap sekmelerinde yaptığınız tek seferlik
 değişikliklerin projeyi değiştirmediğini hatırlatır.
 
-Hidrolik sekmelerindeki **Proje ayarları** düğmesi aynı bağlamı sekmeye taşır.
-**Bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler. **Proje
+Hesap sekmelerinin üstündeki tek satır, hesabın neye dayandığını söyler:
+*Akışkan · Boru · Kaynak* (proje ayarları, bu hesaba özel ya da elle girilmiş).
+**Değiştir ▸** seçimleri açar; **Proje ayarları** aynı bağlamı sekmeye taşır,
+**Bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler, **Proje
 ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
+
+Sekme başlıklarındaki işaret hesabın durumunu gösterir: **✓** sekmede güncel bir
+sonuç var, **○** henüz sonuç yok ya da girdiler değişti. Emme ve Basma
+sekmelerinde pürüzlülük kaynağı, boru malzemesi, pürüzlülük değeri ve servis
+seçimi **Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırlık özet
+(*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. Boru Kaynağı
+kartında kullanılabilir bir Boru Tasarımı sonucu yoksa **Boru Tasarımı'na git**
+düğmesi sizi o sekmeye götürür.
 
 ---
 

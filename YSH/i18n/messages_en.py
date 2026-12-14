@@ -1301,3 +1301,20 @@ MESSAGES.update({
     'message.standards_pdf_missing': 'The EN 10220 / ISO 4200 PDF is not part of this installation:\n{path}',
     'message.standards_pdf_failed': 'The PDF could not be opened. Make sure a PDF viewer is installed:\n{path}',
 })
+
+MESSAGES.update({
+    'context.line.fluid': 'Fluid',
+    'context.line.material': 'Pipe',
+    'context.line.source': 'Source',
+    'context.line.linked': 'project settings',
+    'context.line.override': 'this calculation only',
+    'context.line.manual': 'entered by hand',
+    'context.line.none': 'not selected',
+    'disclosure.change_open': 'Change ▸',
+    'disclosure.change_close': 'Hide ▾',
+    'disclosure.advanced_open': 'Advanced ▸',
+    'disclosure.advanced_close': 'Advanced ▾',
+    'discharge.pipe.goto': 'Go to Pipe Design',
+    'advanced.roughness_summary': 'Roughness: {source} · {material} · ε = {value} mm',
+    'advanced.roughness_summary_manual': 'Roughness: {source} · ε = {value} mm',
+})
