@@ -29,13 +29,22 @@ def test_loss_rows_use_the_factory_components_and_the_approved_counts() -> None:
 
 
 def test_every_typed_value_passes_the_inline_rules_of_its_page() -> None:
-    def accepted(values, rules):
+    def accepted(values, rules, unchecked=()):
         for key, text in values.items():
+            if key in unchecked:
+                continue
             assert find_issue(text, rules[key]) is None, (key, text)
     accepted(example.TRANSFER_DESIGN, transfer_pump_design.INPUT_RULES)
     accepted(example.TRANSFER_115, transfer_discharge_scenario.INPUT_RULES)
-    accepted(example.DISCHARGE_FIELDS, discharge_head_loss_page.INPUT_RULES)
+    accepted(example.DISCHARGE_FIELDS, discharge_head_loss_page.INPUT_RULES, unchecked=("fluid_density",))  # density has no rule here
     accepted(example.SUCTION_FIELDS, suction_npsh_page.INPUT_RULES)
+
+
+def test_the_fluid_is_typed_the_way_a_person_does_because_the_program_never_fills_it() -> None:
+    """The hand test showed an empty viscosity (the library only gives a range), so Basma and Emme type both values."""
+    assert (example.DISCHARGE_FIELDS["nu"], example.DISCHARGE_FIELDS["fluid_density"]) == ("3,0", "838")
+    assert (example.SUCTION_FIELDS["viscosity"], example.SUCTION_FIELDS["density"]) == ("3,0", "838")
+    assert example.FLUID_UNITS == {"viscosity": "cSt"}
 
 
 def test_the_transfer_numbers_tell_the_story_the_description_promises() -> None:
@@ -177,13 +186,13 @@ def hydraulic_page(fields, last_attr, linked=True):
     page = SimpleNamespace(_pipe_source_panel=panel, _workflow=SimpleNamespace(pipe_fields_readonly=linked),
         _fields={key: Var() for key in fields}, _material_ids={"AISI 316L (X)": 1, "Other": 2}, _material=Var(),
         _load_selected_roughness=lambda: log.append(("roughness", page._material.get())), _items={"old": 1},
-        _pressure_unit=Var(), _vapour_unit=Var(), log=log)
+        _pressure_unit=Var(), _vapour_unit=Var(), _viscosity_unit=Var(), log=log)
     setattr(page, last_attr, None)
     return page
 
 
 def test_discharge_links_the_pipe_source_types_its_values_and_calculates_with_the_library_roughness() -> None:
-    page = hydraulic_page(("l", "h", "d", "q", "k"), "_last_result")
+    page = hydraulic_page(("l", "h", "d", "q", "k", "nu", "fluid_density"), "_last_result")
     page._refresh = lambda: page.log.append(("refresh",))
     page._invalidate_result = lambda: page.log.append(("invalidate",))
     page._result_summary = Var("summary")
@@ -195,6 +204,7 @@ def test_discharge_links_the_pipe_source_types_its_values_and_calculates_with_th
     ExampleProject(window)._fill_discharge()
     assert page.log[:2] == [("mode", 1), ("choose",)]
     assert (page._fields["l"].get(), page._fields["h"].get()) == ("85", "12")
+    assert (page._fields["nu"].get(), page._fields["fluid_density"].get(), page._viscosity_unit.get()) == ("3,0", "838", "cSt")
     assert ("roughness", "AISI 316L (X)") in page.log and page.log[-1] == ("calculate",)
     assert [item.quantity for item in page._items.values()] == [6, 2, 1]  # the old row was replaced
 
@@ -207,19 +217,25 @@ def test_a_pipe_source_that_does_not_link_is_a_failure_not_a_silent_manual_value
 
 
 def test_suction_sets_units_values_losses_and_calculates_everything_once() -> None:
-    page = hydraulic_page(("length", "height", "pressure", "vapour", "diameter", "flow", "roughness"), "_last_loss")
+    page = hydraulic_page(("length", "height", "pressure", "vapour", "diameter", "flow", "roughness", "viscosity", "density"), "_last_loss")
     page._refresh_losses = lambda: page.log.append(("refresh",))
     page._invalidate_hydraulics = lambda force=False: page.log.append(("invalidate", force))
     def calculate_all():
         page.log.append(("calculate",))
         page._last_loss = object()
+        page._last_enpy = object()
     page._calculate_all = calculate_all
     window = Window(); window._pages["suction_npsh"] = page
     ExampleProject(window)._fill_suction()
-    assert (page._pressure_unit.get(), page._vapour_unit.get()) == ("bar", "Pa")
-    assert [page._fields[k].get() for k in ("length", "height", "pressure", "vapour")] == ["12", "1,5", "1,013", "100"]
+    assert (page._pressure_unit.get(), page._vapour_unit.get(), page._viscosity_unit.get()) == ("bar", "Pa", "cSt")
+    assert [page._fields[k].get() for k in ("length", "height", "pressure", "vapour", "viscosity", "density")] == [
+        "12", "1,5", "1,013", "100", "3,0", "838"]
     assert page.log[-1] == ("calculate",) and page.log.count(("calculate",)) == 1
     assert [item.quantity for item in page._items.values()] == [2, 1]
+    del page._last_enpy
+    page._calculate_all = lambda: setattr(page, "_last_loss", object())  # the loss works but ENPY does not
+    with pytest.raises(RuntimeError, match="ENPY"):
+        ExampleProject(window)._fill_suction()
 
 
 def test_transfer_fills_the_design_and_the_115_block_and_reports_an_empty_result() -> None:

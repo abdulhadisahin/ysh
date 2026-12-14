@@ -27,9 +27,12 @@ PIPE_MATERIAL = "316L"
 PIPE_BEND_MODE = "D3"
 TRANSFER_DESIGN = {"volume": "480", "target_time": "4"}
 TRANSFER_115 = {"volume": "480", "nominal": "120"}
-DISCHARGE_FIELDS = {"l": "85", "h": "12"}
+# The program never fills density or viscosity from the library (it only shows the recorded range), so the example
+# types them the way a person does: F-76 at 838 kg/m3 (the default of its 800-876 range) and 3,0 cSt.
+FLUID_UNITS = {"viscosity": "cSt"}
+DISCHARGE_FIELDS = {"l": "85", "h": "12", "nu": "3,0", "fluid_density": "838"}
 DISCHARGE_LOSSES = (("elbow_90", 6), ("butterfly_valve", 2), ("tee", 1))
-SUCTION_FIELDS = {"length": "12", "height": "1,5", "pressure": "1,013", "vapour": "100"}
+SUCTION_FIELDS = {"length": "12", "height": "1,5", "pressure": "1,013", "vapour": "100", "viscosity": "3,0", "density": "838"}
 SUCTION_UNITS = {"pressure": "bar", "vapour": "Pa"}
 SUCTION_LOSSES = (("elbow_90", 2), ("butterfly_valve", 1))
 
@@ -199,6 +202,7 @@ class ExampleProject:
         self._link_pipe_source(page)
         for key, value in DISCHARGE_FIELDS.items():
             page._fields[key].set(value)
+        page._viscosity_unit.set(FLUID_UNITS["viscosity"])
         self._use_library_roughness(page)
         page._items.clear()
         page._items.update(loss_items(DISCHARGE_LOSSES))
@@ -215,6 +219,7 @@ class ExampleProject:
             page._fields[key].set(value)
         page._pressure_unit.set(SUCTION_UNITS["pressure"])
         page._vapour_unit.set(SUCTION_UNITS["vapour"])
+        page._viscosity_unit.set(FLUID_UNITS["viscosity"])
         self._use_library_roughness(page)
         page._items.clear()
         page._items.update(loss_items(SUCTION_LOSSES))
@@ -223,3 +228,5 @@ class ExampleProject:
         page._calculate_all()
         if getattr(page, "_last_loss", None) is None:
             raise RuntimeError("the suction-line loss was not calculated")
+        if getattr(page, "_last_enpy", None) is None:
+            raise RuntimeError("ENPY was not calculated")

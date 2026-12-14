@@ -41,7 +41,7 @@ def test_all_four_tabs_are_filled_calculated_saved_and_reload(shell, no_blocking
     discharge, suction = pages["discharge_head_loss"], pages["suction_npsh"]
     assert getattr(discharge, "_last_result", None) is not None
     assert getattr(suction, "_last_loss", None) is not None and getattr(suction, "_last_enpy", None) is not None
-    assert discharge._fields["fluid_density"].get() in {"838", "838,0"}  # F-76 from the library, not typed
+    assert discharge._fields["fluid_density"].get() == "838" and suction._fields["density"].get() == "838"
     assert len(discharge._items) == 3 and len(suction._items) == 2
     project = window._active_project
     assert project is not None and project.display_name == report.name
