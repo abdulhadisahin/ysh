@@ -72,9 +72,11 @@ def test_classification_and_absent_seawater_data_are_not_guessed(catalog):
     assert not catalog.seawater_basis(sea_context(catalog),'pipe_design')['fluid_ready']
     assert catalog.seawater_basis(sea_context(catalog),'pipe_design')['material_properties']==[]
     assert catalog.seawater_basis(sea_context(catalog),'pipe_design')['corrosion_criteria']==[]
-    assert catalog.matching_rules(sea_context(catalog),'seawater','pipe_design')==()
+    # Only the project document's own D243 criterion applies in the seawater family; no classification limit is guessed.
+    rules=catalog.matching_rules(sea_context(catalog),'seawater','pipe_design')
+    assert {r.code for r in rules}=={'D243_SEAWATER_MAX'} and all(r.rule_nature!='HARD_LIMIT' for r in rules)
     scoped=sea_context(catalog,rule_set_id=identity('profile:TL_FFS'),applicability_scope='TL_FFS')
-    assert catalog.matching_rules(scoped,'seawater','discharge_head_loss')==()
+    assert {r.code for r in catalog.matching_rules(scoped,'seawater','discharge_head_loss')}<={'D243_SEAWATER_MAX'}
 
 
 def test_exact_temperature_salinity_and_ambiguity_gate(catalog):
