@@ -1217,6 +1217,9 @@ MESSAGES.update({
 })
 MESSAGES.update({
     'engineering.density_hint_seawater': 'Deniz suyunun ortalama yüzey yoğunluğu yaklaşık 1025 kg/m³’tür (tuzluluk yaklaşık 35 g/kg). Kaynak: Subsea Environmental Factors for Fastener Design.',
+    'engineering.vapour_hint_value': 'Bu akışkanın buhar basıncı yaklaşık {pa} Pa ({bar} bar){at}.',
+    'engineering.vapour_hint_range': 'Bu akışkanın buhar basıncı yaklaşık {pa_low}–{pa_high} Pa ({bar_low}–{bar_high} bar){at}.',
+    'engineering.vapour_hint_source': 'Kaynak: {source}. Ayrıntı: Kütüphane.',
 })
 
 MESSAGES.update({'engineering.fluid_required': 'Bu proje için uyumlu bir akışkan seçin.'})

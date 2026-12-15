@@ -13,6 +13,32 @@ ISO_8217_2017_DISTILLATE={'DMA':{'viscosity_40c':(2.0,6.0),'density_15c_max':890
     'DMB':{'viscosity_40c':(2.0,11.0),'density_15c_max':900.0}}
 ISO_SUPPLIER_NOTE='ISO 8217:2017 kinematic viscosity at 40 °C as printed in a supplier table (Monjasa, 2020); licensed standard not read.'
 
+# Vapour pressure Pb (Pa, at 20 °C) shown as a gray information line on the suction page. Information only: no default
+# is stored (default_method stays SOURCE_REQUIRED), so the program never fills Pb; the user types the value. The short
+# value and source label are shown on the page, the explanation stays in these notes (library). Distillate grades
+# DMA/DMZ/DMB have no entry: the safety data sheets read give only upper bounds (< 1 kPa), which would mislead.
+VAPOUR_NOTE_F76=('Value from the project calculation document, confirmed by the user: 100 Pa at 20 °C. Cross-checks: BP Marine Naval Fuel F76 '
+    'safety data sheet (v3.01, 2026) gives < 0.1 kPa without a temperature; EPA AP-42 (Sept 2025) Table 7.1-2 constants for No. 2 fuel oil '
+    '(Barnett and Hibbard) give about 58 Pa at 20 °C, so 100 Pa is on the safe side (a higher Pb lowers the available NPSH). '
+    'Information only: Pb is never filled in from the library; enter the supplier or laboratory value.')
+VAPOUR_NOTE_F44=('Range at 20 °C from two sources, not a measured value of this fuel. Low value, 74 Pa: EPA AP-42 (Sept 2025) Table 7.1-2 constants '
+    'for Jet Kerosene (Jet A), A = 12.390, B = 8933 °R (Barnett and Hibbard), evaluated at 20 °C. High value, 138 Pa: National Academies Press '
+    '(book 9133, chapter 2, Physical and Chemical Properties of Military Fuels) JP-5 entry, 0.52 mm Hg at 10 °C and 1.8 mm Hg at 28 °C, '
+    'interpolated logarithmically to 20 °C. The two differ by about a factor of two. '
+    'Information only: Pb is never filled in from the library; enter the supplier or laboratory value.')
+VAPOUR_NOTE_WATER=('Fresh water at 20 °C: 2.3393 kPa (ITTC procedure 7.5-02-01-03, Appendix A, taken from the NIST/ASME steam code); the IAPWS-IF97 '
+    'saturation-pressure equation gives the same 2339.2 Pa. It rises quickly with temperature: 1.23 kPa at 10 °C, 4.25 kPa at 30 °C '
+    '(IAPWS-IF97). Information only: the program asks for no fluid temperature; enter the value for the actual temperature.')
+VAPOUR_NOTE_SEAWATER=('Standard seawater (salinity 35.16504 g/kg) at 20 °C: 2.2914 kPa (ITTC procedure 7.5-02-01-03, Table 3; seawater vapour '
+    'pressure after Sharqawy, Lienhard and Zubair 2010, which lowers the fresh water value for salinity), about 2 % below fresh water. '
+    'Information only: the program asks for no fluid temperature or salinity; enter the value for the actual conditions.')
+VAPOUR_PRESSURE_REFERENCES=(
+    # code, nominal Pa, minimum Pa, maximum Pa, salinity g/kg, authority, document, edition, verification, note
+    ('F76',100.,None,None,None,'D243','D243 project calculation document','','RECOMMENDATION',VAPOUR_NOTE_F76),
+    ('F44',None,74.,138.,None,'EPA; National Academies Press','EPA AP-42 (Jet A); NAP (JP-5)','AP-42 9/2025','LIMITED_APPLICABILITY',VAPOUR_NOTE_F44),
+    ('WATER',2339.3,None,None,None,'ITTC','ITTC 7.5-02-01-03','Rev. 02, 2011','LIMITED_APPLICABILITY',VAPOUR_NOTE_WATER),
+    ('SEAWATER',2291.4,None,None,35.16504,'ITTC','ITTC 7.5-02-01-03','Rev. 02, 2011','LIMITED_APPLICABILITY',VAPOUR_NOTE_SEAWATER))
+
 @lru_cache(maxsize=1)
 def fluid_seeds():
     definitions=[('F76','NATO F-76 Naval Distillate','DIESEL_FUEL','MIL-DTL-16884R',800,876,838,1.7,4.3,3.,40),
@@ -51,6 +77,14 @@ def fluid_seeds():
                 property_name=parameter,unit=unit,source_max=maximum,reference_temperature_c=15 if maximum else None,
                 source_authority=authority,source_document=document,source_note=note,
                 is_factory=True,id=identity('property:'+code+':'+parameter)))
+    names={row.code.rsplit('_DENSITY',1)[0]:(row.name,row.fluid_group) for row in result if row.property_name=='density'}
+    for code,nominal,low,high,salinity,authority,document,edition,verification,note in VAPOUR_PRESSURE_REFERENCES:
+        name,group=names[code]
+        result.append(FluidSpecification(code=code+'_VAPOR_PRESSURE',fluid_id=identity('fluid:'+code),name=name,fluid_group=group,
+            property_name='vapor_pressure',unit='Pa',source_min=low,source_max=high,source_nominal=nominal,
+            reference_temperature_c=20,reference_salinity_g_kg=salinity,source_authority=authority,source_document=document,
+            source_edition=edition,source_note=note,verification=verification,is_factory=True,
+            id=identity('property:'+code+':vapor_pressure')))
     return tuple(result)
 
 HI_DOCUMENT='Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses, Table 3.A.1 (updated 2024-07-19)'

@@ -40,6 +40,19 @@ def test_context_applies_only_empty_fields_and_explicit_updates(shell):
     assert c.links['discharge_head_loss']['absolute_roughness'].status=='LINKED'
 
 
+def test_suction_page_shows_the_recorded_vapour_pressure_and_never_fills_pb(shell):
+    w=shell;c=project(w);page=w._pages['suction_npsh']
+    before=page._fields['vapour'].get()
+    c.apply(chosen(c.catalog))
+    w._root.update()
+    shown=page._vapour_hint.get()
+    assert '100 Pa (0,001 bar)' in shown and '20 °C' in shown and 'D243' in shown
+    assert page._fields['vapour'].get()==before  # information only: the user types Pb
+    c.apply(chosen(c.catalog,fuel='DMA'))
+    w._root.update()
+    assert page._vapour_hint.get()==''  # no usable value is recorded for this fluid
+
+
 def test_project_defaults_roundtrip_and_calculation_overrides_are_local(shell):
     w=shell;c=project(w);c.apply(chosen(c.catalog))
     page=w._pages['discharge_head_loss'];page._fields['k'].set('.1')

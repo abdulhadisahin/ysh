@@ -249,6 +249,10 @@ class SuctionNPSHPage(ttk.Frame):
                 # Information only (set by the engineering band): recorded density range of the chosen fluid.
                 self._density_hint = tk.StringVar(self)
                 ttk.Label(enpy, textvariable=self._density_hint, style="Info.TLabel", wraplength=230).grid(row=row, column=3, sticky="w", padx=(4, 0))
+            if key == "vapour":
+                # Information only (set by the engineering band): recorded vapour pressure of the chosen fluid.
+                self._vapour_hint = tk.StringVar(self)
+                ttk.Label(enpy, textvariable=self._vapour_hint, style="Info.TLabel", wraplength=230).grid(row=row, column=3, sticky="w", padx=(4, 0))
         for row, variable in ((0, self._pressure_unit), (1, self._vapour_unit)):
             box = ttk.Combobox(enpy, textvariable=variable, values=("Pa", "kPa", "bar"), state="readonly", width=10)
             box.grid(row=row, column=2, sticky="w", padx=8)

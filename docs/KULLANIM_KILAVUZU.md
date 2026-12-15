@@ -481,12 +481,12 @@ sonra **mevcut ENPY**:
 | Girdi | Açıklama |
 | --- | --- |
 | PE | Emme haznesi **mutlak** basıncı |
-| Pb | Akışkanın **buharlaşma basıncı** (mutlak) |
+| Pb | Akışkanın **buharlaşma basıncı** (mutlak). Girişin yanındaki gri satırda, seçtiğiniz akışkan için kütüphanede kayıtlı bir değer varsa gösterilir (Pa ve bar olarak, sıcaklığı ve kaynağıyla). **Yalnızca bilgidir**: Pb kutusunu program doldurmaz; değeri siz girersiniz. |
 | ρ | Akışkan yoğunluğu |
 | HEgeo | Statik emme yüksekliği. **Pozitif** değer, tulumbanın sıvı seviyesinin **üzerinde** olduğunu gösterir. |
 | ENPYg | Gerekli ENPY (tulumba üreticisinin verdiği değer) — **isteğe bağlıdır** |
 
-PE ve Pb **mutlak** basınç olmalıdır (bar veya Pa seçebilirsiniz). Gerekli ENPY
+PE ve Pb **mutlak** basınç olmalıdır (bar veya Pa seçebilirsiniz; birim kutusu varsayılan olarak bardır, bu yüzden gri satır Pa ve bar değerini birlikte verir). Gri satırda bugün şu akışkanlar için değer vardır, hepsi 20 °C içindir: NATO F-76 yaklaşık 100 Pa (projenin kendi hesap belgesi), NATO F-44 / JP-5 yaklaşık 74–138 Pa (iki kaynak arasında aralık), tatlı su yaklaşık 2339 Pa ve deniz suyu yaklaşık 2291 Pa (ITTC 7.5-02-01-03). DMA, DMZ ve DMB için okunan güvenlik bilgi formları yalnızca üst sınır verdiğinden (< 1 kPa) satır boş kalır. Sıcaklık değişince buhar basıncı hızla değişir; gerçek sıcaklığınıza ve tedarikçi değerine göre kendi değerinizi girin. Kaynak ayrıntıları Kütüphane → Akışkanlar bölümündeki `…_VAPOR_PRESSURE` kayıtlarındadır. Gerekli ENPY
 (ENPYg) girmezseniz ENPY marjı hesaplanamaz ve program "uygun" ya da "yetersiz"
 demez; yalnızca mevcut ENPY'yi gösterir. ENPYg girilmişse ve mevcut ENPY bunu
 karşılamıyorsa uyarı panelinde uyarı çıkar. Program kendiliğinden bir

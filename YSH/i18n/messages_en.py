@@ -1205,6 +1205,9 @@ MESSAGES.update({
 })
 MESSAGES.update({
     'engineering.density_hint_seawater': 'Average surface density of seawater is about 1025 kg/m³ (salinity about 35 g/kg). Source: Subsea Environmental Factors for Fastener Design.',
+    'engineering.vapour_hint_value': 'The vapour pressure of this fluid is about {pa} Pa ({bar} bar){at}.',
+    'engineering.vapour_hint_range': 'The vapour pressure of this fluid is about {pa_low}–{pa_high} Pa ({bar_low}–{bar_high} bar){at}.',
+    'engineering.vapour_hint_source': 'Source: {source}. Details: Library.',
 })
 
 MESSAGES.update({'engineering.fluid_required': 'Select a compatible fluid for this project.'})

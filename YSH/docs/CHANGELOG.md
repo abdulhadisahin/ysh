@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Suction (Emme) tab: a gray information line beside **Pb** shows the vapour pressure recorded for the chosen fluid, in Pa and bar with
+  its temperature and source (F-76 about 100 Pa = the project's own calculation document; F-44 / JP-5 74-138 Pa from EPA AP-42 and the National
+  Academies Press; fresh water 2339 Pa and seawater 2291 Pa from ITTC 7.5-02-01-03, all at 20 °C). Information only: Pb is never filled in, the
+  user types the value. DMA/DMZ/DMB show nothing (their safety data sheets give only upper bounds). The four values are library records
+  (`vapor_pressure`, no default, kept out of `references()`), with the sources and cross-checks in their notes (Turkish in the library);
+  an existing library gets them once through library step 20 (`add_vapor_pressure`, `INSERT OR IGNORE`; a deleted fluid is not
+  recreated, an edited or deleted record does not return). Library schema version 20; `engineering.vapour_hint_*` texts (TR/EN).
 - Project settings ask for the pipe material **once**: "Boru Malzemesi" is now a library material (AISI 304L, ST37,
   CuNi10Fe1Mn, ...). The separate "Yüzey Durumu" and "Mekanik Malzeme" questions are gone. The kind of metal is recognised from
   name and designation (`engineering/pipe_material_family.py`: stainless, carbon steel, Cu-Ni 90/10 and 70/30, galvanized, copper,
@@ -17,7 +24,7 @@
   one does not return). EN 1.4307 (X2CrNi18-9, 304L, 180 MPa) was already in the library as AISI 304L and is not duplicated; the
   list shows "AISI 316 (1.4401)". Wall thickness: TL Table 8.6 is titled for austenitic stainless steel pipes in general, so
   AISI 316 / 1.4401 takes the same minimum wall and ISO 4200 rows as 316L/304L (`wall_standards.STAINLESS_CODES`).
-  Library schema version 19.
+  Library schema version 19 at that step.
 - Tab marks: the "done" mark is now "●" instead of "✓" (it came from another font and looked thin and small next to "○");
   the open mark stays "○".
 - Example project: **Dosya → Örnek Projeyi Aç** (and a button in the empty project list) creates "Örnek proje" - an F-76 fuel

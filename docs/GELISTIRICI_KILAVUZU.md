@@ -240,7 +240,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **19**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+(şema sürümü **20**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
 `LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
@@ -249,7 +249,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   `database/migrations.py::migrate` ile **tek SAVEPOINT içinde** uygular. Hata olursa
   her şey geri alınır (`MigrationError`). Daha yeni bir sürüm reddedilir.
 - **Numaralı adımlar.** Baseline'dan sonraki her sürüm bir adımdır
-  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an üç adım vardır:
+  (`LibraryDatabase.create_schema` içindeki `steps` sözlüğü). Şu an dört adım vardır:
   **17** = `library_schema.py::add_d243_seawater_rule` (D243 deniz suyu hız ölçütü
   `D243_SEAWATER_MAX`, 3 m/s; yalnızca eksik satırı ekler, idempotenttir) ve
   **18** = `library_schema.py::add_factory_lists` (`pump_references.factory_key` sütunu,
@@ -258,8 +258,12 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   **19** = `library_schema.py::add_aisi_316` (fabrika malzemesi AISI 316 / 1.4401, Rp0,2 = 205 MPa;
   yalnızca zaten malzeme içeren bir kütüphaneye eklenir, çünkü boş malzeme tablosunu ilk kullanımda
   `MaterialService._seed` doldurur ve aynı kaydı içerir; `INSERT OR IGNORE` olduğundan aynı
-  tanımla kullanıcı kaydı ezilmez, silinen kayıt geri gelmez). 16, 17 ya da 18
-  sürümlü bir kütüphane açılışta bu adımlarla 19'a yükselir; kullanıcı düzenlemeleri ve
+  tanımla kullanıcı kaydı ezilmez, silinen kayıt geri gelmez) ve
+  **20** = `library_schema.py::add_vapor_pressure` (Emme sayfasındaki Pb bilgi satırı için dört fabrika kaydı:
+  `F76`, `F44`, `WATER`, `SEAWATER`; `property_name` `vapor_pressure`, birim Pa, 20 °C, varsayılan **yok**;
+  verinin tek yeri `engineering/catalog_seeds.py::VAPOUR_PRESSURE_REFERENCES`; kütüphanede olan akışkana `INSERT OR IGNORE` ile eklenir,
+  silinmiş akışkan yeniden oluşturulmaz, kullanıcının değiştirdiği ya da sildiği kayıt geri gelmez). 16, 17, 18
+  ya da 19 sürümlü bir kütüphane açılışta bu adımlarla 20'ye yükselir; kullanıcı düzenlemeleri ve
   kendi gemileri korunur, fabrika adıyla önceden kaydedilmiş bir kullanıcı gemisi ezilmez.
   Malzeme verisi tek yerdedir: `core/factory_defaults.py` (`AISI_316_*`).
 - **Fabrika listeleri.** Veri tek yerdedir: `core/factory_defaults.py` (`FACTORY_SHIPS`,
@@ -286,7 +290,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 
 ### Kütüphane şemasını değiştirmek
 
-**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır (18 ve 19 sürümlü olanlar bu çalışma sürümüyle gelir). Bu
+**4.0.0 yayımlandı**: kullanıcıların elinde 16 ya da 17 sürümlü kütüphane vardır (18, 19 ve 20 sürümlü olanlar bu çalışma sürümüyle gelir). Bu
 yüzden temel şemayı düzenleyip `BASELINE_VERSION`'ı artırmak (eski dosyaların tümünü
 yedeğe alıp kullanıcının düzenlemelerini düşürür) yalnızca bilerek, yayın notunda
 duyurarak yapılacak bir karardır. Normal yol, kullanıcıların kütüphanesini koruyan
@@ -336,6 +340,8 @@ kaydını bulur; `matching_rules` deniz suyunda aile adını (`Cu-Ni 90/10`…) 
 tasarım adını. `EngineeringSelectionForm.value()` malzeme seçilince yüzeyi buradan alır; malzeme hiç seçilmemiş eski bir projede
 kayıtlı yüzeyi korur. Yeni bir aile eklemek için `FAMILIES` ve `family_of` güncellenir;
 `tests/test_pipe_material_family.py` ailelerin gerçek yüzey/kural kayıtlarını gösterdiğini denetler.
+
+**Pb bilgi satırı.** Emme sekmesinde Pb girişinin yanındaki gri satır, seçili akışkanın kütüphane kaydını (`property_name='vapor_pressure'`) gösterir: `EngineeringCatalogService.vapor_pressure(fluid_id)` kaydı verir, `EngineeringPageContext._vapour_hint_text` kısa metni kurar (Pa ve bar birlikte; birim kutusu bar ile açıldığı için), `page._vapour_hint` değişkeni Emme sayfasındaki etikete bağlıdır. Kayıt **varsayılan taşımaz** (`default_method='SOURCE_REQUIRED'`, değer `source_nominal` ya da `source_min/max` alanındadır) ve `references()` / `hydraulic_references()` içine **girmez**; yani hiçbir alanı doldurmaz ya da bağlamaz (programın akışkan değerlerini kütüphaneden doldurmama kuralı). Kaynak açıklaması kayıtların `source_note` alanındadır (İngilizce saklanır, Türkçesi `i18n/catalog_text.py::PAIRS` içindedir; bir test her notun çevirisini kontrol eder). DMA/DMZ/DMB için kayıt yoktur: okunan güvenlik bilgi formları yalnızca üst sınır verir. Yeni bir akışkan için değer eklemek: `VAPOUR_PRESSURE_REFERENCES` satırı, `PAIRS` çevirisi ve (mevcut kütüphaneler için) yeni bir numaralı adım gerekir.
 
 **Yüzey pürüzlülüğü kararı.** TL Kısım 107'nin (Ocak 2022) taranabilen bölümlerinde boru
 pürüzlülüğü, sürtünme katsayısı veya akış hızı verisi bulunmadı (9. bölümün sabit sistem
@@ -703,7 +709,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
    `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
    (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
-   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 19) yükselmelidir.
+   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 20) yükselmelidir.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -828,6 +834,6 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
 | `Python 3.14` ortamı bulunamıyor | `.venv314` oluşturun (bkz. 1). Başka Python sürümü kullanmayın. |
 | PyInstaller "Tcl/Tk betikleri yok" der | `-TclLibrary`/`-TkLibrary` ile eşleşen betik klasörlerini verin (10.2). |
 | Paket açılıyor ama kaynak/ikon yok | Paket sondası bunu yakalar; `ysh.spec` içindeki `datas` ve `resource_root` mantığına bakın. |
-| Geçiş testi sabit bir sürüm numarası (ör. "== 19") diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
+| Geçiş testi sabit bir sürüm numarası (ör. "== 20") diye düşüyor | Şemayı yükselttiniz; sürüm numaralı testleri güncelleyin (5). |
 | Golden regresyon testi düşüyor | Hesap ya da formül adımı değişti; bilinçliyse JSON'u güncelleyin, değilse hatayı bulun. |
 | Kütüphane değişikliği kullanıcıda görünmüyor | Şema sürümünü artırmadıysanız mevcut kütüphane dosyası değişmez; numaralı bir adım ekleyip sürümü artırın (5). Yalnızca `BASELINE_VERSION` artarsa eski dosya yedeğe alınır ve düzenlemeler yeni dosyaya taşınmaz. |

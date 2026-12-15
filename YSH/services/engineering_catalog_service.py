@@ -74,7 +74,8 @@ class EngineeringCatalogService:
     def references(self,context):
         """Return the library reference values for the context's fluid, keyed by property name."""
         active_fluids={row.id for row in self.fluid_records}
-        values={row.property_name:record_payload(row) for row in self.property_records if row.fluid_id==context.fluid_id and row.fluid_id in active_fluids}
+        values={row.property_name:record_payload(row) for row in self.property_records if row.fluid_id==context.fluid_id and row.fluid_id in active_fluids
+                and row.property_name!='vapor_pressure'}
         seawater=any(r.fluid_id==context.fluid_id and r.fluid_group=='SEA_WATER' for r in self.property_records)
         if seawater:
             for name in tuple(values):
@@ -100,6 +101,15 @@ class EngineeringCatalogService:
             if row['id'] in defaults:
                 values[name]={**row,'library_default':row['default_value'],'default_value':defaults[row['id']],'default_method':'USER_DEFINED'}
         return values
+    def vapor_pressure(self,fluid_id):
+        """The recorded vapour-pressure reference of a fluid (payload), or None.
+
+        Information only: it is not part of ``references`` and has no default, so it never fills or binds a field.
+        """
+        if fluid_id is None or fluid_id not in {row.id for row in self.fluid_records}:return None
+        row=next((r for r in self.property_records if r.fluid_id==fluid_id and r.property_name=='vapor_pressure'
+            and any(v is not None for v in (r.source_nominal,r.source_min,r.source_max))),None)
+        return record_payload(row) if row is not None else None
     def seawater_basis(self,context,module):
         """Resolve exact source-backed scope; unsupported legacy values stay manual."""
         from engineering.provenance import VerificationStatus

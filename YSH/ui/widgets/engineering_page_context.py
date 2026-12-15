@@ -138,6 +138,8 @@ class EngineeringPageContext(ttk.Frame):
         page=self.controller.window._pages[self.module]
         self.density_hint=getattr(page,'_density_hint',None) or tk.StringVar(self)
         page._density_hint=self.density_hint
+        self.vapour_hint=getattr(page,'_vapour_hint',None) or tk.StringVar(self)
+        page._vapour_hint=self.vapour_hint
         if self.module=='discharge_head_loss':
             self.density_label=ttk.Label(self.operating);self.density_label.grid(row=1,column=0,sticky='w',pady=(4,0))
             numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=1,column=1,sticky='w',padx=6,pady=(4,0))
@@ -170,6 +172,30 @@ class EngineeringPageContext(ttk.Frame):
         if low is not None and high is not None:text=tr('engineering.density_hint_range',low=low,high=high)
         else:text=tr('engineering.density_hint_max',high=high) if high is not None else tr('engineering.density_hint_min',low=low)
         return text+at
+
+    def _vapour_hint_text(self,context,tr):
+        """Information only: the recorded vapour pressure of the chosen fluid, shown in Pa and bar (the Pb unit box
+        starts at bar). Nothing is filled in; fluids without a record show nothing, and the library holds the details."""
+        try:record=self.controller.catalog.vapor_pressure(context.fluid_id)
+        except Exception:return ''
+        if not record:return ''
+        from engineering.units import convert_pressure
+        try:
+            nominal,low,high=(None if record.get(k) is None else convert_pressure(record[k],record.get('unit') or 'Pa','Pa')
+                for k in ('source_nominal','source_min','source_max'))
+        except (ValueError,TypeError):return ''
+        pa=lambda v:format_input_number(format(float(v),'.4g'))
+        bar=lambda v:format_input_number(format(convert_pressure(v,'Pa','bar'),'.3g'))
+        temperature=record.get('reference_temperature_c')
+        at=', '+tr('engineering.density_hint_at',t=format_input_number(format(float(temperature),'g'))) if temperature is not None else ''
+        if low is not None and high is not None and low!=high:
+            text=tr('engineering.vapour_hint_range',pa_low=pa(low),pa_high=pa(high),bar_low=bar(low),bar_high=bar(high),at=at)
+        else:
+            value=nominal if nominal is not None else low if low is not None else high
+            if value is None:return ''
+            text=tr('engineering.vapour_hint_value',pa=pa(value),bar=bar(value),at=at)
+        source=catalog_text(tr,record.get('source_document') or '')
+        return text+' '+tr('engineering.vapour_hint_source',source=source) if source else text
 
     def _link_action(self,action):
         for name in ('density','kinematic_viscosity'):
@@ -231,6 +257,7 @@ class EngineeringPageContext(ttk.Frame):
             self._loading_conditions=True
             self.project_fluid.configure(text=tr('engineering.use_project'))
             self.density_hint.set(self._density_hint_text(context,tr))
+            self.vapour_hint.set(self._vapour_hint_text(context,tr))
             self.guidance.configure(text=tr('hydro.fluid.notice'))
             self.update_fluid.configure(text=tr('engineering.action.update'));self.keep_fluid.configure(text=tr('engineering.action.keep'))
             stale=any(link.stale for name,link in c.links.get(self.module,{}).items() if name in ('density','kinematic_viscosity'))

@@ -41,7 +41,7 @@ class FluidSpecification:
     def __post_init__(self):
         numeric(self.source_min,self.source_max,self.source_nominal,self.default_value,self.reference_temperature_c,self.reference_salinity_g_kg)
         if self.reference_salinity_g_kg is not None and self.reference_salinity_g_kg < 0:raise ValueError('Invalid salinity')
-        if self.property_name in ('density','kinematic_viscosity') and any(v is not None and v<=0 for v in (self.source_min,self.source_max,self.source_nominal,self.default_value)):
+        if self.property_name in ('density','kinematic_viscosity','vapor_pressure') and any(v is not None and v<=0 for v in (self.source_min,self.source_max,self.source_nominal,self.default_value)):
             raise ValueError('Positive physical property required')
         if self.default_method not in METHODS or self.verification not in VERIFICATIONS: raise ValueError('Invalid property policy')
         if self.source_min is not None and self.source_max is not None and self.source_min>self.source_max:raise ValueError('Invalid range')

@@ -271,6 +271,22 @@ def add_aisi_316(connection: sqlite3.Connection) -> None:
          AISI_316_DESCRIPTION, AISI_316_SOURCE, now, now))
 
 
+def add_vapor_pressure(connection: sqlite3.Connection) -> None:
+    """Step 20: reference vapour-pressure records (information line beside Pb on the suction page). Idempotent.
+
+    The records only describe a value; no default is stored, so the program never fills Pb from them. A fluid the
+    user deleted gets nothing (no fluid is recreated), a record the user changed or deleted is not brought back on a
+    later start (the step runs once), and ``INSERT OR IGNORE`` keeps anything already stored under the same code.
+    """
+    for row in fluid_seeds():
+        if row.property_name != "vapor_pressure":
+            continue
+        found = connection.execute("SELECT id FROM fluids WHERE code=? COLLATE NOCASE",
+                                   (row.code.rsplit("_VAPOR_PRESSURE", 1)[0],)).fetchone()
+        if found is not None:
+            insert(connection, "fluid_specifications", replace(row, fluid_id=UUID(found[0])))
+
+
 def _seed_corrosion_circuits(connection: sqlite3.Connection) -> None:
     now = datetime.now(timezone.utc).isoformat()
     connection.executemany(
