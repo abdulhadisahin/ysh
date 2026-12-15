@@ -91,7 +91,6 @@ MESSAGES = {
     'engineering.fluid.seawater': 'Deniz Suyu',
     'engineering.select.fluid_temperature_c': 'Akışkan Sıcaklığı [°C] (isteğe bağlı)',
     'engineering.select.fluid_salinity_g_kg': 'Tuzluluk [g/kg] (isteğe bağlı)',
-    'engineering.select.strength_material': 'Dayanım Malzemesi',
     'library2.field.reference_salinity_g_kg': 'Referans Tuzluluk [g/kg]',
     'word.family.seawater': 'Yardımcı Deniz Suyu',
     'seawater.fluid_required': 'Deniz suyu akışkan kaydı gerekli. Kütüphaneyi kontrol edin.',
@@ -1120,7 +1119,6 @@ MESSAGES.update({'engineering.context_title': 'Proje Mühendislik Bağlamı', 'e
 
 MESSAGES["engineering.range_unrecorded"] = 'Kaynak aralığı kayıtlı değil'
 
-MESSAGES["engineering.mechanical_material"] = 'Mekanik Malzeme (varsa)'
 
 MESSAGES.update({'engineering.record': 'Referans Kaydı', 'engineering.nominal': 'Kaynak Nominali', 'engineering.verification.label': 'Doğrulama / Kapsam', 'engineering.value_issue': '{property}: {status}'})
 
@@ -1203,7 +1201,6 @@ MESSAGES.update({
     'engineering.context_title': 'Proje Ayarları', 'context.open_editor': 'Proje ayarları…',
     'engineering.apply': 'Kaydet', 'engineering.edit_project': 'Proje ayarları',
     'engineering.use_project': 'Proje ayarlarını kullan',
-    'engineering.mechanical_material': 'Mekanik Malzeme', 'engineering.select.mechanical': 'Mekanik Malzeme',
     'engineering.section.rules_scope': 'Kural kapsamı',
 })
 # Plainer wording for the per-calculation override state.
@@ -1227,6 +1224,7 @@ MESSAGES.update({'action.step_by_step': 'Formül'})
 MESSAGES.update({'app.unexpected_error_title': 'Beklenmeyen hata',
     'app.unexpected_error_body': 'Beklenmeyen bir hata oluştu. Çalışmanız açık kalır; yine de projenizi kaydetmeniz önerilir.\n\nAyrıntılar günlük dosyasında:\n{path}'})
 MESSAGES.update({'engineering.scope_notice_short': 'Manuel değişiklik yalnızca bu hesap içindir. Profil seçimi tüm proje için standart uygunluğu onayı değildir.'})
+MESSAGES.update({'engineering.material_notice': 'Malzemeyi bir kez seçin: pürüzlülük (ε), deniz suyu hız sınırı ve Boru Tasarımı malzemesi ondan alınır.', 'engineering.no_roughness_record': 'Bu malzeme için katalogda pürüzlülük kaydı yok; ε değerini hesap sayfasında girin'})
 MESSAGES.update({'pipe.cuni_allowable_stress': 'İzin verilen gerilme σmüs (doğrudan)', 'pipe.cuni_stress_source': 'Standart (DPO)'})
 
 # Wall-thickness selection (Pipe Design).

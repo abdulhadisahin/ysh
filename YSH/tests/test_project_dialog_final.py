@@ -55,7 +55,7 @@ def test_module_editor_has_no_redundant_selectors_and_rules_use_module_line(shel
     dialog=controller._module_dialogs[module]
     try:
         form=dialog.selection
-        assert set(form.boxes)=={'fluid','material','surface','profile'}
+        assert set(form.boxes)=={'fluid','material','profile'}
         assert 'service' not in form.variables and 'line_type' not in form.variables
         assert form.value()==context  # Hidden historical classification is preserved.
         rules=controller.catalog.matching_rules(form.value(),'fuel',module)

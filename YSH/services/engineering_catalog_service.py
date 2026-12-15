@@ -4,6 +4,7 @@ from repositories.fluid_repository import FluidRepository
 from repositories.rule_set_repository import RuleSetRepository
 from engineering.rule_evaluation import applicable_rules,record_payload
 from engineering.catalog_seeds import identity,D243_ALWAYS_RULES
+from engineering.pipe_material_family import family_of
 
 class EngineeringCatalogService:
     """In-memory cache of the active engineering library records, refreshed only on request."""
@@ -37,6 +38,16 @@ class EngineeringCatalogService:
         self.material_property_records=tuple(r for material in self.material_records
             for r in self.material_properties.get_by_material(material.id))
         self.source_records={row.id:row.reference for row in self.sources.get_all()}
+    def surface_for_material(self,material):
+        """The roughness record that belongs to a library material's kind of metal, or None.
+
+        None means the metal is not recognised or the catalog has no record for it (Cu-Ni 70/30, aluminium brass,
+        a record the user deleted): nothing is guessed and the roughness is typed on the calculation page.
+        """
+        kind=family_of(material.name,material.designation) if material is not None else None
+        if kind is None or kind.surface_code is None:return None
+        wanted=identity('surface:'+kind.surface_code)
+        return next((r for r in self.surface_records if r.id==wanted),None)
     def has_density_data(self,fluid_id):
         """True when the library records any density information (limit, range or nominal value) for the fluid."""
         return any(r.fluid_id==fluid_id and r.property_name=='density' and any(
@@ -154,8 +165,12 @@ class EngineeringCatalogService:
         """Return the engineering rules applicable to the context for a family and module."""
         group=next((r.fluid_group for r in self.property_records if r.fluid_id==context.fluid_id),'')
         material=next((r.material_name for r in self.surface_records if r.id==context.surface_profile_id),'')
-        grade=next((r.designation for r in self.material_records if r.id==context.material_id),'')
-        if grade and family=='seawater':material=grade
+        chosen=next((r for r in self.material_records if r.id==context.material_id),None)
+        if chosen is not None and family=='seawater':
+            # The velocity rules name the kind of metal (Cu-Ni 90/10, Galvanized Steel); the project names a library
+            # material (CuNi10Fe1Mn, ...). An unrecognised material keeps its own designation, as before.
+            kind=family_of(chosen.name,chosen.designation)
+            material=(kind.rule_material if kind else None) or chosen.designation or material
         line={'discharge_head_loss':'DELIVERY','suction_npsh':'SUCTION'}.get(module,context.line_type)
         active_profiles={row.id for row in self.profile_records}
         records=tuple(row for row in self.rule_records if row.profile_id in active_profiles or row.code in D243_ALWAYS_RULES.values())

@@ -91,7 +91,6 @@ MESSAGES = {
     'engineering.fluid.seawater': 'Seawater',
     'engineering.select.fluid_temperature_c': 'Fluid Temperature [°C] (optional)',
     'engineering.select.fluid_salinity_g_kg': 'Salinity [g/kg] (optional)',
-    'engineering.select.strength_material': 'Strength Material',
     'library2.field.reference_salinity_g_kg': 'Reference Salinity [g/kg]',
     'word.family.seawater': 'Auxiliary Seawater',
     'seawater.fluid_required': 'A seawater fluid record is required. Check the Library.',
@@ -1107,7 +1106,6 @@ MESSAGES.update({'engineering.context_title': 'Project Engineering Context', 'en
 
 MESSAGES["engineering.range_unrecorded"] = 'Source range not recorded'
 
-MESSAGES["engineering.mechanical_material"] = 'Mechanical Material (if available)'
 
 MESSAGES.update({'engineering.record': 'Reference Record', 'engineering.nominal': 'Source Nominal', 'engineering.verification.label': 'Verification / Applicability', 'engineering.value_issue': '{property}: {status}'})
 
@@ -1192,7 +1190,6 @@ MESSAGES.update({
     'engineering.context_title': 'Project Settings', 'context.open_editor': 'Project settings…',
     'engineering.apply': 'Save', 'engineering.edit_project': 'Project settings',
     'engineering.use_project': 'Use project settings',
-    'engineering.mechanical_material': 'Mechanical Material', 'engineering.select.mechanical': 'Mechanical Material',
     'engineering.section.rules_scope': 'Rule scope',
 })
 # Plainer wording for the per-calculation override state.
@@ -1215,6 +1212,7 @@ MESSAGES.update({'action.step_by_step': 'Formula'})
 MESSAGES.update({'app.unexpected_error_title': 'Unexpected error',
     'app.unexpected_error_body': 'An unexpected error occurred. Your work stays open; saving the project is recommended.\n\nDetails are in the log file:\n{path}'})
 MESSAGES.update({'engineering.scope_notice_short': 'Manual changes apply to this calculation only. Choosing a profile does not confirm standard compliance for the whole project.'})
+MESSAGES.update({'engineering.material_notice': 'Pick the material once: roughness (ε), the seawater velocity limit and the Pipe Design material follow from it.', 'engineering.no_roughness_record': 'The catalog has no roughness record for this material; enter ε on the calculation page'})
 MESSAGES.update({'pipe.cuni_allowable_stress': 'Allowable stress σallow (direct)', 'pipe.cuni_stress_source': 'Standard (DPO)'})
 
 # Wall-thickness selection (Pipe Design).

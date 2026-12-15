@@ -215,6 +215,7 @@ class EngineeringPageContext(ttk.Frame):
     def refresh(self,text):
         c=self.controller;tr=c.window._translate;context=c.context_for(self.module)
         surface=next((r for r in c.catalog.surface_records if r.id==context.surface_profile_id),None)
+        material=next((r for r in c.catalog.material_records if r.id==context.material_id),None)
         self.fluid_label.configure(text=tr('engineering.select.fluid'))
         self._refresh_details_toggle()
         self.material_label.configure(text=tr('engineering.select.material'))
@@ -222,7 +223,8 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_choices={label:fluid.id for label,fluid in fluid_labels(tr,fluids).items()}
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')
         from services.library_scope import material_relevant
-        self.material_box.configure(values=tuple(dict.fromkeys(catalog_text(tr,r.material_name) for r in c.catalog.surface_records if material_relevant(c.family(),r.material_name,r.name))))
+        from ui.material_labels import material_choice_label
+        self.material_box.configure(values=tuple(material_choice_label(r) for r in c.catalog.material_records if material_relevant(c.family(),r.name,r.designation)))
         changed=not hasattr(self,'operating') or self._shown_context!=context
         if changed:self.fluid_box.set(next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),context.fluid.name_tr if context.fluid else tr('engineering.none')))
         if hasattr(self,'operating'):
@@ -235,14 +237,16 @@ class EngineeringPageContext(ttk.Frame):
             (self.fluid_actions.grid if stale else self.fluid_actions.grid_remove)()
             if self.module=='discharge_head_loss':self.density_label.configure(text=tr('hydro.fluid.density_reference'))
             self._loading_conditions=False;self._shown_context=context
-        self.material_box.set(catalog_text(tr,surface.material_name) if surface else tr('engineering.none'))
-        state=tr('engineering.status.OVERRIDE') if self.module in c.module_contexts else tr('engineering.status.LINKED') if context.fluid or surface else tr('engineering.status.MANUAL')
+        # A project saved before the surface was derived from the material has only the roughness record: show its metal.
+        self.material_box.set(material_choice_label(material) if material else catalog_text(tr,surface.material_name) if surface else tr('engineering.none'))
+        state=tr('engineering.status.OVERRIDE') if self.module in c.module_contexts else tr('engineering.status.LINKED') if context.fluid or surface or material else tr('engineering.status.MANUAL')
         surface_text=''
+        if material and not surface:surface_text=tr('engineering.no_roughness_record')+' · '
         if surface:
             epsilon=format_input_number(surface.roughness_mm)+' mm' if surface.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
             surface_text=tr('engineering.select.surface')+': '+(lambda raw,shown:shown if shown!=raw else raw.replace('_',' ').title())(surface.surface_condition,catalog_text(tr,surface.surface_condition))+' · ε: '+epsilon+' · '
         self.surface.configure(text=surface_text+state)
-        self._refresh_line(tr,'override' if self.module in c.module_contexts else 'linked' if context.fluid or surface else 'manual')
+        self._refresh_line(tr,'override' if self.module in c.module_contexts else 'linked' if context.fluid or surface or material else 'manual')
         if self.module=='discharge_head_loss':
             density=c.catalog.hydraulic_references(context).get('density')
             pressure=getattr(c.window._pages[self.module],'_pressure_panel',None)

@@ -325,6 +325,18 @@ ve değer `reporting/reference_catalog.py` içinde atıfla birlikte bildirilir;
 çelişirse kaynak metni geçerlidir ve fark referans satırında not edilir (örnek: TL Tablo 8.7'de
 DN250/DN300 için 3,0 / 3,5 mm; deniz suyu belgesi 4 mm yazar, uygulama TL değerini kullanır).
 
+**Tek malzeme seçimi.** Proje ayarlarında ve hesap sayfalarının bağlam şeridinde malzeme **bir kez**, kütüphane
+malzemesi olarak seçilir (`SystemContext.material_id`). Pürüzlülük kaydı (`surface_profile_id`) ve deniz suyu kuralının malzeme
+adı bu seçimden türetilir; kullanıcıya ayrıca sorulmaz. Eşleme tek yerde, `engineering/pipe_material_family.py::family_of(ad,
+tanım)`: paslanmaz (`wall_standards.STAINLESS_CODES` + AISI/UNS/EN 1.43xx-1.45xx/`X…CrNi…`), karbon çelik (ST37, P235TR2, S355J2H,
+EN 10216-1/2…), Cu-Ni 90/10 (`is_cuni10`), Cu-Ni 70/30, galvaniz, bakır, alüminyum pirinç. Her ailenin `surface_code` (HI
+yüzey kaydı) ve `rule_material` (`EngineeringRule.material`) değeri vardır; tanınmayan malzemenin ailesi yoktur ve **hiçbir şey
+tahmin edilmez** (yüzey bağlanmaz, malzemeye bağlı kural uygulanmaz). `EngineeringCatalogService.surface_for_material` yüzey
+kaydını bulur; `matching_rules` deniz suyunda aile adını (`Cu-Ni 90/10`…) kullanır, tanınmayan malzemede eskisi gibi
+tasarım adını. `EngineeringSelectionForm.value()` malzeme seçilince yüzeyi buradan alır; malzeme hiç seçilmemiş eski bir projede
+kayıtlı yüzeyi korur. Yeni bir aile eklemek için `FAMILIES` ve `family_of` güncellenir;
+`tests/test_pipe_material_family.py` ailelerin gerçek yüzey/kural kayıtlarını gösterdiğini denetler.
+
 **Yüzey pürüzlülüğü kararı.** TL Kısım 107'nin (Ocak 2022) taranabilen bölümlerinde boru
 pürüzlülüğü, sürtünme katsayısı veya akış hızı verisi bulunmadı (9. bölümün sabit sistem
 sayfaları okunamadı); bu yüzden TL'den alınacak bir değer yoktur.

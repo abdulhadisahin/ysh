@@ -10,7 +10,6 @@ from engineering.catalog_seeds import identity
 
 def choose(form,name,value):
     form.variables[name].set(next(label for label,record in form.choices[name].items() if record==value))
-    if name=='material':form._material_changed()
 
 
 def new_context(w):
@@ -107,16 +106,18 @@ def test_catalog_material_service_identity_and_panel_geometry(shell,language,siz
         assert form.labels['fluid']['text']==w._translate('engineering.select.fluid')
         assert form.labels['service']['text']==w._translate('engineering.select.service')
         assert len(form.choices['material'])>5
-        choose(form,'material','HDPE')
-        assert form.value().surface_profile_id==identity('surface:HDPE_NEW')
-        # A surface profile never fabricates validated yield strength.
-        assert form.value().material_id==w._system_context.material_id
+        assert not {'surface','mechanical'} & set(form.boxes)  # the material is asked once
+        steel=next(r for r in c.catalog.material_records if r.designation=='AISI 316L')
+        choose(form,'material',steel.id)
+        # The roughness record follows the kind of metal; it is never asked for.
+        assert form.value().material_id==steel.id and form.value().surface_profile_id==identity('surface:STAINLESS_NEW')
         dialog.window.destroy()
         for module in ('pipe_design','discharge_head_loss','suction_npsh'):
             viewport=w._page_host._page_keys[module];w._page_host.select(viewport);viewport.canvas.yview_moveto(0)
             panel=w._pages[module]._engineering_panel;settle_geometry(root,panel)
-            from i18n.catalog_text import catalog_text
-            assert set(panel.material_box['values'])=={catalog_text(w._translate,r.material_name) for r in c.catalog.surface_records if 'Cu-Ni' not in r.material_name}
+            from services.library_scope import material_relevant
+            from ui.material_labels import material_choice_label
+            assert set(panel.material_box['values'])=={material_choice_label(r) for r in c.catalog.material_records if material_relevant('fuel',r.name,r.designation)}
             assert panel.winfo_rootx()>=viewport.canvas.winfo_rootx()
             assert panel.winfo_rootx()+panel.winfo_width()<=viewport.canvas.winfo_rootx()+viewport.canvas.winfo_width()
             assert not w._pages[module]._engineering_context_label.winfo_ismapped()

@@ -209,8 +209,7 @@ Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
 | Alan | Anlamı |
 | --- | --- |
 | **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
-| **Boru Malzemesi** ve **Yüzey Durumu** | Pürüzlülük kaydını seçer (örneğin *Karbon Çelik* → *Yeni, ticari*). Önce malzeme, sonra yüzey durumu seçilir. |
-| **Mekanik Malzeme** | Et kalınlığında kullanılacak malzeme dayanımı (Rp0,2) kaynağı (örneğin AISI 316L). |
+| **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. Galvanizli çelik, bakır veya alüminyum pirinç için kütüphaneye adında *galvaniz*, *bakır* ya da *aluminium brass* geçen bir malzeme ekleyin. |
 | **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, deniz suyu ya da tatlı su soğutma) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
 | **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
 | **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |

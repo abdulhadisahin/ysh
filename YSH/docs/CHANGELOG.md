@@ -2,6 +2,15 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Project settings ask for the pipe material **once**: "Boru Malzemesi" is now a library material (AISI 304L, ST37,
+  CuNi10Fe1Mn, ...). The separate "Yüzey Durumu" and "Mekanik Malzeme" questions are gone. The kind of metal is recognised from
+  name and designation (`engineering/pipe_material_family.py`: stainless, carbon steel, Cu-Ni 90/10 and 70/30, galvanized, copper,
+  aluminium brass) and gives the Hydraulic Institute roughness record (`EngineeringCatalogService.surface_for_material`) and, in
+  seawater projects, the material the velocity rules are written for - before, a chosen CuNi10Fe1Mn never matched the Cu-Ni
+  rules. A material that is not recognised links no roughness record and no material-specific rule (nothing is guessed; ε is typed
+  on the page); the page band says so. A project saved with only a roughness record keeps it until a material is chosen. The
+  unused `engineering.select.strength_material`, `.select.mechanical` and `.mechanical_material` texts were removed, and the
+  `engineering.material_notice` / `engineering.no_roughness_record` texts added (TR/EN).
 - Material library: **AISI 316 (EN 1.4401, X5CrNiMo17-12-2, UNS S31600)**, Rp0,2 205 MPa (EN 10216-5 / EN 10217-7), roughness
   0,015 mm like the other stainless entries. A new library seeds it on first use; an existing library gets it once through
   library step 19 (`add_aisi_316`, `INSERT OR IGNORE`; a material the user stored under the same designation is kept and a deleted

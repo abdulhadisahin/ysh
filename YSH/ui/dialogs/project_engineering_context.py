@@ -4,7 +4,6 @@ from tkinter import ttk,messagebox
 from engineering.system_context import ContextReference
 from engineering.catalog_seeds import identity
 from dataclasses import replace
-from ui.material_labels import material_choice_label
 
 class ProjectEngineeringContextDialog:
     def __init__(self,window):
@@ -20,20 +19,17 @@ class ProjectEngineeringContextDialog:
         from ui.widgets.engineering_selection import EngineeringSelectionForm
         family=self.controller.family()
         left=ttk.LabelFrame(form,text=self.tr('engineering.section.fluid_material'),padding=8);left.grid(row=0,column=0,sticky='nsew',padx=(0,6));left.columnconfigure(0,weight=1)
-        self.selection=EngineeringSelectionForm(left,self.catalog,self.tr,context,family=family,mechanical_row=True)
+        self.selection=EngineeringSelectionForm(left,self.catalog,self.tr,context,family=family)
         self.selection.grid(row=0,column=0,sticky='ew')
+        ttk.Label(left,text=self.tr('engineering.material_notice'),style='Info.TLabel',wraplength=520).grid(row=1,column=0,sticky='w',pady=(6,0))
         self.variables=self.selection.variables;self.choices=self.selection.choices
-        from services.library_scope import scope_choices,material_relevant
+        from services.library_scope import scope_choices
         scope_codes=scope_choices(family,context.applicability_scope)
         # Only fire and seawater projects have rule scopes (TL_FFS, TL_LT500). A fuel project has
         # nothing to choose, so the panel is not shown and the stored scope is left untouched.
         scopes={self.tr('engineering.none'):'',**{self.tr('engineering.scope.'+v):v for v in scope_codes}}
         self.choices['applicability']=scopes
         self.variables['applicability']=tk.StringVar(value=next((label for label,value in scopes.items() if value==context.applicability_scope),context.applicability_scope))
-        mechanical={self.tr('engineering.none'):None,**{material_choice_label(r):r for r in self.catalog.material_records if r.id==context.material_id or material_relevant(family,r.name,r.designation)}}
-        self.choices['mechanical']=mechanical
-        selected=next((label for label,record in mechanical.items() if record and record.id==context.material_id),next(iter(mechanical)))
-        self.variables['mechanical'].set(selected);self.selection.boxes['mechanical'].configure(values=tuple(mechanical))
         if scope_codes:
             right=ttk.LabelFrame(form,text=self.tr('engineering.section.rules_scope'),padding=8);right.grid(row=0,column=1,sticky='nsew',padx=(6,0));right.columnconfigure(0,weight=1)
             ttk.Label(right,text=self.tr('engineering.applicability')).grid(row=0,column=0,sticky='w')
@@ -60,10 +56,7 @@ class ProjectEngineeringContextDialog:
         except ValueError:
             messagebox.showerror(self.tr('engineering.context_title'),self.tr('engineering.action_unavailable'),parent=self.window)
             return
-        mechanical=self.choices['mechanical'].get(self.variables['mechanical'].get())
-        surface=next((r for r in self.catalog.surface_records if r.id==updated.surface_profile_id),None)
-        updated=updated.changed(material_id=mechanical.id if mechanical else surface.material_id if surface else None,
-            applicability_scope=self.choices['applicability'].get(self.variables['applicability'].get(),self.variables['applicability'].get()))
+        updated=updated.changed(applicability_scope=self.choices['applicability'].get(self.variables['applicability'].get(),self.variables['applicability'].get()))
         try:self.controller.apply(updated)
         except ValueError as error:
             key='engineering.fluid_required' if 'fluid' in str(error).lower() else 'engineering.action_unavailable'
