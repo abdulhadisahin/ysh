@@ -200,6 +200,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 | `ekran_goruntuleri.py` | Geçici veri klasörüyle uygulamayı açar, her sekmenin ve başlıca diyalogların PNG'sini kaydeder (Pillow gerekir). Gerçek verinizi etkilemez. Kılavuz görselleri için `--kilavuz`; bkz. 4.5. |
 | `toolbar_ikonlari_uret.py` | Dokuz araç çubuğu ikonunu (`resources/icons/toolbar/btn_*.png`) üretir: plakalar onaylı ana dosyalardan (`resources/icons/actions/`, `library/`) alınır, etiket hapları yeniden çizilir (Carlito Bold ya da Calibri Bold, Pillow ve numpy gerekir). Ana dosyalar silinmemeli; testler SHA'larını sabitler. Çalıştırma: `python tools/toolbar_ikonlari_uret.py` (`YSH\` içinden). |
 | `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
+| `performans_olc.py` | Uygulamanın takılmasını ölçer (uygulama koduna dokunmaz): `--senaryo` sekmeleri, Basma hesabını, formül panelini, tuş vuruşlarını ve pencere boyutlandırmayı kendisi sürer; `--elle` normal kullanımı izler; `--profil` cProfile dökümü verir. 16 ms'lik bir nabız geç kalınca ana iş parçacığının hangi kodda olduğunu örnekler ve `performans_raporu.txt` yazar. Gerçek veriyi kullanmaz: geçici klasör ya da `--veri <KOPYA>`. Tk'siz kısmı `performans_cekirdek.py`. |
 
 ### 4.5 Kılavuz ekran görüntülerini güncelleme
 

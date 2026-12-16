@@ -2,6 +2,10 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- New measuring tool `YSH\tools\performans_olc.py` (no change to the app itself): finds where the app stalls. A 16 ms heartbeat on the Tk loop plus a
+  sampler thread record what the main thread was doing whenever the loop is silent for more than 50 ms; `--senaryo` drives tabs, Basma, the formula
+  panel, keystrokes and window resizing and times each step; `--profil` gives a cProfile dump. Runs on a throw-away or copied data folder only.
+
 - Yardım → Hakkında: "Abdulhadi Şahin tarafından yapılmıştır." (EN: "Made by Abdulhadi Şahin.") and the product version line.
 - Basma: "Sistem yüksekliğinin dağılımı" — one stacked bar under the Hs relation line shows how much of the pump discharge head is static
   height (Hgeo), pipe friction (hf) and local losses (hL), with value and percent written in a legend (never colour alone). It appears only for a

@@ -18,3 +18,6 @@ test_tam.txt
 
 # licensed standards PDFs: copied next to the application by hand, never committed
 YSH/resources/standards/*.pdf
+
+# performance probe output
+performans_raporu*.txt
