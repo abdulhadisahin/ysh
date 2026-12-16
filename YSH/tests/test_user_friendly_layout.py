@@ -213,39 +213,39 @@ def test_a_page_without_fluid_controls_only_folds_the_editor() -> None:
 
 # --- compact pipe source ---------------------------------------------------------------------------------
 
-def source_panel(open_editor=False, pending=False):
+def source_panel(pending=False):
     widget_classes_or_skip()
     from ui.pages.discharge_pipe_source import DischargePipeSourcePanel
     panel = DischargePipeSourcePanel.__new__(DischargePipeSourcePanel)
     panel._translate = Translator('tr').translate
-    panel._editor, panel._toggle_button, panel._goto_button = MagicMock(), MagicMock(), MagicMock()
-    panel._editor_open, panel._pending_link = open_editor, pending
+    panel._editor, panel._goto_button = MagicMock(), MagicMock()
+    panel._pending_link = pending
     return panel
 
 
 def test_without_a_pipe_design_result_the_card_points_to_the_next_step() -> None:
     panel = source_panel()
-    panel._apply_editor(False, False)
+    panel._apply_editor(False)
     assert panel._editor.grid_remove.called and not panel._editor.grid.called
-    assert panel._goto_button.grid.called and panel._toggle_button.grid_remove.called
+    assert panel._goto_button.grid.called
 
 
-def test_with_results_the_choices_stay_folded_until_asked_for() -> None:
-    panel = source_panel()
-    panel._apply_editor(True, False)
-    assert panel._editor.grid_remove.called and panel._toggle_button.grid.called and panel._goto_button.grid_remove.called
-    assert panel._toggle_button.configure.call_args.kwargs['text'] == TR['disclosure.change_open']
-    panel = source_panel(open_editor=True)
-    panel._apply_editor(True, False)
-    assert panel._editor.grid.called
-    assert panel._toggle_button.configure.call_args.kwargs['text'] == TR['disclosure.change_close']
-
-
-def test_a_stale_source_or_half_made_choice_opens_the_choices() -> None:
-    for stale, pending in ((True, False), (False, True)):
+def test_with_results_the_manual_or_linked_choice_is_always_shown() -> None:
+    """Reported on the hand test: linking meant first pressing 'Değiştir', then choosing 'Bağlı'. Nothing is hidden now."""
+    for pending in (False, True):
         panel = source_panel(pending=pending)
-        panel._apply_editor(True, stale)
-        assert panel._editor.grid.called
+        panel._apply_editor(True)
+        assert panel._editor.grid.called and not panel._editor.grid_remove.called
+        assert panel._goto_button.grid_remove.called
+
+
+def test_the_card_is_titled_pipe_information_and_has_no_hide_button() -> None:
+    import inspect
+    widget_classes_or_skip()
+    from ui.pages import discharge_pipe_source
+    text = inspect.getsource(discharge_pipe_source.DischargePipeSourcePanel)
+    assert '_toggle' not in text and 'disclosure.change' not in text and '_editor_open' not in text
+    assert TR['discharge.pipe.section'] == 'Boru Bilgileri'
 
 
 def test_the_shortcut_asks_the_window_to_show_pipe_design() -> None:

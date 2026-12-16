@@ -491,7 +491,7 @@ MESSAGES.update({
 
 # Phase 8 discharge pipe source controls; stable keys, localized presentation.
 MESSAGES.update({
-    "discharge.pipe.section": 'Boru Kaynağı',
+    "discharge.pipe.section": 'Boru Bilgileri',
     "discharge.pipe.manual": 'Manuel değer gir',
     "discharge.pipe.linked": 'Boru Tasarımı sonucunu kullan',
     "discharge.pipe.link": 'Seçili kaynağa bağla',
@@ -1217,6 +1217,9 @@ MESSAGES.update({
 })
 MESSAGES.update({
     'engineering.density_hint_seawater': 'Deniz suyunun ortalama yüzey yoğunluğu yaklaşık 1025 kg/m³’tür (tuzluluk yaklaşık 35 g/kg). Kaynak: Subsea Environmental Factors for Fastener Design.',
+    'engineering.viscosity_hint_range': 'Bu akışkanın kinematik viskozitesi {low}–{high} cSt aralığındadır',
+    'engineering.viscosity_hint_max': 'Bu akışkanın kinematik viskozitesi en çok {high} cSt olabilir',
+    'engineering.viscosity_hint_min': 'Bu akışkanın kinematik viskozitesi en az {low} cSt olabilir',
     'engineering.vapour_hint_value': 'Bu akışkanın buhar basıncı yaklaşık {pa} Pa ({bar} bar){at}.',
     'engineering.vapour_hint_range': 'Bu akışkanın buhar basıncı yaklaşık {pa_low}–{pa_high} Pa ({bar_low}–{bar_high} bar){at}.',
     'engineering.vapour_hint_source': 'Kaynak: {source}. Ayrıntı: Kütüphane.',

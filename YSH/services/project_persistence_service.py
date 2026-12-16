@@ -109,6 +109,10 @@ class ProjectPersistenceService:
         if self._active_project is not None:
             self._is_dirty = True
 
+    def mark_clean(self) -> None:
+        """Undo a dirty mark that came from reconciling a just-opened project, not from a user edit."""
+        self._is_dirty = False
+
     def close(self) -> None:
         """Clear active-project state without affecting calculations."""
         self._active_project = None

@@ -477,7 +477,7 @@ MESSAGES.update(terminology_messages("en"))
 
 # Phase 8 discharge pipe source controls; stable keys, localized presentation.
 MESSAGES.update({
-    "discharge.pipe.section": 'Pipe source',
+    "discharge.pipe.section": 'Pipe information',
     "discharge.pipe.manual": 'Enter manual values',
     "discharge.pipe.linked": 'Use Pipe Design result',
     "discharge.pipe.link": 'Link selected source',
@@ -1205,6 +1205,9 @@ MESSAGES.update({
 })
 MESSAGES.update({
     'engineering.density_hint_seawater': 'Average surface density of seawater is about 1025 kg/m³ (salinity about 35 g/kg). Source: Subsea Environmental Factors for Fastener Design.',
+    'engineering.viscosity_hint_range': 'The kinematic viscosity of this fluid is between {low} and {high} cSt',
+    'engineering.viscosity_hint_max': 'The kinematic viscosity of this fluid can be at most {high} cSt',
+    'engineering.viscosity_hint_min': 'The kinematic viscosity of this fluid can be at least {low} cSt',
     'engineering.vapour_hint_value': 'The vapour pressure of this fluid is about {pa} Pa ({bar} bar){at}.',
     'engineering.vapour_hint_range': 'The vapour pressure of this fluid is about {pa_low}–{pa_high} Pa ({bar_low}–{bar_high} bar){at}.',
     'engineering.vapour_hint_source': 'Source: {source}. Details: Library.',

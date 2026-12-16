@@ -111,6 +111,9 @@ class ExampleProject:
         for key, fill in (("pipe_design", self._fill_pipe), ("transfer_pump", self._fill_transfer),
                           ("discharge_head_loss", self._fill_discharge), ("suction_npsh", self._fill_suction)):
             self._step(key, lambda key=key, fill=fill: (self._open_tab(key), fill()))
+        adopt = getattr(controller, "adopt_page_material", None)
+        if adopt is not None:  # the material chosen on the tabs becomes the project's material too (Proje Ayarları)
+            self._step("project", adopt)
         self._open_tab(TAB_ORDER[0])
         report.saved = bool(window._save_project())
         report.failed = list(self._failed)

@@ -259,3 +259,26 @@ def test_a_property_without_any_number_still_says_source_required(catalog):
     assert property_value_text(empty, translate) == "Kaynak Gerekli"
     assert property_value_text(replace(empty, source_max=7.0), translate) == "≤ 7,0 Pa"
     assert property_value_text(replace(empty, source_min=2.0), translate) == "≥ 2,0 Pa"
+
+
+# ---- the viscosity line (same idea: information only) -------------------------------------------------------------------
+
+def _viscosity_hint(catalog, code, language="tr", **overrides):
+    from ui.widgets.engineering_page_context import EngineeringPageContext
+    messages = (messages_tr if language == "tr" else messages_en).MESSAGES
+    tr = lambda key, **kw: messages[key].format(**kw) if kw else messages[key]
+    panel = EngineeringPageContext.__new__(EngineeringPageContext)
+    panel.controller = SimpleNamespace(catalog=catalog)
+    return panel._viscosity_hint_text(replace(_context(catalog, code), **overrides), tr)
+
+
+def test_the_viscosity_line_states_the_recorded_range_and_never_a_value(catalog):
+    """Reported on the hand test: nothing told the user what viscosity to expect; the program does not pick one (temperature)."""
+    assert _viscosity_hint(catalog, "F76") == "Bu akışkanın kinematik viskozitesi 1,7–4,3 cSt aralığındadır (40 °C’de)"
+    assert _viscosity_hint(catalog, "F44") == "Bu akışkanın kinematik viskozitesi en çok 7 cSt olabilir (-20 °C’de)"
+    assert _viscosity_hint(catalog, "F76", "en") == "The kinematic viscosity of this fluid is between 1,7 and 4,3 cSt (at 40 °C)"
+
+
+def test_the_viscosity_line_is_empty_without_a_fluid_or_a_recorded_range(catalog):
+    assert _viscosity_hint(catalog, "F76", fluid=None) == ""
+    assert _viscosity_hint(catalog, "CONTROL_AIR") == ""

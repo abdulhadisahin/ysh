@@ -36,6 +36,7 @@ def _page():
         _engineering_context_stale=False, _formula_steps=lambda: (),
     )
     page._set_source_mode = lambda reset_value=True: None
+    page._load_materials = lambda: None
     page._set_roughness_source = lambda reset_value=True: None
     return page
 

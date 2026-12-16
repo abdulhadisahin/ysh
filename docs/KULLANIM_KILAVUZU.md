@@ -209,7 +209,7 @@ Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
 | Alan | Anlamı |
 | --- | --- |
 | **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
-| **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Kütüphanede ayrıca her tür için bir hazır örnek vardır: **Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE, PVC, Cast Iron**. Bunlar yalnızca hidrolik örnektir (pürüzlülüğü Hydraulic Institute Tablo 3.A.1'den gelir, dayanım değeri yoktur); bu yüzden Boru Tasarımı'nın malzeme listesinde görünmezler ve **yakıt projelerinde** de önerilmez (yakıt projesinde yalnızca çelikler görünür). Deniz suyu ve yangın projelerinde seçilebilirler (Cu-Ni yangın projesinde yine görünmez). Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz, adı tanınmayan) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. **Malzemeyi sonradan değiştirirseniz** Basma ve Emme sayfalarındaki ε, kütüphaneden gelmişse yeni malzemenin değerine kendiliğinden geçer (ST37 0,045 → AISI 304L 0,015); kendi yazdığınız ε'ya dokunulmaz ve "Güncel Değil" diye işaretlenir. Yeni malzemenin kaydında ε değeri yoksa ya da malzeme tanınmıyorsa, kütüphaneden gelen eski ε boş bırakılır (eski metalin değeri taşınmaz). Kendi malzemenizin tanınması için adında *galvaniz*, *bakır*, *aluminium brass*, *GRE/GRP*, *HDPE*, *PVC* veya *dökme demir (cast iron)* geçmesi yeter. |
+| **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Kütüphanede ayrıca her tür için bir hazır örnek vardır: **Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE, PVC, Cast Iron**. Bunlar yalnızca hidrolik örnektir (pürüzlülüğü Hydraulic Institute Tablo 3.A.1'den gelir, dayanım değeri yoktur); bu yüzden Boru Tasarımı'nın malzeme listesinde görünmezler ve **yakıt projelerinde** de önerilmez (yakıt projesinde yalnızca çelikler görünür). Deniz suyu ve yangın projelerinde seçilebilirler (Cu-Ni yangın projesinde yine görünmez). Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz, adı tanınmayan) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. **Malzemeyi Boru Tasarımı, Basma ya da Emme sekmesinde de seçebilirsiniz**: seçim Proje Ayarları'na ve diğer sekmelere kendiliğinden geçer, bir daha seçmeniz gerekmez. Malzemeyi sekmelerde seçmiş ama Proje Ayarları'nda *Seçilmedi* kalmış eski bir proje açıldığında o malzeme proje ayarlarına alınır (projenin kendi pürüzlülük kaydı varsa dokunulmaz). **Malzemeyi sonradan değiştirirseniz** Basma ve Emme sayfalarındaki ε, kütüphaneden gelmişse yeni malzemenin değerine kendiliğinden geçer (ST37 0,045 → AISI 304L 0,015); kendi yazdığınız ε'ya dokunulmaz ve "Güncel Değil" diye işaretlenir. Yeni malzemenin kaydında ε değeri yoksa ya da malzeme tanınmıyorsa, kütüphaneden gelen eski ε boş bırakılır (eski metalin değeri taşınmaz). Kendi malzemenizin tanınması için adında *galvaniz*, *bakır*, *aluminium brass*, *GRE/GRP*, *HDPE*, *PVC* veya *dökme demir (cast iron)* geçmesi yeter. |
 | **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, deniz suyu ya da tatlı su soğutma) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
 | **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
 | **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |
@@ -229,8 +229,8 @@ Sekme başlıklarındaki işaret hesabın durumunu gösterir: **●** sekmede g�
 sonuç var, **○** henüz sonuç yok ya da girdiler değişti. Emme ve Basma
 sekmelerinde pürüzlülük kaynağı, boru malzemesi, pürüzlülük değeri ve servis
 seçimi **Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırlık özet
-(*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. Boru Kaynağı
-kartında kullanılabilir bir Boru Tasarımı sonucu yoksa **Boru Tasarımı'na git**
+(*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. **Boru Bilgileri**
+kartında boru değerlerinin nereden geldiği (*Manuel* ya da Boru Tasarımı'ndan *Bağlı*) ve kaynak listesi her zaman görünür; bağlamak için önce bir düğmeye basmanız gerekmez, **Bağlı**'yı doğrudan seçersiniz. Kullanılabilir bir Boru Tasarımı sonucu yoksa kartta **Boru Tasarımı'na git**
 düğmesi sizi o sekmeye götürür.
 
 Projede seçili akışkan Basma ya da Emme sekmesinin akışkan listesinde yoksa (kütüphaneden
@@ -449,8 +449,10 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
   tuzluluğunu **sormaz**.
 - **Hidrolik girdiler:** boru iç çapı Di [mm], debi Q [m³/h], kinematik
   viskozite ν [cSt veya m²/s], boru uzunluğu L [m], pürüzlülük (malzemeden ya da
-  elle ε [mm]) ve statik basma yüksekliği Hgeo [m].
-- **Boru kaynağı.** Boru çapını *Manuel* yazabilir ya da Boru Tasarımı
+  elle ε [mm]) ve statik basma yüksekliği Hgeo [m]. Viskoziteyi de **siz** yazarsınız
+  (çalışma sıcaklığına bağlıdır, program sıcaklık sormaz); seçili akışkanın kayıtlı
+  aralığı alanın yanında gri bilgi satırı olarak görünür (örneğin F-76: 1,7–4,3 cSt, 40 °C’de).
+- **Boru bilgileri.** Boru çapını *Manuel* yazabilir ya da Boru Tasarımı
   sonucuna **bağlayabilirsiniz**. Bağlı değerler kopyalanır: kaynak sonradan
   değişirse sonucunuz kendiliğinden değişmez, "Bağlı Değerleri Güncelle" ya da "Mevcut Değeri
   Koru" ile siz karar verirsiniz.
@@ -482,7 +484,7 @@ sonra **mevcut ENPY**:
 | --- | --- |
 | PE | Emme haznesi **mutlak** basıncı |
 | Pb | Akışkanın **buharlaşma basıncı** (mutlak). Girişin yanındaki gri satırda, seçtiğiniz akışkan için kütüphanede kayıtlı bir değer varsa gösterilir (Pa ve bar olarak, sıcaklığı ve kaynağıyla). **Yalnızca bilgidir**: Pb kutusunu program doldurmaz; değeri siz girersiniz. |
-| ρ | Akışkan yoğunluğu |
+| ρ | Akışkan yoğunluğu. Girişin yanındaki gri satır, seçtiğiniz akışkanın kayıtlı yoğunluk aralığını gösterir; değeri siz yazarsınız. |
 | HEgeo | Statik emme yüksekliği. **Pozitif** değer, tulumbanın sıvı seviyesinin **üzerinde** olduğunu gösterir. |
 | ENPYg | Gerekli ENPY (tulumba üreticisinin verdiği değer) — **isteğe bağlıdır** |
 

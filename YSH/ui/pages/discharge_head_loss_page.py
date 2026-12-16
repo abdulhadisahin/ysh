@@ -75,6 +75,8 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             localized={"d":"field.pipe_inside_diameter","q":"field.flow_rate","nu":"field.kinematic_viscosity","l":"field.pipe_length","h":"field.geodetic_head"}[key];widget=ttk.Label(pipe,text=f"{self._translate(localized)}");widget.grid(row=row,column=0,sticky="w",pady=3);setattr(self,f"_field_label_{key}",widget);entry=numeric_entry(pipe,textvariable=self._fields[key]);entry.grid(row=row,column=1,sticky="e",padx=(8,0),pady=3);self._entries[key]=entry
             if unit: ttk.Label(pipe,text=unit).grid(row=row,column=2,sticky="w",padx=(8,0))
         ttk.Combobox(pipe,textvariable=self._viscosity_unit,values=("cSt","m²/s"),state="readonly",width=7).grid(row=2,column=2,sticky="w",padx=(8,0))
+        # Information only (set by the engineering band): recorded viscosity range of the chosen fluid; the user types the value.
+        self._viscosity_hint=tk.StringVar(self);ttk.Label(pipe,textvariable=self._viscosity_hint,style="Info.TLabel",wraplength=230).grid(row=2,column=3,sticky="w",padx=(4,0))
         self._source_label=ttk.Label(pipe,text=self._translate("field.roughness_source"));self._source_label.grid(row=6,column=0,sticky="w",pady=3);self._source_box=ttk.Combobox(pipe,textvariable=self._source,values=(self._translate("selection.standard"),self._translate("message.manual_source")),state="readonly",width=16);self._source_box.grid(row=6,column=1,columnspan=2,sticky="w",padx=(8,0));self._source_box.bind("<<ComboboxSelected>>",lambda _:self._select_source_mode())
         self._material_label=ttk.Label(pipe,text=self._translate("selection.pipe_material"));self._material_label.grid(row=7,column=0,sticky="w",pady=3);self._material_box=ttk.Combobox(pipe,textvariable=self._material,state="readonly",width=22);self._material_box.grid(row=7,column=1,columnspan=2,sticky="ew",padx=(8,0));self._material_box.bind("<<ComboboxSelected>>",lambda _:self._load_selected_roughness())
         self._active_roughness_label=ttk.Label(pipe,text=self._translate("selection.absolute_roughness"));self._active_roughness_label.grid(row=8,column=0,sticky="w",pady=3);self._roughness_entry=numeric_entry(pipe,textvariable=self._fields["k"]);self._roughness_entry.grid(row=8,column=1,sticky="e",padx=(8,0),pady=3)
@@ -351,7 +353,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         finally:self._suppress_dirty=False
     def _load_materials(self)->None:
         from services.library_scope import material_relevant
-        family=getattr(self,'_project_family',lambda:None)();materials=self._materials.get_all_materials();values=[]
+        family=getattr(self,'_project_family',lambda:None)();materials=self._materials.get_all_materials();values=[];self._material_ids.clear()
         for material in materials:
             if not material_relevant(family,material.name,material.designation):continue
             label=material_label(material.name,material.designation);values.append(label);self._material_ids[label]=material.id

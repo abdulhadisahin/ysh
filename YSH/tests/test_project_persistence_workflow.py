@@ -61,6 +61,16 @@ def test_project_a_b_c_states_are_isolated_and_save_as_copies_state(tmp_path: Pa
     assert service.open(project_c.id)[1]["pipe_design"] == {"fields": {"q": "C"}}
 
 
+def test_mark_clean_undoes_a_reconciliation_that_is_not_a_user_edit(tmp_path: Path) -> None:
+    """Opening a project may fill in settings it already implies; that must not look like an unsaved change."""
+    service = _service(tmp_path)
+    service.create_project("Project A")
+    service.mark_dirty()
+    assert service.is_dirty is True
+    service.mark_clean()
+    assert service.is_dirty is False
+
+
 def test_project_persistence_dirty_close_delete_and_duplicate_name(tmp_path: Path) -> None:
     """Cover clean saves, optional close, delete, and duplicate-name safety."""
     service = _service(tmp_path)

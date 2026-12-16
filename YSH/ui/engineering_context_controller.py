@@ -12,6 +12,8 @@ from ui.formatting import format_input_number
 FIELD_MAP={'discharge_head_loss':{'kinematic_viscosity':'nu','absolute_roughness':'k','density':'fluid_density'},
            'suction_npsh':{'kinematic_viscosity':'viscosity','absolute_roughness':'roughness','density':'density'}}
 
+MATERIAL_PAGES=('pipe_design','discharge_head_loss','suction_npsh')  # pages with their own pipe-material box
+
 def _conversion_equal(a,b):
     """Allow only machine rounding of unit conversion, never engineering tolerance."""
     return a==b or abs(a-b)<=4*max(math.ulp(a),math.ulp(b))
@@ -21,7 +23,9 @@ class EngineeringContextController:
         self.window=window;self.catalog=catalog;self.links={};self.step_cache={};self.suppress=False;self.module_contexts={};self._module_dialogs={};self.hydraulic_modules=set()
         for module,page in window._pages.items():
             if module=='pipe_design':page._wall_project_family=self.family
-            if module=='discharge_head_loss':page._project_family=self.family;page._load_materials()
+            if module in ('discharge_head_loss','suction_npsh'):page._project_family=self.family;page._load_materials()
+            if module in MATERIAL_PAGES and hasattr(page,'_material_box'):
+                page._material_box.bind('<<ComboboxSelected>>',lambda _event,module=module:self.material_chosen(module),add='+')
             if module=='discharge_head_loss':
                 import tkinter as tk
                 page._fields.setdefault('fluid_density',tk.StringVar(master=page))
@@ -70,6 +74,7 @@ class EngineeringContextController:
         self.step_cache={}
         for m,p in self.window._pages.items():p._engineering_context_stale=m in (payload or {}).get('stale_modules',())
         self.observe()
+        self.adopt_page_material()
     def read(self,module,name):
         page=self.window._pages[module];key=FIELD_MAP[module][name]
         text=page._fields[key].get().strip()
@@ -103,6 +108,7 @@ class EngineeringContextController:
         if context.fluid is not None:self.hydraulic_modules.update(FIELD_MAP)
         changed=context!=self.window._system_context
         self.window._apply_system_context(context)
+        self.show_material(context.material_id)  # before the roughness below, so a page in Standard mode already shows the material
         if changed:
             for page in self.window._pages.values():
                 if page._formula_steps():page._engineering_context_stale=True
@@ -126,10 +132,6 @@ class EngineeringContextController:
                     except ValueError:continue
                     links[name]=bind(references[name],current)
                     if current is None:self.write(module,name,links[name].used_value)
-        pipe=self.window._pages.get('pipe_design')
-        if pipe is not None and context.material_id is not None and not pipe._material.get():
-            label=next((label for label,identifier in pipe._material_ids.items() if identifier==context.material_id),None)
-            if label and pipe._using_library_source():pipe._material.set(label);pipe._load_selected_material()
         workspace=getattr(self.window,'_fire_workspace',None)
         if self.family()=='fire' and workspace is not None and context.fluid:
             from engineering.fire.hazen_williams_workflow import HWService
@@ -137,6 +139,49 @@ class EngineeringContextController:
                 workspace.model.service=HWService.WATER
                 for view in workspace.views.created.values():view.refresh_texts()
         self.observe();self.window._mark_workspace_dirty()
+    def material_chosen(self,module):
+        """The pipe material is asked once: what the user picks on a page becomes the project's material (Proje Ayarları, its
+        roughness record, the seawater rules) and appears on the other pages, so nothing has to be selected twice."""
+        page=self.window._pages.get(module)
+        if page is None or self.family() is None or getattr(self,'_mirroring',False):return
+        material_id=page._material_ids.get(page._material.get())
+        material=next((r for r in self.catalog.material_records if r.id==material_id),None) if material_id is not None else None
+        if material is None:return
+        context=self.window._system_context
+        if context.material_id==material.id:
+            self.show_material(material.id,source=module);return
+        surface=self.catalog.surface_for_material(material)
+        try:self.apply(context.changed(material_id=material.id,surface_profile_id=surface.id if surface else None))
+        except ValueError:return  # a project whose family settings do not allow the change (e.g. no seawater fluid yet) keeps its settings
+    def show_material(self,material_id,source=None):
+        """Show the project's material on every page that offers it; a page whose list lacks it (the hydraulic examples are not
+        offered in Pipe Design) is left alone. Setting a box here does not run the page's own selection handler."""
+        if material_id is None:return
+        self._mirroring=True
+        try:
+            for module in MATERIAL_PAGES:
+                page=self.window._pages.get(module)
+                if page is None or module==source:continue
+                label=next((l for l,i in page._material_ids.items() if i==material_id),None)
+                if label is None or page._material.get()==label:continue
+                page._material.set(label)
+                if module=='pipe_design' and page._using_library_source():page._load_selected_material()
+        finally:self._mirroring=False
+    def adopt_page_material(self):
+        """A project whose material was chosen on a page (or saved before the project kept it) gets that material now; a project
+        that already has its own roughness record or material keeps it."""
+        context=self.window._system_context
+        if self.family() is None or context.material_id is not None or context.surface_profile_id is not None:return
+        service=getattr(self.window,'_project_persistence_service',None)
+        was_dirty=bool(getattr(service,'is_dirty',False))
+        for module in MATERIAL_PAGES:
+            page=self.window._pages.get(module)
+            if page is not None and page._material_ids.get(page._material.get()) is not None:
+                self.material_chosen(module)
+                # Opening a project is not an edit: it stays "unchanged" until the user changes something.
+                clean=getattr(service,'mark_clean',None)
+                if not was_dirty and clean is not None:clean()
+                return
     @staticmethod
     def _holds_library_value(link):
         """True when the used value is empty or still the library value the link was bound to, i.e. never typed by the user."""
@@ -150,7 +195,11 @@ class EngineeringContextController:
         """ε comes from the project's pipe material: a library value moves with a changed material, a typed value stays
         (and is reported as outdated). A new record without a value leaves ε empty rather than keeping the old metal's."""
         link=links['absolute_roughness']
-        if link.pending is None or not self._holds_library_value(link):return
+        if link.pending is None:return
+        new=link.pending.get('default_value')
+        if new is not None and link.used_value is not None and math.isclose(link.used_value,new,rel_tol=1e-9,abs_tol=0.0):
+            links['absolute_roughness']=EngineeringValueLink(link.pending,link.used_value);return  # the page already shows the new record's value
+        if not self._holds_library_value(link):return
         if link.pending.get('default_value') is None:
             links['absolute_roughness']=EngineeringValueLink(link.pending,None);self._clear_field(module,'absolute_roughness');return
         links['absolute_roughness']=link.update();self.write(module,'absolute_roughness',links['absolute_roughness'].used_value)
@@ -292,6 +341,8 @@ class EngineeringContextController:
         tr=self.window._translate
         for module,page in self.window._pages.items():
             if module=='pipe_design' and getattr(page,'_wall_material_family',None)!=self.family():page._load_materials()
+            if module in ('discharge_head_loss','suction_npsh') and getattr(page,'_material_list_family','unset')!=self.family():
+                page._load_materials();page._material_list_family=self.family()
             label=getattr(page,'_engineering_context_label',None)
             if label is None:continue
             context=self.context_for(module)

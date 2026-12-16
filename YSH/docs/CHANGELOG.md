@@ -2,6 +2,16 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- The pipe material is asked **once**. A material picked on Boru Tasarımı, Basma or Emme becomes the project's material (Proje Ayarları, its
+  roughness record, the seawater rules) and appears on the other pages, so the user no longer picks it again for ε; Proje Ayarları reach the pages
+  the same way. A project whose material was chosen on the tabs (Proje Ayarları still *Seçilmedi*) takes it when opened; the example project
+  does the same. The Basma and Emme material lists are scoped by project family like the other lists (`material_chosen`, `show_material`,
+  `adopt_page_material`, `ProjectPersistenceService.mark_clean`; `tests/test_material_follows_everywhere.py`).
+- Basma / Emme: the pipe card is now titled **Boru Bilgileri** and its Manual / Linked choice and source list are always visible; the
+  `Değiştir ▸ / Gizle ▾` button is gone (linking no longer needs two steps).
+- Basma / Emme: a gray line beside the kinematic viscosity shows the recorded range of the chosen fluid (F-76 1,7–4,3 cSt at 40 °C), like the
+  density and Pb lines. Information only: the viscosity is typed by the user (it depends on the working temperature, which is not asked).
+- Emme: a saved project with an empty Pb opens with the Pa unit (a saved unit is kept only beside a typed Pb).
 - Project settings: changing the pipe material now moves the roughness (ε) on the Suction and Delivery pages. Before, ε stayed at the old
   metal's value (ST37 -> AISI 304L left 0.045 and showed "Güncel Değil", with no button to accept the new one). A value that is empty or
   still the library value follows the new material; a value the user typed is kept and marked outdated; a record without a value or a

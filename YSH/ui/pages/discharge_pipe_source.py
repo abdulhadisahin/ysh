@@ -37,8 +37,7 @@ class DischargePipeSourcePanel(ttk.LabelFrame):
         self._status = tk.StringVar()
         self._details = tk.StringVar()
         self._error = tk.StringVar()
-        # The status and the applied values stay in view; the mode/source choices open on request.
-        self._editor_open = False
+        # The status, the applied values and the mode/source choice are always in view (nothing is hidden behind a button).
         self._editor = ttk.Frame(self)
         self._editor.columnconfigure(1, weight=1)
         self._mode_box = ttk.Combobox(self._editor, textvariable=self._mode, state="readonly", width=32)
@@ -59,8 +58,6 @@ class DischargePipeSourcePanel(ttk.LabelFrame):
             self._action_hints[key]=Tooltip(button,'',wraplength=280)
         self._status_label=ttk.Label(self, textvariable=self._status, wraplength=600)
         self._status_label.grid(row=0, column=0, sticky="w")
-        self._toggle_button = ttk.Button(self, command=self._toggle_editor)
-        self._toggle_button.grid(row=0, column=2, sticky="e", padx=(8, 0))
         self._goto_button = ttk.Button(self, command=self._goto_pipe_design)
         self._goto_button.grid(row=0, column=1, sticky="e", padx=(8, 0))
         self._normal_status_style='Info.TLabel'
@@ -76,7 +73,7 @@ class DischargePipeSourcePanel(ttk.LabelFrame):
         for widget in self.winfo_children():
             if isinstance(widget,ttk.Label):
                 available=event.width-32
-                if widget is self._status_label:available-=self._toggle_button.winfo_reqwidth()+self._goto_button.winfo_reqwidth()+16
+                if widget is self._status_label:available-=self._goto_button.winfo_reqwidth()+16
                 widget.configure(wraplength=max(120,available))
 
     def refresh_texts(self) -> None:
@@ -137,33 +134,22 @@ class DischargePipeSourcePanel(ttk.LabelFrame):
         for action in ('update','keep'):
             button=self._buttons[action]
             (button.grid if stale else button.grid_remove)()
-        self._apply_editor(bool(sources), stale)
+        self._apply_editor(bool(sources))
         if "publish" in self._buttons:  # Legacy internal adapters/tests only.
             self._buttons["publish"].configure(state="normal" if self.source_factory else "disabled")
         selected = self.workflow.source(self._selected_id) if self._selected_id else None
         if "link" in self._buttons:
             self._buttons["link"].configure(state="normal" if selected and selected.selected_pipe else "disabled")
 
-    def _toggle_editor(self) -> None:
-        self._editor_open = not self._editor_open
-        self.render()
-
-    def _apply_editor(self, has_sources: bool, stale: bool) -> None:
-        """Choices are shown on request, or when a decision or a half-finished choice needs them."""
-        show = has_sources and (self._editor_open or stale or getattr(self, "_pending_link", False))
-        if show:
+    def _apply_editor(self, has_sources: bool) -> None:
+        """Once there is a pipe result to link to, the Manual / Linked choice and the source list are always shown;
+        before that the card says what to do next instead of showing an empty list."""
+        if has_sources:
             self._editor.grid(row=1, column=0, columnspan=3, sticky="ew")
+            self._goto_button.grid_remove()
         else:
             self._editor.grid_remove()
-        # Nothing to choose yet: say what to do next instead of showing an empty list.
-        if has_sources:
-            self._goto_button.grid_remove()
-            self._toggle_button.grid()
-        else:
-            self._toggle_button.grid_remove()
             self._goto_button.grid()
-        self._toggle_button.configure(text=self._translate(
-            "disclosure.change_close" if show else "disclosure.change_open"))
 
     def _goto_pipe_design(self) -> None:
         """Ask the main window to show the Pipe Design tab (decoupled from the window object)."""
@@ -254,7 +240,6 @@ class DischargePipeSourcePanel(ttk.LabelFrame):
 
     def _finish(self, inputs_changed: bool) -> None:
         self._error.set("")
-        self._editor_open = False  # the choice is applied; the summary line says what is in use
         self.render()
         self._changed(inputs_changed)
 

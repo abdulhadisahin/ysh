@@ -140,6 +140,8 @@ class EngineeringPageContext(ttk.Frame):
         page._density_hint=self.density_hint
         self.vapour_hint=getattr(page,'_vapour_hint',None) or tk.StringVar(self)
         page._vapour_hint=self.vapour_hint
+        self.viscosity_hint=getattr(page,'_viscosity_hint',None) or tk.StringVar(self)
+        page._viscosity_hint=self.viscosity_hint
         if self.module=='discharge_head_loss':
             self.density_label=ttk.Label(self.operating);self.density_label.grid(row=1,column=0,sticky='w',pady=(4,0))
             numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=1,column=1,sticky='w',padx=6,pady=(4,0))
@@ -171,6 +173,22 @@ class EngineeringPageContext(ttk.Frame):
         at=' ('+tr('engineering.density_hint_at',t=temperature)+')' if temperature is not None else ''
         if low is not None and high is not None:text=tr('engineering.density_hint_range',low=low,high=high)
         else:text=tr('engineering.density_hint_max',high=high) if high is not None else tr('engineering.density_hint_min',low=low)
+        return text+at
+
+    def _viscosity_hint_text(self,context,tr):
+        """Information only, like the density line: the recorded kinematic-viscosity range of the chosen fluid. The value is never
+        filled in (it depends on the working temperature, which the program does not ask for); the user types it."""
+        if context.fluid_id is None:return ''
+        try:record=self.controller.catalog.references(context).get('kinematic_viscosity') or {}
+        except Exception:return ''
+        low,high=record.get('source_min'),record.get('source_max')
+        if low is None and high is None:return ''
+        temperature=record.get('reference_temperature_c')
+        g=lambda v:None if v is None else format_input_number(format(float(v),'g'))
+        low,high,temperature=g(low),g(high),g(temperature)
+        at=' ('+tr('engineering.density_hint_at',t=temperature)+')' if temperature is not None else ''
+        if low is not None and high is not None:text=tr('engineering.viscosity_hint_range',low=low,high=high)
+        else:text=tr('engineering.viscosity_hint_max',high=high) if high is not None else tr('engineering.viscosity_hint_min',low=low)
         return text+at
 
     def _vapour_hint_text(self,context,tr):
@@ -258,6 +276,7 @@ class EngineeringPageContext(ttk.Frame):
             self.project_fluid.configure(text=tr('engineering.use_project'))
             self.density_hint.set(self._density_hint_text(context,tr))
             self.vapour_hint.set(self._vapour_hint_text(context,tr))
+            self.viscosity_hint.set(self._viscosity_hint_text(context,tr))
             self.guidance.configure(text=tr('hydro.fluid.notice'))
             self.update_fluid.configure(text=tr('engineering.action.update'));self.keep_fluid.configure(text=tr('engineering.action.keep'))
             stale=any(link.stale for name,link in c.links.get(self.module,{}).items() if name in ('density','kinematic_viscosity'))

@@ -60,7 +60,7 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         assert window._tree.item(str(rules['TL_FFS_DELIVERY'].id),'values')[3]=='Türk Loydu'
         assert '3' in window._tree.item(str(rules['CUNI_9010'].id),'values')[1]
         window.show_category('material_surfaces');root.update()
-        assert len(window._controller.records)==11
+        assert len(window._controller.records)==13  # eleven D243 rows + the two Hydraulic Institute rows (Cu-Ni 70/30, aluminium brass)
         surface=next(r for r in window._controller.records if r.code=='CARBON_NEW')
         values=window._tree.item(str(surface.id),'values')
         assert 'mm' in values[1] and values[2]=='Carbon Steel' and values[3]=='NEW_COMMERCIAL'
