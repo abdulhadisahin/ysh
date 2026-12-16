@@ -86,7 +86,8 @@ def test_design_panel_constructor_uses_real_button_factory(monkeypatch, language
         style='HeaderCommand.TButton', palette=buttons.TRANSFER_PRIMARY_PALETTE)
     assert icon.kwargs['icon_only'] is True
     assert panel._flow.get() == panel._time.get() == '—'
-    assert all(len(variable.traces) == 1 for variable in panel._fields.values())
+    # The panel registers its own invalidation once per field; the inline validation (218cfc2) adds its own trace on top.
+    assert all(sum(1 for _mode, callback in variable.traces if callback == panel._invalidate) == 1 for variable in panel._fields.values())
 
 
 def test_all_project_rounded_button_calls_bind_current_signature() -> None:
