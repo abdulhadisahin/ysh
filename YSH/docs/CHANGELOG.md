@@ -2,6 +2,16 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Scrolling: wheel and touchpad deltas smaller than one detent (a precision touchpad sends many) used to be rounded to zero and dropped, so touchpad
+  scrolling stalled and then jumped. The page now moves in pixels (one 120-detent is still a tenth of the viewport) and carries the sub-pixel rest to
+  the next event; tables inside a page collect small deltas into whole lines and hand them to the page at their boundary.
+- Scrolling: every scroll step moves the content frame, which fired the scroll-region update and a full walk of the page's widgets (two Tk calls per
+  widget). The region is now reconfigured only when its size changes, a widget's class is asked of Tk once, and widgets that cannot have children
+  are not listed again.
+- `performans_olc.py`: the scroll measurements go through the page's own wheel handler; in manual mode the wheel/touchpad events that reach a page are
+  logged (delta values, gaps, handler time, time until the screen followed). `tk_karsilastirma.py`: the scroll cases now use content taller than the
+  window and say when the measurement was invalid (the first version scrolled nothing, so its 0-5 ms figures meant nothing).
+
 - Speed: a calculation snapshot decodes its frozen steps and context once (not on every Word-button/formula-panel refresh) and the typed-class
   hints are resolved once; the project's system family (locked at creation) is read from the database once per project, not on every label
   refresh; rounded buttons measure each text once instead of on every hover/focus/press event. Measured hot spots: Hesapla spent 0,5–0,8 s in

@@ -198,6 +198,61 @@ class StepResult:
     error: str = ""
 
 
+def _percentile(values: list[float], share: float) -> float:
+    ordered = sorted(values)
+    return ordered[min(len(ordered) - 1, int(share * len(ordered)))]
+
+
+class WheelLog:
+    """What the wheel or touchpad really sent to the page, and how long the screen took to follow each event."""
+
+    def __init__(self, keep: int = 50_000) -> None:
+        self._keep = keep
+        self._events: list[list[float]] = []  # [seconds, delta, handler ms, ms until the loop was idle again (-1 = unknown)]
+
+    def record(self, at_s: float, delta: float, handler_ms: float) -> int:
+        """Remember one event; the returned index lets ``settle`` add the redraw time later."""
+        if len(self._events) >= self._keep:
+            return -1
+        self._events.append([at_s, delta, handler_ms, -1.0])
+        return len(self._events) - 1
+
+    def settle(self, index: int, idle_ms: float) -> None:
+        if 0 <= index < len(self._events):
+            self._events[index][3] = idle_ms
+
+    @property
+    def count(self) -> int:
+        return len(self._events)
+
+    def lines(self) -> list[str]:
+        """The report block, or nothing when no wheel event reached a page."""
+        events = self._events
+        if not events:
+            return []
+        deltas = [abs(event[1]) for event in events]
+        small = sum(1 for delta in deltas if delta < 120)
+        exact = sum(1 for delta in deltas if delta == 120)
+        large = len(deltas) - small - exact
+        common = collections.Counter(int(event[1]) for event in events).most_common(6)
+        out = ["TEKERLEK / DOKUNMATİK YÜZEY OLAYLARI (sayfa kaydırma işleyicisine ulaşanlar)"]
+        out.append(f"  Olay sayısı: {len(events)} (ilkinden sonuncusuna {events[-1][0] - events[0][0]:.1f} sn)")
+        out.append(f"  |delta| < 120: {small}, = 120: {exact}, > 120: {large}")
+        out.append("  En sık delta değerleri: " + ", ".join(f"{value} ×{count}" for value, count in common))
+        gaps = [(after[0] - before[0]) * 1000 for before, after in zip(events, events[1:], strict=False)]
+        if gaps:
+            out.append(f"  Olaylar arası süre: ortanca {_ms(_percentile(gaps, 0.5))}, %90 {_ms(_percentile(gaps, 0.9))}, en büyük {_ms(max(gaps))}")
+        handler = [event[2] for event in events]
+        out.append(f"  İşleyici süresi: ortalama {_ms(sum(handler) / len(handler))}, en büyük {_ms(max(handler))}")
+        idle = [event[3] for event in events if event[3] >= 0]
+        if idle:
+            out.append(
+                f"  Olaydan döngünün boşa düşmesine (ekranın güncellenmesine) kadar: "
+                f"ortalama {_ms(sum(idle) / len(idle))}, %90 {_ms(_percentile(idle, 0.9))}, en büyük {_ms(max(idle))}"
+            )
+        return out
+
+
 def _ms(value: float) -> str:
     return f"{value:,.0f}".replace(",", ".") + " ms"
 

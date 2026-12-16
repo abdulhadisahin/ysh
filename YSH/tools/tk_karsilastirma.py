@@ -60,7 +60,7 @@ def scroll_ms(root: tk.Tk, canvas: tk.Canvas) -> tuple[float, float]:
     return sum(times) / len(times), max(times)
 
 
-def populate(parent: tk.Misc, kind: str, count: int) -> None:
+def populate(parent: tk.Misc, kind: str, count: int, columns: int = 12) -> None:
     for index in range(count):
         text = f"Etiket {index} uzunca bir metin"
         if kind == "tk.Label":
@@ -70,7 +70,7 @@ def populate(parent: tk.Misc, kind: str, count: int) -> None:
         else:  # a page-like mix of ttk widgets
             widget = (ttk.Label(parent, text=text), ttk.Entry(parent, width=14), ttk.Button(parent, text="Hesapla"),
                       ttk.Combobox(parent, values=("a", "b"), width=12))[index % 4]
-        widget.grid(row=index // 12, column=index % 12, padx=2, pady=2)
+        widget.grid(row=index // columns, column=index % columns, padx=2, pady=2)
 
 
 def case_resize(root: tk.Tk, title: str, kind: str, count: int) -> None:
@@ -93,14 +93,15 @@ def case_scroll(root: tk.Tk, title: str, kind: str, count: int) -> None:
     canvas.pack(side="left", fill="both", expand=True)
     content = ttk.Frame(canvas)
     canvas.create_window((0, 0), window=content, anchor="nw")
-    populate(content, kind, count)
+    populate(content, kind, count, columns=2)  # two columns: far taller than the window, so every step really moves
     settle(root)
     canvas.configure(scrollregion=canvas.bbox("all"))
     settle(root)
     mean, worst = scroll_ms(root, canvas)
+    moved = canvas.yview()[0] == 0.0 and canvas.yview()[1] < 0.9  # down 8 steps then up 8: back at the top, content longer than the window
     top.destroy()
     settle(root)
-    log(f"  kaydırma       {title:<34} ortalama {mean:6.0f} ms   en büyük {worst:6.0f} ms")
+    log(f"  kaydırma       {title:<34} ortalama {mean:6.0f} ms   en büyük {worst:6.0f} ms   (içerik pencereden uzun: {'evet' if moved else 'HAYIR, ölçüm geçersiz'})")
 
 
 def main() -> None:

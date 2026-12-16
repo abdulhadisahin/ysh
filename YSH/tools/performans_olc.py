@@ -67,7 +67,7 @@ if ARGS.dpi_farkinda:  # must happen before the first window exists
 import tkinter as tk  # noqa: E402
 from tkinter import messagebox, ttk  # noqa: E402
 
-from YSH.tools.performans_cekirdek import LagStats, StallSampler, StepResult, build_report  # noqa: E402
+from YSH.tools.performans_cekirdek import LagStats, StallSampler, StepResult, WheelLog, build_report  # noqa: E402
 
 T_START = time.perf_counter()
 from YSH.app import YSHApplication  # noqa: E402
@@ -173,6 +173,18 @@ def _settle(root: tk.Misc) -> None:
         root.update()
 
 
+def _wheel_step(frame, direction: int) -> None:  # noqa: ANN001
+    """One classic wheel detent (+1 down, -1 up) through the page's own handler, as a real wheel event would reach it."""
+    from types import SimpleNamespace
+
+    was_active = frame._wheel_active
+    frame._wheel_active = True
+    try:
+        frame.scroll_mousewheel(SimpleNamespace(delta=-120 * direction))
+    finally:
+        frame._wheel_active = was_active
+
+
 class Scenario:
     def __init__(self, app: YSHApplication, probe: Probe) -> None:
         self.app, self.probe = app, probe
@@ -223,8 +235,7 @@ class Scenario:
         host.select(frame)
         _settle(self.root)
         top, bottom = frame.canvas.yview()
-        canvas = frame.canvas
-        actions = [lambda: canvas.yview_scroll(1, "units")] * 10 + [lambda: canvas.yview_scroll(-1, "units")] * 10
+        actions = [lambda: _wheel_step(frame, 1)] * 10 + [lambda: _wheel_step(frame, -1)] * 10
         self.repeated(name, actions, prefix=f"sayfanın görünen oranı {bottom - top:.2f}; ")
 
     def typing(self, name: str, variable) -> None:  # noqa: ANN001
@@ -361,11 +372,11 @@ class Diagnosis:
         ranked = sorted(((n, key) for key, n in self.events.items() if key != "(toplam)"), reverse=True)[:10]
         self.log("  En çok olay alan öğe sınıfları: " + ", ".join(f"{key} {n}" for n, key in ranked))
 
-    def scroll_times(self, canvas: tk.Canvas, notches: int = 10) -> list[float]:
+    def scroll_times(self, frame, notches: int = 10) -> list[float]:  # noqa: ANN001
         times: list[float] = []
         for direction in [1] * notches + [-1] * notches:
             started = time.perf_counter()
-            canvas.yview_scroll(direction, "units")
+            _wheel_step(frame, direction)
             _settle(self.root)
             times.append((time.perf_counter() - started) * 1000)
         return times
@@ -403,11 +414,11 @@ class Diagnosis:
         if bottom - top >= 0.999:
             self.log("    Bu sayfa pencereye sığıyor; kaydırma ölçülemez.")
             return
-        base = self._line("    kaydırma, olduğu gibi", self.scroll_times(canvas))
-        self.census(lambda: self.scroll_times(canvas, 5), "kaydırma")
+        base = self._line("    kaydırma, olduğu gibi", self.scroll_times(frame))
+        self.census(lambda: self.scroll_times(frame, 5), "kaydırma")
         content.unbind("<Configure>")
         try:
-            self._line("    içerik <Configure> işleyicisi kapalıyken", self.scroll_times(canvas))
+            self._line("    içerik <Configure> işleyicisi kapalıyken", self.scroll_times(frame))
         finally:
             content.bind("<Configure>", frame._update_scrollregion)
         buttons, others = self._image_widgets(content)
@@ -418,7 +429,7 @@ class Diagnosis:
                     saved.append((widget, widget.cget("image")))
                     widget.configure(image="")
                 _settle(self.root)
-                self._line(f"    {name} ({len(group)} öğe)", self.scroll_times(canvas))
+                self._line(f"    {name} ({len(group)} öğe)", self.scroll_times(frame))
             finally:
                 for widget, original in saved:
                     try:
@@ -439,7 +450,7 @@ class Diagnosis:
             ttk.Label(frame.content, text=f"Satır {index}: kaydırma deneyi için uzunca bir metin").grid(row=index // 3, column=index % 3, padx=4, pady=2, sticky="w")
         frame.set_wheel_active(True)
         _settle(self.root)
-        self._line(f"  Boş pencerede {labels} etiketli aynı ScrollableFrame", self.scroll_times(frame.canvas))
+        self._line(f"  Boş pencerede {labels} etiketli aynı ScrollableFrame", self.scroll_times(frame))
         top.destroy()
         _settle(self.root)
 
@@ -590,6 +601,24 @@ def _patched_mainloop(self, *args, **kwargs):  # noqa: ANN001
     return _original_mainloop(self, *args, **kwargs)
 
 
+def _install_wheel_log(log: WheelLog) -> None:
+    """Record each wheel event that reaches the visible page and how long the screen took to follow it."""
+    from ui.widgets.scrollable_frame import ScrollableFrame
+
+    original = ScrollableFrame.scroll_mousewheel
+
+    def logged(self, event):  # noqa: ANN001, ANN202
+        if not self._wheel_active:
+            return original(self, event)
+        started = time.perf_counter()
+        result = original(self, event)
+        index = log.record(started - T_START, float(getattr(event, "delta", 0)), (time.perf_counter() - started) * 1000)
+        self.after_idle(lambda: log.settle(index, (time.perf_counter() - started) * 1000))
+        return result
+
+    ScrollableFrame.scroll_mousewheel = logged  # type: ignore[method-assign]
+
+
 def _write(text: str) -> None:
     path = Path(ARGS.rapor).resolve()
     path.write_text(text, encoding="utf-8")
@@ -599,6 +628,9 @@ def _write(text: str) -> None:
 
 def main() -> None:
     tk.Tk.mainloop = _patched_mainloop  # type: ignore[assignment]
+    wheel = WheelLog()
+    if not (ARGS.senaryo or ARGS.teshis or ARGS.profil):
+        _install_wheel_log(wheel)
     application = YSHApplication()
     _STATE["app"] = application
     print(f"Geçici/kopya veri klasörü: {os.environ['LOCALAPPDATA']}")
@@ -628,6 +660,8 @@ def main() -> None:
     scenario: Scenario | None = _STATE.get("scenario")  # type: ignore[assignment]
     diagnosis: Diagnosis | None = _STATE.get("diagnosis")  # type: ignore[assignment]
     prefix = "\n".join(diagnosis.lines) + "\n\n" if diagnosis else ""
+    if wheel.count:
+        prefix = "\n".join(wheel.lines()) + "\n\n" + prefix
     _write(prefix + build_report(
         probe.info or {"Not": "Pencere 2 sn dolmadan kapandı; sistem bilgisi toplanamadı"},
         probe.lag, probe.sampler,

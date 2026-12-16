@@ -9,6 +9,7 @@ from YSH.tools.performans_cekirdek import (
     LagStats,
     StallSampler,
     StepResult,
+    WheelLog,
     build_report,
     chain_description,
     is_repo_frame,
@@ -121,3 +122,28 @@ def test_the_report_has_every_section_and_names_the_slow_function() -> None:
 def test_the_report_without_stalls_or_steps_still_reads() -> None:
     text = build_report({"Python": "3.14"}, LagStats(), StallSampler(1), [], None, 10.0)
     assert "Örneklenecek donma olmadı" in text and "ADIMLAR" not in text and "BOŞTA CPU" not in text
+
+
+def test_wheel_log_separates_touchpad_sized_deltas_from_classic_detents() -> None:
+    log = WheelLog()
+    for index in range(30):
+        handled = log.record(index * 0.010, -12.0, 0.4)
+        log.settle(handled, 35.0 + index)
+    for index in range(5):
+        log.record(1.0 + index * 0.1, -120.0, 0.5)
+    text = "\n".join(log.lines())
+    assert "Olay sayısı: 35" in text
+    assert "|delta| < 120: 30, = 120: 5, > 120: 0" in text
+    assert "-12 ×30" in text and "-120 ×5" in text
+    assert "Olaylar arası süre: ortanca" in text
+    assert "Olaydan döngünün boşa düşmesine" in text  # only the 30 settled events are counted there
+    assert log.count == 35
+
+
+def test_wheel_log_is_silent_without_events_and_bounded() -> None:
+    assert WheelLog().lines() == []
+    log = WheelLog(keep=3)
+    indexes = [log.record(index, 120.0, 0.1) for index in range(5)]
+    assert indexes == [0, 1, 2, -1, -1]
+    log.settle(-1, 5.0)  # an event that was not kept cannot be settled
+    assert log.count == 3
