@@ -21,3 +21,4 @@ YSH/resources/standards/*.pdf
 
 # performance probe output
 performans_*.txt
+tk_*.txt
