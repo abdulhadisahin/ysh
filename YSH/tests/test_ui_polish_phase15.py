@@ -196,3 +196,15 @@ def test_real_page_legacy_load_and_new_state_round_trip(state, mode, radius) -> 
     if state.get('bend_mode') == 'MANUAL':
         second._select_bend_mode('MANUAL')
         assert second._fields['r'].get() == '333,25'
+
+
+def test_about_names_the_author_and_the_version_in_both_languages() -> None:
+    """Hakkında: "Abdulhadi Şahin tarafından yapılmıştır" (EN: "Made by Abdulhadi Şahin") and the product version."""
+    from YSH.product import PRODUCT_VERSION
+    turkish, english = Translator('tr'), Translator('en')
+    assert 'Abdulhadi Şahin tarafından yapılmıştır.' in turkish.translate('message.about_ysh')
+    assert 'Made by Abdulhadi Şahin.' in english.translate('message.about_ysh')
+    assert turkish.translate('message.about_version', version=PRODUCT_VERSION) == f'Sürüm {PRODUCT_VERSION}'
+    assert english.translate('message.about_version', version=PRODUCT_VERSION) == f'Version {PRODUCT_VERSION}'
+    source = (Path(__file__).parents[1] / 'ui/main_window.py').read_text(encoding='utf-8')
+    assert 'PRODUCT_VERSION' in source and 'message.about_version' in source

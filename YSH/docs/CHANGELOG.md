@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Yardım → Hakkında: "Abdulhadi Şahin tarafından yapılmıştır." (EN: "Made by Abdulhadi Şahin.") and the product version line.
+- Basma: "Sistem yüksekliğinin dağılımı" — one stacked bar under the Hs relation line shows how much of the pump discharge head is static
+  height (Hgeo), pipe friction (hf) and local losses (hL), with value and percent written in a legend (never colour alone). It appears only for a
+  current result and disappears when an input changes. Presentation only: `core/head_breakdown.py` (pure shares), `ui/widgets/head_breakdown_bar.py`.
+
 ## D243 V4.5.0 — material chosen once, usability slices, library steps 18–21 (2026-12-16)
 
 - Left panel (Projeler) is 10 % wider: 220 → 242 px, logo 176 → 194 px, project list columns 142/86 → 156/95 px; the window default/minimum width grew by the

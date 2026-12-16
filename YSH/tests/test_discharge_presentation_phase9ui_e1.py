@@ -55,8 +55,9 @@ def test_discharge_result_spacing_preserves_hs_primary_hierarchy() -> None:
 
     assert 'normal_style_prefix="DischargeResultMetric"' in source
     assert 'normal_style_prefix="DischargeLossMetric"' in source
-    assert "losses_metrics.grid(row=4,column=0,columnspan=2,sticky=\"ew\",pady=(8,0))" in source
-    assert "self._supporting_metrics.grid(row=5,column=0,columnspan=2,sticky=\"ew\",pady=(8,0))" in source
+    assert "self._head_breakdown.grid(row=4,column=0,columnspan=2,sticky=\"ew\",pady=(10,0))" in source  # the bar sits between Hs and the loss metrics
+    assert "losses_metrics.grid(row=5,column=0,columnspan=2,sticky=\"ew\",pady=(8,0))" in source
+    assert "self._supporting_metrics.grid(row=6,column=0,columnspan=2,sticky=\"ew\",pady=(8,0))" in source
 
 
 def test_visible_moody_label_has_no_legacy_ysh_branding() -> None:

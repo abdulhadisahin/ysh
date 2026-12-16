@@ -7,6 +7,7 @@ from ui.widgets.input_guidance import localize_guidance
 from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry
+from ui.widgets.head_breakdown_bar import HeadBreakdownBar
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
 from collections.abc import Callable
@@ -23,6 +24,7 @@ from services.discharge_workflow import DischargeWorkflow
 from services.pipe_source_discovery import PipeSourceDiscovery
 from ui.pages.discharge_pipe_source import DischargePipeSourcePanel
 from tkinter import messagebox,ttk
+from core.head_breakdown import head_breakdown
 from core.local_loss_item import LocalLossItem
 from core.engineering_context import FLUID_SYSTEMS
 from engineering.input_parsing import parse_engineering_float
@@ -115,10 +117,11 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._system_relation_summary=tk.StringVar(value="—")
         self._system_relation=ttk.Label(results,textvariable=self._system_relation_summary,style="TechnicalReference.TLabel")
         self._system_relation.grid(row=3,column=0,columnspan=2,sticky="w",pady=(6,0))
-        losses_metrics=ttk.Frame(results);losses_metrics.grid(row=4,column=0,columnspan=2,sticky="ew",pady=(8,0));losses_metrics.columnconfigure(0,weight=1);losses_metrics.columnconfigure(1,weight=1)
+        self._head_breakdown=HeadBreakdownBar(results,self._translate);self._head_breakdown.grid(row=4,column=0,columnspan=2,sticky="ew",pady=(10,0));self._head_breakdown.grid_remove()  # shown only for a current result
+        losses_metrics=ttk.Frame(results);losses_metrics.grid(row=5,column=0,columnspan=2,sticky="ew",pady=(8,0));losses_metrics.columnconfigure(0,weight=1);losses_metrics.columnconfigure(1,weight=1)
         self._local_loss_metric=ResultMetric(losses_metrics,self._translate("result.local_loss"),self._local_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._local_loss_metric.grid(row=0,column=0,sticky="ew",padx=(0,4))
         self._pipe_loss_metric=ResultMetric(losses_metrics,self._translate("result.pipe_friction_loss"),self._pipe_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._pipe_loss_metric.grid(row=0,column=1,sticky="ew",padx=(4,0))
-        self._supporting_metrics=ttk.Frame(results);self._supporting_metrics.grid(row=5,column=0,columnspan=2,sticky="ew",pady=(8,0))
+        self._supporting_metrics=ttk.Frame(results);self._supporting_metrics.grid(row=6,column=0,columnspan=2,sticky="ew",pady=(8,0))
         self._supporting_metric_widgets=[]
         for label,value in (("result.flow_velocity",self._velocity_summary),("result.reynolds_number",self._reynolds_summary),("result.relative_roughness",self._relative_roughness_summary),("result.friction_factor",self._friction_factor_summary),("result.local_loss_coefficient",self._k_total_summary)):
             metric=ttk.Frame(self._supporting_metrics)
@@ -130,7 +133,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             self._supporting_metric_widgets.append((metric,label_widget,label))
         self._reflow_supporting_metrics()
         self._result_empty_state=EmptyState(results,"result",self._translate("guidance.empty.title"),self._translate("guidance.empty.discharge"),image_size=145);self._result_empty_state.grid(row=1,column=0,columnspan=2,sticky="nsew");self._result_metrics=(self._total_loss_metric,self._head_pair,self._system_relation,losses_metrics,self._supporting_metrics)
-        self._warning_panel=EngineeringWarningPanel(results,self._translate);self._warning_panel.grid(row=6,column=0,columnspan=2,sticky="ew",pady=(8,0));self._warning_panel.set_findings(())
+        self._warning_panel=EngineeringWarningPanel(results,self._translate);self._warning_panel.grid(row=7,column=0,columnspan=2,sticky="ew",pady=(8,0));self._warning_panel.set_findings(())
         ttk.Label(self,textvariable=self._message,wraplength=1000).grid(row=3,column=0,sticky="w",pady=(8,0))
         self._formula_panel=FormulaReferencePanel(self,self._formula_sections,self._translate,self._create_formula_toggle,lambda:hasattr(self,"_last_result"),step_provider=self._formula_steps, separate_window=True, module_key="discharge_head_loss");self._formula_panel.grid(row=4,column=0,sticky="ew",pady=(10,0))
         self._responsive_layout_mode=""
@@ -147,7 +150,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         return create_rounded_button(parent,text,command,style="RoundedFormula.TButton",palette=FORMULA_BUTTON_PALETTE,icon_name="formula",icon_size=36)
     def refresh_texts(self)->None:
         """Refresh discharge labels without changing hydraulic inputs or results."""
-        self._pressure_panel.refresh_texts()
+        self._pressure_panel.refresh_texts();self._head_breakdown.refresh_texts()
         localize_guidance(self, 'discharge', self._translate)
         manual=self._source_mode=="manual";self._suppress_dirty=True;self._source.set(self._translate("message.manual_source") if manual else self._translate("selection.standard"));self._suppress_dirty=False;self._header.set_content(self._translate("page.discharge.title"),self._translate("page.discharge.description"));self._pipe_card.configure(text=self._translate("section.hydraulic_inputs"));self._losses_card.configure(text=self._translate("section.local_losses"));self._results_card.configure(text=self._translate("section.calculation_results"));self._calculate_button.configure(text=self._translate("calculation.calculate"));self._clear_button.configure(text=self._translate("common.clear"));self._system_metric.set_label(self._translate("result.pump_discharge_head"));self._total_loss_metric.set_label(self._translate("result.total_hydraulic_loss"));self._local_loss_metric.set_label(self._translate("result.local_loss"));self._pipe_loss_metric.set_label(self._translate("result.pipe_friction_loss"));self._field_label_d.configure(text=self._translate("field.pipe_inside_diameter"));self._field_label_q.configure(text=self._translate("field.flow_rate"));self._field_label_nu.configure(text=self._translate("field.kinematic_viscosity"));self._field_label_l.configure(text=self._translate("field.pipe_length"));self._field_label_h.configure(text=self._translate("field.geodetic_head"));self._source_label.configure(text=self._translate("field.roughness_source"));self._material_label.configure(text=self._translate("selection.pipe_material"));self._active_roughness_label.configure(text=self._translate("selection.absolute_roughness"));self._source_box.configure(values=(self._translate("selection.standard"),self._translate("message.manual_source")));self._tree.heading("name",text=self._translate("table.component"));self._tree.heading("quantity",text=self._translate("table.quantity"));self._tree.heading("total",text=self._translate("table.quantity_times_k"));self._add_button.configure(text=self._translate("common.add"));self._edit_button.configure(text=self._translate("common.edit"));self._delete_button.configure(text=self._translate("common.delete"));self._clear_all_button.configure(text=self._translate("action.clear_all"));
         self._warning_fluid_label.configure(text=self._translate("field.system_fluid"));self._load_warning_fluids();self._warning_panel.refresh_texts()
@@ -275,6 +278,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             self._k_total_summary,
         ):value.set("—")
         if hasattr(self,'_pressure_panel'):self._pressure_panel.clear()
+        if hasattr(self,'_head_breakdown'):self._head_breakdown.clear()
         if hasattr(self, "_velocity_summary"):
             self._velocity_summary.set("—")
         if hasattr(self,"_system_relation_summary"):self._system_relation_summary.set("—")
@@ -496,6 +500,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._relative_roughness_summary.set(format_user_number(result.relative_roughness))
         self._friction_factor_summary.set(format_user_number(result.friction_factor))
         self._k_total_summary.set(format_user_number(result.local_loss_coefficient_total))
+        self._head_breakdown.set_shares(head_breakdown(result.system_head_m-result.total_hydraulic_loss_m,result.pipe_friction_loss_m,result.local_loss_m))
         relation_summary=getattr(self,"_system_relation_summary",None)
         if relation_summary is not None:
             relation_summary.set(

@@ -76,7 +76,7 @@ from ui.theme import apply_theme, colors, configure_project_tree
 from ui.theme.spacing import LG, MD, SM, XL
 from i18n.manager import LocalizationManager
 from i18n.translator import Translator
-from YSH.product import PRODUCT_FULL_NAME, PRODUCT_SHORT_NAME
+from YSH.product import PRODUCT_FULL_NAME, PRODUCT_SHORT_NAME, PRODUCT_VERSION
 
 LOGGER = logging.getLogger(__name__)
 
@@ -1440,7 +1440,8 @@ class MainWindow:
     def _show_about(self) -> None:
         messagebox.showinfo(
             self._translate("dialog.about_ysh"),
-            self._translate("message.about_ysh"),
+            self._translate("message.about_version", version=PRODUCT_VERSION)
+            + "\n" + self._translate("message.about_ysh"),
             parent=self._root,
         )
 
