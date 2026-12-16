@@ -8,7 +8,9 @@
 - Speed: formula cards (UI and Word report) cache their equation images, notes, fonts, the helm wheel and the finished card PNG
   (`reporting/formula_card.py`), so the same card is drawn once instead of on every refresh.
 - `performans_olc.py --teshis`: control windows, `<Configure>` event counts and a hide-and-time bisection that locates the cost of a window
-  resize inside Tk; also compares Hesapla with and without the head-distribution bar.
+  resize inside Tk; also compares Hesapla with and without the head-distribution bar; measures mouse-wheel scrolling (as is, without the
+  content `<Configure>` handler, with the button/other pictures switched off, and in an empty window as a control). `--senaryo` times
+  scrolling on Basma and Boru Tasarımı too.
 
 - New measuring tool `YSH\tools\performans_olc.py` (no change to the app itself): finds where the app stalls. A 16 ms heartbeat on the Tk loop plus a
   sampler thread record what the main thread was doing whenever the loop is silent for more than 50 ms; `--senaryo` drives tabs, Basma, the formula

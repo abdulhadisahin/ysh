@@ -193,7 +193,7 @@ class Scenario:
         self.steps.append(StepResult(name, (time.perf_counter() - started) * 1000, error=error))
         self.probe.sampler.label = ""
 
-    def repeated(self, name: str, actions) -> None:  # noqa: ANN001
+    def repeated(self, name: str, actions, prefix: str = "") -> None:  # noqa: ANN001
         """Time several small actions one by one (keystrokes, window sizes); report total, mean and worst."""
         self.probe.sampler.label = name
         times: list[float] = []
@@ -207,7 +207,7 @@ class Scenario:
                 error = traceback.format_exc()
                 break
             times.append((time.perf_counter() - started) * 1000)
-        note = f"{len(times)} adım, ortalama {sum(times) / len(times):.0f} ms, en büyük {max(times):.0f} ms" if times else ""
+        note = prefix + (f"{len(times)} adım, ortalama {sum(times) / len(times):.0f} ms, en büyük {max(times):.0f} ms" if times else "")
         self.steps.append(StepResult(name, sum(times), note=note, error=error))
         self.probe.sampler.label = ""
 
@@ -215,6 +215,17 @@ class Scenario:
         width, height = self.root.winfo_width(), self.root.winfo_height()
         deltas = (0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 270, 240, 210, 180, 150, 120, 90, 60, 30, 0)
         self.repeated(name, [lambda d=d: self.root.geometry(f"{width + d}x{height}") for d in deltas])
+
+    def scrolling(self, name: str, key: str) -> None:
+        """Ten wheel notches down and ten up on one page (what a mouse wheel does)."""
+        host = self.window._page_host
+        frame = host._page_keys[key]
+        host.select(frame)
+        _settle(self.root)
+        top, bottom = frame.canvas.yview()
+        canvas = frame.canvas
+        actions = [lambda: canvas.yview_scroll(1, "units")] * 10 + [lambda: canvas.yview_scroll(-1, "units")] * 10
+        self.repeated(name, actions, prefix=f"sayfanın görünen oranı {bottom - top:.2f}; ")
 
     def typing(self, name: str, variable) -> None:  # noqa: ANN001
         self.repeated(name, [lambda text=text: variable.set(text) for text in ("2", "21", "213", "2135", "21355", "213550")])
@@ -240,6 +251,7 @@ class Scenario:
         self.step("Basma: formül panelini kapat", page._formula_panel.toggle)
         self.typing("Basma: tuş vuruşları (formül kapalı)", page._fields["q"])
         self.sweep("Basma: pencereyi boyutlandır")
+        self.scrolling("Basma: kaydırma (10 aşağı, 10 yukarı)", "discharge_head_loss")
 
     def run(self) -> None:
         window, root = self.window, self.root
@@ -255,6 +267,7 @@ class Scenario:
         if "pipe_design" in host._page_keys:
             self.step("Boru Tasarımı sekmesine geç", lambda: host.select(host._page_keys["pipe_design"]))
             self.sweep("Boru Tasarımı: pencereyi boyutlandır")
+            self.scrolling("Boru Tasarımı: kaydırma (10 aşağı, 10 yukarı)", "pipe_design")
         self.step("5 proje daha ekle", lambda: [window._create_project(f"Perf {uuid4().hex[:6]}", "", "", "fuel") for _ in range(5)])
         cpu0, wall0 = time.process_time(), time.perf_counter()
         self.probe.sampler.label = "boşta bekleme"
@@ -327,7 +340,7 @@ class Diagnosis:
         _settle(self.root)
         self.log(f"  Boş pencere, {widgets} etiketle: ortalama {sum(times) / len(times):.0f} ms, en büyük {max(times):.0f} ms")
 
-    def census(self) -> None:
+    def census(self, action=None, label: str = "boyutlandırma") -> None:  # noqa: ANN001
         def count(event: tk.Event) -> None:
             if not self.counting:
                 return
@@ -341,12 +354,94 @@ class Diagnosis:
         self.root.bind_all("<Configure>", count, add="+")
         self.events.clear()
         self.counting = True
-        times = self.resize_times(steps=4)
+        times = action() if action is not None else self.resize_times(steps=4)
         self.counting = False
         total = self.events.get("(toplam)", 0)
-        self.log(f"  4 boyutlandırmada toplam {total} <Configure> olayı (adım başına {total / 4:.0f}); süre ortalama {sum(times) / len(times):.0f} ms")
+        self.log(f"  {len(times)} {label} adımında toplam {total} <Configure> olayı (adım başına {total / len(times):.0f}); süre ortalama {sum(times) / len(times):.0f} ms")
         ranked = sorted(((n, key) for key, n in self.events.items() if key != "(toplam)"), reverse=True)[:10]
         self.log("  En çok olay alan öğe sınıfları: " + ", ".join(f"{key} {n}" for n, key in ranked))
+
+    def scroll_times(self, canvas: tk.Canvas, notches: int = 10) -> list[float]:
+        times: list[float] = []
+        for direction in [1] * notches + [-1] * notches:
+            started = time.perf_counter()
+            canvas.yview_scroll(direction, "units")
+            _settle(self.root)
+            times.append((time.perf_counter() - started) * 1000)
+        return times
+
+    def _line(self, text: str, times: list[float]) -> float:
+        mean = sum(times) / len(times)
+        self.log(f"  {text}: ortalama {mean:.0f} ms, en büyük {max(times):.0f} ms ({len(times)} adım)")
+        return mean
+
+    @staticmethod
+    def _image_widgets(widget: tk.Misc) -> tuple[list[tk.Misc], list[tk.Misc]]:
+        """(rounded buttons, other widgets) that currently show a picture."""
+        buttons: list[tk.Misc] = []
+        others: list[tk.Misc] = []
+        for child in widget.winfo_children():
+            try:
+                shown = str(child.cget("image"))
+            except tk.TclError:
+                shown = ""
+            if shown:
+                (buttons if hasattr(child, "_surface_images") else others).append(child)
+            nested = Diagnosis._image_widgets(child)
+            buttons += nested[0]
+            others += nested[1]
+        return buttons, others
+
+    def scrolling(self, label: str, key: str) -> None:
+        host = self.window._page_host
+        frame = host._page_keys[key]
+        host.select(frame)
+        _settle(self.root)
+        canvas, content = frame.canvas, frame.content
+        top, bottom = canvas.yview()
+        self.log(f"  {label}: sayfanın görünen oranı {bottom - top:.2f} (1,00 = kaydırılacak yer yok); sayfada {self._count(content)} öğe")
+        if bottom - top >= 0.999:
+            self.log("    Bu sayfa pencereye sığıyor; kaydırma ölçülemez.")
+            return
+        base = self._line("    kaydırma, olduğu gibi", self.scroll_times(canvas))
+        self.census(lambda: self.scroll_times(canvas, 5), "kaydırma")
+        content.unbind("<Configure>")
+        try:
+            self._line("    içerik <Configure> işleyicisi kapalıyken", self.scroll_times(canvas))
+        finally:
+            content.bind("<Configure>", frame._update_scrollregion)
+        buttons, others = self._image_widgets(content)
+        for name, group in (("yuvarlak düğme resimleri kapalıyken", buttons), ("diğer resimler kapalıyken", others), ("tüm resimler kapalıyken", buttons + others)):
+            saved: list[tuple[tk.Misc, object]] = []
+            try:
+                for widget in group:
+                    saved.append((widget, widget.cget("image")))
+                    widget.configure(image="")
+                _settle(self.root)
+                self._line(f"    {name} ({len(group)} öğe)", self.scroll_times(canvas))
+            finally:
+                for widget, original in saved:
+                    try:
+                        widget.configure(image=original)
+                    except tk.TclError:
+                        pass
+                _settle(self.root)
+        self.log(f"    (olduğu gibi: {base:.0f} ms/adım; düğmeler resimsiz küçülür, yani bu bir deneydir)")
+
+    def scroll_baseline(self, labels: int) -> None:
+        from ui.widgets.scrollable_frame import ScrollableFrame
+
+        top = tk.Toplevel(self.root)
+        top.geometry("1100x700+60+60")
+        frame = ScrollableFrame(top)
+        frame.pack(fill="both", expand=True)
+        for index in range(labels):
+            ttk.Label(frame.content, text=f"Satır {index}: kaydırma deneyi için uzunca bir metin").grid(row=index // 3, column=index % 3, padx=4, pady=2, sticky="w")
+        frame.set_wheel_active(True)
+        _settle(self.root)
+        self._line(f"  Boş pencerede {labels} etiketli aynı ScrollableFrame", self.scroll_times(frame.canvas))
+        top.destroy()
+        _settle(self.root)
 
     def descend(self, widget: tk.Misc, base_ms: float, depth: int = 0) -> None:
         if isinstance(widget, ttk.Notebook):
@@ -433,6 +528,12 @@ class Diagnosis:
         self.log("")
         self.log("5) Hesapla, dağılım çubuğuyla ve çubuksuz (formül kapalı)")
         self.calculate_with_and_without_bar(page)
+        self.log("")
+        self.log("6) Kaydırma (fare tekerleği: 10 adım aşağı, 10 yukarı)")
+        self.scroll_baseline(300)
+        self.scrolling("Basma", "discharge_head_loss")
+        if "pipe_design" in host._page_keys:
+            self.scrolling("Boru Tasarımı", "pipe_design")
         self.log("")
         self.log(f"ttk teması: {ttk.Style(root).theme_use()}; windowingsystem: {root.tk.call('tk', 'windowingsystem')}")
 
