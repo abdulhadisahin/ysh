@@ -1,6 +1,6 @@
 # D243 Boru ve Tulumba Boyutlandırma Programı — Kullanım Kılavuzu
 
-**Sürüm 4.0.0** · Windows masaüstü uygulaması · İnternet gerektirmez
+**Sürüm 4.5.0** · Windows masaüstü uygulaması · İnternet gerektirmez
 
 Bu kılavuz D243'ü kullanacak mühendisler içindir. Programın nasıl kurulduğunu,
 proje açıp hesap yapmayı, sonucun nasıl kontrol edileceğini ve sorun çıktığında
@@ -28,7 +28,7 @@ ne yapılacağını anlatır. Programı geliştirecek kişiler için ayrı bir
 9. [Programda bulunmayan hesaplar](#9-programda-bulunmayan-hesaplar)
 10. [Verileriniz, yedekler ve günlük](#10-verileriniz-yedekler-ve-günlük)
 11. [Sorun giderme](#11-sorun-giderme)
-12. [Sürüm 4.0.0 notları](#12-sürüm-400-notları)
+12. [Sürüm notları](#12-sürüm-notları)
 
 ---
 
@@ -797,7 +797,39 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 
 ---
 
-## 12. Sürüm 4.0.0 notları
+## 12. Sürüm notları
+
+### Sürüm 4.5.0
+
+- **Boru malzemesi bir kez seçilir.** Proje Ayarları'nda, Boru Tasarımı'nda, Basma'da ya da Emme'de seçtiğiniz
+  malzeme diğer sayfalara da gider; pürüzlülük (ε) ve deniz suyu hız kuralı ona göre alınır. "Yüzey Durumu" ve
+  "Mekanik Malzeme" soruları kalktı. Malzemeyi değiştirirseniz ε de yeni malzemeye göre güncellenir; elle yazdığınız
+  ε korunur ve "Güncel Değil" olarak işaretlenir.
+- **Malzeme kütüphanesi genişledi:** AISI 316 (1.4401) ve her tür boru için birer örnek (galvanizli çelik, bakır,
+  alüminyum pirinç, GRE, HDPE, PVC, dökme demir). Hydraulic Institute pürüzlülük tablosu kaynağıyla kütüphanededir.
+- **Basma ve Emme sayfaları:** Boru kartı "Boru Bilgileri" adını aldı; el ile girme ya da Boru Tasarımı sonucuna
+  bağlama seçimi her zaman görünür. Kinematik viskozite ve buharlaşma basıncı (Pb) yanında kütüphanedeki kayıtlı
+  aralığı gösteren gri bir bilgi satırı vardır. Program bu değerleri kendisi doldurmaz; değeri siz yazarsınız.
+  Pb birimi Pa ile açılır.
+- **Hesapla** artık akışkan listede olmasa da yazdığınız yoğunluk ve viskoziteyle çalışır.
+- **Örnek proje:** Dosya → Örnek Projeyi Aç, dört sekmesi doldurulmuş ve hesaplanmış bir yakıt projesi oluşturur.
+- **Anlık doğrulama:** Hesaplamanın kabul etmeyeceği bir giriş kırmızı olur ve nedeni kısa bir ipucuyla söylenir.
+- **Daha sakin sayfalar:** Sekme başlıklarında ● (sonuç güncel) ve ○ (henüz yok) işaretleri; akışkan, boru ve kaynak
+  tek satırda; Boru Tasarımı'nda "Gelişmiş" bölümü; Transfer sayfasında iki kapasite kartı.
+- **Et kalınlığı seçimi:** Hesaplanan asgari kalınlığın altına inmeyen üç standart et kalınlığı listelenir;
+  önerileni kullanabilir ya da kendiniz yazabilirsiniz (karar Word raporuna yazılır).
+- **Birleşik Word raporu:** "Tüm Hesaplar (Word)" dört sekmenin güncel sonuçlarını tek dosyaya yazar; hesaplanmamış
+  ya da değişmiş aşamalar eksik olarak listelenir, yazılmaz.
+- **Fabrika listeleri:** On referans gemi ve dört lokal kayıp elemanı (K değerleriyle) her kurulumda vardır;
+  düzenleyebilir, "Fabrika Ayarlarına Dön" ile geri getirebilirsiniz.
+- **Silme güvenliği:** Sil düğmesi ayrı durur; onay sorusu proje adını söyler ve varsayılanı "Hayır"dır.
+- **Daha geniş sol panel:** Proje paneli %10 büyüdü; pencerenin varsayılan genişliği buna göre arttı.
+- **Düzeltmeler:** Kayıtlı Boru Tasarımı durumu olan projeler artık "değişti" diye açılmıyor; kütüphane sayıları
+  yuvarlanmadan gösteriliyor (GRE 0,005 mm); Word raporundaki formüller kartlarla çizilir.
+- Kütüphane sürümü 21'dir; eski kütüphaneniz açılışta kendiliğinden yükseltilir (silinen ya da düzenlediğiniz kayıt
+  geri gelmez).
+
+### Sürüm 4.0.0
 
 - **Kütüphane yenilendi.** Eski kütüphane dosyaları yükseltilmez; yedeğe alınıp
   fabrika değerleriyle yeni bir kütüphane oluşturulur (bkz. [1](#1-kurulum-ve-ilk-açılış)).

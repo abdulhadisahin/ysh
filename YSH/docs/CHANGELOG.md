@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased (after D243 V4.0.0)
+## Unreleased (after D243 V4.5.0)
+
+## D243 V4.5.0 — material chosen once, usability slices, library steps 18–21 (2026-12-16)
 
 - Left panel (Projeler) is 10 % wider: 220 → 242 px, logo 176 → 194 px, project list columns 142/86 → 156/95 px; the window default/minimum width grew by the
   same 22 px (1400/1200 → 1422/1222) so the work area on the right keeps its size.

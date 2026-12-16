@@ -1,6 +1,6 @@
 # D243 — Geliştirici Kılavuzu
 
-**Sürüm 4.0.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
+**Sürüm 4.5.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
 
 Bu kılavuz D243'ü geliştirecek, test edecek ve paketleyecek kişiler içindir.
 Kullanıcıya dönük anlatım için [Kullanım Kılavuzu](KULLANIM_KILAVUZU.md);
@@ -660,7 +660,7 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 
 ### 10.1 Sürüm numarası
 
-Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `4.0.0`). Aynı numara şu
+Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `4.5.0`). Aynı numara şu
 yerlerde de yazılıdır ve **bir test (`test_installer_packaging`) birbirine eşit
 olduklarını denetler**: `pyproject.toml` (iki dosya), `build/version_info.txt`
 (`filevers`, `prodvers`, `FileVersion`, `ProductVersion`) ve
@@ -763,8 +763,9 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
 - Güncel dal yalnızca **`main`**dir. Eski dallar silinmedi; adlarına "(old)" eklenerek
   arşivlendi (`feature/visual-identity(old)`, `d243-v2-handoff(old)`,
   `release/no-watermark(old)`, `archive/visual-identity-wip-a3da(old)` …); bunlara iş
-  yapmayın, gerekirse içeriğe bakın. Etiketler: `D243-V2-FINAL` ve `D243-V4.0.0`
-  (4.0.0 yayını; sonraki yayın için yeni etiket açın, mevcut etiketi taşımayın).
+  yapmayın, gerekirse içeriğe bakın. Etiketler: `D243-V2-FINAL`, `D243-V4.0.0`
+  (4.0.0 yayını) ve `D243-V4.5.0` (4.5.0 kaynak sürümü; exe derlenmedi). Sonraki yayın için yeni etiket açın,
+  mevcut etiketi taşımayın.
   Büyük işleri ayrı dallarda yapıp `--ff-only` ile birleştirmek çakışmayı azaltır.
 - Yayın kaydı `docs/SURUM_KAYDI_V4.md` içindedir (etiket, commit, ZIP adı, boyut ve
   SHA-256, sonda sonucu, bilinen sınırlar); yeni yayında benzer bir kayıt yazın ve ZIP'e
