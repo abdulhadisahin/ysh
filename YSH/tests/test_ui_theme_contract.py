@@ -184,9 +184,7 @@ def test_pipe_button_uses_isolated_teal_pilot_palette() -> None:
 
     assert 'normal=(pilot.PIPE_DARK, pilot.PIPE_ACCENT)' in page_source
     assert 'pressed=(colors.NAVY, pilot.PIPE_DARK)' in page_source
-    assert "_surface_pixel" in widget_source
-    assert "return fill" in widget_source
-    assert "return border" in widget_source
+    assert "surface_rows(" in widget_source  # fill/border/outside per row: tests/test_rounded_geometry.py proves the pixels
     assert "radius=7" in page_source
     assert "horizontal_padding=16" in page_source
     assert "vertical_padding=7" in page_source

@@ -49,3 +49,19 @@ def test_title_drops_the_stage_number_and_uses_turkish_title_case() -> None:
     assert turkish_title("2. HİDROLİK KAYIPLAR") == "Hidrolik Kayıplar"
     assert turkish_title("3. TEMEL ET KALINLIĞI") == "Temel Et Kalınlığı"
     assert turkish_title("2. ENPY / NPSH MEVCUT") == "ENPY / NPSH Mevcut"
+
+
+def test_the_same_card_is_drawn_only_once_and_lines_are_reused_across_cards() -> None:
+    from reporting import formula_card
+
+    formula_card._card_png_cached.cache_clear()
+    formula_card._equation_image.cache_clear()
+    lines = [MATHTEXT_LINES["Re = VDi / ν"], ("text", "not")]
+    first = card_png_bytes("Akış", lines)
+    assert card_png_bytes("Akış", list(lines)) is first  # the stored bytes, no second render
+    assert formula_card._card_png_cached.cache_info().hits == 1
+    renders = formula_card._equation_image.cache_info().misses
+    other = card_png_bytes("Başka Başlık", lines)  # another title: new card, but its equation line is not drawn again
+    assert other is not first and other[:8] == first[:8]
+    assert formula_card._equation_image.cache_info().misses == renders
+    assert card_png_bytes("Akış", [MATHTEXT_LINES["Re = VDi / ν"]]) != first  # a different set of lines is a different card

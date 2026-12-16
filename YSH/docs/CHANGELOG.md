@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Speed (measured on a Ryzen 5 3500U laptop on battery): the rounded button surfaces were drawn pixel by pixel in Python (621 512 calls, 3,6 s of
+  the 6,5 s start). They now come from per-row intervals (`ui/widgets/rounded_geometry.py`, proven pixel-identical to the old rule for many
+  sizes and radii in `tests/test_rounded_geometry.py`; about 50x faster in Python).
+- Speed: formula cards (UI and Word report) cache their equation images, notes, fonts, the helm wheel and the finished card PNG
+  (`reporting/formula_card.py`), so the same card is drawn once instead of on every refresh.
+- `performans_olc.py --teshis`: control windows, `<Configure>` event counts and a hide-and-time bisection that locates the cost of a window
+  resize inside Tk; also compares Hesapla with and without the head-distribution bar.
+
 - New measuring tool `YSH\tools\performans_olc.py` (no change to the app itself): finds where the app stalls. A 16 ms heartbeat on the Tk loop plus a
   sampler thread record what the main thread was doing whenever the loop is silent for more than 50 ms; `--senaryo` drives tabs, Basma, the formula
   panel, keystrokes and window resizing and times each step; `--profil` gives a cProfile dump. Runs on a throw-away or copied data folder only.

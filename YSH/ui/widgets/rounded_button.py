@@ -14,6 +14,7 @@ from ui.theme import colors
 
 from ui.assets import action_icon_fit_mode, action_icon_path
 from ui.widgets.asset_loader import AssetImageLoader, LoadedImage
+from ui.widgets.rounded_geometry import outside_pixels, surface_rows
 from ui.widgets.tooltip import Tooltip
 
 
@@ -401,19 +402,7 @@ class RoundedImageButton(ttk.Button):
         """Render a transparent-corner rounded surface without stretching art."""
         image = tk.PhotoImage(master=self, width=width, height=height)
         radius = min(self._radius, max(2, (min(width, height) // 2) - 1))
-        for y in range(height):
-            runs: list[tuple[int, int, str]] = []
-            run_start = 0
-            run_color: str | None = None
-            for x in range(width):
-                color = self._surface_pixel(x, y, width, height, radius, fill, border)
-                if color != run_color:
-                    if run_color is not None:
-                        runs.append((run_start, x, run_color))
-                    run_start = x
-                    run_color = color
-            if run_color is not None:
-                runs.append((run_start, width, run_color))
+        for y, runs in enumerate(surface_rows(width, height, radius, self._outside_background or fill, fill, border)):
             for start, end, color in runs:
                 image.put(color, to=(start, y, end, y + 1))
         if self._outside_background is None:
@@ -449,44 +438,6 @@ class RoundedImageButton(ttk.Button):
             # cannot alpha-composite a decorative optional asset.
             return
 
-    def _surface_pixel(
-        self,
-        x: int,
-        y: int,
-        width: int,
-        height: int,
-        radius: int,
-        fill: str,
-        border: str,
-    ) -> str:
-        """Return the correct fill or border color for one rounded-surface pixel."""
-        if not self._inside_rounded_rectangle(x, y, width, height, radius):
-            return self._outside_background or fill
-        if self._inside_rounded_rectangle(
-            x - 1,
-            y - 1,
-            width - 2,
-            height - 2,
-            max(radius - 1, 1),
-        ):
-            return fill
-        return border
-
-    @staticmethod
-    def _inside_rounded_rectangle(
-        x: int,
-        y: int,
-        width: int,
-        height: int,
-        radius: int,
-    ) -> bool:
-        """Determine whether a pixel lies inside a rounded rectangle."""
-        if x < 0 or y < 0 or x >= width or y >= height:
-            return False
-        nearest_x = min(max(x, radius), width - radius - 1)
-        nearest_y = min(max(y, radius), height - radius - 1)
-        return (x - nearest_x) ** 2 + (y - nearest_y) ** 2 <= radius**2
-
     @staticmethod
     def _set_transparent_corners(
         image: tk.PhotoImage,
@@ -498,9 +449,5 @@ class RoundedImageButton(ttk.Button):
         setter = getattr(image, "transparency_set", None)
         if not callable(setter):
             return
-        for y in range(height):
-            for x in range(width):
-                if not RoundedImageButton._inside_rounded_rectangle(
-                    x, y, width, height, radius
-                ):
-                    setter(x, y, True)
+        for x, y in outside_pixels(width, height, radius):
+            setter(x, y, True)

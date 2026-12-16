@@ -20,4 +20,4 @@ test_tam.txt
 YSH/resources/standards/*.pdf
 
 # performance probe output
-performans_raporu*.txt
+performans_*.txt

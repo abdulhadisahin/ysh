@@ -9,6 +9,7 @@ from __future__ import annotations
 import io
 import math
 import re
+from functools import lru_cache
 
 NAVY = (0, 21, 53)
 GOLD = (193, 137, 2)
@@ -47,6 +48,7 @@ def turkish_title(text: str) -> str:
     return " ".join(words)
 
 
+@lru_cache(maxsize=32)
 def _load_title_font(size: int):
     from PIL import ImageFont
 
@@ -72,8 +74,12 @@ def _spaced(mathtext: str) -> str:
     return re.sub(r"(?<![\^{(])-", r"\;-\;", spaced)
 
 
+@lru_cache(maxsize=256)
 def _equation_image(mathtext: str, size_px: float):
-    """Render one MathText line as a tight RGBA image (navy glyphs, gold fraction bars)."""
+    """Render one MathText line as a tight RGBA image (navy glyphs, gold fraction bars).
+
+    Cached by line and size (a card renders the same lines again whenever its page refreshes); callers only read the image.
+    """
     import matplotlib
     import numpy as np
     from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -159,6 +165,7 @@ def _is_radical_rule(x1: float, y1: float, x2: float, y2: float, glyph_paths) ->
     return False
 
 
+@lru_cache(maxsize=16)
 def _helm_wheel(diameter: int):
     """Gold ship's wheel (ring, eight spokes with handles), supersampled for clean edges."""
     from PIL import Image, ImageDraw
@@ -183,6 +190,7 @@ def _helm_wheel(diameter: int):
     return img.resize((diameter, diameter), Image.LANCZOS)
 
 
+@lru_cache(maxsize=256)
 def _text_image(text: str, size_px: float):
     """A plain note line (for example the Moody result) in the same navy as the equations."""
     from PIL import Image, ImageDraw
@@ -246,8 +254,23 @@ def render_formula_card(title: str, equations: list, *, equation_px: float = 36.
 
 
 def card_png_bytes(title: str, equations: list[str], **kwargs) -> bytes | None:
-    """PNG bytes for the card (what ``tk.PhotoImage(data=...)`` consumes)."""
-    card = render_formula_card(title, equations, **kwargs)
+    """PNG bytes for the card (what ``tk.PhotoImage(data=...)`` consumes); the same card is drawn only once."""
+    try:
+        key = (title, tuple(equations), tuple(sorted(kwargs.items())))
+        hash(key)
+    except TypeError:
+        return _card_png(title, tuple(equations), tuple(sorted(kwargs.items(), key=lambda item: item[0])))
+    return _card_png_cached(key)
+
+
+@lru_cache(maxsize=128)
+def _card_png_cached(key: tuple) -> bytes | None:
+    title, equations, kwargs = key
+    return _card_png(title, equations, kwargs)
+
+
+def _card_png(title: str, equations: tuple, kwargs: tuple) -> bytes | None:
+    card = render_formula_card(title, list(equations), **dict(kwargs))
     if card is None:
         return None
     buffer = io.BytesIO()

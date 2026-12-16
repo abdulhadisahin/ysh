@@ -9,6 +9,10 @@ Kullanım (depo kökünden, projenin venv'i ile):
         (ya da --sure dolunca) rapor yazılır. Varsayılan kip budur.
     python YSH\\tools\\performans_olc.py --profil [--sure SN] [--veri KLASOR] [rapor.txt]
         cProfile ile işlev bazlı süre dökümü (uygulamayı 2-3 kat yavaşlatır; yalnızca sıralama için).
+    python YSH\\tools\\performans_olc.py --teshis [--dpi-farkinda] [--veri KLASOR] [rapor.txt]
+        Pencere boyutlandırmanın Tk içinde neden yavaş olduğunu arar: boş pencere taban çizgisi, <Configure> olay sayımı,
+        bölge bölge gizleyerek hangi parçanın maliyeti taşıdığı, Hesapla'nın dağılım çubuğuyla/çubuksuz süresi.
+        --dpi-farkinda: süreci DPI farkında başlatır (Windows'un pencereyi büyütmesi maliyeti etkiliyor mu diye).
 
 Gerçek projeleriniz/ayarlarınız KULLANILMAZ: LOCALAPPDATA geçici bir klasöre (ya da --veri ile verdiğiniz
 KOPYA klasöre) yönlendirilir; gerçek %LOCALAPPDATA% verilirse araç durur. Ölçüm uygulamanın kodunu değiştirmez.
@@ -35,6 +39,8 @@ _kind = _parser.add_mutually_exclusive_group()
 _kind.add_argument("--senaryo", action="store_true", help="otomatik senaryo")
 _kind.add_argument("--elle", action="store_true", help="elle kullanım (varsayılan)")
 _kind.add_argument("--profil", action="store_true", help="cProfile dökümü")
+_kind.add_argument("--teshis", action="store_true", help="Tk içindeki boyutlandırma maliyetini ara")
+_parser.add_argument("--dpi-farkinda", action="store_true", help="süreci DPI farkında başlat (yalnızca deney)")
 _parser.add_argument("--veri", help="LOCALAPPDATA gibi davranacak KOPYA klasör (varsayılan: geçici boş klasör)")
 _parser.add_argument("--sure", type=float, default=0.0, help="saniye sonra kendiliğinden kapat")
 ARGS = _parser.parse_args()
@@ -50,8 +56,16 @@ if ARGS.veri:
 else:
     os.environ["LOCALAPPDATA"] = tempfile.mkdtemp(prefix="ysh_perf_")
 
+if ARGS.dpi_farkinda:  # must happen before the first window exists
+    try:
+        import ctypes
+
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
+
 import tkinter as tk  # noqa: E402
-from tkinter import messagebox  # noqa: E402
+from tkinter import messagebox, ttk  # noqa: E402
 
 from YSH.tools.performans_cekirdek import LagStats, StallSampler, StepResult, build_report  # noqa: E402
 
@@ -61,7 +75,7 @@ from YSH.app import YSHApplication  # noqa: E402
 T_IMPORTED = time.perf_counter()
 BEAT_MS = 16
 
-if ARGS.senaryo:  # never block on a modal box while unattended
+if ARGS.senaryo or ARGS.teshis:  # never block on a modal box while unattended
     for _name in ("showinfo", "showwarning", "showerror"):
         setattr(messagebox, _name, lambda *a, **k: "ok")
     for _name in ("askyesno", "askokcancel", "askretrycancel", "askyesnocancel"):
@@ -251,6 +265,178 @@ class Scenario:
         self.probe.sampler.label = ""
 
 
+def _hide(widget: tk.Misc):  # noqa: ANN202
+    """Take a widget out of its layout and return the function that puts it back (None when it cannot be hidden)."""
+    manager = widget.winfo_manager()
+    if manager == "grid":
+        widget.grid_remove()
+        return widget.grid
+    if manager == "pack":
+        info = {("in_" if key == "in" else key): value for key, value in widget.pack_info().items()}
+        widget.pack_forget()
+        return lambda: widget.pack(**info)
+    if manager == "place":
+        info = {("in_" if key == "in" else key): value for key, value in widget.place_info().items()}
+        widget.place_forget()
+        return lambda: widget.place(**info)
+    if manager == "canvas":
+        canvas = widget.master
+        for item in canvas.find_all():
+            if canvas.type(item) == "window" and str(canvas.itemcget(item, "window")) == str(widget):
+                canvas.itemconfigure(item, state="hidden")
+                return lambda: canvas.itemconfigure(item, state="normal")
+    return None
+
+
+class Diagnosis:
+    """Where does a window resize spend its time inside Tk? Control windows, event counts, and hide-and-time bisection."""
+
+    def __init__(self, app: YSHApplication, probe: Probe) -> None:
+        self.app, self.probe = app, probe
+        self.root = app._root
+        self.window = app._main_window
+        self.lines: list[str] = []
+        self.events: dict[str, int] = {}
+        self.counting = False
+
+    def log(self, text: str = "") -> None:
+        self.lines.append(text)
+        print(text)
+
+    def resize_times(self, widget: tk.Misc | None = None, steps: int = 4) -> list[float]:
+        target = widget or self.root
+        width, height = target.winfo_width(), target.winfo_height()
+        times: list[float] = []
+        for delta in (30, 60, 30, 0)[:steps]:
+            started = time.perf_counter()
+            target.geometry(f"{width + delta}x{height}")
+            _settle(self.root)
+            times.append((time.perf_counter() - started) * 1000)
+        return times
+
+    def baseline(self, widgets: int) -> None:
+        top = tk.Toplevel(self.root)
+        top.geometry("1422x825+40+40")
+        frame = ttk.Frame(top)
+        frame.pack(fill="both", expand=True)
+        for index in range(widgets):
+            ttk.Label(frame, text=f"Etiket {index} uzunca bir metin").grid(row=index // 12, column=index % 12, padx=2, pady=2)
+        _settle(self.root)
+        times = self.resize_times(top, 4)
+        top.destroy()
+        _settle(self.root)
+        self.log(f"  Boş pencere, {widgets} etiketle: ortalama {sum(times) / len(times):.0f} ms, en büyük {max(times):.0f} ms")
+
+    def census(self) -> None:
+        def count(event: tk.Event) -> None:
+            if not self.counting:
+                return
+            try:
+                key = f"{event.widget.winfo_class()}"
+            except Exception:
+                key = "?"
+            self.events[key] = self.events.get(key, 0) + 1
+            self.events["(toplam)"] = self.events.get("(toplam)", 0) + 1
+
+        self.root.bind_all("<Configure>", count, add="+")
+        self.events.clear()
+        self.counting = True
+        times = self.resize_times(steps=4)
+        self.counting = False
+        total = self.events.get("(toplam)", 0)
+        self.log(f"  4 boyutlandırmada toplam {total} <Configure> olayı (adım başına {total / 4:.0f}); süre ortalama {sum(times) / len(times):.0f} ms")
+        ranked = sorted(((n, key) for key, n in self.events.items() if key != "(toplam)"), reverse=True)[:10]
+        self.log("  En çok olay alan öğe sınıfları: " + ", ".join(f"{key} {n}" for n, key in ranked))
+
+    def descend(self, widget: tk.Misc, base_ms: float, depth: int = 0) -> None:
+        if isinstance(widget, ttk.Notebook):
+            try:
+                widget = widget.nametowidget(widget.select())
+            except Exception:
+                return
+        kids = [kid for kid in widget.winfo_children() if kid.winfo_ismapped() and kid.winfo_manager() in ("grid", "pack", "place", "canvas")]
+        found: list[tuple[float, tk.Misc]] = []
+        for kid in kids:
+            try:
+                restore = _hide(kid)
+                if restore is None:
+                    continue
+                try:
+                    _settle(self.root)
+                    times = self.resize_times(steps=3)
+                finally:
+                    restore()
+                    _settle(self.root)
+            except Exception:
+                self.log("  (bir bölge denenemedi: " + traceback.format_exc().strip().splitlines()[-1] + ")")
+                continue
+            found.append((base_ms - sum(times) / len(times), kid))
+        found.sort(key=lambda item: item[0], reverse=True)
+        indent = "  " * (depth + 1)
+        for saved, kid in found[:6]:
+            self.log(f"{indent}{saved:+7.0f} ms  gizlenince  {kid.winfo_class()} {kid}  ({kid.winfo_width()}x{kid.winfo_height()}, {self._count(kid)} öğe)")
+        if found and found[0][0] > 0.15 * base_ms and depth < 5:
+            self.descend(found[0][1], base_ms, depth + 1)
+
+    @staticmethod
+    def _count(widget: tk.Misc) -> int:
+        return 1 + sum(Diagnosis._count(child) for child in widget.winfo_children())
+
+    def calculate_with_and_without_bar(self, page) -> None:  # noqa: ANN001
+        bar = getattr(page, "_head_breakdown", None)
+        if bar is None:
+            return
+        real = bar.set_shares
+        results: dict[str, list[float]] = {"çubuklu": [], "çubuksuz": []}
+        for _ in range(3):
+            for name in ("çubuklu", "çubuksuz"):
+                bar.set_shares = real if name == "çubuklu" else (lambda shares: None)
+                page._invalidate_result()
+                _settle(self.root)
+                started = time.perf_counter()
+                page._calculate()
+                _settle(self.root)
+                results[name].append((time.perf_counter() - started) * 1000)
+        bar.set_shares = real
+        for name, values in results.items():
+            self.log(f"  Hesapla ({name}): " + ", ".join(f"{value:.0f}" for value in values) + " ms")
+
+    def run(self) -> None:
+        window, root = self.window, self.root
+        self.log("TEŞHİS: pencere boyutlandırma ve Hesapla")
+        self.log("")
+        self.log("1) Taban çizgisi: aynı bilgisayarda hiç uygulama içeriği olmayan pencere")
+        self.baseline(0)
+        self.baseline(700)
+        window._create_project(f"Perf {uuid4().hex[:6]}", "", "", "fuel")
+        window._show_family("fuel")
+        host = window._page_host
+        page = window._pages["discharge_head_loss"]
+        host.select(host._page_keys["discharge_head_loss"])
+        page._source_mode = "manual"
+        page._source.set(window._translate("message.manual_source"))
+        page._set_source_mode(reset_value=False)
+        for key, value in dict(d="100", q="20", nu="4", l="10", k=".015", h="12").items():
+            page._fields[key].set(value)
+        page._calculate()
+        _settle(root)
+        times = self.resize_times(steps=4)
+        base_ms = sum(times) / len(times)
+        self.log("")
+        self.log(f"2) Uygulama, Basma sekmesi, sonuç görünürken: boyutlandırma ortalama {base_ms:.0f} ms, en büyük {max(times):.0f} ms, toplam {self._count(root)} öğe")
+        self.log("")
+        self.log("3) <Configure> olayları (boyutlandırma sırasında kaç öğe haberdar ediliyor)")
+        self.census()
+        self.log("")
+        self.log("4) Bölge bölge gizleyip boyutlandırma süresi (kazanç = gizlenince ne kadar ms azaldı; en çok kazandıran bölgeye inilir)")
+        self.descend(root, base_ms)
+        self.log("")
+        self.log("5) Hesapla, dağılım çubuğuyla ve çubuksuz (formül kapalı)")
+        self.calculate_with_and_without_bar(page)
+        self.log("")
+        self.log(f"ttk teması: {ttk.Style(root).theme_use()}; windowingsystem: {root.tk.call('tk', 'windowingsystem')}")
+
+
 _original_mainloop = tk.Tk.mainloop
 _STATE: dict[str, object] = {}
 
@@ -261,10 +447,27 @@ def _patched_mainloop(self, *args, **kwargs):  # noqa: ANN001
         if ARGS.sure:
             self.after(int(ARGS.sure * 1000), self.destroy)
         return _original_mainloop(self, *args, **kwargs)
-    probe = Probe(self, app, auto_label=not ARGS.senaryo)  # type: ignore[arg-type]
+    probe = Probe(self, app, auto_label=not (ARGS.senaryo or ARGS.teshis))  # type: ignore[arg-type]
     _STATE["probe"] = probe
     probe.start()
-    if ARGS.senaryo:
+    if ARGS.teshis:
+        def go_diagnosis() -> None:
+            diagnosis = Diagnosis(app, probe)  # type: ignore[arg-type]
+            _STATE["diagnosis"] = diagnosis
+            try:
+                diagnosis.run()
+            except Exception:
+                diagnosis.lines.append("HATA\n" + traceback.format_exc())
+            finally:
+                try:
+                    probe.info = _gather_info(self, probe.started)
+                except Exception:
+                    pass
+                self.destroy()
+
+        self.after(1500, go_diagnosis)
+        self.after(420_000, lambda: self.destroy())  # safety stop
+    elif ARGS.senaryo:
         def go() -> None:
             scenario = Scenario(app, probe)  # type: ignore[arg-type]
             _STATE["scenario"] = scenario
@@ -317,12 +520,14 @@ def main() -> None:
         stats.sort_stats("cumulative").print_stats("YSH", 40)
         _write(buffer.getvalue())
         return
-    print("Uygulama açılıyor… " + ("Senaryo otomatik çalışır, dokunmayın." if ARGS.senaryo else "Kullanın; kapatınca rapor yazılır."))
+    print("Uygulama açılıyor… " + ("Senaryo/teşhis otomatik çalışır, dokunmayın." if ARGS.senaryo or ARGS.teshis else "Kullanın; kapatınca rapor yazılır."))
     application.run()
     probe: Probe = _STATE["probe"]  # type: ignore[assignment]
     total = probe.stop()
     scenario: Scenario | None = _STATE.get("scenario")  # type: ignore[assignment]
-    _write(build_report(
+    diagnosis: Diagnosis | None = _STATE.get("diagnosis")  # type: ignore[assignment]
+    prefix = "\n".join(diagnosis.lines) + "\n\n" if diagnosis else ""
+    _write(prefix + build_report(
         probe.info or {"Not": "Pencere 2 sn dolmadan kapandı; sistem bilgisi toplanamadı"},
         probe.lag, probe.sampler,
         scenario.steps if scenario else [], scenario.idle if scenario else None, total,
