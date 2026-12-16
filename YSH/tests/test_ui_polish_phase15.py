@@ -154,7 +154,7 @@ def test_button_surface_grows_with_icon_height(monkeypatch) -> None:
     font = SimpleNamespace(measure=lambda text: len(text) * 7, metrics=lambda key: 16)
     monkeypatch.setattr(module.tkfont, 'Font', lambda **kw: font)
     monkeypatch.setattr(module.ttk, 'Style', lambda master: SimpleNamespace(lookup=lambda *a: 'TkDefaultFont'))
-    button = SimpleNamespace(_icon_only=False, _stable_texts=(), _minimum_height=48,
+    button = SimpleNamespace(_icon_only=False, _stable_texts=(), _minimum_height=48, _text_metrics={},
         _icon_image=SimpleNamespace(rendered=SimpleNamespace(height=lambda: 52)),
         _horizontal_padding=18, _vertical_padding=7, cget=lambda key: 'Hesapla',
         _surface_dimensions_from_content=RoundedImageButton._surface_dimensions_from_content)

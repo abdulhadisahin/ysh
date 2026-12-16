@@ -24,6 +24,7 @@ class ProjectPersistenceService:
         self._states = states
         self._active_project: Project | None = None
         self._is_dirty = False
+        self._families: dict[UUID, str] = {}  # a project's family is locked at creation, so it is read from the database once
 
     @property
     def active_project(self) -> Project | None:
@@ -40,7 +41,10 @@ class ProjectPersistenceService:
         """Read the active project's authoritative persisted family."""
         if self._active_project is None:
             return None
-        return project_family(self._states.get(self._active_project.id) or {})
+        project_id = self._active_project.id
+        if project_id not in self._families:
+            self._families[project_id] = project_family(self._states.get(project_id) or {})
+        return self._families[project_id]
 
     def create_project(self, name: str, description: str = "", notes: str = "",
                        *, system_family: str = 'fuel') -> Project:
@@ -52,6 +56,7 @@ class ProjectPersistenceService:
         except Exception:
             self._projects.delete_project(project.id)
             raise
+        self._families[project.id] = project_family({'navigation': navigation})
         self._active_project = project
         self._is_dirty = False
         return project
@@ -80,6 +85,7 @@ class ProjectPersistenceService:
             state['navigation'] = family_navigation(family)
         state["schema_version"] = 1
         self._states.save(self._active_project.id, state)
+        self._families[self._active_project.id] = family
         self._is_dirty = False
 
     def open(self, project_id: UUID) -> tuple[Project, dict[str, object]]:
@@ -88,6 +94,7 @@ class ProjectPersistenceService:
         state = self._states.get(project_id) or {"schema_version": 1}
         if state.get("schema_version") != 1:
             raise ValidationError(ValidationIssue("project_state_unsupported"))
+        self._families[project_id] = project_family(state)
         self._active_project = project
         self._is_dirty = False
         return project, state
@@ -121,6 +128,7 @@ class ProjectPersistenceService:
     def delete(self, project_id: UUID) -> None:
         """Delete a project and its cascaded state, clearing it if active."""
         self._projects.delete_project(project_id)
+        self._families.pop(project_id, None)
         if self._active_project is not None and self._active_project.id == project_id:
             self.close()
 

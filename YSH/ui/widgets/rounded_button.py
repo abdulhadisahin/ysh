@@ -168,6 +168,7 @@ class RoundedImageButton(ttk.Button):
         self._focused = False
         self._stable_texts: tuple[str, ...] = ()
         self._surface_images: dict[str, tk.PhotoImage] = {}
+        self._text_metrics: dict[tuple[str, tuple[str, ...]], tuple[int, int]] = {}  # (font, texts) -> (widest line px, line height px)
         self._icon_name = icon_name
         self._icon_size = icon_size
         self._icon_text_gap = self.ICON_TEXT_GAP
@@ -248,6 +249,7 @@ class RoundedImageButton(ttk.Button):
                 kwargs["text"] = self._icon_text(self._logical_text)
             super().configure(image="")
             self._surface_images.clear()
+            self._text_metrics.clear()
         result = super().configure(cnf, **kwargs)
         if "state" in kwargs or "text" in kwargs:
             self.after_idle(self._refresh_surface)
@@ -288,6 +290,7 @@ class RoundedImageButton(ttk.Button):
         """Reserve the largest natural surface needed by interchangeable labels."""
         self._stable_texts = tuple(texts)
         self._surface_images.clear()
+        self._text_metrics.clear()
         self.after_idle(self._refresh_surface)
 
     def _on_configure(self, _event: tk.Event[tk.Misc]) -> None:
@@ -348,21 +351,24 @@ class RoundedImageButton(ttk.Button):
             return (self._square_size, self._square_size)
         style_name = str(self.cget("style"))
         font_spec = ttk.Style(self).lookup(style_name, "font") or "TkDefaultFont"
-        font = tkfont.Font(root=self, font=font_spec)
         texts = (
             tuple(self._icon_text(text) for text in self._stable_texts)
             if self._stable_texts and self._icon_image is not None and not self._icon_only
             else self._stable_texts or (str(self.cget("text")),)
         )
-        text_width = max(
-            font.measure(line)
-            for text in texts
-            for line in (text.splitlines() or [""])
-        )
+        measured = self._text_metrics.get((font_spec, texts))
+        if measured is None:  # hover, focus and press events refresh the surface again: measure each text once
+            font = tkfont.Font(root=self, font=font_spec)
+            measured = (
+                max(font.measure(line) for text in texts for line in (text.splitlines() or [""])),
+                font.metrics("linespace"),
+            )
+            self._text_metrics[(font_spec, texts)] = measured
+        text_width, line_height = measured
         line_count = max(max(1, len(text.splitlines())) for text in texts)
         width, height = self._surface_dimensions_from_content(
             text_width,
-            font.metrics("linespace") * line_count,
+            line_height * line_count,
             self._horizontal_padding,
             self._vertical_padding,
         )

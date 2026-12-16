@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Speed: a calculation snapshot decodes its frozen steps and context once (not on every Word-button/formula-panel refresh) and the typed-class
+  hints are resolved once; the project's system family (locked at creation) is read from the database once per project, not on every label
+  refresh; rounded buttons measure each text once instead of on every hover/focus/press event. Measured hot spots: Hesapla spent 0,5–0,8 s in
+  snapshot decoding and project creation 1–2 s in family reads.
+- New `YSH\tools\tk_karsilastirma.py` (standard library only): the same small timing test on Tk 9.0 (Python 3.14) and Tk 8.6 (3.13), themes and DPI
+  modes, to separate Tk's own cost from the application's.
+
 - Speed (measured on a Ryzen 5 3500U laptop on battery): the rounded button surfaces were drawn pixel by pixel in Python (621 512 calls, 3,6 s of
   the 6,5 s start). They now come from per-row intervals (`ui/widgets/rounded_geometry.py`, proven pixel-identical to the old rule for many
   sizes and radii in `tests/test_rounded_geometry.py`; about 50x faster in Python).

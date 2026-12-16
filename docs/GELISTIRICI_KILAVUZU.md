@@ -201,6 +201,7 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
 | `toolbar_ikonlari_uret.py` | Dokuz araç çubuğu ikonunu (`resources/icons/toolbar/btn_*.png`) üretir: plakalar onaylı ana dosyalardan (`resources/icons/actions/`, `library/`) alınır, etiket hapları yeniden çizilir (Carlito Bold ya da Calibri Bold, Pillow ve numpy gerekir). Ana dosyalar silinmemeli; testler SHA'larını sabitler. Çalıştırma: `python tools/toolbar_ikonlari_uret.py` (`YSH\` içinden). |
 | `source_audit.py` | Mühendislik kaynak envanteri ve katalog tamlığı denetimi (yalnızca okuma; kullanıcı veritabanına yazmaz). |
 | `performans_olc.py` | Uygulamanın takılmasını ölçer (uygulama koduna dokunmaz): `--senaryo` sekmeleri, Basma hesabını, formül panelini, tuş vuruşlarını ve pencere boyutlandırmayı kendisi sürer; `--elle` normal kullanımı izler; `--profil` cProfile dökümü verir. 16 ms'lik bir nabız geç kalınca ana iş parçacığının hangi kodda olduğunu örnekler ve `performans_raporu.txt` yazar. Gerçek veriyi kullanmaz: geçici klasör ya da `--veri <KOPYA>`. Tk'siz kısmı `performans_cekirdek.py`. |
+| `tk_karsilastirma.py` | Yalnızca standart kütüphane: boş pencerede düz etiketlerin boyutlandırma/kaydırma süresini ölçer; Python 3.14 (Tk 9.0) ile 3.13 (Tk 8.6) ve `--dpi-farkinda` ile çalıştırılıp Tk sürümünün/temanın etkisi ayrılır. Uygulamaya dokunmaz. |
 
 ### 4.5 Kılavuz ekran görüntülerini güncelleme
 

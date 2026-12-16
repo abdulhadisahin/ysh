@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import fields, is_dataclass
+from functools import lru_cache
 from datetime import date, datetime
 from enum import Enum
 import json
@@ -59,6 +60,17 @@ def canonical(value: object) -> str:
     return json.dumps(primitive(value),ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
 
 
+@lru_cache(maxsize=None)
+def _type_hints(target: type) -> dict[str, object]:
+    """Resolve a typed class's annotations once (``get_type_hints`` is slow, and decoding calls it per object)."""
+    return get_type_hints(target)
+
+
+@lru_cache(maxsize=None)
+def _field_names(target: type) -> frozenset[str]:
+    return frozenset(f.name for f in fields(target))
+
+
 def decode(target: object, value: object) -> object:
     """Restore only the small typed explanation/context graph, never import payload types."""
     origin,args=get_origin(target),get_args(target)
@@ -81,8 +93,8 @@ def decode(target: object, value: object) -> object:
     if isinstance(target,type) and issubclass(target,Enum): return target(value)
     if target in _TYPED:
         if not isinstance(value,dict): raise ValueError('Expected snapshot object')
-        hints=get_type_hints(target)
-        if set(value)-{f.name for f in fields(target)}: raise ValueError('Unknown versioned snapshot field')
+        hints=_type_hints(target)
+        if set(value)-_field_names(target): raise ValueError('Unknown versioned snapshot field')
         return target(**{f.name:decode(hints[f.name],value[f.name]) for f in fields(target) if f.name in value})
     if target is float and type(value) in (float,int) and math.isfinite(value): return value
     if type(value) is target: return value

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 from datetime import datetime, timezone
 import json
 from uuid import UUID, uuid4
@@ -10,6 +11,13 @@ from engineering.module_registry import ModuleCode
 from engineering.formula.models import FormulaStep
 from engineering.system_context import SystemContext
 from engineering.snapshots.serialization import canonical, decode
+
+
+@lru_cache(maxsize=64)
+def _decoded_evidence(evidence_json: str) -> tuple[tuple[FormulaStep, ...], SystemContext]:
+    """Decode a snapshot's frozen steps and context once; the page refreshes read them again and again."""
+    evidence = json.loads(evidence_json)
+    return (tuple(decode(FormulaStep, item) for item in evidence['steps']), decode(SystemContext, evidence['context']))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -53,12 +61,12 @@ class CalculationSnapshot:
     @property
     def formula_steps(self) -> tuple[FormulaStep, ...]:
         """Read frozen steps without a calculator, source resolver or live context."""
-        return tuple(decode(FormulaStep,item) for item in self.evidence['steps'])
+        return _decoded_evidence(self.evidence_json)[0]
 
     @property
     def context(self) -> SystemContext:
         """Read historical names and identities independently of today's catalogs."""
-        return decode(SystemContext,self.evidence['context'])
+        return _decoded_evidence(self.evidence_json)[1]
 
     def to_payload(self) -> dict[str, object]:
         """Serialize stable UUIDs/enums and ISO timestamps with a dedicated version."""
