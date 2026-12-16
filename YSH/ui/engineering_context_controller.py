@@ -118,7 +118,7 @@ class EngineeringContextController:
                 references=self.references_for(module)
                 page=self.window._pages[module]
                 mode=getattr(page,'_source_mode',None) if module=='discharge_head_loss' else getattr(page,'_roughness_source_mode',None)
-                if mode!='manual':self.write(module,'absolute_roughness',None)
+                if mode!='manual' and 'absolute_roughness' in references:self.write(module,'absolute_roughness',None)  # no record (yet) must not push the page into Manual
                 links=self.links.setdefault(module,{})
                 for name in mapping:
                     if name not in references:

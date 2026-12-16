@@ -282,3 +282,15 @@ def test_the_viscosity_line_states_the_recorded_range_and_never_a_value(catalog)
 def test_the_viscosity_line_is_empty_without_a_fluid_or_a_recorded_range(catalog):
     assert _viscosity_hint(catalog, "F76", fluid=None) == ""
     assert _viscosity_hint(catalog, "CONTROL_AIR") == ""
+
+
+def test_library_values_are_shown_as_recorded_not_rounded_to_two_decimals():
+    """Reported on the hand test: the GRE roughness 0,005 mm read "0,01" in the detail panel (twice the real value)."""
+    from ui.dialogs.engineering_library_workspace import exact_number
+    assert exact_number(0.005) == "0,005"
+    assert exact_number(0.015) == "0,015"
+    assert exact_number(0.0015) == "0,0015"
+    assert exact_number(0.00152) == "0,00152"
+    assert exact_number(838.0) == "838"
+    assert exact_number(2339.3) == "2339,3"
+    assert exact_number(0.1 + 0.2) == "0,3"  # no binary noise

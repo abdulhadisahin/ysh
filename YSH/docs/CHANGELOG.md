@@ -2,6 +2,12 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Basma / Emme: saving only the fluid in Proje Ayarları no longer turns the roughness source to "Manuel" (a project without a roughness record leaves
+  the pages in "Standart"; the material chosen later then fills ε without a second selection).
+- A project with a saved Boru Tasarımı state no longer opens "changed" (no save question on closing): helpers nested in `load_state` used to
+  switch the load's own dirty suppression off; they now restore the previous state.
+- Library: values are shown as recorded, not rounded to two decimals (the GRE roughness 0,005 mm read "0,01", 0,015 read "0,02") in the detail
+  panel, the fluid property cards and the roughness column (`exact_number`).
 - The pipe material is asked **once**. A material picked on Boru Tasarımı, Basma or Emme becomes the project's material (Proje Ayarları, its
   roughness record, the seawater rules) and appears on the other pages, so the user no longer picks it again for ε; Proje Ayarları reach the pages
   the same way. A project whose material was chosen on the tabs (Proje Ayarları still *Seçilmedi*) takes it when opened; the example project

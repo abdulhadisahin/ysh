@@ -213,3 +213,24 @@ def test_nothing_to_adopt_changes_nothing(setup):
     before = setup.window._system_context
     setup.controller.adopt_page_material()
     assert setup.window._system_context is before
+
+
+def test_a_project_without_a_material_keeps_the_pages_in_standard_mode(setup):
+    """Reported on the hand test: saving only the fluid in Proje Ayarları turned both pages to "Manuel", and they stayed there
+    after the material was chosen on Boru Tasarımı."""
+    from .test_project_engineering_context import chosen
+    setup.controller.apply(chosen(setup.catalog).changed(surface_profile_id=None, material_id=None))
+    assert setup.pages["discharge_head_loss"]._source_mode == "material"
+    assert setup.pages["suction_npsh"]._roughness_source_mode == "material"
+    choose(setup, "pipe_design", "AISI 304L")
+    assert setup.pages["discharge_head_loss"]._source_mode == "material"
+    assert setup.pages["suction_npsh"]._roughness_source_mode == "material"
+    assert epsilon(setup, "discharge_head_loss") == epsilon(setup, "suction_npsh") == .015
+
+
+def test_a_page_the_user_put_in_manual_mode_stays_manual(setup):
+    for module, attribute in (("discharge_head_loss", "_source_mode"), ("suction_npsh", "_roughness_source_mode")):
+        setattr(setup.pages[module], attribute, "manual")
+    choose(setup, "pipe_design", "AISI 304L")
+    assert setup.pages["discharge_head_loss"]._source_mode == "manual"
+    assert setup.pages["suction_npsh"]._roughness_source_mode == "manual"

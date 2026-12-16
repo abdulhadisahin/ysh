@@ -326,7 +326,7 @@ class PipeDesignPage(ttk.Frame):
             self._source_selection_id = None
         standard_missing = False
         circuit_missing = False
-        self._suppress_dirty=True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._load_materials()
             fields=state.get("fields",{})
@@ -386,7 +386,7 @@ class PipeDesignPage(ttk.Frame):
                 else str(state["message"])
             )
             self._batch_diameter.load_inputs(state.get('batch_diameter_rows',[]))
-        finally:self._suppress_dirty=False
+        finally:self._suppress_dirty=previous_suppress
         self._update_diameter_summary()
         self._update_wall_summary()
         self._wall_choice_event("render")
@@ -400,14 +400,14 @@ class PipeDesignPage(ttk.Frame):
         self._wall_stress_basis = {}
         self._wall_choice_event("reset")
         self._batch_diameter.load_inputs([])
-        self._suppress_dirty=True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             for field in self._fields.values():field.set("")
             self._select_pipe_standard(None)
             self._select_circuit(None)
             self._select_line_role(None)
             self._bend.set(False);self._select_bend_mode("NO_BEND", preserve_manual=False);self._manual_bend_radius_mm="";self._source.set(self._t("selection.standard"));self._material.set("");self._message.set(self._t("message.ready"));self._diameter_result={};self._diameter_warning_velocity_m_s=None;self._diameter_warning_codes=[];self._wall_result={};self._formula_text="";self._manual_da_override=False;self._corrosion_allowance_override=False;self._load_defaults();self._set_source_mode()
-        finally:self._suppress_dirty=False
+        finally:self._suppress_dirty=previous_suppress
         self._update_diameter_summary()
         self._update_wall_summary()
         self._wall_choice_event("render")
@@ -1144,20 +1144,20 @@ class PipeDesignPage(ttk.Frame):
             self._translate("message.manual_source"),
         ))
         was_manual = self._source.get() in {"Manual", "Manuel", self._translate("message.manual_source")}
-        self._suppress_dirty = True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._source.set(self._translate(
                 "message.manual_source" if was_manual else "selection.standard"
             ))
         finally:
-            self._suppress_dirty = False
+            self._suppress_dirty=previous_suppress
         bend_code = self._selected_bend_mode_code()
-        self._suppress_dirty = True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._load_bend_modes()
             self._select_bend_mode(bend_code, preserve_manual=False)
         finally:
-            self._suppress_dirty = False
+            self._suppress_dirty=previous_suppress
         self._update_diameter_summary()
         self._update_wall_summary()
         self._wall_panel.refresh_texts()
@@ -1229,11 +1229,11 @@ class PipeDesignPage(ttk.Frame):
             radius = automatic_bend_radius_mm(self._selected_bend_mode_code(), da)
         except (ValidationError, ValueError):
             radius = None
-        self._suppress_dirty = True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._fields["r"].set("" if radius is None else format_input_number(format(radius, ".12g")))
         finally:
-            self._suppress_dirty = False
+            self._suppress_dirty=previous_suppress
 
     def _load_pipe_standards(self) -> None:
         """Load active, human-readable standard names without exposing internal codes."""
@@ -1310,11 +1310,11 @@ class PipeDesignPage(ttk.Frame):
 
     def _on_circuit_selected(self, _event: object | None = None) -> None:
         """A circuit switch deliberately loads its new authoritative default c."""
-        self._suppress_dirty = True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._select_circuit(self._selected_circuit_code())
         finally:
-            self._suppress_dirty = False
+            self._suppress_dirty=previous_suppress
         self._on_part2_change()
         self._evaluate_velocity_warning()
 
@@ -1553,12 +1553,12 @@ class PipeDesignPage(ttk.Frame):
         diameter = self._recommended_outside_diameter_value()
         if diameter is None:
             return
-        self._suppress_dirty = True
+        previous_suppress=self._suppress_dirty;self._suppress_dirty=True
         try:
             self._fields["da"].set(format_input_number(diameter))
             self._manual_da_override = False
         finally:
-            self._suppress_dirty = False
+            self._suppress_dirty=previous_suppress
         self._refresh_automatic_bend_radius()
         if self._dirty_callback is not None:
             self._dirty_callback()

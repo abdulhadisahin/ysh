@@ -59,6 +59,11 @@ def localized_library_value(key: str, value: object, translate: Callable[[str], 
     return catalog_text(translate,value)
 
 
+def exact_number(value: float) -> str:
+    """A library value as recorded (decimal comma, no 2-decimal rounding): 0,005 must not read 0,01, 0,015 not 0,02."""
+    return format_input_number(format(float(value), ".10g"))
+
+
 def property_value_text(record: object, translate: Callable[[str], str]) -> str:
     """The value a property row shows: the approved default; a record without one shows the source's own nominal or
     range (the library only reports it, nothing is chosen), and only a record with no number at all says 'Kaynak Gerekli'."""
@@ -350,7 +355,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                     number(record.wall_thickness_mm),number(record.inside_diameter_mm))
         verification=tr('engineering.verification.'+record.verification)
         if self._controller.category=='material_surfaces':
-            roughness=number(record.roughness_mm)+' mm' if record.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
+            roughness=exact_number(record.roughness_mm)+' mm' if record.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
             return (record.name,roughness,record.material_name,record.surface_condition,verification)
         low,high=(record.hard_min,record.hard_max) if record.rule_nature=='HARD_LIMIT' else (record.recommended_min,record.recommended_max)
         bounds=('≥ '+number(low) if low is not None else '')+(' … ' if low is not None and high is not None else '')+('≤ '+number(high) if high is not None else '')
@@ -373,7 +378,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 if name=='default_method':value=tr('engineering.method.'+value)
                 elif name=='verification':value=tr('engineering.verification.'+value)
                 elif value is None or value=='':value=tr('report.not_recorded')
-                elif isinstance(value,(float,int)):value=number(value)
+                elif isinstance(value,(float,int)) and not isinstance(value,bool):value=exact_number(value)
                 ttk.Label(region,text=tr('library2.field.'+name),style='Library.Field.TLabel',wraplength=115).grid(row=index*2,column=0,columnspan=2,sticky='nw',pady=(4,1))
                 ttk.Label(region,text=str(value),style='Library.Value.TLabel',wraplength=150).grid(row=index*2+1,column=0,columnspan=2,sticky='nw',pady=(0,3))
             row+=1
@@ -462,7 +467,7 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 elif isinstance(value,FireParameter):
                     value=tr('library2.category.'+next(code for code,parameter in FIRE_CATEGORIES.items() if parameter==value))
                 elif self._controller.category in FIRE_CATEGORIES and key=='service':value=tr('fire.library.service.'+value)
-                elif isinstance(value,float): value=number(value)
+                elif isinstance(value,float): value=exact_number(value)
                 elif hasattr(value,'isoformat'): value=value.isoformat()
                 ttk.Label(body,text=tr(f'library2.field.{key}'),wraplength=260,style='Library.Field.TLabel').grid(row=index*2,column=0,columnspan=2,sticky='w',pady=(5,1))
                 ttk.Label(body,text=str(value),wraplength=260,justify='left',style=value_style).grid(row=index*2+1,column=0,columnspan=2,sticky='ew',pady=(0,3))

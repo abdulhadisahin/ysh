@@ -99,6 +99,22 @@ def test_recommended_pipe_transfer_uses_only_the_authoritative_outside_diameter(
     assert dirty_calls == [None]
 
 
+def test_helpers_inside_a_state_load_do_not_switch_the_dirty_marks_back_on() -> None:
+    """Reported on the hand test: every project with a saved Boru Tasarımı state opened "changed" and asked to be saved.
+    The helpers nested in load_state used to clear the load's own suppression when they finished."""
+    page = PipeDesignPage.__new__(PipeDesignPage)
+    page._fields = {"da": _FakeStringVar(), "r": _FakeStringVar()}
+    page._fields["da"].value = "88,9"
+    page._number = lambda key: 88.9
+    page._selected_bend_mode_code = lambda: "D1_5"
+    page._suppress_dirty = True  # a state load is running
+    page._refresh_automatic_bend_radius()
+    assert page._suppress_dirty is True and page._fields["r"].value == "133,35"
+    page._suppress_dirty = False  # an ordinary edit
+    page._refresh_automatic_bend_radius()
+    assert page._suppress_dirty is False
+
+
 def test_recommended_pipe_transfer_rejects_missing_or_non_authoritative_values() -> None:
     """The action remains inert without a valid library outside-diameter field."""
     page = PipeDesignPage.__new__(PipeDesignPage)
