@@ -91,7 +91,19 @@ HI_DOCUMENT='Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses,
 HI_SURFACE_NOTES={
     'PVC_NEW':'Absolute roughness epsilon. The table has no PVC row; 0.00152 mm is its plastic drawn-tubing value. Confirm for the actual pipe.',
     'CAST_IRON_NEW':'Absolute roughness epsilon. 0.122 mm is the table value for asphalt-dipped cast iron (the lower of the two cast iron rows). Uncoated cast iron is 0.26 mm (see Cast Iron / Uncoated). The table says to add 15 % for commercial installations.',
-    'CAST_IRON_UNCOATED':'Absolute roughness epsilon. 0.26 mm is the table value for uncoated cast iron. The table says to add 15 % for commercial installations.'}
+    'CAST_IRON_UNCOATED':'Absolute roughness epsilon. 0.26 mm is the table value for uncoated cast iron. The table says to add 15 % for commercial installations.',
+    'GRE_NEW':'Absolute roughness epsilon. 0.005 mm is the table value for fiberglass (0.0000164 ft). Confirm with the pipe maker for the actual GRE/GRP pipe.',
+    'ALUMINIUM_BRASS_DRAWN':'Absolute roughness epsilon. The table has no aluminium brass row; 0.0015 mm is its value for brass or copper tubing. Confirm for the actual pipe.',
+    'CUNI_7030_NEW':'Absolute roughness epsilon. The table has no Cu-Ni row; 0.0015 mm is its value for brass or copper tubing (the value D243 also uses for Cu-Ni 90/10). Confirm for the actual pipe.'}
+SURFACE_DEFAULT_NOTE='Absolute roughness epsilon, not Darcy f. Exact surface condition applies; source edition not supplied.'
+# D243 values that the same table confirms: the value and its source stay D243's, the table is written down as a cross-check.
+HI_CROSSCHECKS={
+    'CARBON_NEW':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19), commercial steel or wrought iron: 0.0457 mm (D243 uses 0.045 mm). The table says to add 15 % for commercial installations.',
+    'STAINLESS_NEW':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19), stainless steel: 0.015 mm (the same).',
+    'GALVANIZED_NEW':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19), galvanized iron: 0.152 mm (D243 uses 0.15 mm).',
+    'CUNI_9010_NEW':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19) has no Cu-Ni row; its value for brass or copper tubing is 0.0015 mm (the same).',
+    'COPPER_DRAWN':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19), brass or copper (tubing): 0.0015 mm (the same).',
+    'HDPE_NEW':'Cross-check: Hydraulic Institute Data Tool, Table 3.A.1 (updated 2024-07-19) has no polyethylene row; its value for drawn tubing (glass, brass, plastic) is 0.00152 mm (the same).'}
 
 @lru_cache(maxsize=1)
 def surface_seeds():
@@ -100,8 +112,10 @@ def surface_seeds():
         ('GALVANIZED_NEW','Galvanized Steel / New','Galvanized Steel','NEW',.15),
         ('CUNI_9010_NEW','Cu-Ni 90/10 / New Drawn','Cu-Ni 90/10','NEW_DRAWN',.0015),
         ('COPPER_DRAWN','Copper / Drawn','Copper','DRAWN',.0015),
+        ('CUNI_7030_NEW','Cu-Ni 70/30 / New Drawn','Cu-Ni 70/30','NEW_DRAWN',.0015),
+        ('ALUMINIUM_BRASS_DRAWN','Aluminium Brass / Drawn','Aluminium Brass','DRAWN',.0015),
         ('HDPE_NEW','PE100 / HDPE','HDPE','NEW',.00152),
-        ('PVC_NEW','PVC / Smooth','PVC','SMOOTH',.00152),('GRE_NEW','GRP / GRE','GRP / GRE','NEW',None),
+        ('PVC_NEW','PVC / Smooth','PVC','SMOOTH',.00152),('GRE_NEW','GRP / GRE','GRP / GRE','NEW',.005),
         ('CAST_IRON_NEW','Cast Iron / New','Cast Iron','NEW',.122),
         ('CAST_IRON_UNCOATED','Cast Iron / Uncoated','Cast Iron','UNCOATED',.26),
         ('CARBON_CORRODED','Carbon Steel / Corroded','Carbon Steel','CORRODED',None))
@@ -110,7 +124,7 @@ def surface_seeds():
         return MaterialSurface(code=code,name=name,material_name=material,surface_condition=condition,roughness_mm=value,
             source_authority=('Hydraulic Institute' if reference else 'D243 user-approved engineering reference') if value is not None else '',
             source_document=HI_DOCUMENT if reference else '',
-            source_note=reference or 'Absolute roughness epsilon, not Darcy f. Exact surface condition applies; source edition not supplied.',
+            source_note=reference or ' '.join(filter(None,(SURFACE_DEFAULT_NOTE,HI_CROSSCHECKS.get(code)))),
             verification='RECOMMENDATION' if value is not None else 'SOURCE_REQUIRED',is_factory=True,id=identity('surface:'+code))
     return tuple(build(*row) for row in definitions)
 

@@ -1385,7 +1385,9 @@ class PipeDesignPage(ttk.Frame):
         self._show_cuni_direct_stress(None)
         self._material_ids.clear()
         options={'system_family':family} if family=='seawater' else {}
+        from core.hydraulic_materials import HYDRAULIC_MATERIAL_IDS
         for material in self._service.get_all_materials(**options):
+            if material.id in HYDRAULIC_MATERIAL_IDS:continue  # hydraulic reference materials carry no strength value
             label=material_label(material.name,material.designation)
             labels.append(label);self._material_ids[label]=material.id
         self._material_box.configure(values=labels)

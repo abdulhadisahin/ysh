@@ -39,7 +39,7 @@ the completion tables (`fluid_catalog_profiles`, `operating_fluid_properties`,
 Materials are seeded on first use by `MaterialService._seed()`.
 
 A later schema change adds a numbered step after the baseline (see the developer guide).
-The current library version is **20**: step 17 (`add_d243_seawater_rule`) inserts the factory D243
+The current library version is **21**: step 17 (`add_d243_seawater_rule`) inserts the factory D243
 seawater velocity criterion `D243_SEAWATER_MAX` (3 m/s, project seawater document, Table 4) with
 `INSERT OR IGNORE`, so a version 16 library is upgraded in place and keeps the user's edits. Step 18
 (`add_factory_lists`) adds `pump_references.factory_key`, the `local_loss_components` table and the factory
@@ -53,6 +53,12 @@ Step 20 (`add_vapor_pressure`) inserts the four reference vapour-pressure record
 `property_name` `vapor_pressure`, Pa at 20 °C, no stored default) with `INSERT OR IGNORE` into the library's existing fluids: a fluid the
 user deleted is not recreated, and a record the user changed or deleted is not brought back on a later start. They only feed the gray
 information line beside Pb on the suction page; the program never fills Pb from them.
+Step 21 (`add_roughness_table`) writes the Hydraulic Institute roughness table (Table 3.A.1, updated 2024-07-19): two new surface records
+(`CUNI_7030_NEW`, `ALUMINIUM_BRASS_DRAWN`), the table's fiberglass value for `GRE_NEW` (it had none) and the table as a cross-check note on the factory
+records it confirms. A record that still has its original note and value is completed; a changed value or note, and a record the user deleted,
+stay as they are. It also inserts seven hydraulic example materials (`core/hydraulic_materials.py`: galvanized steel, copper, aluminium brass, GRE,
+HDPE, PVC, cast iron; no strength value) with `INSERT OR IGNORE`, only into a library that already holds materials (a new file gets them from
+`MaterialService`); one the user deletes does not come back.
 `BASELINE_VERSION` stays 16; only a library older than 16 is retired to `backups`.
 
 New tables (all initially empty):

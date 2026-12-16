@@ -7,6 +7,7 @@ from contextlib import closing
 import pytest
 
 from core.factory_defaults import AISI_316_DESCRIPTION, AISI_316_ID, AISI_316_SOURCE
+from core.hydraulic_materials import HYDRAULIC_MATERIAL_IDS
 from core.material import Material
 from database.library_database import LibraryDatabase
 from engineering.pipe_design.wall_standards import is_cuni10, minimum_wall, verified_nominal_walls
@@ -21,8 +22,10 @@ class Previous(LibraryDatabase):
 
 
 def _names(path):
+    """The stored material names, without the hydraulic reference examples step 21 adds (tested in their own file)."""
+    skip = ",".join("'%s'" % item for item in HYDRAULIC_MATERIAL_IDS)
     with closing(sqlite3.connect(path)) as c:
-        return [row[0] for row in c.execute("SELECT name FROM materials ORDER BY name")]
+        return [row[0] for row in c.execute(f"SELECT name FROM materials WHERE id NOT IN ({skip}) ORDER BY name")]
 
 
 def _previous_library(tmp_path, *materials):

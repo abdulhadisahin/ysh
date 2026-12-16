@@ -56,7 +56,7 @@ def test_unresolved_marine_grades_and_surface_conditions(catalog):
     assert surfaces['CARBON_CORRODED'].roughness_mm is None
     assert surfaces['CARBON_CORRODED'].material_name==surfaces['CARBON_NEW'].material_name
     assert surfaces['CARBON_CORRODED'].surface_condition!=surfaces['CARBON_NEW'].surface_condition
-    assert surfaces['GRE_NEW'].verification=='SOURCE_REQUIRED'
+    assert surfaces['GRE_NEW'].roughness_mm==.005 and surfaces['GRE_NEW'].verification=='RECOMMENDATION'  # HI fiberglass row
     assert surfaces['PVC_NEW'].roughness_mm==.00152 and surfaces['CAST_IRON_NEW'].roughness_mm==.122
     assert surfaces['CAST_IRON_UNCOATED'].roughness_mm==.26 and 'Table 3.A.1' in surfaces['CAST_IRON_UNCOATED'].source_document
 

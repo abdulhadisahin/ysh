@@ -1,7 +1,7 @@
-"""Which kind of pipe metal a library material is.
+"""Which kind of pipe a library material is (a metal, a plastic or cast iron).
 
 The project asks for ONE pipe material, a library material such as AISI 304L, ST37 or CuNi10Fe1Mn. What
-depends on the kind of metal is derived from that choice, so nothing is asked twice:
+depends on the kind of pipe is derived from that choice, so nothing is asked twice:
 
 * the roughness record of the Hydraulic Institute table (``surface_code``), and
 * the material name the seawater velocity rules are written for (``rule_material``).
@@ -29,12 +29,18 @@ class MaterialFamily:
 STAINLESS = MaterialFamily('STAINLESS', 'STAINLESS_NEW', None)
 CARBON_STEEL = MaterialFamily('CARBON_STEEL', 'CARBON_NEW', None)
 CUNI_9010 = MaterialFamily('CUNI_9010', 'CUNI_9010_NEW', 'Cu-Ni 90/10')
-CUNI_7030 = MaterialFamily('CUNI_7030', None, 'Cu-Ni 70/30')
+CUNI_7030 = MaterialFamily('CUNI_7030', 'CUNI_7030_NEW', 'Cu-Ni 70/30')
 GALVANIZED = MaterialFamily('GALVANIZED', 'GALVANIZED_NEW', 'Galvanized Steel')
 COPPER = MaterialFamily('COPPER', 'COPPER_DRAWN', 'Copper')
-ALUMINIUM_BRASS = MaterialFamily('ALUMINIUM_BRASS', None, 'Aluminium Brass')
+ALUMINIUM_BRASS = MaterialFamily('ALUMINIUM_BRASS', 'ALUMINIUM_BRASS_DRAWN', 'Aluminium Brass')
+GRE = MaterialFamily('GRE', 'GRE_NEW', None)
+HDPE = MaterialFamily('HDPE', 'HDPE_NEW', None)
+PVC = MaterialFamily('PVC', 'PVC_NEW', None)
+CAST_IRON = MaterialFamily('CAST_IRON', 'CAST_IRON_NEW', None)
 
-FAMILIES = (STAINLESS, CARBON_STEEL, CUNI_9010, CUNI_7030, GALVANIZED, COPPER, ALUMINIUM_BRASS)
+FAMILIES = (STAINLESS, CARBON_STEEL, CUNI_9010, CUNI_7030, GALVANIZED, COPPER, ALUMINIUM_BRASS, GRE, HDPE, PVC, CAST_IRON)
+# The families offered to a fuel project (the others stay out of its lists; presentation only, see services/library_scope).
+FUEL_FAMILIES = frozenset({'STAINLESS', 'CARBON_STEEL'})
 
 # Lower-case letters and digits only, so 'AISI 304L', 'aisi-304l' and 'Galvanizli' compare the same way.
 _STAINLESS = re.compile(r'^(aisi|ss|uns)?(30\d|31\d|32\d|34\d)[lh]?$|^14[345]\d\d$|^s(30|31|32|34)\d{3}$|^x\d+crni')
@@ -43,6 +49,11 @@ _CUNI_9010 = {'c70600', 'cuni9010'}
 _CUNI_7030 = re.compile(r'^cuni30|^cuni7030$|^cw354h$|^c71500$')
 _COPPER = {'copper', 'bakir', 'cudhp', 'cuetp', 'cw024a', 'cw004a', 'c12200'}
 _ALUMINIUM_BRASS = re.compile(r'albrass|aluminiumbrass|aluminyumpirinc|^cuzn20al2$|^cw702r$|^c68700$')
+# 'gre' must not start another word (grey cast iron); GRE/GRP/FRP stand alone or spell out glass-reinforced.
+_GRE = re.compile(r'^(gre|grp|frp)(?![a-z])|glassreinforced|fib(er|re)glass|camelyaf')
+_HDPE = re.compile(r'hdpe|polyethylene|polietilen|^pe(63|80|100)(?!\d)')
+_PVC = re.compile(r'pvc')
+_CAST_IRON = re.compile(r'castiron|dokme|dokum|ductile|^engj[ls]')
 
 
 def _plain(text) -> str:
@@ -68,6 +79,14 @@ def family_of(*texts) -> MaterialFamily | None:
         return COPPER
     if any(_ALUMINIUM_BRASS.search(p) for p in plain):
         return ALUMINIUM_BRASS
+    if any(_GRE.search(p) for p in plain):
+        return GRE
+    if any(_HDPE.search(p) for p in plain):
+        return HDPE
+    if any(_PVC.search(p) for p in plain):
+        return PVC
+    if any(_CAST_IRON.search(p) for p in plain):
+        return CAST_IRON
     if any(_CARBON.search(p) or 'carbonsteel' in p or 'karboncelik' in p for p in plain):
         return CARBON_STEEL
     return None

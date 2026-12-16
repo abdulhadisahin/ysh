@@ -53,13 +53,20 @@ def row_visible(family: str | None, category: str, row, fluid_ids) -> bool:
 
 
 def material_relevant(family: str | None, *texts) -> bool:
-    """Cu-Ni 90/10 pipe materials are offered only to seawater projects (presentation only)."""
+    """Which pipe materials a project family is offered (presentation only; nothing is deleted).
+
+    Seawater projects, and a call without a family, see every material. Fire (fresh water) projects see all but
+    Cu-Ni. Fuel projects see carbon steel and stainless steel, and any material that is not recognised.
+    """
     if family == 'seawater' or not scoped(family):
         return True
     from engineering.pipe_design.wall_standards import material_code
-    joined = ' '.join(str(t or '') for t in texts)
-    code = material_code(joined)
-    return not ('CUNI' in code or 'CUPRONICKEL' in code)
+    from engineering.pipe_material_family import FUEL_FAMILIES, family_of
+    code = material_code(' '.join(str(t or '') for t in texts))
+    if 'CUNI' in code or 'CUPRONICKEL' in code:
+        return False
+    kind = family_of(*texts)
+    return kind is None or family == 'fire' or kind.key in FUEL_FAMILIES
 
 
 # Rule profiles and applicability scopes that make sense for each project family (selection filter only).

@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Project material: one example of each other kind of pipe is now in the factory library (Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE,
+  PVC, Cast Iron), so the roughness record and the seawater velocity rule follow from the single material choice for them too. They are hydraulic
+  examples (no strength value): they are not offered in Pipe Design, and a fuel project still lists only the steels (a fire project lists all but
+  Cu-Ni, a seawater project all). The Hydraulic Institute roughness table (Table 3.A.1, updated 2024-07-19) is written into the library with its
+  reference: GRE takes the fiberglass value 0.005 mm (it had none), Cu-Ni 70/30 and aluminium brass get records (the table's brass or copper tubing
+  value), and the table is added as a cross-check note to the records it confirms (their values and sources are unchanged). Library schema 21
+  (`add_roughness_table`; changed values/notes and deleted records are left alone).
+- Suction (Emme) tab: the Pb unit box now opens with Pa (PE stays bar); the vapour pressures it is typed from are 100 Pa ... 2.3 kPa.
 - Suction (Emme) tab: a gray information line beside **Pb** shows the vapour pressure recorded for the chosen fluid, in Pa and bar with
   its temperature and source (F-76 about 100 Pa = the project's own calculation document; F-44 / JP-5 74-138 Pa from EPA AP-42 and the National
   Academies Press; fresh water 2339 Pa and seawater 2291 Pa from ITTC 7.5-02-01-03, all at 20 °C). Information only: Pb is never filled in, the

@@ -16,12 +16,14 @@ from database.asme_b36_19_pipe_size_seed import SOURCE as ASME_SOURCE, STANDARDS
 from database.en_10220_pipe_size_seed import (
     EN_10220_DESCRIPTION, EN_10220_STANDARD, EN_10220_STANDARD_CODE, iter_en_10220_pipe_sizes,
 )
+from core.hydraulic_materials import hydraulic_reference_materials
 from engineering.catalog import EngineeringRule, FluidSpecification, MaterialSurface
 from engineering.catalog_completion import (
     FluidCatalogProfile, MechanicalGrade, MechanicalGradeProperty, OperatingFluidProperty,
 )
 from engineering.catalog_completion_seeds import FLUID_IDENTITIES, REQUIREMENTS, mechanical_seeds, operating_seeds
-from engineering.catalog_seeds import PROFILES, fluid_seeds, identity, rule_seeds, surface_seeds
+from engineering.catalog_seeds import (PROFILES, SURFACE_DEFAULT_NOTE, fluid_seeds, identity, rule_seeds,
+                                        surface_seeds)
 from core.factory_defaults import (AISI_316_DESCRIPTION, AISI_316_ID, AISI_316_NAME, AISI_316_ROUGHNESS_MM,
                                    AISI_316_SOURCE, AISI_316_YIELD_MPA, FACTORY_LOSS_COMPONENTS, FACTORY_SHIPS,
                                    LOSS_SOURCE, SHIP_SOURCE)
@@ -285,6 +287,45 @@ def add_vapor_pressure(connection: sqlite3.Connection) -> None:
                                    (row.code.rsplit("_VAPOR_PRESSURE", 1)[0],)).fetchone()
         if found is not None:
             insert(connection, "fluid_specifications", replace(row, fluid_id=UUID(found[0])))
+
+
+# Roughness records the HI table adds in step 21 (a record the user deleted from the older ones is not brought back).
+HI_TABLE_NEW_SURFACES = ("CUNI_7030_NEW", "ALUMINIUM_BRASS_DRAWN")
+
+
+def add_roughness_table(connection: sqlite3.Connection) -> None:
+    """Step 21: the Hydraulic Institute roughness table and one example material of each other kind of pipe.
+
+    * Two new roughness records (Cu-Ni 70/30, aluminium brass) are inserted.
+    * A factory roughness record that still has its original note and value is completed: GRE (no value before) gets
+      the table's fiberglass value, and the records the table confirms get the table written down as a cross-check.
+      A record the user changed (another value or note) is not touched.
+    * The factory hydraulic example materials (``hydraulic_reference_materials``) are inserted into a library that
+      already holds materials; a new file gets them from ``MaterialService``. ``INSERT OR IGNORE`` keeps a material
+      stored under the same designation, and one the user deletes is not brought back (the step runs once).
+    """
+    for seed in surface_seeds():
+        if seed.code in HI_TABLE_NEW_SURFACES:
+            insert(connection, "material_surfaces", seed)
+            continue
+        found = connection.execute("SELECT roughness_mm, source_note FROM material_surfaces WHERE code=?",
+                                   (seed.code,)).fetchone()
+        if found is not None and found[1] == SURFACE_DEFAULT_NOTE and found[0] in (None, seed.roughness_mm) \
+                and seed.source_note != SURFACE_DEFAULT_NOTE:
+            connection.execute(
+                "UPDATE material_surfaces SET roughness_mm=?, source_authority=?, source_document=?, source_note=?, "
+                "verification=?, modified_at=? WHERE code=?",
+                (seed.roughness_mm, seed.source_authority, seed.source_document, seed.source_note, seed.verification,
+                 datetime.now(timezone.utc).isoformat(), seed.code))
+    if connection.execute("SELECT 1 FROM materials LIMIT 1").fetchone() is None:
+        return
+    now = datetime.now(timezone.utc).isoformat()
+    for material in hydraulic_reference_materials():
+        connection.execute(
+            "INSERT OR IGNORE INTO materials (id, name, designation, standard, yield_strength_mpa, roughness_mm, "
+            "description, source, is_system, created_at, modified_at) VALUES (?, ?, ?, '', NULL, ?, ?, ?, 1, ?, ?)",
+            (str(material.id), material.name, material.designation, material.roughness_mm, material.description,
+             material.source, now, now))
 
 
 def _seed_corrosion_circuits(connection: sqlite3.Connection) -> None:

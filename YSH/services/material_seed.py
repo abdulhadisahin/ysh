@@ -40,3 +40,4 @@ def aisi316_material() -> Material:
     return Material(name=AISI_316_NAME, designation=AISI_316_NAME, yield_strength_mpa=AISI_316_YIELD_MPA,
                     roughness_mm=AISI_316_ROUGHNESS_MM, description=AISI_316_DESCRIPTION, source=AISI_316_SOURCE,
                     is_system=True, id=AISI_316_ID)
+

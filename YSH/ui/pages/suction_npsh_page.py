@@ -88,7 +88,7 @@ class SuctionNPSHPage(ttk.Frame):
         self._roughness_source = tk.StringVar(value=self._translate("selection.standard"))
         self._material = tk.StringVar()
         self._pressure_unit = tk.StringVar(value="bar")
-        self._vapour_unit = tk.StringVar(value="bar")
+        self._vapour_unit = tk.StringVar(value="Pa")  # vapour pressures are small (100 Pa ... 2.3 kPa); PE stays in bar
         self._loss_status_messages: list[ValidationIssue] = []
         self._enpy_status_messages: list[ValidationIssue] = []
         self._message = tk.StringVar(value="")
@@ -929,7 +929,7 @@ class SuctionNPSHPage(ttk.Frame):
         self._roughness_source_mode = "material"
         self._roughness_source.set(self._translate("selection.standard"))
         self._pressure_unit.set("bar")
-        self._vapour_unit.set("bar")
+        self._vapour_unit.set("Pa")
         self._set_roughness_source()
         self._invalidate_hydraulics(force=True)
         self._mark_dirty()

@@ -134,7 +134,7 @@ def test_an_existing_library_gets_the_records_once_and_keeps_its_own_edits(tmp_p
     LibraryDatabase(path).initialize()
     assert len(_stored(path)) == 4
     with closing(sqlite3.connect(path)) as c:
-        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION == 20
+        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION
         c.execute("UPDATE fluid_specifications SET source_nominal=123 WHERE code='F76_VAPOR_PRESSURE'")
         c.execute("DELETE FROM fluid_specifications WHERE code='WATER_VAPOR_PRESSURE'")
         c.commit()

@@ -11,7 +11,9 @@ def test_material_serialization_round_trip() -> None:
 def test_materials_seed_only_empty_library(material_service:MaterialService)->None:
     """Initial materials are seeded once and not duplicated."""
     stored=[item.name for item in material_service.get_all_materials()]
-    assert len(stored)==6 and set(stored)=={"AISI 304L","AISI 316L","AISI 316","ST37","ST52","P235TR2"}
+    steels={"AISI 304L","AISI 316L","AISI 316","ST37","ST52","P235TR2"}
+    examples={"Galvanized Steel","Copper","Aluminium Brass","GRE","HDPE","PVC","Cast Iron"}  # hydraulic reference materials
+    assert len(stored)==13 and set(stored)==steels|examples
 def test_material_crud(material_service:MaterialService)->None:
     """A user material can be stored, updated, and deleted."""
     item=material_service.create_material(name="Carbon Steel",designation="CS",yield_strength_mpa=250,roughness_mm=.045)

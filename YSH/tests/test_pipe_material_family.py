@@ -39,12 +39,14 @@ def _material(catalog, designation):
     ("Galvanizli Çelik", "", "GALVANIZED"), ("Galvanized Steel", "", "GALVANIZED"), ("GALVANİZ BORU", "", "GALVANIZED"),
     ("Bakır", "", "COPPER"), ("Copper", "Cu-DHP", "COPPER"),
     ("Aluminium Brass", "CuZn20Al2", "ALUMINIUM_BRASS"),
+    ("HDPE", "PE100", "HDPE"), ("PE100", "", "HDPE"), ("PVC-U", "", "PVC"), ("CPVC", "", "PVC"), ("GRE", "", "GRE"), ("GRP", "", "GRE"),
+    ("GRE (glass-reinforced epoxy)", "", "GRE"), ("Cast Iron", "", "CAST_IRON"), ("Dökme Demir", "", "CAST_IRON"), ("Grey Cast Iron", "", "CAST_IRON"),
 ])
 def test_metal_is_recognised_from_name_or_designation(name, designation, key):
     assert family_of(name, designation).key == key
 
 
-@pytest.mark.parametrize("name,designation", [("Titanium Gr2", ""), ("P91", ""), ("", ""), ("HDPE", "PE100")])
+@pytest.mark.parametrize("name,designation", [("Titanium Gr2", ""), ("P91", ""), ("", ""), ("Grey", ""), ("Rubber", "")])
 def test_unknown_metal_has_no_family(name, designation):
     assert family_of(name, designation) is None
 
@@ -59,7 +61,11 @@ def test_families_point_at_records_the_catalog_really_has():
 
 def test_every_library_material_gets_its_roughness_record(catalog):
     expected = {"AISI 304L": "STAINLESS_NEW", "AISI 316L": "STAINLESS_NEW", "AISI 316": "STAINLESS_NEW",
-                "ST37": "CARBON_NEW", "ST52": "CARBON_NEW", "TS EN 10216-1": "CARBON_NEW", "CW352H": "CUNI_9010_NEW"}
+                "ST37": "CARBON_NEW", "ST52": "CARBON_NEW", "TS EN 10216-1": "CARBON_NEW", "CW352H": "CUNI_9010_NEW",
+                # the hydraulic reference examples (Hydraulic Institute table)
+                "Galvanized Steel (hot-dip)": "GALVANIZED_NEW", "Cu-DHP (CW024A)": "COPPER_DRAWN",
+                "CuZn20Al2As (CW702R)": "ALUMINIUM_BRASS_DRAWN", "GRE (glass-reinforced epoxy)": "GRE_NEW",
+                "PE100 (HDPE)": "HDPE_NEW", "PVC-U": "PVC_NEW", "Cast Iron (asphalt dipped)": "CAST_IRON_NEW"}
     assert {m.designation for m in catalog.material_records} == set(expected)
     for designation, code in expected.items():
         assert catalog.surface_for_material(_material(catalog, designation)).code == code
@@ -68,7 +74,7 @@ def test_every_library_material_gets_its_roughness_record(catalog):
 def test_nothing_is_guessed_when_there_is_no_record(catalog):
     assert catalog.surface_for_material(None) is None
     assert catalog.surface_for_material(SimpleNamespace(name="Titanium Gr2", designation="")) is None
-    assert catalog.surface_for_material(SimpleNamespace(name="CuNi30Mn1Fe", designation="CW354H")) is None  # no 70/30 record
+    assert catalog.surface_for_material(SimpleNamespace(name="CuNi30Mn1Fe", designation="CW354H")).code == "CUNI_7030_NEW"
     steel = _material(catalog, "ST37")
     catalog.surface_records = tuple(r for r in catalog.surface_records if r.code != "CARBON_NEW")  # the user deleted it
     assert catalog.surface_for_material(steel) is None
@@ -140,10 +146,10 @@ def test_choosing_a_material_sets_it_and_its_roughness_record(catalog):
 
 def test_choosing_a_material_without_a_roughness_record_clears_the_old_one(catalog):
     created = MaterialRepository(catalog.material_repository._database).create(
-        Material(name="CuNi30Mn1Fe", designation="CW354H", yield_strength_mpa=120.0, roughness_mm=0.0015))
+        Material(name="Titanium Gr2", designation="Ti-Gr2", yield_strength_mpa=275.0, roughness_mm=0.0015))
     catalog.reload()
     old = SystemContext(material_id=_material(catalog, "ST37").id, surface_profile_id=identity("surface:CARBON_NEW"))
-    value = _form(catalog, old, "CW354H").value()
+    value = _form(catalog, old, "Ti-Gr2").value()
     assert value.material_id == created.id and value.surface_profile_id is None
 
 
