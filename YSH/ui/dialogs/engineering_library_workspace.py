@@ -59,6 +59,20 @@ def localized_library_value(key: str, value: object, translate: Callable[[str], 
     return catalog_text(translate,value)
 
 
+def property_value_text(record: object, translate: Callable[[str], str]) -> str:
+    """The value a property row shows: the approved default; a record without one shows the source's own nominal or
+    range (the library only reports it, nothing is chosen), and only a record with no number at all says 'Kaynak Gerekli'."""
+    unit=' '+record.unit
+    number=lambda value:format_input_number(value)
+    if record.default_value is not None:return number(record.default_value)+unit
+    low,high=record.source_min,record.source_max
+    if record.source_nominal is not None:return number(record.source_nominal)+unit
+    if low is not None and high is not None:return number(low)+' … '+number(high)+unit
+    if high is not None:return '≤ '+number(high)+unit
+    if low is not None:return '≥ '+number(low)+unit
+    return translate('engineering.status.SOURCE_REQUIRED')
+
+
 def record_label(record: object, translate: Callable[[str], str] | None = None) -> str:
     if isinstance(record,MechanicalGradeProperty):
         limit=format_input_number(record.minimum_value)+' … '+format_input_number(record.maximum_value) if record.maximum_value is not None else '≥ '+format_input_number(record.minimum_value)
@@ -81,7 +95,7 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         if translate is None:return record.catalog_summary
         source=translate('engineering.verification.'+record.verification)
         if hasattr(record,'property_name'):
-            value=format_input_number(record.default_value)+' '+record.unit if record.default_value is not None else translate('engineering.status.SOURCE_REQUIRED')
+            value=property_value_text(record,translate)
             temperature=' @ '+format_input_number(record.reference_temperature_c)+' °C' if record.reference_temperature_c is not None else ''
             return catalog_text(translate,record.name)+' / '+translate('engineering.property.'+record.property_name)+': '+value+temperature+' · '+source
         if hasattr(record,'roughness_mm'):

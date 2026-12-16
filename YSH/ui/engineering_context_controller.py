@@ -115,9 +115,13 @@ class EngineeringContextController:
                 if mode!='manual':self.write(module,'absolute_roughness',None)
                 links=self.links.setdefault(module,{})
                 for name in mapping:
-                    if name not in references:continue
+                    if name not in references:
+                        if name=='absolute_roughness':self._drop_library_roughness(module,links)
+                        continue
                     if name in links:
-                        links[name]=links[name].observe(references[name]);continue
+                        links[name]=links[name].observe(references[name])
+                        if name=='absolute_roughness':self._follow_material_roughness(module,links)
+                        continue
                     try:current=self.read(module,name)
                     except ValueError:continue
                     links[name]=bind(references[name],current)
@@ -133,6 +137,28 @@ class EngineeringContextController:
                 workspace.model.service=HWService.WATER
                 for view in workspace.views.created.values():view.refresh_texts()
         self.observe();self.window._mark_workspace_dirty()
+    @staticmethod
+    def _holds_library_value(link):
+        """True when the used value is empty or still the library value the link was bound to, i.e. never typed by the user."""
+        default=link.reference.get('default_value')
+        return link.used_value is None or (default is not None and math.isclose(link.used_value,default,rel_tol=1e-9,abs_tol=0.0))
+    def _clear_field(self,module,name):
+        page=self.window._pages[module];self.suppress=True
+        try:page._fields[FIELD_MAP[module][name]].set('')
+        finally:self.suppress=False
+    def _follow_material_roughness(self,module,links):
+        """ε comes from the project's pipe material: a library value moves with a changed material, a typed value stays
+        (and is reported as outdated). A new record without a value leaves ε empty rather than keeping the old metal's."""
+        link=links['absolute_roughness']
+        if link.pending is None or not self._holds_library_value(link):return
+        if link.pending.get('default_value') is None:
+            links['absolute_roughness']=EngineeringValueLink(link.pending,None);self._clear_field(module,'absolute_roughness');return
+        links['absolute_roughness']=link.update();self.write(module,'absolute_roughness',links['absolute_roughness'].used_value)
+    def _drop_library_roughness(self,module,links):
+        """The new material has no roughness record: ε that still belongs to the previous record is removed, not guessed."""
+        link=links.get('absolute_roughness')
+        if link is None or not self._holds_library_value(link):return
+        del links['absolute_roughness'];self._clear_field(module,'absolute_roughness')
     def observe(self):
         for module,links in self.links.items():
             references=self.references_for(module)

@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Project settings: changing the pipe material now moves the roughness (ε) on the Suction and Delivery pages. Before, ε stayed at the old
+  metal's value (ST37 -> AISI 304L left 0.045 and showed "Güncel Değil", with no button to accept the new one). A value that is empty or
+  still the library value follows the new material; a value the user typed is kept and marked outdated; a record without a value or a
+  material without a record leaves the library ε empty instead of carrying the old metal's (`EngineeringContextController`,
+  `tests/test_roughness_follows_project_material.py`).
+- Library list: a property row without an approved default shows the source's own nominal or range (for example `100,0 Pa @ 20,0 °C`,
+  `74,0 … 138,0 Pa`) instead of "Kaynak Gerekli"; only a record with no number still says so (`property_value_text`).
 - Project material: one example of each other kind of pipe is now in the factory library (Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE,
   PVC, Cast Iron), so the roughness record and the seawater velocity rule follow from the single material choice for them too. They are hydraulic
   examples (no strength value): they are not offered in Pipe Design, and a fuel project still lists only the steels (a fire project lists all but

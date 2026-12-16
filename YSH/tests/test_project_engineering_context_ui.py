@@ -40,6 +40,15 @@ def test_context_applies_only_empty_fields_and_explicit_updates(shell):
     assert c.links['discharge_head_loss']['absolute_roughness'].status=='LINKED'
 
 
+def test_changing_the_project_material_moves_the_library_epsilon_on_both_pages(shell):
+    w=shell;c=project(w);modules=('discharge_head_loss','suction_npsh')
+    c.apply(chosen(c.catalog))
+    assert [c.read(m,'absolute_roughness') for m in modules]==[.045,.045]
+    c.apply(chosen(c.catalog,surface='STAINLESS_NEW'))
+    assert [c.read(m,'absolute_roughness') for m in modules]==[.015,.015]
+    assert [c.links[m]['absolute_roughness'].status for m in modules]==['LINKED','LINKED']
+
+
 def test_suction_page_shows_the_recorded_vapour_pressure_and_never_fills_pb(shell):
     w=shell;c=project(w);page=w._pages['suction_npsh']
     before=page._fields['vapour'].get()

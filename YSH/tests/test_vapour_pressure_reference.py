@@ -237,3 +237,25 @@ def test_the_new_message_keys_exist_in_both_languages():
     keys = ("engineering.vapour_hint_value", "engineering.vapour_hint_range", "engineering.vapour_hint_source")
     assert all(k in messages_tr.MESSAGES and k in messages_en.MESSAGES for k in keys)
     assert set(messages_tr.MESSAGES) == set(messages_en.MESSAGES)
+
+
+def test_the_library_row_shows_the_recorded_value_not_source_required(catalog):
+    """Reported on the hand test: the row said 'Kaynak Gerekli' while the 100 Pa only showed in the detail panel."""
+    from ui.dialogs.engineering_library_workspace import property_value_text, record_label
+    translate = lambda key, **kwargs: messages_tr.MESSAGES.get(key, key)
+    rows = {r.code: r for r in catalog.property_records if r.property_name == "vapor_pressure"}
+    assert property_value_text(rows["F76_VAPOR_PRESSURE"], translate) == "100,0 Pa"
+    assert property_value_text(rows["F44_VAPOR_PRESSURE"], translate) == "74,0 … 138,0 Pa"
+    assert property_value_text(rows["WATER_VAPOR_PRESSURE"], translate) == "2339,3 Pa"
+    assert "100,0 Pa @ 20,0 °C" in record_label(rows["F76_VAPOR_PRESSURE"], translate)
+    assert "Kaynak Gerekli" not in record_label(rows["F76_VAPOR_PRESSURE"], translate)
+
+
+def test_a_property_without_any_number_still_says_source_required(catalog):
+    from ui.dialogs.engineering_library_workspace import property_value_text
+    translate = lambda key, **kwargs: messages_tr.MESSAGES.get(key, key)
+    empty = replace(next(r for r in catalog.property_records if r.property_name == "vapor_pressure"),
+                    source_min=None, source_max=None, source_nominal=None)
+    assert property_value_text(empty, translate) == "Kaynak Gerekli"
+    assert property_value_text(replace(empty, source_max=7.0), translate) == "≤ 7,0 Pa"
+    assert property_value_text(replace(empty, source_min=2.0), translate) == "≥ 2,0 Pa"
