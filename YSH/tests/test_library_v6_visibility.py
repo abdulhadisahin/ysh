@@ -38,7 +38,9 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         window._tree.selection_set(str(fluid.id));window._select_record();root.update()
         text='\n'.join(labels(window._body))
         assert 'MIL-DTL-16884R' in text
-        for value in ('800','876','838','1,70','4,30','3,00'):assert value in text
+        shown=labels(window._body)
+        # Values are shown as recorded (no padding to two decimals): 1,7 · 4,3 · 3 cSt, never rounded.
+        for value in ('800','876','838','1,7','4,3','3'):assert value in shown
         assert w._translate('engineering.method.DERIVED_MIDPOINT') in text
         assert w._translate('engineering.property.density') in text
         assert w._translate('engineering.property.kinematic_viscosity') in text
@@ -66,7 +68,7 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         assert 'mm' in values[1] and values[2]=='Carbon Steel' and values[3]=='NEW_COMMERCIAL'
         assert w._translate('engineering.property.absolute_roughness')==window._tree.heading('value','text')
     finally:
-        window.destroy();w._localization.set_language(old)
+        w.unregister_localizable(window);window.destroy();w._localization.set_language(old)
 
 
 def test_menu_context_inheritance_reopen_and_readonly_browsing(shell):

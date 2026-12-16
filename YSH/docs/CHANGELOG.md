@@ -8,6 +8,7 @@
   switch the load's own dirty suppression off; they now restore the previous state.
 - Library: values are shown as recorded, not rounded to two decimals (the GRE roughness 0,005 mm read "0,01", 0,015 read "0,02") in the detail
   panel, the fluid property cards and the roughness column (`exact_number`).
+  The library visibility test now expects the recorded form (1,7 · 4,3 · 3 cSt) instead of the old two-decimal padding.
 - The pipe material is asked **once**. A material picked on Boru Tasarımı, Basma or Emme becomes the project's material (Proje Ayarları, its
   roughness record, the seawater rules) and appears on the other pages, so the user no longer picks it again for ε; Proje Ayarları reach the pages
   the same way. A project whose material was chosen on the tabs (Proje Ayarları still *Seçilmedi*) takes it when opened; the example project
