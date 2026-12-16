@@ -80,8 +80,8 @@ from YSH.product import PRODUCT_FULL_NAME, PRODUCT_SHORT_NAME
 
 LOGGER = logging.getLogger(__name__)
 
-SIDEBAR_LOGO_TARGET_SIZE = 176
-SIDEBAR_WIDTH = 220
+SIDEBAR_LOGO_TARGET_SIZE = 194
+SIDEBAR_WIDTH = 242
 TOOLBAR_ICON_SIZE = 86  # plate ≈ 67 px wide: 10 % larger than the former 79/91 px icons
 TOOLBAR_SQUARE_SIZE = 90
 TOOLBAR_ICON_NAMES = {
@@ -292,8 +292,8 @@ class MainWindow:
         self._projects_tree = self._project_tree_container.tree
         self._projects_tree.heading("name", text=self._translate("project.name"))
         self._projects_tree.heading("modified", text=self._translate("project.modified"))
-        self._projects_tree.column("name", width=142, anchor="w")
-        self._projects_tree.column("modified", width=86, anchor="w")
+        self._projects_tree.column("name", width=156, anchor="w")
+        self._projects_tree.column("modified", width=95, anchor="w")
         self._projects_tree.configure(style="Project.Treeview")
         configure_project_tree(self._projects_tree)
         self._project_tree_container.grid(row=3, column=0, sticky="nsew")

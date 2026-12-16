@@ -2,6 +2,8 @@
 
 ## Unreleased (after D243 V4.0.0)
 
+- Left panel (Projeler) is 10 % wider: 220 → 242 px, logo 176 → 194 px, project list columns 142/86 → 156/95 px; the window default/minimum width grew by the
+  same 22 px (1400/1200 → 1422/1222) so the work area on the right keeps its size.
 - Basma / Emme: saving only the fluid in Proje Ayarları no longer turns the roughness source to "Manuel" (a project without a roughness record leaves
   the pages in "Standart"; the material chosen later then fills ε without a second selection).
 - A project with a saved Boru Tasarımı state no longer opens "changed" (no save question on closing): helpers nested in `load_state` used to

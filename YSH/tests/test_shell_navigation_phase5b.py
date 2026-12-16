@@ -96,7 +96,17 @@ def test_header_logo_keeps_a_strong_tkinter_image_reference() -> None:
     assert "d243_main_logo_path" in source
     assert "Sidebar.TFrame" in source
     assert "SidebarLogo.TLabel" in source
-    assert "SIDEBAR_LOGO_TARGET_SIZE = 176" in source
+    assert "SIDEBAR_LOGO_TARGET_SIZE = 194" in source
+
+
+def test_sidebar_is_ten_percent_wider_and_the_workspace_keeps_its_width() -> None:
+    """V5: the left panel grew from 220 to 242 px (+10 %), the logo and project columns with it; the window grew by
+    the same 22 px so the pages on the right are not squeezed."""
+    source = (ROOT / "ui/main_window.py").read_text(encoding="utf-8")
+    assert "SIDEBAR_WIDTH = 242" in source and "SIDEBAR_LOGO_TARGET_SIZE = 194" in source
+    assert 'column("name", width=156' in source and 'column("modified", width=95' in source
+    constants = (ROOT / "core/constants.py").read_text(encoding="utf-8")
+    assert "WINDOW_WIDTH: int = 1422" in constants and "WINDOW_MINIMUM_WIDTH: int = 1222" in constants
 
 
 def test_header_rounded_commands_match_the_navy_shell_at_outer_corners() -> None:
