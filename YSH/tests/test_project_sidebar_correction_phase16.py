@@ -21,6 +21,19 @@ class Region:
     """Record geometry visibility independently of repository contents."""
     def __init__(self) -> None:
         self.visible = False
+        self.image = self.content = self.action = None
+
+    def set_image(self, asset) -> None:
+        """Record which illustration the empty state shows."""
+        self.image = asset
+
+    def set_content(self, title, body, helper=None) -> None:
+        """Record the empty state's texts."""
+        self.content = (title, body, helper)
+
+    def set_action(self, text, command) -> None:
+        """Record the button the empty state offers."""
+        self.action = (text, command)
 
     def grid(self) -> None:
         """Map this region."""
@@ -251,3 +264,30 @@ def test_project_summary_metadata_uses_distinct_rows_and_preserves_full_values(m
     assert all(label.visible for label in summary._value_labels.values())
     summary.clear()
     assert all(not label.visible for label in summary._value_labels.values())
+
+
+def test_the_empty_list_says_whether_there_is_no_project_or_none_matches_the_search(shell) -> None:
+    """"Henüz proje yok" is for an empty database; a search without a match gets its own words and a way out."""
+    window, tr = shell, Translator('tr').translate
+    empty = window._project_empty_state
+    assert (empty.image, empty.content[0], empty.action[0]) == ('project', tr('project.empty.title'), tr('menu.file.open_example'))
+    assert empty.content[2] == tr('project.empty.helper')
+    create(window, 'Alpha')
+    window._project_search.set('zzz')
+    window._refresh_projects()
+    assert not window._project_tree_container.visible and window._project_empty_state.visible
+    assert empty.image == 'result'
+    assert empty.content == (tr('project.no_match.title'), tr('project.no_match.body', query='zzz'), '')
+    assert empty.action[0] == tr('project.no_match.clear')
+    window._project_search_entry = SimpleNamespace(focus_set=lambda: None)
+    empty.action[1]()
+    assert window._project_search.get() == ''
+    window._refresh_projects()
+    assert window._project_tree_container.visible and not empty.visible
+
+
+def test_a_long_search_is_cut_in_the_no_match_text(shell) -> None:
+    window = shell
+    window._project_search.set('x' * 100)
+    window._refresh_projects()
+    assert 'x' * 39 + '…' in window._project_empty_state.content[1] and 'x' * 41 not in window._project_empty_state.content[1]

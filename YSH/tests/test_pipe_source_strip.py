@@ -64,7 +64,7 @@ def test_a_current_link_shows_the_values_and_a_green_tag_without_actions() -> No
     page._workflow.state = workflow().state
     panel.render()
     assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h" + OPEN_CHECK, "PipeStripSummary.TLabel")
-    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillSuccess.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillWarning.TLabel")  # amber: the rule check is open
     assert panel._source_box.visible is True
     assert [panel._buttons[key].visible for key in ('update', 'keep')] == [False, False]
 
@@ -247,3 +247,30 @@ def test_the_strip_actions_get_a_compact_module_style_with_the_height_of_an_entr
     configure_module_visuals(style)
     for prefix, *_rest in MODULES.values():
         assert style.configured["Compact." + prefix + "Secondary.TButton"] == {"padding": (SM, XS)}
+
+
+def test_a_current_link_is_green_only_while_no_rule_check_is_open() -> None:
+    """"Current" says the page equals the Pipe Design result, not that the result was checked: the note and the tag agree."""
+    page = page_stub()
+    panel = panel_stub(page)
+    checked = source(status=DesignStatus.SUCCESS)
+    page._workflow.publish(checked)
+    page._workflow.link(checked.selection_id)
+    panel.render()
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h", "PipeStripSummary.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillSuccess.TLabel")
+    page = page_stub()  # the same link to a result whose rule check is open: the tag turns amber
+    panel = panel_stub(page)
+    page._workflow.state = workflow().state
+    panel.render()
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillWarning.TLabel")
+    assert _shown(panel)[0].endswith(OPEN_CHECK)
+
+
+def test_every_out_of_date_label_is_written_the_same_way() -> None:
+    from i18n.messages_tr import MESSAGES
+    stale = "Güncel değil"
+    for key in ("source.state.stale", "fire.library.stale", "engineering.status.STALE", "center.status.STALE"):
+        assert MESSAGES[key] == stale, key
+    for key in ("discharge.pipe.status.LINKED_STALE", "fire.value.LINKED_STALE"):
+        assert MESSAGES[key] == "Bağlı · " + stale, key

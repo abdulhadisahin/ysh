@@ -209,7 +209,7 @@ Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
 | Alan | Anlamı |
 | --- | --- |
 | **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
-| **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Kütüphanede ayrıca her tür için bir hazır örnek vardır: **Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE, PVC, Cast Iron**. Bunlar yalnızca hidrolik örnektir (pürüzlülüğü Hydraulic Institute Tablo 3.A.1'den gelir, dayanım değeri yoktur); bu yüzden Boru Tasarımı'nın malzeme listesinde görünmezler ve **yakıt projelerinde** de önerilmez (yakıt projesinde yalnızca çelikler görünür). Deniz suyu ve yangın projelerinde seçilebilirler (Cu-Ni yangın projesinde yine görünmez). Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz, adı tanınmayan) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. **Malzemeyi Boru Tasarımı, Basma ya da Emme sekmesinde de seçebilirsiniz**: seçim Proje Ayarları'na ve diğer sekmelere kendiliğinden geçer, bir daha seçmeniz gerekmez. Malzemeyi sekmelerde seçmiş ama Proje Ayarları'nda *Seçilmedi* kalmış eski bir proje açıldığında o malzeme proje ayarlarına alınır (projenin kendi pürüzlülük kaydı varsa dokunulmaz). **Malzemeyi sonradan değiştirirseniz** Basma ve Emme sayfalarındaki ε, kütüphaneden gelmişse yeni malzemenin değerine kendiliğinden geçer (ST37 0,045 → AISI 304L 0,015); kendi yazdığınız ε'ya dokunulmaz ve "Güncel Değil" diye işaretlenir. Yeni malzemenin kaydında ε değeri yoksa ya da malzeme tanınmıyorsa, kütüphaneden gelen eski ε boş bırakılır (eski metalin değeri taşınmaz). Kendi malzemenizin tanınması için adında *galvaniz*, *bakır*, *aluminium brass*, *GRE/GRP*, *HDPE*, *PVC* veya *dökme demir (cast iron)* geçmesi yeter. |
+| **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Kütüphanede ayrıca her tür için bir hazır örnek vardır: **Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE, PVC, Cast Iron**. Bunlar yalnızca hidrolik örnektir (pürüzlülüğü Hydraulic Institute Tablo 3.A.1'den gelir, dayanım değeri yoktur); bu yüzden Boru Tasarımı'nın malzeme listesinde görünmezler ve **yakıt projelerinde** de önerilmez (yakıt projesinde yalnızca çelikler görünür). Deniz suyu ve yangın projelerinde seçilebilirler (Cu-Ni yangın projesinde yine görünmez). Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz, adı tanınmayan) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. **Malzemeyi Boru Tasarımı, Basma ya da Emme sekmesinde de seçebilirsiniz**: seçim Proje Ayarları'na ve diğer sekmelere kendiliğinden geçer, bir daha seçmeniz gerekmez. Malzemeyi sekmelerde seçmiş ama Proje Ayarları'nda *Seçilmedi* kalmış eski bir proje açıldığında o malzeme proje ayarlarına alınır (projenin kendi pürüzlülük kaydı varsa dokunulmaz). **Malzemeyi sonradan değiştirirseniz** Basma ve Emme sayfalarındaki ε, kütüphaneden gelmişse yeni malzemenin değerine kendiliğinden geçer (ST37 0,045 → AISI 304L 0,015); kendi yazdığınız ε'ya dokunulmaz ve "Güncel değil" diye işaretlenir. Yeni malzemenin kaydında ε değeri yoksa ya da malzeme tanınmıyorsa, kütüphaneden gelen eski ε boş bırakılır (eski metalin değeri taşınmaz). Kendi malzemenizin tanınması için adında *galvaniz*, *bakır*, *aluminium brass*, *GRE/GRP*, *HDPE*, *PVC* veya *dökme demir (cast iron)* geçmesi yeter. |
 | **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, deniz suyu ya da tatlı su soğutma) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
 | **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
 | **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |
@@ -220,7 +220,7 @@ yalnızca bu hesap içindir" notu, hesap sekmelerinde yaptığınız tek seferli
 değişikliklerin projeyi değiştirmediğini hatırlatır.
 
 Hesap sekmelerinin üstündeki tek satır, hesabın neye dayandığını söyler:
-*Akışkan · Boru · Kaynak* (proje ayarları, bu hesaba özel ya da elle girilmiş).
+*Akışkan · Boru · Kaynak* (proje ayarları, bu hesaba özel ya da — hiçbir seçim yapılmadıysa — seçilmedi).
 **Değiştir ▸** seçimleri açar; **Proje ayarları** aynı bağlamı sekmeye taşır,
 **Bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler, **Proje
 ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
@@ -820,7 +820,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 - **Boru malzemesi bir kez seçilir.** Proje Ayarları'nda, Boru Tasarımı'nda, Basma'da ya da Emme'de seçtiğiniz
   malzeme diğer sayfalara da gider; pürüzlülük (ε) ve deniz suyu hız kuralı ona göre alınır. "Yüzey Durumu" ve
   "Mekanik Malzeme" soruları kalktı. Malzemeyi değiştirirseniz ε de yeni malzemeye göre güncellenir; elle yazdığınız
-  ε korunur ve "Güncel Değil" olarak işaretlenir.
+  ε korunur ve "Güncel değil" olarak işaretlenir.
 - **Malzeme kütüphanesi genişledi:** AISI 316 (1.4401) ve her tür boru için birer örnek (galvanizli çelik, bakır,
   alüminyum pirinç, GRE, HDPE, PVC, dökme demir). Hydraulic Institute pürüzlülük tablosu kaynağıyla kütüphanededir.
 - **Basma ve Emme sayfaları:** Boru kartı "Boru Bilgileri" adını aldı; el ile girme ya da Boru Tasarımı sonucuna
@@ -840,6 +840,14 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   düzenleyebilir, "Fabrika Ayarlarına Dön" ile geri getirebilirsiniz.
 - **Silme güvenliği:** Sil düğmesi ayrı durur; onay sorusu proje adını söyler ve varsayılanı "Hayır"dır.
 - **Daha geniş sol panel:** Proje paneli %10 büyüdü; pencerenin varsayılan genişliği buna göre arttı.
+- **Aramada eşleşme yoksa:** Proje listesinin üstündeki aramaya yazdığınız ad hiçbir projeyle eşleşmezse liste
+  "Eşleşen proje yok" der ve **Aramayı temizle** düğmesi sunar; "Henüz proje yok" yalnızca hiç proje yokken görünür.
+- **Elle yazılan ε'dan dönüş:** Basma ve Emme sayfalarında *Gelişmiş* bölümünde, ε'u elle yazdığınızda (Pürüzlülük
+  kaynağı *Manuel*) ε kutusunun yanında **Standarda dön** düğmesi etkinleşir; elle yazdığınız değeri bırakır ve
+  seçili boru malzemesinin standart ε değerini geri getirir (malzeme seçili değilse kutu boşalır).
+- **"Güncel" etiketi:** Boru şeridindeki etiket yalnızca "sayfadaki değerler Boru Tasarımı sonucuyla aynı" der.
+  Sonucun kural kontrolü tamamlanmadıysa (şeritte "kural kontrolü tamamlanmadı" yazar) etiket yeşil değil sarıdır.
+  "Güncel değil" her yerde aynı yazılır.
 - **Proje listesi kartlar hâlinde:** Soldaki listede her proje iki satırlı bir kartla görünür: üstte adı, altta son
   değiştirilme zamanı (*17.12.2026 · 13:20*). Çok uzun bir ad sonda "…" ile kısalır; tamamını kartın üzerine gelince
   görürsünüz. Açık projenin kartında turkuaz bir çubuk vardır, seçili kart koyu renklidir. Çift tıklama ya da Enter

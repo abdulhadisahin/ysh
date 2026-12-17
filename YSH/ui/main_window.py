@@ -292,9 +292,8 @@ class MainWindow:
         # Headless test fixtures intentionally expose no Tk interpreter.
         if hasattr(navigation, "tk"):
             self._project_empty_state = EmptyState(
-                navigation, "project", "Henüz proje yok",
-                "Başlamak için yeni bir proje oluşturun veya mevcut bir projeyi açın.",
-                "Yeni ve Aç komutlarını kullanabilirsiniz.", image_size=145,
+                navigation, "project", self._translate("project.empty.title"), self._translate("project.empty.body"),
+                self._translate("project.empty.helper"), image_size=145,
             )
             self._project_empty_state.set_action(self._translate("menu.file.open_example"), self._open_example_project)
             self._project_empty_state.grid(row=3, column=0, sticky="nsew")
@@ -623,6 +622,8 @@ class MainWindow:
             if hasattr(page,'_word_button'):page._word_button.configure(text=self._translate('action.word_current_result'))
         self._sidebar_title.configure(text=self._translate("project.projects"))
         self._project_search_label.configure(text=self._translate("project.search"))
+        if getattr(self, "_project_empty_state", None) is not None:
+            self._show_project_empty_state(self._project_search.get().strip())
         self._refresh_menu_texts()
         self._refresh_notebook_tab_titles()
         if hasattr(self, "_system_context"):
@@ -1366,7 +1367,8 @@ class MainWindow:
                 else source.list_projects()
             )
             search = getattr(self, "_project_search", None)
-            query = "" if search is None else search.get().casefold().strip()
+            typed = "" if search is None else search.get().strip()
+            query = typed.casefold()
             for item_id in self._projects_tree.get_children():
                 self._projects_tree.delete(item_id)
             for project in projects:
@@ -1381,6 +1383,8 @@ class MainWindow:
             if tree_container is not None:
                 (tree_container.grid_remove if is_empty and empty_state is not None else tree_container.grid)()
             if empty_state is not None:
+                if is_empty:
+                    self._show_project_empty_state(typed)
                 (empty_state.grid if is_empty else empty_state.grid_remove)()
             restored = bool(selected) and self._select_project_row(selected[0])
             if not restored and self._active_project is not None:
@@ -1392,6 +1396,23 @@ class MainWindow:
                 self._translate("validation.unexpected_error"),
                 parent=self._root,
             )
+
+    def _show_project_empty_state(self, typed: str) -> None:
+        """Say why the list is empty: there is no project, or none matches what the search box holds."""
+        empty_state = self._project_empty_state
+        if typed:
+            shown = typed if len(typed) <= 40 else typed[:39] + "…"
+            empty_state.set_image("result")
+            empty_state.set_content(self._translate("project.no_match.title"), self._translate("project.no_match.body", query=shown), "")
+            empty_state.set_action(self._translate("project.no_match.clear"), self._clear_project_search)
+        else:
+            empty_state.set_image("project")
+            empty_state.set_content(self._translate("project.empty.title"), self._translate("project.empty.body"), self._translate("project.empty.helper"))
+            empty_state.set_action(self._translate("menu.file.open_example"), self._open_example_project)
+
+    def _clear_project_search(self) -> None:
+        self._project_search.set("")  # the search box's trace refreshes the list
+        self._project_search_entry.focus_set()
 
     def _select_project_row(self, project_id: UUID | str) -> bool:
         """Restore an existing row's selection/focus without activating or loading it."""

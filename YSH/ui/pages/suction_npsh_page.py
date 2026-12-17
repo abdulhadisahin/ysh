@@ -188,6 +188,10 @@ class SuctionNPSHPage(ttk.Frame):
         self._roughness_entry.grid(row=7, column=1, sticky="e", padx=(12, 0), pady=3)
         self._roughness_unit_label = ttk.Label(fluid, text="mm")
         self._roughness_unit_label.grid(row=7, column=2, sticky="w", padx=8)
+        self._standard_roughness_button = ttk.Button(
+            fluid, text=self._translate("roughness.use_standard"), command=self._use_standard_roughness)
+        self._standard_roughness_button.ysh_compact = True
+        self._standard_roughness_button.grid(row=7, column=3, sticky="w", padx=(0, 8), pady=3)
         self._warning_fluid_label = ttk.Label(fluid, text=self._translate("field.system_fluid"))
         self._warning_fluid_label.grid(row=8, column=0, sticky="w", pady=3)
         self._warning_fluid_box = ttk.Combobox(fluid, textvariable=self._warning_fluid, state="readonly", width=22)
@@ -196,7 +200,8 @@ class SuctionNPSHPage(ttk.Frame):
         self._advanced = AdvancedGroup(
             fluid, 4, self._translate,
             (self._roughness_source_label, self._roughness_source_box, self._material_label, self._material_box,
-             self._active_roughness_label, self._roughness_entry, self._roughness_unit_label),
+             self._active_roughness_label, self._roughness_entry, self._roughness_unit_label,
+             self._standard_roughness_button),
             self._advanced_summary)
         for variable in (self._fields["roughness"], self._roughness_source, self._material):
             variable.trace_add("write", lambda *_args: self._advanced.refresh_summary())
@@ -490,6 +495,7 @@ class SuctionNPSHPage(ttk.Frame):
             self._advanced.refresh()
         self._material_label.configure(text=self._translate("selection.pipe_material"))
         self._active_roughness_label.configure(text=self._translate("selection.absolute_roughness"))
+        self._standard_roughness_button.configure(text=self._translate("roughness.use_standard"))
         self._warning_fluid_label.configure(text=self._translate("field.system_fluid"))
         self._load_warning_fluids()
         self._warning_panel.refresh_texts()
@@ -603,6 +609,7 @@ class SuctionNPSHPage(ttk.Frame):
         manual = self._roughness_source_mode == "manual"
         self._material_box.configure(state="disabled" if manual else "readonly")
         self._roughness_entry.configure(state="normal" if manual else "readonly")
+        self._standard_roughness_button.configure(state="normal" if manual else "disabled")
         if manual:
             if reset_value:
                 self._fields["roughness"].set("")
@@ -614,6 +621,11 @@ class SuctionNPSHPage(ttk.Frame):
         """Map a selected display value to the stable roughness-source state."""
         self._roughness_source_mode = "manual" if self._roughness_source_box.current() == 1 else "material"
         self._set_roughness_source()
+
+    def _use_standard_roughness(self) -> None:
+        """Drop a typed ε: the page returns to the standard value of the selected pipe material (none selected: empty)."""
+        self._roughness_source_box.current(0)
+        self._select_roughness_source()
 
     def _load_selected_roughness(self, _event: object | None = None) -> None:
         identifier = self._material_ids.get(self._material.get())

@@ -118,7 +118,7 @@ class EngineeringPageContext(ttk.Frame):
             self.override_button.configure(text=tr('engineering.edit_module'))
             if hasattr(self,'operating'):
                 self.project_fluid.configure(text=tr('engineering.use_project'))
-            self._refresh_line(tr,'manual')
+            self._refresh_line(tr,'none')
         except Exception:
             return
 
@@ -292,7 +292,7 @@ class EngineeringPageContext(ttk.Frame):
             epsilon=format_input_number(surface.roughness_mm)+' mm' if surface.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
             surface_text=tr('engineering.select.surface')+': '+(lambda raw,shown:shown if shown!=raw else raw.replace('_',' ').title())(surface.surface_condition,catalog_text(tr,surface.surface_condition))+' · ε: '+epsilon+' · '
         self.surface.configure(text=surface_text+state)
-        self._refresh_line(tr,'override' if self.module in c.module_contexts else 'linked' if context.fluid or surface or material else 'manual')
+        self._refresh_line(tr,'override' if self.module in c.module_contexts else 'linked' if context.fluid or surface or material else 'none')
         if self.module=='discharge_head_loss':
             density=c.catalog.hydraulic_references(context).get('density')
             pressure=getattr(c.window._pages[self.module],'_pressure_panel',None)

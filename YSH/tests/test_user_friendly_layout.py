@@ -14,7 +14,7 @@ from ui.widgets.advanced_group import AdvancedGroup
 
 NEW_KEYS = (
     'context.line.fluid', 'context.line.material', 'context.line.source', 'context.line.linked',
-    'context.line.override', 'context.line.manual', 'context.line.none', 'disclosure.change_open',
+    'context.line.override', 'context.line.none', 'disclosure.change_open',
     'disclosure.change_close', 'disclosure.advanced_open', 'disclosure.advanced_close',
     'discharge.pipe.goto', 'advanced.roughness_summary', 'advanced.roughness_summary_manual',
     'context.line.fluid_missing', 'engineering.action_detail',
@@ -181,8 +181,8 @@ def test_the_context_line_names_fluid_pipe_and_source() -> None:
 
 def test_an_empty_choice_reads_as_not_selected() -> None:
     panel = context_panel(fluid='', material='  ')
-    panel._refresh_line(panel.controller.window._translate, 'manual')
-    assert line_text(panel) == 'Akışkan: seçilmedi  ·  Boru: seçilmedi  ·  Kaynak: elle girilmiş'
+    panel._refresh_line(panel.controller.window._translate, 'none')
+    assert line_text(panel) == 'Akışkan: seçilmedi  ·  Boru: seçilmedi  ·  Kaynak: seçilmedi'
 
 
 def test_the_choices_open_on_request_and_close_again() -> None:

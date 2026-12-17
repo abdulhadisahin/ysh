@@ -38,6 +38,7 @@ class EmptyState(ttk.Frame):
     ) -> None:
         super().__init__(parent, style="EmptyState.TFrame", padding=12, **kwargs)
         self.columnconfigure(0, weight=1)
+        self._image_asset, self._image_size = image_asset, image_size
         self._image: LoadedImage | None = AssetImageLoader.load(
             self, empty_state_path(image_asset), image_size
         )
@@ -71,10 +72,24 @@ class EmptyState(ttk.Frame):
         self._body.configure(wraplength=width)
         self._helper.configure(wraplength=width)
 
-    def set_content(self, title: str, body: str) -> None:
-        """Refresh localized empty-state text without rebuilding its widgets."""
+    def set_content(self, title: str, body: str, helper: str | None = None) -> None:
+        """Refresh localized empty-state text without rebuilding its widgets (``helper=""`` hides the last line)."""
         self._title.configure(text=title)
         self._body.configure(text=body)
+        if helper is not None:
+            self._helper.configure(text=helper)
+            if helper:
+                self._helper.grid(row=3, column=0, sticky="n", pady=(3, 0))
+            else:
+                self._helper.grid_remove()
+
+    def set_image(self, image_asset: str) -> None:
+        """Show another illustration, for example "result" ("Sonuç bulunamadı") for a search that found nothing."""
+        if image_asset == self._image_asset:
+            return
+        self._image_asset = image_asset
+        self._image = AssetImageLoader.load(self, empty_state_path(image_asset), self._image_size)
+        self._illustration.configure(image=self._image.rendered if self._image is not None else "")
 
 
 class StatusBadge(ttk.Label):

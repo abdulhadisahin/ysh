@@ -135,6 +135,7 @@ class DischargePipeSourcePanel(ttk.Frame):
                 if snapshot.upstream_status is not DesignStatus.SUCCESS:
                     summary += " · " + self._translate("pipe_strip.provisional")
         self._details.set(details)
+        self._open_check = bool(linked and snapshot and snapshot.upstream_status is not DesignStatus.SUCCESS)
         self._summary, self._summary_style = summary, summary_style
         selected = self.workflow.source(self._selected_id) if self._selected_id else None
         if hasattr(self, "_choice_hint"):
@@ -160,8 +161,9 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._mode_box.set_enabled(1, has_sources or state.mode is PipeInputMode.LINKED or getattr(self, "_pending_link", False))
         if has_sources or state.mode is PipeInputMode.LINKED:
             key = "kept" if state.kept_current else state.status.value
+            current = "Warning" if self._open_check else "Success"  # "Current" is not "checked": the note says so
             kind = "Warning" if state.kept_current else {
-                PipeLinkStatus.MANUAL: "Neutral", PipeLinkStatus.LINKED_SYNCED: "Success"}.get(state.status, "Warning")
+                PipeLinkStatus.MANUAL: "Neutral", PipeLinkStatus.LINKED_SYNCED: current}.get(state.status, "Warning")
             self._status_label.configure(text=self._translate(f"pipe_strip.pill.{key}"), style=f"PipeStripPill{kind}.TLabel")
             self._status_label.grid()
         else:

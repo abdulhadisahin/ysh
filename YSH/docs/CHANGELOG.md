@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Four small clarity fixes from the hand check. (1) A project search without a match no longer says "Henüz proje yok" (with a
+  picture that says so too): it shows the "Sonuç bulunamadı" picture, "Eşleşen proje yok" and a *Clear search* button
+  (`EmptyState.set_image`, `set_content(..., helper)`). (2) The Discharge/Suction context line says *Kaynak: seçilmedi* when nothing is
+  chosen yet instead of *elle girilmiş* (key `context.line.manual` removed). (3) Discharge and Suction: a *Standarda dön* button next to
+  the typed roughness (enabled while the source is Manual) returns to the standard value of the selected pipe material. (4) The pipe
+  strip's "Güncel" tag is amber, not green, while the Pipe Design result's rule check is open (the note says so); "Güncel değil" is
+  written one way everywhere (`engineering.status.STALE` was "Güncel Değil").
 - The project list in the left panel is now a list of two-line cards (new `ProjectCardList` in `ui/widgets/project_card_list.py`, replacing
   the two-column table): the name over the day and time it was last changed (*17.12.2026 · 13:20*). Before, the date column was cut
   (*2026-12-…*) and long names did not fit. A name that is too long ends in "…" and the tooltip has all of it; the open project's card has a
