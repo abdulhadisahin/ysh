@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from engineering.system_context import SystemContext
+from i18n.catalog_text import catalog_text
 from services.system_context_service import SystemContextService
 
 
@@ -66,11 +67,12 @@ class SystemContextPanel(ttk.LabelFrame):
             for row in rows[key]:
                 language = getattr(getattr(tr, "__self__", None), "language", "en")
                 name = row.name_en if language == "en" else row.name_tr
-                choices[f"{name or row.name_tr} [{row.code}]"] = row.id
+                shown = str(catalog_text(tr, name or row.name_tr))  # the code only tells two equal names apart
+                choices[shown if shown not in choices else f"{shown} · {row.code}"] = row.id
             saved = getattr(self._context, key)
             selected = next((name for name, identity in choices.items() if saved and identity == saved.id), None)
             if saved and selected is None:
-                selected = f"{saved.name_tr} [{saved.code}] — {tr('context.source_missing')}"
+                selected = f"{catalog_text(tr, saved.name_tr)} — {tr('context.source_missing')}"
                 choices[selected] = saved.id
             self._choices[key] = choices
             self._selectors[key].configure(values=tuple(choices))

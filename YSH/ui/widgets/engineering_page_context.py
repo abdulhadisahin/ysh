@@ -272,7 +272,7 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')
         from services.library_scope import material_relevant
         from ui.material_labels import material_choice_label
-        materials=tuple(material_choice_label(r) for r in c.catalog.material_records if material_relevant(c.family(),r.name,r.designation))
+        materials=tuple(material_choice_label(r,tr) for r in c.catalog.material_records if material_relevant(c.family(),r.name,r.designation))
         self.material_box.configure(values=materials)
         width=choice_width((*self.fluid_choices,*materials))  # both boxes as wide as their longest choice, not as the window
         self.fluid_box.configure(width=width);self.material_box.configure(width=width)
@@ -291,7 +291,7 @@ class EngineeringPageContext(ttk.Frame):
             if self.module=='discharge_head_loss':self.density_label.configure(text=tr('hydro.fluid.density_reference'))
             self._loading_conditions=False;self._shown_context=context
         # A project saved before the surface was derived from the material has only the roughness record: show its metal.
-        self.material_box.set(material_choice_label(material) if material else catalog_text(tr,surface.material_name) if surface else tr('engineering.none'))
+        self.material_box.set(material_choice_label(material,tr) if material else catalog_text(tr,surface.material_name) if surface else tr('engineering.none'))
         state=tr('engineering.status.OVERRIDE') if self.module in c.module_contexts else tr('engineering.status.LINKED') if context.fluid or surface or material else tr('engineering.status.MANUAL')
         surface_text=''
         if material and not surface:surface_text=tr('engineering.no_roughness_record')+' · '

@@ -11,6 +11,7 @@ from uuid import UUID
 
 from engineering.input_parsing import parse_engineering_float
 from engineering.validation import ValidationError
+from i18n.catalog_text import catalog_text
 from i18n.validation import render_validation_issue
 from i18n.translator import Translator
 from ui.theme.spacing import MD, SM
@@ -184,7 +185,7 @@ class LibraryDialog:
             return "Evet" if value else "Hayır"
         if isinstance(value, (int, float)) and not isinstance(value, bool):
             return format_input_number(value)
-        return self._translate(self._display_value_keys[value]) if value in self._display_value_keys else str(value)
+        return self._translate(self._display_value_keys[value]) if value in self._display_value_keys else str(catalog_text(self._translate, str(value)))
 
     def refresh_texts(self) -> None:
         """Refresh the open library shell without replacing rows or selection."""

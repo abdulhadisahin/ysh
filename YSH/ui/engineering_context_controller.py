@@ -7,6 +7,7 @@ from engineering.snapshots.serialization import canonical
 from engineering.formula.models import FormulaStep,SelectionReason
 from services.engineering_value_links import EngineeringValueLink,bind
 from engineering.rule_evaluation import evaluate_rule,rule_status,record_payload
+from i18n.catalog_text import catalog_text
 from ui.formatting import format_input_number
 
 FIELD_MAP={'discharge_head_loss':{'kinematic_viscosity':'nu','absolute_roughness':'k','density':'fluid_density'},
@@ -368,7 +369,7 @@ class EngineeringContextController:
                         details=' · '.join(str(source[name]) for name in ('source_organization','document','revision','section','table','effective_date','verification_date') if source.get(name))
                         text+='\n'+tr('engineering.property.'+record['property_name'])+': '+format_input_number(record['value'])+' '+record['unit']+' · '+details
             profile=next((r for r in self.catalog.profile_records if r.id==context.rule_set_id),None)
-            if profile:text+=' · '+tr('engineering.select.profile')+': '+profile.name
+            if profile:text+=' · '+tr('engineering.select.profile')+': '+str(catalog_text(tr,profile.name))
             label.configure(text=text.strip())
             panel=getattr(page,'_engineering_panel',None)
             if panel is not None:

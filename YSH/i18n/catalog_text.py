@@ -11,6 +11,8 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable
 
+from i18n.catalog_text_library import PAIRS as LIBRARY_PAIRS
+
 # Factory fluid identities whose stored ``name_tr`` is English (code -> (stored, Turkish)).
 FLUID_DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "F76": ("NATO F-76 Naval Distillate", "NATO F-76"),
@@ -171,6 +173,13 @@ PAIRS: tuple[tuple[str, str], ...] = (
     ('Standard seawater (salinity 35.16504 g/kg) at 20 °C: 2.2914 kPa (ITTC procedure 7.5-02-01-03, Table 3; seawater vapour pressure after Sharqawy, Lienhard and Zubair 2010, which lowers the fresh water value for salinity), about 2 % below fresh water. Information only: the program asks for no fluid temperature or salinity; enter the value for the actual conditions.',
      '20 °C’de standart deniz suyu (tuzluluk 35,16504 g/kg): 2,2914 kPa (ITTC prosedürü 7.5-02-01-03, Tablo 3; deniz suyu buhar basıncı Sharqawy, Lienhard ve Zubair 2010’a göre, tatlı su değerini tuzluluğa göre düşürür), tatlı sudan yaklaşık %2 düşük. Yalnızca bilgi: program akışkan sıcaklığı veya tuzluluğu sormaz; gerçek koşullar için değeri kendiniz girin.'),
 )
+
+PAIRS = (*PAIRS, *LIBRARY_PAIRS)
+
+# Stored English names of the engineering constants -> the key of their Turkish name (the library list translates them by key).
+CONSTANT_DISPLAY_KEYS = {'Corrosion Allowance': 'corrosion_allowance', 'Design Pressure': 'design_pressure',
+                         'Safety Factor': 'safety_factor', 'Weld Factor': 'weld_factor',
+                         'Display Decimal Places': 'display_decimal_places'}
 
 # Classification / code labels the library showed as raw keys or codes.
 EXTRA_TR = {

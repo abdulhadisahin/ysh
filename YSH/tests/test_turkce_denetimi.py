@@ -8,7 +8,8 @@ from types import SimpleNamespace
 
 from i18n.catalog_text import catalog_text
 from i18n.translator import Translator
-from tools.turkce_siniflandirma import catalog_findings, collect_texts, english_words, judge, seed_findings, shown_key
+from tools.turkce_siniflandirma import (catalog_findings, code_tokens, collect_texts, english_words, judge, library_findings,
+                                         record_findings, shown_key)
 
 PREFIXES = {key.split(".", 1)[0] for key in TR}
 
@@ -132,5 +133,23 @@ def test_factory_records_are_judged_after_their_turkish_display_mapping() -> Non
     translate = Translator("tr").translate
     rows = {"kural": [SimpleNamespace(name="D243 Fuel Velocity Criterion", notes="Typical maximum; depends on alloy"),
                       SimpleNamespace(name="Fresh Water", notes="")]}
-    found = seed_findings(rows, translate, catalog_text, PREFIXES)
+    found = record_findings(rows, translate, catalog_text, PREFIXES)
     assert [(group, field) for group, field, _shown, _why in found] == [("kural", "notes")]  # the name has a Turkish display text
+
+
+def test_a_code_is_not_an_english_word_but_is_reported_apart() -> None:
+    assert not judge("FRESH_WATER · Tatlı Su", PREFIXES)
+    assert code_tokens("FRESH_WATER · Tatlı Su; HARD_LIMIT") == ("FRESH_WATER", "HARD_LIMIT")
+    assert judge("Fresh Water [WATER]", PREFIXES).english  # a name written out is still English
+
+
+def test_a_record_scan_reads_nested_records_and_skips_codes() -> None:
+    nested = SimpleNamespace(name="Seawater", reference=SimpleNamespace(document="Cooling water table", code="SEA_WATER_X"))
+    found = record_findings({"x": [nested]}, Translator("tr").translate, catalog_text, PREFIXES)
+    assert [(group, field) for group, field, _shown, _why in found] == [("x", "document")]
+
+
+def test_every_factory_record_of_the_library_reads_turkish() -> None:
+    """Rules, surfaces, materials, sources, standards, constants: the record the library lists or shows in its detail pane."""
+    found = library_findings(PREFIXES)
+    assert not found, "\n".join(f"{group}.{field}: {shown[:90]}" for group, field, shown, _why in found)

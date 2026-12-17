@@ -1414,7 +1414,7 @@ class PipeDesignPage(ttk.Frame):
         from core.hydraulic_materials import HYDRAULIC_MATERIAL_IDS
         for material in self._service.get_all_materials(**options):
             if material.id in HYDRAULIC_MATERIAL_IDS:continue  # hydraulic reference materials carry no strength value
-            label=material_label(material.name,material.designation)
+            label=material_label(material.name,material.designation,self._translate)
             labels.append(label);self._material_ids[label]=material.id
         self._material_box.configure(values=labels)
     def _set_source_mode(self, reset_value: bool = True) -> None:

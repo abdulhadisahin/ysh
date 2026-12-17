@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "YSH"))
 sys.path.insert(0, str(ROOT))
 
-from tools.turkce_siniflandirma import Shown, catalog_findings, collect_texts, judge, seed_findings  # noqa: E402
+from tools.turkce_siniflandirma import Shown, catalog_findings, code_tokens, collect_texts, judge, library_findings  # noqa: E402
 
 SECONDS = 240
 STATIC_ONLY = "--statik" in sys.argv
@@ -52,13 +52,8 @@ def static_findings() -> list[tuple[str, str, str]]:
 
 
 def factory_findings() -> list[tuple[str, str, str, str]]:
-    """Factory fluids, rules and surfaces whose shown text is still English after the Turkish display mapping."""
-    from engineering import catalog_seeds
-    from i18n.catalog_text import catalog_text
-    from i18n.translator import Translator
-
-    groups = {"akiskan": catalog_seeds.fluid_seeds(), "kural": catalog_seeds.rule_seeds(), "yuzey": catalog_seeds.surface_seeds()}
-    return seed_findings(groups, Translator("tr").translate, catalog_text, prefixes())
+    """Factory records of a fresh library database whose text is still English after the Turkish display mapping."""
+    return library_findings(prefixes())
 
 
 def ascii_phrases(unique: dict[tuple[str, str], list[str]]) -> list[str]:
@@ -103,7 +98,7 @@ def write_report(failed_run: str = "") -> int:
     lines = ["TURKCE DENETIMI", f"gorunen metin: {len(everything)}  benzersiz: {len(unique)}  senaryo: {len(SHOWN)}", ""]
     lines += [f"A. KATALOGLAR (i18n/messages_tr.py): {len(static)} sorun"]
     lines += [f"  {key}: {text[:110]}  <- {why}" for key, text, why in static]
-    lines += ["", f"A2. FABRIKA KAYITLARI (akiskan, kural, yuzey; Turkce gosterim eslemesinden sonra): {len(factory)} sorun"]
+    lines += ["", f"A2. FABRIKA KAYITLARI (tum kutuphane kayitlari; Turkce gosterim eslemesinden sonra): {len(factory)} sorun"]
     lines += [f"  {group}.{name}: {shown[:110]}  <- {why}" for group, name, shown, why in factory]
     lines += ["", f"B. EKRANDA GORUNEN ARAYUZ METINLERI: {len(ui_hits)} sorun"]
     lines += [f"  [{kind}] {text[:110]}  <- {why}  ({where})" for kind, text, why, where in sorted(ui_hits)]
@@ -113,6 +108,12 @@ def write_report(failed_run: str = "") -> int:
     phrases = ascii_phrases(unique)
     lines += ["", f"D. TURKCE HARF ICERMEYEN COK SOZCUKLU METINLER (gozle bakin; cogu dogrudur): {len(phrases)}"]
     lines += [f"  {text[:120]}" for text in phrases[:250]]
+    codes: dict[str, int] = defaultdict(int)
+    for (_kind, text) in unique:
+        for token in code_tokens(text):
+            codes[token] += 1
+    lines += ["", f"F. KOD OLARAK GORUNEN SIMGELER (bilgi; hata sayilmaz, ekranda Turkce ad yerine kod gorunuyorsa duzeltilir): {len(codes)}"]
+    lines += [f"  {token}  ({count} metin)" for token, count in sorted(codes.items())]
     lines += ["", f"E. YAPILAMAYAN ADIMLAR: {len(NOTES)}", *(f"  {note}" for note in NOTES)]
     if failed_run:
         lines += ["", "DENETIM TAMAMLANAMADI:", failed_run]
@@ -193,6 +194,34 @@ def _new_tops(root: tk.Tk, known: set) -> list[tk.Toplevel]:
     return [w for w in root.winfo_children() if isinstance(w, tk.Toplevel) and w not in known]
 
 
+def _trees(widget: tk.Misc) -> list[tk.Misc]:
+    found = []
+    for child in widget.winfo_children():
+        try:
+            if child.winfo_class() == "Treeview":
+                found.append(child)
+        except tk.TclError:
+            pass
+        found.extend(_trees(child))
+    return found
+
+
+def _see_with_rows(name: str, widget: tk.Misc, root: tk.Tk, *, limit: int = 14) -> None:
+    """Read a window, then select some of the rows of each list in turn: the detail pane of a record shows other texts."""
+    _see(name, widget)
+    for tree in _trees(widget):
+        rows = tree.get_children("")
+        step = max(1, len(rows) // limit)
+        for row in rows[::step][:limit]:
+            try:
+                tree.selection_set(row)
+                tree.event_generate("<<TreeviewSelect>>")
+                _settle(root)
+            except tk.TclError:
+                continue
+            SHOWN[name].extend(item for item in collect_texts(widget) if not item.is_data)
+
+
 def _calculate_buttons(widget: tk.Misc) -> list[tk.Misc]:
     found = []
     for child in widget.winfo_children():
@@ -229,7 +258,7 @@ def run(app: YSHApplication) -> None:
     def dialogs() -> None:
         def modal_closer(name: str, known: set) -> None:
             for top in _new_tops(root, known):
-                _see(name, top)
+                _see_with_rows(name, top, root)
                 top.destroy()
 
         def dialog(name: str, opener, *, modal: bool = False) -> None:
@@ -239,7 +268,7 @@ def run(app: YSHApplication) -> None:
             opener()
             _settle(root)
             for top in _new_tops(root, known):
-                _see(name, top)
+                _see_with_rows(name, top, root)
                 top.destroy()
 
         _step("proje ayarlari", lambda: dialog("proje-ayarlari", window._open_system_context))
@@ -259,7 +288,7 @@ def run(app: YSHApplication) -> None:
             library = window._library_window
             for category in CATEGORIES:
                 _step("kutuphane " + category.code, lambda c=category.code: (library.show_category(c), _settle(root),
-                                                                               _see("kutuphane-" + c, library)))
+                                                                               _see_with_rows("kutuphane-" + c, library, root)))
             library.destroy()
 
         _step("kutuphane kategorileri", libraries)

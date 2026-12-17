@@ -1,6 +1,7 @@
 """Shared catalog selectors. One pipe material (a library material); its roughness record and the rules' material follow from it."""
 import tkinter as tk
 from tkinter import ttk
+from i18n.catalog_text import catalog_text
 from ui.fluid_labels import fluid_labels
 from ui.material_labels import material_choice_label
 from engineering.system_context import SystemContext,ContextReference
@@ -29,10 +30,10 @@ class EngineeringSelectionForm(ttk.Frame):
             fluid_choices[label if label not in fluid_choices else label+' · '+fluid.code]=fluid.id
         self._set('fluid',fluid_choices,context.fluid_id)
         if seawater:self.boxes['fluid'].configure(state='disabled')
-        materials={material_choice_label(r):r.id for r in self.catalog.material_records
+        materials={material_choice_label(r,self.tr):r.id for r in self.catalog.material_records
                    if r.id==context.material_id or material_relevant(self.family,r.name,r.designation)}
         self._set('material',{none:None,**materials},context.material_id)
-        self._set('profile',{none:None,**{r.name:r.id for r in self.catalog.profile_records if r.id==context.rule_set_id or profile_relevant(self.family,r.name)}},context.rule_set_id)
+        self._set('profile',{none:None,**{str(catalog_text(self.tr,r.name)):r.id for r in self.catalog.profile_records if r.id==context.rule_set_id or profile_relevant(self.family,r.name)}},context.rule_set_id)
         width=choice_width(label for choices in self.choices.values() for label in choices)  # one width: boxes fit their text, not the window
         for box in self.boxes.values():box.configure(width=width)
         for name,label in self.labels.items():label.configure(text=self.tr('engineering.select.'+name))

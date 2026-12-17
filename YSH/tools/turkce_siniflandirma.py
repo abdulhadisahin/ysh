@@ -4,9 +4,11 @@
 """
 from __future__ import annotations
 
+import dataclasses
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from enum import Enum
 
 # English words that are not Turkish words (so a Turkish sentence never trips on them). Technical abbreviations and proper
 # names (NPSH, AISI, NATO, Hazen-Williams ...) are not words of this list on purpose: they are allowed to stay as they are.
@@ -57,6 +59,8 @@ ALLOWED_PHRASES = (
 KEY_NAMES = re.compile(r"\b(?:Shift|Ctrl|Alt|Tab|Enter|Esc|Delete|Del|Space)\b")
 
 KEY_LIKE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+")
+# An identifier such as FRESH_WATER or HARD_LIMIT is a code, not a word; it is reported apart (``code_tokens``).
+CODE_TOKEN = re.compile(r"\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b")
 OPEN_PLACEHOLDER = re.compile(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}")
 WORD = re.compile(r"[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]+")
 
@@ -83,10 +87,15 @@ class Verdict:
         return "; ".join(parts)
 
 
+def code_tokens(text: str) -> tuple[str, ...]:
+    """Identifiers such as ``FRESH_WATER`` that the screen shows as they are stored."""
+    return tuple(dict.fromkeys(CODE_TOKEN.findall(text)))
+
+
 def english_words(text: str) -> tuple[str, ...]:
-    """The English words in a text, in order of appearance and without repeats."""
+    """The English words in a text, in order of appearance and without repeats (codes are not words)."""
     found: list[str] = []
-    for word in WORD.findall(OPEN_PLACEHOLDER.sub(" ", text)):
+    for word in WORD.findall(OPEN_PLACEHOLDER.sub(" ", CODE_TOKEN.sub(" ", text))):
         lowered = word.lower()
         if lowered in ENGLISH_WORDS and lowered not in found:
             found.append(lowered)
@@ -118,7 +127,7 @@ def judge(text: str, prefixes: Iterable[str] = ()) -> Verdict:
     english = english_words(text)
     if english:
         has_turkish_letter = any(ch in "çğıöşüÇĞİÖŞÜ" for ch in text)
-        words = [w for w in WORD.findall(OPEN_PLACEHOLDER.sub(" ", text)) if len(w) > 2]
+        words = [w for w in WORD.findall(OPEN_PLACEHOLDER.sub(" ", CODE_TOKEN.sub(" ", text))) if len(w) > 2]
         mostly_english = len(english) * 2 >= len(words) or len(english) >= 2
         if mostly_english and not (has_turkish_letter and len(english) < 2):
             return Verdict(english=english, shown_key=shown_key(text, prefixes),
@@ -219,22 +228,79 @@ def catalog_findings(messages: dict, prefixes: Iterable[str]) -> list[tuple[str,
     return found
 
 
-# Fields of a factory record that a window can show (codes and identifiers never are).
-SEED_FIELDS = ("name", "name_tr", "description", "notes", "material_name", "surface_condition", "source_document",
-               "source_authority", "source_clause", "designation")
+# Fields of a record that hold a code or a value shown through its own translation key, never prose.
+RECORD_SKIP = frozenset({"code", "id", "key", "url", "standard", "source_type", "parameter_type", "fluid_group", "line_type",
+                         "rule_nature", "verification", "system_family", "parameter", "property_name", "default_method",
+                         "name_en", "verification_status", "classification"})
 
 
-def seed_findings(groups: dict[str, Iterable], translate, display, prefixes: Iterable[str]) -> list[tuple[str, str, str, str]]:
-    """(group, field, shown text, why) for factory records whose text still reads as English after ``display`` (``catalog_text``)."""
+def record_strings(record: object, *, skip: frozenset[str] = RECORD_SKIP) -> Iterator[tuple[str, str]]:
+    """(field, text) for every text of a record, nested records included; codes and enums are left out."""
+    if isinstance(record, str):
+        yield "", record
+        return
+    if isinstance(record, Enum) or record is None or isinstance(record, (int, float, bool, bytes)):
+        return
+    if dataclasses.is_dataclass(record) and not isinstance(record, type):
+        items = [(f.name, getattr(record, f.name, None)) for f in dataclasses.fields(record)]
+    else:
+        items = list(getattr(record, "__dict__", {}).items())
+    for name, value in items:
+        if name in skip or name.endswith("_id"):
+            continue
+        if isinstance(value, str):
+            yield name, value
+        else:
+            yield from ((inner or name, text) for inner, text in record_strings(value, skip=skip))
+
+
+def record_findings(groups: dict[str, Iterable], translate, display, prefixes: Iterable[str]) -> list[tuple[str, str, str, str]]:
+    """(group, field, shown text, why) for records whose text still reads as English after ``display`` (``catalog_text``)."""
     known = set(prefixes)
     found: dict[tuple[str, str, str], str] = {}
     for group, rows in groups.items():
         for row in rows:
-            for name in SEED_FIELDS:
-                value = getattr(row, name, "")
-                if isinstance(value, str) and value:
-                    shown = display(translate, value)
+            for name, value in record_strings(row):
+                if value:
+                    shown = str(display(translate, value))
                     verdict = judge(shown, known)
                     if verdict:
                         found[(group, name, shown)] = verdict.reasons()
     return [(group, name, shown, why) for (group, name, shown), why in sorted(found.items())]
+
+
+def library_findings(prefixes: Iterable[str]) -> list[tuple[str, str, str, str]]:
+    """Records of a fresh library database (and the factory seeds) whose text is still English after the Turkish mapping.
+
+    Every record the library can list is read (systems, fluids and their specifications, rules, profiles, sources, surfaces,
+    pipe standards and sizes, materials, constants), so the detail pane of a record is covered as well as the list.
+    """
+    import tempfile
+    from pathlib import Path
+
+    from database.library_database import LibraryDatabase
+    from engineering import catalog_seeds
+    from i18n.catalog_text import CONSTANT_DISPLAY_KEYS, catalog_text
+    from i18n.translator import Translator
+    from repositories.engineering_constant_repository import EngineeringConstantRepository
+    from repositories.material_repository import MaterialRepository
+    from services.engineering_constant_service import EngineeringConstantService
+    from services.engineering_library_service import EngineeringLibraryService
+    from services.library_catalog import CATEGORIES
+    from services.material_service import MaterialService
+
+    database = LibraryDatabase(Path(tempfile.mkdtemp(prefix="ysh_turkce_kayit_")) / "libraries.db")
+    database.initialize()
+    library = EngineeringLibraryService(database)
+    groups: dict[str, list] = {category.code: list(library.list_records(category.code, None)) for category in CATEGORIES}
+    groups["malzemeler"] = list(MaterialService(MaterialRepository(database)).get_all_materials())
+    groups["sabitler"] = list(EngineeringConstantService(EngineeringConstantRepository(database)).get_all_constants())
+    groups["tohum-akiskan"] = list(catalog_seeds.fluid_seeds())
+    groups["tohum-kural"] = list(catalog_seeds.rule_seeds())
+    groups["tohum-yuzey"] = list(catalog_seeds.surface_seeds())
+    translate = Translator("tr").translate
+
+    def display(translate_, text):  # what the library list shows: the mapping, or the constant's own Turkish name
+        return translate_("constant." + CONSTANT_DISPLAY_KEYS[text]) if text in CONSTANT_DISPLAY_KEYS else catalog_text(translate_, text)
+
+    return record_findings(groups, translate, display, prefixes)

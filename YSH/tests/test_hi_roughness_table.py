@@ -15,6 +15,7 @@ from core.hydraulic_materials import HYDRAULIC_MATERIAL_IDS, hydraulic_reference
 from database.library_database import LibraryDatabase
 from engineering.catalog_seeds import HI_CROSSCHECKS, HI_DOCUMENT, SURFACE_DEFAULT_NOTE, surface_seeds
 from engineering.pipe_material_family import FAMILIES, family_of
+from i18n.translator import Translator
 from repositories.material_repository import MaterialRepository
 from services.library_scope import material_relevant
 from services.material_service import MaterialService
@@ -120,6 +121,7 @@ def test_pipe_design_does_not_list_the_hydraulic_examples(tmp_path):
     service = MaterialService(MaterialRepository(database))
     shown = {}
     page = SimpleNamespace(_wall_project_family=lambda: None, _show_cuni_direct_stress=lambda value: None, _material_ids={},
+                           _translate=Translator("tr").translate,
                            _service=SimpleNamespace(get_all_materials=lambda **options: service.get_all_materials()),
                            _material_box=SimpleNamespace(configure=lambda **options: shown.update(options)))
     PipeDesignPage._load_materials(page)

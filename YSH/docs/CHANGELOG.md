@@ -2,6 +2,18 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Turkish version: the first run of the Turkish audit found factory library text still in English, now Turkish on the screen (the stored
+  record is unchanged, a record the user edited is left alone). The rule list and the surface list showed the stored English names
+  ("Galvanized Steel / New", "D243 Seawater Velocity Criterion", "DIESEL FUEL / Delivery") because their rows skipped the display
+  mapping; the source list, the designation column and the old library windows skipped it as well. New Turkish texts
+  (`i18n/catalog_text_library.py`): rule names, notes, source clauses and documents, surface names, the hydraulic reference materials
+  and the steel/stainless descriptions, the ISO 8217 notes, the pipe standard descriptions, "Aluminium Brass" and the profile names
+  (TL_FFS, TL_LT500, EVERLLENCE, WARTSILA, CUNI_REFERENCE). Material pickers no longer repeat a name ("Cast Iron (Cast Iron (asphalt
+  dipped))" is now "Dökme Demir (asfalt kaplı)") and show Turkish names; the (hidden) project-context panel lists "Tatlı Su" instead of
+  "Fresh Water [WATER]" and no longer shows codes in brackets. The audit tool now also scans every factory record of a fresh library
+  database (`--statik` too) and, in the full run, selects rows in each library list to read the detail panes; identifiers such as
+  `FRESH_WATER` are listed apart as information. `tests/test_turkish_library_labels.py` and a test that every factory record reads
+  Turkish keep this from coming back.
 - Turkish audit tool: `YSH/tools/turkce_denetimi.py` opens the program on a temporary data folder and collects every text it shows
   (all pages of fuel/fire/seawater projects, the calculated example, the validation messages after pressing each "Hesapla", every
   library window and category, project settings, history, new-project window, tooltips, message boxes) and reports English words,

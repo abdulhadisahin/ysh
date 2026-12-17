@@ -26,7 +26,7 @@ from ui.theme.spacing import SM, MD
 from engineering.catalog_completion import OperatingFluidProperty, MechanicalGradeProperty
 
 
-from i18n.catalog_text import catalog_text
+from i18n.catalog_text import CONSTANT_DISPLAY_KEYS, catalog_text
 from services.library_scope import scoped, visible_categories, allowed_fluid_ids, row_visible, category_visible
 from ui.formatting import format_input_number
 
@@ -43,11 +43,8 @@ def localized_library_value(key: str, value: object, translate: Callable[[str], 
     if key == 'classification':return translate('catalog.classification.'+str(value))
     if key == 'concentration_basis' and value:return translate('catalog.'+str(value))
     if key == 'national_adoption_status':return translate('engineering.verification.'+str(value))
-    constant_names = {'Corrosion Allowance': 'corrosion_allowance', 'Design Pressure': 'design_pressure',
-        'Safety Factor': 'safety_factor', 'Weld Factor': 'weld_factor',
-        'Display Decimal Places': 'display_decimal_places'}
-    if key == 'display_name' and value in constant_names:
-        return translate('constant.'+constant_names[value])
+    if key == 'display_name' and value in CONSTANT_DISPLAY_KEYS:
+        return translate('constant.'+CONSTANT_DISPLAY_KEYS[value])
     if key == 'source' and value in ('User', 'USER_INPUT'):
         return translate('library2.manual_user')
     if key == 'audit_scope' and value:
@@ -55,7 +52,7 @@ def localized_library_value(key: str, value: object, translate: Callable[[str], 
     if key == 'property_name':
         label = translate('engineering.property.'+str(value))
         return value if label == 'engineering.property.'+str(value) else label
-    if key in ('code','id','designation'):return value
+    if key in ('code','id'):return value
     return catalog_text(translate,value)
 
 
@@ -93,7 +90,7 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         source=record.reference
         from engineering.source_verification import source_label_key
         kind=translate(source_label_key(source)) if translate else source.source_type.value
-        return ' · '.join(str(v) for v in (kind,source.source_organization,source.document,source.revision) if v)
+        return ' · '.join(str(catalog_text(translate,v) if translate else v) for v in (kind,source.source_organization,source.document,source.revision) if v)
     if hasattr(record,'outside_diameter_mm'):
         return f'{record.standard} · {record.nominal_diameter} · OD {format_input_number(record.outside_diameter_mm)} / s {format_input_number(record.wall_thickness_mm)} / ID {format_input_number(record.inside_diameter_mm)} mm'
     if hasattr(record,'catalog_summary'):
@@ -356,11 +353,11 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
         verification=tr('engineering.verification.'+record.verification)
         if self._controller.category=='material_surfaces':
             roughness=exact_number(record.roughness_mm)+' mm' if record.roughness_mm is not None else tr('engineering.status.SOURCE_REQUIRED')
-            return (record.name,roughness,record.material_name,record.surface_condition,verification)
+            return (*(catalog_text(tr,v) for v in (record.name,roughness,record.material_name,record.surface_condition)),verification)
         low,high=(record.hard_min,record.hard_max) if record.rule_nature=='HARD_LIMIT' else (record.recommended_min,record.recommended_max)
         bounds=('≥ '+number(low) if low is not None else '')+(' … ' if low is not None and high is not None else '')+('≤ '+number(high) if high is not None else '')
-        return (record.name,bounds+' '+record.unit if bounds else tr('engineering.status.SOURCE_REQUIRED'),
-                tr('engineering.nature.'+record.rule_nature),record.source_authority,verification)
+        return (catalog_text(tr,record.name),bounds+' '+record.unit if bounds else tr('engineering.status.SOURCE_REQUIRED'),
+                tr('engineering.nature.'+record.rule_nature),catalog_text(tr,record.source_authority),verification)
 
     def _render_fluid_specs(self,row):
         tr=self._translate;fluid=self._controller.selected
