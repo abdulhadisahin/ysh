@@ -11,6 +11,9 @@
   whole text). Its height used to follow the page width, and on the Suction page that took part in an endless relayout (about every 50 ms) in
   `test_fuel_link_current_stale_keep_update_wording[tr]`. Test fixes: the Table 8.9 window test looked for the Close button among the labels;
   the strip image tool now starts each page without the other page's Pipe Design results.
+- New tool `YSH/tools/yerlesim_denetimi.py`: shows the Discharge, Suction and Transfer pages at five window widths and in three pipe source
+  states (35 scenarios, one process each), counts the `<Configure>` events and stops a page that does not settle, writing the event log of the
+  cycle. It runs at the program's own (not DPI aware) size, as the loops seen so far did.
 
 - Discharge and Suction pages: the four-line "Boru Bilgileri" card is now one line, "Boru". Left to right: a Manual / Pipe Design switch
   (new `SegmentedControl`), the result to use (shown only while one is chosen or in use), a short summary of the values (*Di 206,50 mm · Q 25,00 m³/h*),

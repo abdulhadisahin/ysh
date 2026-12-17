@@ -50,16 +50,16 @@ def drive(out: Path) -> int:
             result = subprocess.run([sys.executable, __file__, str(out), spec], timeout=SCENARIO_SECONDS,
                                     capture_output=True, text=True, encoding="utf-8", errors="replace")
         except subprocess.TimeoutExpired:
-            print(f"ZAMAN ASIMI {spec}")
+            print(f"ZAMAN ASIMI {spec}", flush=True)
             failed += 1
             continue
         lines = [line for line in result.stdout.splitlines() if line.strip()]
-        print(lines[-1] if lines else f"?? {spec}")
+        print(lines[-1] if lines else f"?? {spec}", flush=True)
         if result.returncode:
             failed += 1
             if result.returncode != LOOP_EXIT_CODE:
-                print((result.stderr or "")[-1500:])
-    print(f"\nBitti. Sorunlu senaryo sayisi: {failed}. Klasor: {out}")
+                print((result.stderr or "")[-1500:], flush=True)
+    print(f"\nBitti. Sorunlu senaryo sayisi: {failed}. Klasor: {out}", flush=True)
     return 1 if failed else 0
 
 
@@ -74,12 +74,8 @@ OUT = Path(sys.argv[1]).resolve()
 SPEC = sys.argv[2]
 OUT.mkdir(parents=True, exist_ok=True)
 
-try:
-    import ctypes
-    ctypes.windll.shcore.SetProcessDpiAwareness(2)
-except Exception:
-    pass
-
+# Unlike the image tool, this one does NOT make itself DPI aware: the program itself is not, and the layout loops seen so
+# far happened at its real, scaled size (for example 1536x864 on a 1920x1080 screen at 125 %).
 import tkinter as tk  # noqa: E402
 from tkinter import messagebox  # noqa: E402
 
