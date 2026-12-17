@@ -13,18 +13,21 @@ TR = Translator("tr").translate
 PAGES = ("pipe_design", "discharge_head_loss", "suction_npsh")
 
 
-def _open_band(window, module):
+def _band(window, module, *, open_: bool):
+    """Put the page's band into the wanted state. The window is shared by all tests of this module and a band keeps its state
+    between them, so the state is set, never toggled blindly."""
     window._root.deiconify()
     window._root.update()
     panel = window._pages[module]._engineering_panel
-    panel._toggle_editor()
+    if panel._editor_open != open_:
+        panel._toggle_editor()
     window._root.update()
     return panel
 
 
 @pytest.mark.parametrize("module", PAGES)
 def test_the_buttons_share_one_row_under_both_boxes(shell, module) -> None:
-    panel = _open_band(shell, module)
+    panel = _band(shell, module, open_=True)
     assert panel.editor.winfo_manager() == "grid"
     buttons = [panel.project_button, panel.override_button]
     if hasattr(panel, "project_fluid"):
@@ -36,12 +39,12 @@ def test_the_buttons_share_one_row_under_both_boxes(shell, module) -> None:
     assert int(panel.actions.grid_info()["row"]) > int(panel.material_box.grid_info()["row"])
     assert panel.edit_toggle.cget("text") == TR("disclosure.change_close")
     assert panel.material_hint.cget("text") == TR("engineering.material_hint")
+    _band(shell, module, open_=False)
 
 
 @pytest.mark.parametrize("module", PAGES)
 def test_closing_the_band_folds_the_buttons_again(shell, module) -> None:
-    panel = _open_band(shell, module)
-    panel._toggle_editor()
-    shell._root.update()
+    _band(shell, module, open_=True)
+    panel = _band(shell, module, open_=False)
     assert panel.editor.winfo_manager() == ""
     assert panel.edit_toggle.cget("text") == TR("disclosure.change_open")
