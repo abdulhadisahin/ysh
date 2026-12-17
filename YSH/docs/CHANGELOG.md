@@ -2,6 +2,9 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Left panel and D243 logo another 10 % larger (panel 242 → 266 px, logo 194 → 213 px, project list columns with them). The window is 24 px wider
+  (1446 × 900, minimum 1246) so the pages on the right keep their width.
+
 - Safety factor table (Pipe Design, Emniyet katsayısı tablosu): redrawn as a quiet table. Türk Loydu Table 8.9 (Chapter 107, January 2022, p. 8-18) was
   checked cell by cell against TL's published rules, so the "legacy notes, verification required" warnings are gone: the window warning, the yellow
   A/B line on the Pipe Design page and the note in the formula panel (which now cites the table). The window explains A and B (clause 2.3.1: lowest of

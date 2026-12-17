@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 APPLICATION_NAME: str = "YSH - Engineering Calculation System"
-WINDOW_WIDTH: int = 1422
+WINDOW_WIDTH: int = 1446
 WINDOW_HEIGHT: int = 900
-WINDOW_MINIMUM_WIDTH: int = 1222
+WINDOW_MINIMUM_WIDTH: int = 1246
 WINDOW_MINIMUM_HEIGHT: int = 700
 PROJECT_DATABASE_FILENAME: str = "projects.db"
 LIBRARY_DATABASE_FILENAME: str = "libraries.db"
