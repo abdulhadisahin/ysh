@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Discharge and Suction pages: the four-line "Boru Bilgileri" card is now one line, "Boru". Left to right: a Manual / Pipe Design switch
+  (new `SegmentedControl`), the result to use (shown only while one is chosen or in use), a short summary of the values (*Di 206,50 mm · Q 25,00 m³/h*),
+  a status tag (Current / Result changed / Manual / ...) and, only when the result changed, Update and Keep current values. A changed result
+  shows the new size (*DN200 → DN250*). Without a Pipe Design result the line says so and offers "Go to Pipe Design". Nothing about linking,
+  updating or keeping changed; the long texts (revision, full status) moved to tooltips. New tool `YSH/tools/boru_seridi_goruntuleri.py` saves
+  a PNG of every state.
+
 - Left panel and D243 logo another 10 % larger (panel 242 → 266 px, logo 194 → 213 px, project list columns with them). The window is 24 px wider
   (1446 × 900, minimum 1246) so the pages on the right keep their width.
 

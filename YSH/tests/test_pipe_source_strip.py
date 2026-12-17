@@ -1,0 +1,162 @@
+"""The one-line pipe source strip (Boru): what it says in each state, with the real handlers and display-free widgets."""
+from __future__ import annotations
+
+from dataclasses import replace
+from uuid import uuid4
+
+import pytest
+
+from engineering.pipe_design.rules import DesignStatus
+from engineering.pipe_design.transfer import revise_selection
+from i18n.translator import Translator
+from services.discharge_workflow import DischargeWorkflow
+from ui.pages.discharge_pipe_source import DischargePipeSourcePanel
+
+from .test_discharge_v2_phase8 import page_stub, panel_stub, revised, source, workflow
+
+TR = Translator("tr").translate
+# The shared test source has no verified engineering rule, so its summary says the rule check is incomplete.
+OPEN_CHECK = " · " + TR("pipe_strip.provisional")
+
+
+def _shown(panel: DischargePipeSourcePanel) -> tuple[str, str]:
+    """The summary text and style the strip would draw now."""
+    return panel._summary_label.options["text"], panel._summary_label.options["style"]
+
+
+def _pill(panel: DischargePipeSourcePanel) -> tuple[str, str]:
+    return panel._status_label.options["text"], panel._status_label.options["style"]
+
+
+def test_without_any_pipe_design_result_the_strip_says_so_and_has_no_status_tag() -> None:
+    panel = panel_stub(page_stub())
+    panel.render()
+    assert _shown(panel) == (TR("discharge.pipe.no_available"), "PipeStripHint.TLabel")
+    assert panel._status_label.visible is False and panel._editor.visible is False and panel._goto_button.visible is True
+    assert panel._mode_box.enabled is False  # the Pipe Design option cannot be chosen yet
+
+
+def test_with_results_but_typing_by_hand_the_strip_asks_for_the_values_below() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    page._workflow.publish(source())
+    panel.render()
+    assert _shown(panel) == (TR("pipe_strip.manual_hint"), "PipeStripHint.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.MANUAL"), "PipeStripPillNeutral.TLabel")
+    assert panel._source_box.visible is False  # the result list appears only while one is chosen or in use
+    assert panel._mode_box.enabled is True and panel._goto_button.visible is False
+
+
+def test_choosing_pipe_design_with_several_results_shows_the_list_and_asks_for_one() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    page._workflow.publish(source())
+    page._workflow.publish(source(selection_id=uuid4(), flow_rate_m3_h=50))
+    panel._mode_box.current(1)
+    panel._choose_mode()
+    assert panel._source_box.visible is True
+    assert _shown(panel) == (TR("discharge.pipe.select_source"), "PipeStripError.TLabel")
+
+
+def test_a_current_link_shows_the_values_and_a_green_tag_without_actions() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    page._workflow.state = workflow().state
+    panel.render()
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h" + OPEN_CHECK, "PipeStripSummary.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillSuccess.TLabel")
+    assert panel._source_box.visible is True
+    assert [panel._buttons[key].visible for key in ('update', 'keep')] == [False, False]
+
+
+def test_a_verified_source_has_no_rule_check_note() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    flow = DischargeWorkflow()
+    item = source(status=DesignStatus.SUCCESS)
+    flow.publish(item)
+    flow.link(item.selection_id)
+    page._workflow.state = flow.state
+    panel.render()
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h", "PipeStripSummary.TLabel")
+
+
+def test_a_changed_result_shows_an_amber_tag_the_new_size_and_both_actions() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    flow = workflow()
+    flow.publish(revise_selection(source(), replace(source(), selected_pipe=replace(
+        source().selected_pipe, nominal_diameter="TEST DN2", inside_diameter_mm=99))))
+    page._workflow.state = flow.state
+    panel.render()
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_STALE"), "PipeStripPillWarning.TLabel")
+    assert _shown(panel) == ("TEST DN → TEST DN2" + OPEN_CHECK, "PipeStripSummary.TLabel")
+    assert [panel._buttons[key].visible for key in ('update', 'keep')] == [True, True]
+    assert panel._status.get() == TR("discharge.pipe.status.LINKED_STALE")  # the full text stays in the tooltip
+
+
+def test_a_revision_that_keeps_the_size_still_shows_the_applied_values() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    flow = workflow()
+    flow.publish(revised(source()))
+    page._workflow.state = flow.state
+    panel.render()
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h" + OPEN_CHECK, "PipeStripSummary.TLabel")
+    assert _pill(panel)[1] == "PipeStripPillWarning.TLabel"
+
+
+def test_keeping_the_current_values_changes_the_tag_text_but_stays_amber() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    flow = workflow()
+    flow.publish(revised(source()))
+    flow.keep_current()
+    page._workflow.state = flow.state
+    panel.render()
+    assert _pill(panel) == (TR("pipe_strip.pill.kept"), "PipeStripPillWarning.TLabel")
+
+
+@pytest.mark.parametrize("status", ["LINKED_SOURCE_MISSING", "LINKED_SOURCE_UNAVAILABLE"])
+def test_a_lost_or_unusable_source_is_named_in_the_tag(status: str) -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    flow = workflow()
+    if status == "LINKED_SOURCE_MISSING":
+        flow.remove(source().selection_id)
+    else:
+        flow.publish(revise_selection(source(), source(selected_pipe=None)))
+    page._workflow.state = flow.state
+    panel.render()
+    assert _pill(panel) == (TR(f"pipe_strip.pill.{status}"), "PipeStripPillWarning.TLabel")
+
+
+def test_the_long_texts_are_unchanged_for_the_tooltips_and_history() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    page._workflow.state = workflow().state
+    panel.render()
+    assert TR("selection.values") in panel._details.get() and "Di 101,00" in panel._details.get()
+
+
+def test_a_problem_replaces_the_summary_until_the_next_render() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    page._workflow.state = workflow().state
+    panel.render()
+    panel._error.set("Bir sorun var.")
+    panel._show_summary()
+    assert _shown(panel) == ("Bir sorun var.", "PipeStripError.TLabel")
+    panel._error.set("")
+    panel._show_summary()
+    assert _shown(panel)[1] == "PipeStripSummary.TLabel"
+
+
+def test_every_pill_text_exists_in_both_languages() -> None:
+    from engineering.pipe_design.transfer import PipeLinkStatus
+    from i18n.messages_en import MESSAGES as EN
+    from i18n.messages_tr import MESSAGES as TURKISH
+
+    keys = [f"pipe_strip.pill.{status.value}" for status in PipeLinkStatus] + ["pipe_strip.pill.kept"]
+    for key in keys + ["pipe_strip.mode.linked", "pipe_strip.manual_hint", "pipe_strip.provisional"]:
+        assert TURKISH[key] and EN[key] and TURKISH[key] != key

@@ -483,7 +483,17 @@ MESSAGES.update(terminology_messages("en"))
 
 # Phase 8 discharge pipe source controls; stable keys, localized presentation.
 MESSAGES.update({
-    "discharge.pipe.section": 'Pipe information',
+    "discharge.pipe.section": 'Pipe',
+    "pipe_strip.mode.linked": 'Pipe Design',
+    "pipe_strip.manual_hint": 'Enter the pipe values below.',
+    "pipe_strip.provisional": 'rule check incomplete',
+    "pipe_strip.pill.MANUAL": 'Manual',
+    "pipe_strip.pill.LINKED_SYNCED": 'Current',
+    "pipe_strip.pill.LINKED_STALE": 'Result changed',
+    "pipe_strip.pill.LINKED_SOURCE_MISSING": 'Result not found',
+    "pipe_strip.pill.LINKED_SOURCE_DIFFERENT": 'Different source',
+    "pipe_strip.pill.LINKED_SOURCE_UNAVAILABLE": 'No usable pipe',
+    "pipe_strip.pill.kept": 'Values kept',
     "discharge.pipe.manual": 'Enter manual values',
     "discharge.pipe.linked": 'Use Pipe Design result',
     "discharge.pipe.link": 'Link selected source',
@@ -492,7 +502,6 @@ MESSAGES.update({
     "discharge.pipe.keep": 'Keep current values',
     "discharge.pipe.kept": 'Current values retained',
     "discharge.pipe.revision": 'Revision',
-    "discharge.pipe.help": 'Complete Pipe Design inputs, explicitly create or refresh a source, then select and link it. Discharge calculates only with Calculate.',
     "discharge.pipe.select_source": 'Select a Pipe Design source first.',
     "discharge.pipe.unavailable": 'The selected source has no applicable pipe.',
     "discharge.pipe.provisional": 'Source engineering rule verification is incomplete.',
@@ -506,7 +515,6 @@ MESSAGES.update({
 
 # Phase 9 automatic discovery; no technical registry steps in normal UI.
 MESSAGES.update({
-    "discharge.pipe.help": 'Complete Pipe Design. Available results are listed automatically; choose Pipe Design mode to use one.',
     "discharge.pipe.no_available": 'No usable Pipe Design result is available yet.',
     "discharge.pipe.select_source": 'Select the Pipe Design result to use.',
 })

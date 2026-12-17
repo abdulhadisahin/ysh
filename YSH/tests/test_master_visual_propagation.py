@@ -95,7 +95,7 @@ def test_presentation_walker_preserves_variables_commands_states_and_excluded_co
     assert entry.options == dict(textvariable=variable, state='readonly', style='Discharge.TEntry')
     assert combo.options == dict(textvariable=variable, state='disabled', style='Discharge.TCombobox')
     assert source.options['command'] is callback
-    assert source.options['style'] == 'DischargeInputCard.TLabelframe'
+    assert 'style' not in source.options  # the one-line pipe source strip keeps its own look
     assert severity.options['style'] == 'Warning.TLabel'
     assert all(child.children[0].options == {} for child in untouched)
 

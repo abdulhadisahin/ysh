@@ -40,10 +40,6 @@ def apply_module_visuals(page: ttk.Widget, module: str) -> None:
             widget.configure(style=prefix+('Result' if result else 'Input')+'.TLabel')
         elif isinstance(widget, ttk.Frame) and not widget.cget('style'):
             widget.configure(style=prefix+('Result' if result else 'Input')+'.TFrame')
-        # Source selection is a semantic card, not an automatic update mechanism.
-        elif widget is getattr(page, '_pipe_source_panel', None):
-            widget.configure(style=prefix+'InputCard.TLabelframe')
-            widget.composite_panel = True
         for child in widget.winfo_children():
             visit(child, result)
 
@@ -52,8 +48,3 @@ def apply_module_visuals(page: ttk.Widget, module: str) -> None:
         page.composite_panel = True
     for child in page.winfo_children():
         visit(child)
-    source = getattr(page, '_pipe_source_panel', None)
-    if source is not None:
-        for child in source.winfo_children():
-            if type(child) is ttk.Label and child.cget('textvariable') == str(source._status):
-                child.configure(style=prefix+'Info.TLabel')

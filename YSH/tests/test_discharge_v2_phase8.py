@@ -241,6 +241,7 @@ class Widget:
     def cget(self,key):return self.options.get(key,'')
     def grid(self,**options):self.visible=True
     def grid_remove(self):self.visible=False
+    def set_enabled(self,index,enabled):self.enabled=enabled
     def current(self,index: int | None=None) -> int:
         if index is not None: self.index=index
         return self.index
@@ -298,10 +299,10 @@ def panel_stub(page: DischargeHeadLossPage) -> DischargePipeSourcePanel:
     panel._translate=page._translate
     panel._changed=page._pipe_source_changed
     panel.source_factory=None
-    panel._selected_id=None;panel._source_ids=[]
+    panel._selected_id=None;panel._source_ids=[];panel._pending_link=False
     panel._source_box=Widget();panel._mode_box=Widget()
-    panel._source=Var();panel._mode=Var();panel._status=Var();panel._details=Var();panel._error=Var()
-    panel._status_label=Widget();panel._normal_status_style='Info.TLabel'
+    panel._source=Var();panel._status=Var();panel._details=Var();panel._error=Var()
+    panel._status_label=Widget();panel._summary_label=Widget();panel._summary='';panel._summary_style='PipeStripHint.TLabel'
     panel._editor=Widget();panel._goto_button=Widget()
     panel._buttons={key:Widget() for key in ('update','keep','publish','link')}
     page._pipe_source_panel=panel

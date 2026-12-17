@@ -497,7 +497,17 @@ MESSAGES.update({
 
 # Phase 8 discharge pipe source controls; stable keys, localized presentation.
 MESSAGES.update({
-    "discharge.pipe.section": 'Boru Bilgileri',
+    "discharge.pipe.section": 'Boru',
+    "pipe_strip.mode.linked": 'Boru Tasarımı',
+    "pipe_strip.manual_hint": 'Boru değerlerini aşağıya girin.',
+    "pipe_strip.provisional": 'kural kontrolü tamamlanmadı',
+    "pipe_strip.pill.MANUAL": 'Manuel',
+    "pipe_strip.pill.LINKED_SYNCED": 'Güncel',
+    "pipe_strip.pill.LINKED_STALE": 'Sonuç değişti',
+    "pipe_strip.pill.LINKED_SOURCE_MISSING": 'Sonuç bulunamadı',
+    "pipe_strip.pill.LINKED_SOURCE_DIFFERENT": 'Kaynak farklı',
+    "pipe_strip.pill.LINKED_SOURCE_UNAVAILABLE": 'Uygun boru yok',
+    "pipe_strip.pill.kept": 'Değerler korundu',
     "discharge.pipe.manual": 'Manuel değer gir',
     "discharge.pipe.linked": 'Boru Tasarımı sonucunu kullan',
     "discharge.pipe.link": 'Seçili kaynağa bağla',
@@ -506,7 +516,6 @@ MESSAGES.update({
     "discharge.pipe.keep": 'Mevcut değeri koru',
     "discharge.pipe.kept": 'Mevcut değerler korundu',
     "discharge.pipe.revision": 'Revizyon',
-    "discharge.pipe.help": 'Boru Tasarımı girdilerini tamamlayın, kaynağı açıkça oluşturun veya yenileyin; ardından seçip bağlayın. Basma hesabı yalnızca Hesapla ile çalışır.',
     "discharge.pipe.select_source": 'Önce kullanılacak Boru Tasarımı kaynağını seçin.',
     "discharge.pipe.unavailable": 'Seçili kaynakta uygulanabilir bir boru bulunamadı.',
     "discharge.pipe.provisional": 'Kaynak mühendislik kural doğrulaması tamamlanmamıştır.',
@@ -520,7 +529,6 @@ MESSAGES.update({
 
 # Phase 9 automatic discovery; no technical registry steps in normal UI.
 MESSAGES.update({
-    "discharge.pipe.help": 'Boru Tasarımı hesabını tamamlayın. Kullanılabilir sonuçlar otomatik listelenir; kullanmak için Boru Tasarımı modunu seçin.',
     "discharge.pipe.no_available": 'Henüz kullanılabilir Boru Tasarımı sonucu yok.',
     "discharge.pipe.select_source": 'Kullanılacak Boru Tasarımı sonucunu seçin.',
 })

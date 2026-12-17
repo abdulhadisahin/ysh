@@ -8,6 +8,7 @@ from tkinter import ttk
 from . import colors, typography
 from .spacing import SM
 from .pipe_pilot import configure_pipe_pilot
+from .pipe_strip import configure_pipe_strip
 from .table_89 import configure_table_89
 from .module_visuals import configure_module_visuals
 from .formula_visuals import configure_formula_visuals
@@ -370,6 +371,7 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("ChartSummary.TLabel", background=colors.CARD_SURFACE, foreground=colors.TEXT_SECONDARY, font=typography.MUTED)
     configure_pipe_pilot(style)
     configure_table_89(style)
+    configure_pipe_strip(style)
     configure_module_visuals(style)
     configure_formula_visuals(style)
 

@@ -185,7 +185,7 @@ def test_pipe_link_actions_are_contextual_and_preserve_values(shell,page_key):
     updated=revise_selection(selection,replace(selection,flow_rate_m3_h=selection.flow_rate_m3_h+1))
     workflow.publish(updated); panel.render()
     assert all(button.grid_info() for button in panel._buttons.values())
-    assert panel._status_label.cget('style')=='SourceStatus.Stale.'+('Discharge' if page_key=='discharge_head_loss' else 'Suction')+'Info.TLabel'
+    assert panel._status_label.cget('style')=='PipeStripPillWarning.TLabel'
     assert panel._translate('source.state.stale') in panel._status.get()
     workflow.keep_current(); panel.render()
     assert workflow.pipe_input.snapshot is old

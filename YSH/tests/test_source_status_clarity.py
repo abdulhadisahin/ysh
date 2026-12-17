@@ -105,11 +105,11 @@ def test_fuel_link_current_stale_keep_update_wording(shell,language):
             workflow.publish(revise_selection(item,replace(item,flow_rate_m3_h=21)));panel.render()
             assert workflow.pipe_input.snapshot==applied
             assert tr('source.state.stale') in panel._status.get()
-            assert str(panel._status_label.cget('style')).startswith('SourceStatus.Stale.')
+            assert panel._status_label.cget('style')=='PipeStripPillWarning.TLabel'
             panel._buttons['keep'].invoke();panel.render()
             assert workflow.pipe_input.snapshot==applied
             assert tr('source.state.stale') in panel._status.get()
             panel._buttons['update'].invoke();panel.render()
             assert tr('source.state.current') in panel._status.get()
-            assert not str(panel._status_label.cget('style')).startswith('SourceStatus.Stale.')
+            assert panel._status_label.cget('style')=='PipeStripPillSuccess.TLabel'
     finally:w._localization.set_language(old)

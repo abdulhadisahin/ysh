@@ -229,8 +229,15 @@ Sekme başlıklarındaki işaret hesabın durumunu gösterir: **●** sekmede g�
 sonuç var, **○** henüz sonuç yok ya da girdiler değişti. Emme ve Basma
 sekmelerinde pürüzlülük kaynağı, boru malzemesi, pürüzlülük değeri ve servis
 seçimi **Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırlık özet
-(*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. **Boru Bilgileri**
-kartında boru değerlerinin nereden geldiği (*Manuel* ya da Boru Tasarımı'ndan *Bağlı*) ve kaynak listesi her zaman görünür; bağlamak için önce bir düğmeye basmanız gerekmez, **Bağlı**'yı doğrudan seçersiniz. Kullanılabilir bir Boru Tasarımı sonucu yoksa kartta **Boru Tasarımı'na git**
+(*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. Sayfanın
+üstündeki tek satırlık **Boru** şeridi boru değerlerinin nereden geldiğini gösterir: **Manuel** ile
+**Boru Tasarımı** arasındaki seçim her zaman görünür, bağlamak için önce bir düğmeye basmanız gerekmez.
+Boru Tasarımı'nı seçince kullanılacak sonuç yanında açılır kutudan seçilir (tek sonuç varsa kendiliğinden
+bağlanır). Şeridin ortasında değerlerin kısa özeti (*Di 206,50 mm · Q 25,00 m³/h*), sağında durum etiketi
+vardır: **Güncel**, **Sonuç değişti**, **Manuel** ya da sorunu adıyla söyleyen bir etiket. Sonuç değişince
+etikette *DN200 → DN250* gibi yeni boy görünür, **Güncelle** ve **Mevcut değeri koru** düğmeleri çıkar;
+ikisine de basmadıkça hesabınız değişmez. Etiketin ve özetin üzerine gelince tam metin (revizyon dahil)
+görünür. Kullanılabilir bir Boru Tasarımı sonucu yoksa şerit bunu söyler ve **Boru Tasarımı'na git**
 düğmesi sizi o sekmeye götürür.
 
 Projede seçili akışkan Basma ya da Emme sekmesinin akışkan listesinde yoksa (kütüphaneden

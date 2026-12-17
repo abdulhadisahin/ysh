@@ -239,13 +239,13 @@ def test_with_results_the_manual_or_linked_choice_is_always_shown() -> None:
         assert panel._goto_button.grid_remove.called
 
 
-def test_the_card_is_titled_pipe_information_and_has_no_hide_button() -> None:
+def test_the_strip_is_captioned_pipe_and_has_no_hide_button() -> None:
     import inspect
     widget_classes_or_skip()
     from ui.pages import discharge_pipe_source
     text = inspect.getsource(discharge_pipe_source.DischargePipeSourcePanel)
     assert '_toggle' not in text and 'disclosure.change' not in text and '_editor_open' not in text
-    assert TR['discharge.pipe.section'] == 'Boru Bilgileri'
+    assert TR['discharge.pipe.section'] == 'Boru'
 
 
 def test_the_shortcut_asks_the_window_to_show_pipe_design() -> None:
