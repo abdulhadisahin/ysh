@@ -237,7 +237,7 @@ bağlanır). Şeridin ortasında değerlerin kısa özeti (*Di 206,50 mm · Q 25
 vardır: **Güncel**, **Sonuç değişti**, **Manuel** ya da sorunu adıyla söyleyen bir etiket. Sonuç değişince
 etikette *DN200 → DN250* gibi yeni boy görünür, **Güncelle** ve **Mevcut değeri koru** düğmeleri çıkar;
 ikisine de basmadıkça hesabınız değişmez. Etiketin ve özetin üzerine gelince tam metin (revizyon dahil)
-görünür. Kullanılabilir bir Boru Tasarımı sonucu yoksa şerit bunu söyler ve **Boru Tasarımı'na git**
+görünür; pencere dar olduğunda özetin sonu kesilebilir, tam metni yine üzerine gelince görürsünüz. Kullanılabilir bir Boru Tasarımı sonucu yoksa şerit bunu söyler ve **Boru Tasarımı'na git**
 düğmesi sizi o sekmeye götürür.
 
 Projede seçili akışkan Basma ya da Emme sekmesinin akışkan listesinde yoksa (kütüphaneden

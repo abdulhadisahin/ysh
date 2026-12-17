@@ -51,7 +51,7 @@ from YSH.app import YSHApplication  # noqa: E402
 # makes two copies of every class (two DesignStatus enums) and the type checks fail, so use the app's names.
 from core.constants import WINDOW_MINIMUM_WIDTH  # noqa: E402
 from engineering.pipe_design.rules import DesignStatus  # noqa: E402
-from engineering.pipe_design.transfer import revise_selection  # noqa: E402
+from engineering.pipe_design.transfer import PipeTransferProjectState, revise_selection  # noqa: E402
 from engineering.pipe_design.v2_models import PipeCandidate, PipeSelection  # noqa: E402
 
 PAGES = (("discharge_head_loss", "basma"), ("suction_npsh", "emme"))
@@ -99,6 +99,9 @@ def run(app: YSHApplication) -> None:
     root.update()
     for key, label in PAGES:
         try:
+            # Basma and Emme share one list of Pipe Design results: start each page from a project without any.
+            window._pipe_sources.load(PipeTransferProjectState())
+            root.update()
             host = window._page_host
             host.select(host._page_keys[key])
             root.update()

@@ -27,6 +27,10 @@ def _texts(window: tk.Misc) -> list[str]:
     return [str(w.cget("text")) for w in _walk(window) if w.winfo_class() == "TLabel"]
 
 
+def _buttons(window: tk.Misc) -> list[str]:
+    return [str(w.cget("text")) for w in _walk(window) if w.winfo_class() == "TButton"]
+
+
 def _styled(window: tk.Misc, style: str) -> list[tk.Misc]:
     return [w for w in _walk(window) if w.winfo_class() in {"TLabel", "TFrame"} and str(w.cget("style")) == style]
 
@@ -46,7 +50,7 @@ def test_the_projects_row_and_the_b_in_use_are_marked_and_nothing_warns(shell) -
     assert [w.cget("text") for w in _styled(window, "Table89RowName.TLabel")] == ["Haddelenmiş ve dövme paslanmaz çelik"]
     assert len(_styled(window, "Table89Match.TFrame")) == 2  # the marked B cell and its legend swatch
     assert [w.cget("text") for w in _styled(window, "Table89MatchValue.TLabel")] == ["1,8"]
-    assert "—" in texts and "Kapat" in texts
+    assert "—" in texts and _buttons(window) == [TR("table89.close")]
     assert not any("doğrulama" in text.lower() or "doğrulaması" in text.lower() for text in texts)
     window.destroy()
 

@@ -27,6 +27,10 @@ class DischargePipeSourcePanel(ttk.Frame):
     summary of the values, the status tag, and the Update / Keep actions (only when the result changed). Without any
     Pipe Design result the line says so and offers the way to Pipe Design. Nothing is hidden behind a button, and the
     longer texts (revision, full status) are in the tooltips.
+
+    The line is always one line high. The summary never wraps: on a narrow window the end of it is cut (the tooltip
+    has all of it). A summary that wrapped would change the height of the page with its width, and a page whose height
+    follows its width can start a layout loop.
     """
 
     def __init__(self, parent: tk.Misc, workflow: DischargeWorkflow,
@@ -46,7 +50,6 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._error = tk.StringVar()
         self._summary = ""
         self._summary_style = "PipeStripHint.TLabel"
-        self._wraplength = 0
         self.columnconfigure(3, weight=1)
         self._caption = ttk.Label(self, style="PipeStripCaption.TLabel")
         self._caption.grid(row=0, column=0, sticky="w", padx=(0, MD))
@@ -57,7 +60,7 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._source_box.grid(row=0, column=0)
         self._source_box.bind("<<ComboboxSelected>>", self._choose_source)
         self._choice_hint = Tooltip(self._source_box, "", wraplength=280)
-        self._summary_label = ttk.Label(self, style="PipeStripHint.TLabel", justify="left")
+        self._summary_label = ttk.Label(self, style="PipeStripHint.TLabel", anchor="w")
         self._summary_label.grid(row=0, column=3, sticky="ew", padx=(0, MD))
         self._summary_hint = Tooltip(self._summary_label, "", wraplength=360)
         self._status_label = ttk.Label(self, style="PipeStripPillNeutral.TLabel")
@@ -72,17 +75,7 @@ class DischargePipeSourcePanel(ttk.Frame):
             self._action_hints[key] = Tooltip(button, "", wraplength=280)
         self._goto_button = ttk.Button(self, command=self._goto_pipe_design)
         self._goto_button.grid(row=0, column=7, sticky="e")
-        self.bind("<Configure>", self._fit_text, add="+")
         self.refresh_texts()
-
-    def _fit_text(self, event) -> None:
-        """Wrap the summary into the width the other parts leave free, so a narrow window grows it downward."""
-        others = (self._caption, self._mode_box, self._editor, self._status_label, *self._buttons.values(), self._goto_button)
-        used = sum(widget.winfo_reqwidth() + MD for widget in others if widget.winfo_manager())
-        width = max(120, event.width - used - 3 * MD)
-        if width != self._wraplength:
-            self._wraplength = width
-            self._summary_label.configure(wraplength=width)
 
     def refresh_texts(self) -> None:
         """Translate the strip without changing source, snapshots or calculations."""
@@ -173,14 +166,16 @@ class DischargePipeSourcePanel(ttk.Frame):
             self._status_label.grid_remove()
         if hasattr(self, "_status_hint"):
             self._status_hint.set_text(self._status.get())
-            self._summary_hint.set_text(self._details.get() if state.mode is PipeInputMode.LINKED else "")
         self._show_summary()
 
     def _show_summary(self) -> None:
-        """A problem the person must see replaces the summary until they act on it."""
+        """A problem the person must see replaces the summary until they act on it; the tooltip has the whole text."""
         error = self._error.get()
         self._summary_label.configure(text=error or self._summary,
                                       style="PipeStripError.TLabel" if error else self._summary_style)
+        if hasattr(self, "_summary_hint"):
+            linked = self.workflow.pipe_input.mode is PipeInputMode.LINKED
+            self._summary_hint.set_text(error or (self._details.get() if linked else ""))
 
     @staticmethod
     def _nominal(value: object) -> str:

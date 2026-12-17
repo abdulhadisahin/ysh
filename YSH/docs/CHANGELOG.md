@@ -7,6 +7,10 @@
   layout change that only undoes the previous one, at the same width and within a quarter of a second, is now ignored (`ReflowDamper`).
 - Fixed the pipe source strip crashing on every window resize with an "unexpected error" dialog (it read `wraplength` back from the label,
   which Tk answers with an empty string until it is set).
+- The pipe source strip is now always one line high: the summary no longer wraps on a narrow window (its end is cut and the tooltip has the
+  whole text). Its height used to follow the page width, and on the Suction page that took part in an endless relayout (about every 50 ms) in
+  `test_fuel_link_current_stale_keep_update_wording[tr]`. Test fixes: the Table 8.9 window test looked for the Close button among the labels;
+  the strip image tool now starts each page without the other page's Pipe Design results.
 
 - Discharge and Suction pages: the four-line "Boru Bilgileri" card is now one line, "Boru". Left to right: a Manual / Pipe Design switch
   (new `SegmentedControl`), the result to use (shown only while one is chosen or in use), a short summary of the values (*Di 206,50 mm · Q 25,00 m³/h*),
