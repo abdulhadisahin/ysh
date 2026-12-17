@@ -342,9 +342,6 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("Data.Treeview", background=colors.SURFACE, fieldbackground=colors.SURFACE, foreground=colors.TEXT_PRIMARY, rowheight=28, bordercolor=colors.BORDER, font=typography.BODY)
     style.configure("Data.Treeview.Heading", background=colors.SURFACE_ALT, foreground=colors.TEXT_SECONDARY, font=typography.BODY_BOLD, relief="flat")
     style.map("Data.Treeview", background=[("selected", colors.SECONDARY)], foreground=[("selected", colors.ON_ACCENT)])
-    style.configure("Project.Treeview", background=colors.SURFACE, fieldbackground=colors.SURFACE, foreground=colors.TEXT_PRIMARY, rowheight=28, bordercolor=colors.BORDER)
-    style.configure("Project.Treeview.Heading", background=colors.SURFACE_ALT, foreground=colors.TEXT_SECONDARY, font=typography.BODY_BOLD, relief="flat")
-    style.map("Project.Treeview", background=[("selected", colors.SECONDARY)], foreground=[("selected", colors.ON_ACCENT)])
     for tree_style, accent in (
         ("Transfer.Treeview", colors.TRANSFER),
         ("Discharge.Treeview", colors.DISCHARGE),
@@ -557,13 +554,3 @@ def _configure_formula_section(
         foreground=colors.TEXT_PRIMARY,
         font=content_font,
     )
-
-
-def configure_project_tree(tree: ttk.Treeview) -> None:
-    """Configure active-project rows without conflating them with selection state."""
-    if hasattr(tree, "tag_configure"):
-        tree.tag_configure(
-            "active_project",
-            background=colors.PRIMARY_SOFT,
-            foreground=colors.TEXT_PRIMARY,
-        )

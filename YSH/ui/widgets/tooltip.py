@@ -10,11 +10,21 @@ from tkinter import ttk
 class Tooltip:
     """Show a short delayed description without taking keyboard focus."""
 
-    def __init__(self, widget: tk.Misc, text: str | Callable[[], str], delay_ms: int = 550, *, wraplength: int = 0) -> None:
+    def __init__(
+        self,
+        widget: tk.Misc,
+        text: str | Callable[[], str],
+        delay_ms: int = 550,
+        *,
+        wraplength: int = 0,
+        position: Callable[[], tuple[int, int]] | None = None,
+    ) -> None:
+        """``position`` returns the screen point to show at, for a widget whose parts have their own hints."""
         self._widget = widget
         self._text = text
         self._delay_ms = delay_ms
         self._wraplength = wraplength
+        self._position = position
         self._after_id: str | None = None
         self._window: tk.Toplevel | None = None
         widget.bind("<Enter>", self._schedule, add="+")
@@ -33,7 +43,11 @@ class Tooltip:
     def hide(self) -> None:
         self._hide()
 
-    def _schedule(self, _event: tk.Event[tk.Misc]) -> None:
+    def restart(self) -> None:
+        """Start the delay again, for a hint that moved to another part of the same widget."""
+        self._schedule(None)
+
+    def _schedule(self, _event: tk.Event[tk.Misc] | None) -> None:
         self._hide()
         self._after_id = self._widget.after(self._delay_ms, self._show)
 
@@ -46,8 +60,11 @@ class Tooltip:
             window = tk.Toplevel(self._widget)
             window.wm_overrideredirect(True)
             window.attributes("-topmost", True)
-            x = self._widget.winfo_rootx() + 8
-            y = self._widget.winfo_rooty() + self._widget.winfo_height() + 6
+            if self._position is None:
+                x = self._widget.winfo_rootx() + 8
+                y = self._widget.winfo_rooty() + self._widget.winfo_height() + 6
+            else:
+                x, y = self._position()
             window.wm_geometry(f"+{x}+{y}")
             ttk.Label(window, text=text, padding=(7, 3), style="Tooltip.TLabel", wraplength=self._wraplength).pack()
             if self._wraplength:

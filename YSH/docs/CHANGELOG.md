@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- The project list in the left panel is now a list of two-line cards (new `ProjectCardList` in `ui/widgets/project_card_list.py`, replacing
+  the two-column table): the name over the day and time it was last changed (*17.12.2026 · 13:20*). Before, the date column was cut
+  (*2026-12-…*) and long names did not fit. A name that is too long ends in "…" and the tooltip has all of it; the open project's card has a
+  turquoise bar and the selected card is dark. Enter or a double click opens, Delete deletes, the arrow keys, Home and End move, the wheel
+  scrolls the list first. The scrollbar shows only when the cards do not fit. The list's selection, drawing and hint logic has no Tk in
+  it and is tested without a window. `Tooltip` can now show at a given point and restart for a part of a widget; the `Project.Treeview`
+  styles and `configure_project_tree` are gone.
 - Fixed an endless layout loop on the Discharge page (also guarded on Suction and Transfer): at some window widths the page chose "wide", the
   cards then asked for more room, it chose "two columns", they asked for less, and so on about every 40 ms, so the window never settled. A
   layout change that only undoes the previous one, at the same width and within a quarter of a second, is now ignored (`ReflowDamper`).

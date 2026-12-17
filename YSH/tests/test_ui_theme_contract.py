@@ -38,8 +38,6 @@ def test_ttk_styles_cover_tabs_buttons_and_project_identity() -> None:
     ):
         assert style_name in source
     assert 'background=[("selected", colors.PRIMARY)' in source
-    assert "active_project" in source
-    assert "Project.Treeview" in source
     assert "Vertical.TScrollbar" in source
     assert "WarningCard.TLabelframe" in source
     assert "CriticalResultMetric" in source
@@ -119,7 +117,7 @@ def test_result_metric_preserves_units_and_quiets_unavailable_placeholders() -> 
     assert 'style_prefix = "UnavailableResultMetric"' in source
 
 
-def test_main_window_retains_project_commands_and_treeview_bindings() -> None:
+def test_main_window_retains_project_commands_and_list_bindings() -> None:
     """Visual changes do not replace verified project-management workflows."""
     source = (ROOT / "ui/main_window.py").read_text(encoding="utf-8")
     for callback in (
@@ -127,9 +125,12 @@ def test_main_window_retains_project_commands_and_treeview_bindings() -> None:
         "self._delete_project", "self._refresh_projects",
     ):
         assert callback in source
-    for event in ("<Double-1>", "<Return>", "<Delete>"):
-        assert event in source
-    assert "tags=(\"active_project\",)" in source
+    assert "on_open=self._open_selected_project" in source and "on_delete=self._delete_project" in source
+    assert "tags=(ACTIVE_TAG,)" in source
+    cards = (ROOT / "ui/widgets/project_card_list.py").read_text(encoding="utf-8")
+    for event in ("<Double-Button-1>", "<Return>", "<Delete>"):
+        assert event in cards
+    assert 'ACTIVE_TAG = "active_project"' in cards
     assert '"menu.file.save_project_as"' in source
     assert '"menu.file.close_project"' in source
 

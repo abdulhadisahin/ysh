@@ -165,14 +165,14 @@ def test_delete_confirmation_names_the_project_and_defaults_to_no(monkeypatch):
     project_id=uuid4()
     tree=MagicMock()
     tree.selection.return_value=(str(project_id),)
-    tree.item.return_value=('\u25cf Deneme F-76','2026-12-14 10:00')
+    tree.item.return_value=('Deneme F-76','14.12.2026 · 10:00')
     window=SimpleNamespace(_project_persistence_service=MagicMock(),_projects_tree=tree,_active_project=None,
         _root=object(),_translate=Translator('tr').translate)
     asked=[]
     monkeypatch.setattr(view.messagebox,'askyesno',lambda *a,**k:asked.append((a,k)) or False)
     assert view.MainWindow._delete_project(window)=='break'
     (title,message),options=asked[0]
-    assert 'Deneme F-76' in message and '\u25cf' not in message
+    assert 'Deneme F-76' in message
     assert 'geri alınamaz' in message
     assert options['default']=='no' and options['icon']=='warning'
     window._project_persistence_service.delete.assert_not_called()

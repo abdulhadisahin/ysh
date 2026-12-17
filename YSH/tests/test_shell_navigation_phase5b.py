@@ -100,11 +100,11 @@ def test_header_logo_keeps_a_strong_tkinter_image_reference() -> None:
 
 
 def test_sidebar_is_ten_percent_wider_and_the_workspace_keeps_its_width() -> None:
-    """V5: the left panel grew from 220 to 242 px and then to 266 px (+10 % each time), the logo and project columns
-    with it; the window grew by the same pixels so the pages on the right are not squeezed."""
+    """V5: the left panel grew from 220 to 242 px and then to 266 px (+10 % each time), the logo and the project cards
+    (which fill the panel's width) with it; the window grew by the same pixels so the pages on the right are not squeezed."""
     source = (ROOT / "ui/main_window.py").read_text(encoding="utf-8")
     assert "SIDEBAR_WIDTH = 266" in source and "SIDEBAR_LOGO_TARGET_SIZE = 213" in source
-    assert 'column("name", width=172' in source and 'column("modified", width=105' in source
+    assert "ProjectCardList(" in source and 'column("name"' not in source
     constants = (ROOT / "core/constants.py").read_text(encoding="utf-8")
     assert "WINDOW_WIDTH: int = 1446" in constants and "WINDOW_MINIMUM_WIDTH: int = 1246" in constants
 

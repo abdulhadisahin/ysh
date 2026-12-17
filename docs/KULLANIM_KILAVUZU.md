@@ -840,6 +840,10 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   düzenleyebilir, "Fabrika Ayarlarına Dön" ile geri getirebilirsiniz.
 - **Silme güvenliği:** Sil düğmesi ayrı durur; onay sorusu proje adını söyler ve varsayılanı "Hayır"dır.
 - **Daha geniş sol panel:** Proje paneli %10 büyüdü; pencerenin varsayılan genişliği buna göre arttı.
+- **Proje listesi kartlar hâlinde:** Soldaki listede her proje iki satırlı bir kartla görünür: üstte adı, altta son
+  değiştirilme zamanı (*17.12.2026 · 13:20*). Çok uzun bir ad sonda "…" ile kısalır; tamamını kartın üzerine gelince
+  görürsünüz. Açık projenin kartında turkuaz bir çubuk vardır, seçili kart koyu renklidir. Çift tıklama ya da Enter
+  projeyi açar, Delete siler; ↑ ↓ Home End ile listede gezebilirsiniz.
 - **Düzeltmeler:** Kayıtlı Boru Tasarımı durumu olan projeler artık "değişti" diye açılmıyor; kütüphane sayıları
   yuvarlanmadan gösteriliyor (GRE 0,005 mm); Word raporundaki formüller kartlarla çizilir.
 - Kütüphane sürümü 21'dir; eski kütüphaneniz açılışta kendiliğinden yükseltilir (silinen ya da düzenlediğiniz kayıt

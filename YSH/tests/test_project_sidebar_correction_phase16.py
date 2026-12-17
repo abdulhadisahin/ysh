@@ -69,10 +69,6 @@ class Tree:
         """Resolve exact row identity."""
         return identifier in self.rows
 
-    def focus(self, identifier) -> None:
-        """Record focus restoration."""
-        self.focused = identifier
-
     def see(self, identifier) -> None:
         """Record active row scrolling."""
         self.seen = identifier
@@ -152,7 +148,7 @@ def test_project_list_lifecycle(shell, monkeypatch, scenario) -> None:
         window._refresh_projects()
         window._refresh_projects()
         assert_list(window, [first, second])
-        assert window._projects_tree.focused == window._projects_tree.seen == str(second.id)
+        assert window._projects_tree.seen == str(second.id)
     elif scenario == 'filtered_new':
         window._project_search.set('No existing or new project matches this')
         window._refresh_projects()

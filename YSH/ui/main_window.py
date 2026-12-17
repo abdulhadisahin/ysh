@@ -59,7 +59,7 @@ from ui.workspace_navigation import WorkspaceNavigation, FAMILIES, MODULES
 from core.project_family import FAMILY_KEYS
 from engineering.system_context import SystemContext
 from services.system_context_service import SystemContextService
-from ui.widgets.scrollable_treeview import ScrollableTreeview
+from ui.widgets.project_card_list import ACTIVE_TAG, ProjectCardList, modified_text
 from ui.widgets.engineering_components import EmptyState
 from ui.assets import d243_main_logo_path, ysh_ship_bottom_left_path, ysh_ship_top_right_path
 from ui.widgets.asset_loader import AssetImageLoader
@@ -72,7 +72,7 @@ from ui.widgets.rounded_button import (
     RoundedButtonPalette,
     create_rounded_button,
 )
-from ui.theme import apply_theme, colors, configure_project_tree
+from ui.theme import apply_theme, colors
 from ui.theme.spacing import LG, MD, SM, XL
 from i18n.manager import LocalizationManager
 from i18n.translator import Translator
@@ -283,19 +283,10 @@ class MainWindow:
         self._project_family_indicator.grid(row=0, column=0, sticky='w', padx=SM, pady=(0, SM))
         self._project_family_indicator.grid_remove()
 
-        self._project_tree_container = ScrollableTreeview(
-            navigation,
-            columns=("name", "modified"),
-            show="headings",
-            height=12,
+        # The list is its own container: one name for showing/hiding it, one for the calls that fill and select it.
+        self._project_tree_container = self._projects_tree = ProjectCardList(
+            navigation, on_open=self._open_selected_project, on_delete=self._delete_project,
         )
-        self._projects_tree = self._project_tree_container.tree
-        self._projects_tree.heading("name", text=self._translate("project.name"))
-        self._projects_tree.heading("modified", text=self._translate("project.modified"))
-        self._projects_tree.column("name", width=172, anchor="w")
-        self._projects_tree.column("modified", width=105, anchor="w")
-        self._projects_tree.configure(style="Project.Treeview")
-        configure_project_tree(self._projects_tree)
         self._project_tree_container.grid(row=3, column=0, sticky="nsew")
         self._project_empty_state = None
         # Headless test fixtures intentionally expose no Tk interpreter.
@@ -308,9 +299,6 @@ class MainWindow:
             self._project_empty_state.set_action(self._translate("menu.file.open_example"), self._open_example_project)
             self._project_empty_state.grid(row=3, column=0, sticky="nsew")
             self._project_empty_state.grid_remove()
-        self._projects_tree.bind("<Double-1>", self._open_selected_project)
-        self._projects_tree.bind("<Return>", self._open_selected_project)
-        self._projects_tree.bind("<Delete>", self._delete_project)
         self._navigation = WorkspaceNavigation()
         self._family = 'fuel'
         # Family belongs to project creation/persistence, not a second selector.
@@ -635,8 +623,6 @@ class MainWindow:
             if hasattr(page,'_word_button'):page._word_button.configure(text=self._translate('action.word_current_result'))
         self._sidebar_title.configure(text=self._translate("project.projects"))
         self._project_search_label.configure(text=self._translate("project.search"))
-        self._projects_tree.heading("name", text=self._translate("project.name"))
-        self._projects_tree.heading("modified", text=self._translate("project.modified"))
         self._refresh_menu_texts()
         self._refresh_notebook_tab_titles()
         if hasattr(self, "_system_context"):
@@ -1006,12 +992,8 @@ class MainWindow:
         if project is not None:
             self._activate_project(project)
 
-    def _open_selected_project(self, event: tk.Event[tk.Misc] | None = None) -> str:
+    def _open_selected_project(self) -> str:
         """Open the selected project through the same transactional workflow."""
-        if event is not None:
-            item_id = self._projects_tree.identify_row(event.y)
-            if item_id:
-                self._projects_tree.selection_set(item_id)
         selected = self._projects_tree.selection()
         if not selected:
             messagebox.showinfo(
@@ -1296,7 +1278,7 @@ class MainWindow:
         self._file_menu.entryconfigure(FILE_MENU_INDEX["save"], state="disabled")
         self._status_bar.set_message(self._translate("message.project_saved"))
 
-    def _delete_project(self, _event: tk.Event[tk.Misc] | None = None) -> str | None:
+    def _delete_project(self) -> str | None:
         """Confirm deletion of a selected project through persistence services."""
         if self._project_persistence_service is None:
             return "break"
@@ -1320,8 +1302,7 @@ class MainWindow:
         if self._active_project is not None and self._active_project.id == project_id:
             if not self._resolve_unsaved_changes():
                 return "break"
-        values = self._projects_tree.item(selected[0], "values")
-        name = str(values[0]).removeprefix("● ") if values else ""
+        name = self._projects_tree.item(selected[0], "values")[0]
         if not messagebox.askyesno(
             self._translate("dialog.delete_project"),
             self._translate("confirm.delete_project", name=name),
@@ -1419,7 +1400,7 @@ class MainWindow:
         exists = getattr(tree, "exists", None)
         if not callable(exists) or not exists(identifier):
             return False
-        for name in ("selection_set", "focus", "see"):
+        for name in ("selection_set", "see"):
             action = getattr(tree, name, None)
             if callable(action):
                 action(identifier)
@@ -1430,11 +1411,8 @@ class MainWindow:
             "",
             "end",
             iid=str(project.id),
-            values=(
-                f"● {project.display_name}" if self._active_project is not None and project.id == self._active_project.id else project.display_name,
-                project.modified_at.astimezone().strftime("%Y-%m-%d %H:%M"),
-            ),
-            tags=("active_project",) if self._active_project is not None and project.id == self._active_project.id else (),
+            values=(project.display_name, modified_text(project.modified_at)),
+            tags=(ACTIVE_TAG,) if self._active_project is not None and project.id == self._active_project.id else (),
         )
 
     def _show_about(self) -> None:

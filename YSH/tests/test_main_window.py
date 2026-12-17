@@ -215,13 +215,6 @@ def test_main_window_initializes_projects_tree(monkeypatch: object) -> None:
         def add_cascade(self, *args: object, **kwargs: object) -> None:
             return None
 
-    class _DummyScrollableTreeview(_DummyWidget):
-        """Expose a fake Treeview through the reusable container contract."""
-
-        def __init__(self, *args: object, **kwargs: object) -> None:
-            super().__init__(*args, **kwargs)
-            self.tree = _DummyTreeview(*args, **kwargs)
-
     class _DummySidebarFrame(_DummyWidget):
         """Record the native grid allocation used by the project list."""
         def __init__(self, *args: object, **kwargs: object) -> None:
@@ -317,7 +310,7 @@ def test_main_window_initializes_projects_tree(monkeypatch: object) -> None:
     monkeypatch.setattr(main_window_module, "SystemContextPanel", lambda *args, **kwargs: _DummyWidget(*args, **kwargs))
     monkeypatch.setattr(main_window_module, "StatusBar", lambda *args, **kwargs: _DummyWidget(*args, **kwargs))
     monkeypatch.setattr(main_window_module, "ScrollablePageHost", lambda *args, **kwargs: _DummyWidget(*args, **kwargs))
-    monkeypatch.setattr(main_window_module, "ScrollableTreeview", _DummyScrollableTreeview)
+    monkeypatch.setattr(main_window_module, "ProjectCardList", _DummyTreeview)
     monkeypatch.setattr(main_window_module, "ScrollableFrame", _DummySidebarScroll)
     monkeypatch.setattr(main_window_module, "OpenProjectDialog", lambda *args, **kwargs: None)
     monkeypatch.setattr(main_window_module, "NewProjectDialog", lambda *args, **kwargs: None)
