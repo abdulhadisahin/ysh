@@ -21,6 +21,14 @@ def pipe_source_name(translate, standard, nominal, revision):
         translate('discharge.pipe.revision')+' '+str(revision)) if part)
 
 
+def pipe_choice_name(translate, standard, nominal, revision):
+    """The same parts with the size and revision first: a narrow list shows only the start of an entry, and these two
+    are what tell the results apart (the standard is the same for most of them)."""
+    if isinstance(nominal,str) and nominal.startswith('OD '):nominal='OD '+format_input_number(nominal[3:])
+    return ' · '.join(part for part in (nominal,translate('discharge.pipe.revision')+' '+str(revision),
+        standard_name(standard)) if part)
+
+
 def source_text(translate, origin, *, linked=False, override=False, stale=False):
     parts=[translate('source.state.'+origin)]
     if linked and origin!='linked':parts.append(translate('source.state.linked'))

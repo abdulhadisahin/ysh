@@ -203,3 +203,47 @@ def test_typing_by_hand_has_no_summary_tooltip() -> None:
     page._workflow.publish(source())
     panel.render()
     assert panel._summary_hint.text == ""
+
+
+def _luminance(colour: str) -> float:
+    channels = [int(colour[index:index + 2], 16) / 255 for index in (1, 3, 5)]
+    red, green, blue = [value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+@pytest.mark.parametrize("kind", ["Success", "Warning", "Neutral"])
+def test_every_status_tag_text_is_readable_on_its_own_tint(kind: str) -> None:
+    """The status green on its tint is only 3.4:1; small text needs at least 4.5:1."""
+    from ui.theme.pipe_strip import PILLS
+
+    foreground, background = PILLS[kind]
+    lighter, darker = sorted((_luminance(foreground), _luminance(background)), reverse=True)
+    assert (lighter + 0.05) / (darker + 0.05) >= 4.5
+
+
+def test_the_result_list_starts_with_the_size_and_the_revision_because_a_narrow_list_cuts_the_end() -> None:
+    page = page_stub()
+    panel = panel_stub(page)
+    label = panel._label(source(), 1)
+    assert label.startswith("1. TEST DN · " + TR("discharge.pipe.revision") + " ")
+    assert label.endswith("TEST")  # the standard comes last
+
+
+def test_the_strip_actions_get_a_compact_module_style_with_the_height_of_an_entry() -> None:
+    from ui.theme.module_visuals import MODULES, configure_module_visuals
+    from ui.theme.spacing import SM, XS
+
+    class RecordingStyle:
+        def __init__(self) -> None:
+            self.configured: dict[str, dict] = {}
+
+        def configure(self, name: str, **options: object) -> None:
+            self.configured.setdefault(name, {}).update(options)
+
+        def map(self, *_args: object, **_options: object) -> None:
+            pass
+
+    style = RecordingStyle()
+    configure_module_visuals(style)
+    for prefix, *_rest in MODULES.values():
+        assert style.configured["Compact." + prefix + "Secondary.TButton"] == {"padding": (SM, XS)}

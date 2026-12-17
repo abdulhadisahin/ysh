@@ -11,6 +11,10 @@
   whole text). Its height used to follow the page width, and on the Suction page that took part in an endless relayout (about every 50 ms) in
   `test_fuel_link_current_stale_keep_update_wording[tr]`. Test fixes: the Table 8.9 window test looked for the Close button among the labels;
   the strip image tool now starts each page without the other page's Pipe Design results.
+- Pipe source strip, after the first hand check: at the narrowest window the summary showed only "DN125" and cut the new size ("→ DN150"). The
+  result list is narrower and starts with the size and revision (*1. DN150 · Revizyon 2 · EN 10220 / ISO 4200*), the Update / Keep actions and
+  "Go to Pipe Design" are as high as an entry (new `Compact.<Module>Secondary.TButton` styles), so the line has the same height with or without
+  them. The "Current" tag text was 3.4:1 on its tint and is now 6.1:1 (every tag is checked to be at least 4.5:1).
 - New tool `YSH/tools/yerlesim_denetimi.py`: shows the Discharge, Suction and Transfer pages at five window widths and in three pipe source
   states (35 scenarios, one process each), counts the `<Configure>` events and stops a page that does not settle, writing the event log of the
   cycle. It runs at the program's own (not DPI aware) size, as the loops seen so far did.

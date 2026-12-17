@@ -143,7 +143,7 @@ def test_shared_typography_control_padding_and_warning_semantics(shell):
     assert all(button.cget('style')=='Compact.Fire.Secondary.TButton' for buttons in view.library_panel.buttons.values() for button in buttons.values())
     assert style.lookup('Fire.Secondary.TButton','background')==colors.WHITE
     for key,prefix in (('discharge_head_loss','Discharge'),('suction_npsh','Suction')):
-        assert all(button.cget('style')==prefix+'Secondary.TButton' for button in w._pages[key]._pipe_source_panel._buttons.values())
+        assert all(button.cget('style')=='Compact.'+prefix+'Secondary.TButton' for button in w._pages[key]._pipe_source_panel._buttons.values())
     view.sync(); assert view.status.cget('style')=='Fire.Info.TLabel'
     view.calculate(); assert view.status.cget('style')=='Fire.Error.TLabel'
     assert style.lookup('Fire.Status.TLabel','background')==colors.WARNING_SURFACE

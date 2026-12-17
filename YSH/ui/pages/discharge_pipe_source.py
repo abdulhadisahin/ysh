@@ -17,7 +17,7 @@ from services.discharge_workflow import DischargeWorkflow
 from ui.formatting import format_input_number, format_user_number
 from ui.theme.spacing import MD, SM
 from ui.widgets.segmented_control import SegmentedControl
-from ui.widgets.source_status import pipe_source_name
+from ui.widgets.source_status import pipe_choice_name, pipe_source_name
 
 
 class DischargePipeSourcePanel(ttk.Frame):
@@ -56,7 +56,7 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._mode_box = SegmentedControl(self, ("", ""), self._choose_mode)
         self._mode_box.grid(row=0, column=1, sticky="w", padx=(0, MD))
         self._editor = ttk.Frame(self, style="PipeStripInner.TFrame")
-        self._source_box = ttk.Combobox(self._editor, textvariable=self._source, state="readonly", width=30)
+        self._source_box = ttk.Combobox(self._editor, textvariable=self._source, state="readonly", width=22)
         self._source_box.grid(row=0, column=0)
         self._source_box.bind("<<ComboboxSelected>>", self._choose_source)
         self._choice_hint = Tooltip(self._source_box, "", wraplength=280)
@@ -70,10 +70,12 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._action_hints = {}
         for column, (key, command) in enumerate((("update", self._update), ("keep", self._keep)), start=5):
             button = ttk.Button(self, command=command)
+            button.ysh_compact = True  # as high as the other controls of the line, so the line keeps its height
             button.grid(row=0, column=column, sticky="e", padx=(0, SM))
             self._buttons[key] = button
             self._action_hints[key] = Tooltip(button, "", wraplength=280)
         self._goto_button = ttk.Button(self, command=self._goto_pipe_design)
+        self._goto_button.ysh_compact = True
         self._goto_button.grid(row=0, column=7, sticky="e")
         self.refresh_texts()
 
@@ -204,7 +206,7 @@ class DischargePipeSourcePanel(ttk.Frame):
         self.render()
 
     def _label(self, source: PipeSelection, index: int) -> str:
-        return f"{index}. "+pipe_source_name(self._translate,source.selected_standard_code,source.nominal_diameter,source.revision)
+        return f"{index}. "+pipe_choice_name(self._translate,source.selected_standard_code,source.nominal_diameter,source.revision)
 
     def _choose_source(self, _event: object = None) -> None:
         index = self._source_box.current()

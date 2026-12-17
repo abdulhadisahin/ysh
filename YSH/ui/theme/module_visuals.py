@@ -55,6 +55,8 @@ def configure_module_visuals(style: ttk.Style) -> None:
                         foreground=colors.NAVY, background=colors.WHITE, bordercolor=PIPE_INPUT_BORDER)
         style.map(prefix+'Secondary.TButton', background=[('active', soft)],
                   foreground=[('disabled', colors.TEXT_MUTED)])
+        # The same button as high as an entry (the pipe source line keeps one height with or without its actions).
+        style.configure('Compact.'+prefix+'Secondary.TButton', padding=(SM, XS))
         for metric, size in ((prefix+'ResultMetric', 30), (supporting, 16)):
             style.configure(metric+'.TFrame', background=soft)
             style.configure(metric+'Accent.TFrame', background=accent)
