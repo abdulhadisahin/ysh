@@ -40,7 +40,7 @@ def _open(shell, view, factor, name="") -> tk.Toplevel:
 def test_the_projects_row_and_the_b_in_use_are_marked_and_nothing_warns(shell) -> None:
     window = _open(shell, view_for("STAINLESS", 190.0, 1.8), 1.8, "AISI 316L")
     texts = _texts(window)
-    assert "Malzeme: AISI 316L" in texts and "Kullanılan B: 1,8" in texts
+    assert "Malzeme: AISI 316L" in texts and "Kullanılan B: 1,80" in texts
     assert TR("table89.source") in texts and TR("table89.legend.row") in texts
     assert len(_styled(window, "Table89RowName.TLabel")) == 1
     assert [w.cget("text") for w in _styled(window, "Table89RowName.TLabel")] == ["Haddelenmiş ve dövme paslanmaz çelik"]

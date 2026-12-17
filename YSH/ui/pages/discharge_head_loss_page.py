@@ -23,6 +23,7 @@ from engineering.pipe_design.transfer_serialization import transfer_from_workspa
 from services.discharge_workflow import DischargeWorkflow
 from services.pipe_source_discovery import PipeSourceDiscovery
 from ui.pages.discharge_pipe_source import DischargePipeSourcePanel
+from ui.widgets.reflow_damper import ReflowDamper
 from tkinter import messagebox,ttk
 from core.head_breakdown import head_breakdown
 from core.local_loss_item import LocalLossItem
@@ -136,7 +137,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._warning_panel=EngineeringWarningPanel(results,self._translate);self._warning_panel.grid(row=7,column=0,columnspan=2,sticky="ew",pady=(8,0));self._warning_panel.set_findings(())
         ttk.Label(self,textvariable=self._message,wraplength=1000).grid(row=3,column=0,sticky="w",pady=(8,0))
         self._formula_panel=FormulaReferencePanel(self,self._formula_sections,self._translate,self._create_formula_toggle,lambda:hasattr(self,"_last_result"),step_provider=self._formula_steps, separate_window=True, module_key="discharge_head_loss");self._formula_panel.grid(row=4,column=0,sticky="ew",pady=(10,0))
-        self._responsive_layout_mode=""
+        self._responsive_layout_mode="";self._reflow_damper=ReflowDamper()
         self._workspace.bind("<Configure>",self._on_workspace_configure,add="+")
         self._result_actions.bind("<Configure>",self._on_action_configure,add="+")
         self._results_card.bind("<Configure>",self._on_results_configure,add="+")
@@ -179,6 +180,9 @@ class DischargeHeadLossPage(ttk.LabelFrame):
               if content_width>=two_column_width else "stacked")
         if mode==self._responsive_layout_mode:
             return
+        if available_width is not None and self._reflow_damper.blocks(width):
+            return
+        self._reflow_damper.changed(width)
         self._responsive_layout_mode=mode
         self._apply_responsive_layout(mode)
 

@@ -38,6 +38,7 @@ from ui.widgets.transfer_pump_chart import TransferPumpChart, TransferPumpChartM
 from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.inline_validation import FieldRule, attach_rules
 from ui.widgets.mode_cards import ModeCards
+from ui.widgets.reflow_damper import ReflowDamper
 from core.factory_defaults import FACTORY_SHIPS
 from ui.widgets.cards import (
     CalculationCard,
@@ -305,6 +306,7 @@ class TransferPumpPage(ttk.LabelFrame):
         self._formula_panel = FormulaReferencePanel(self, self._formula_sections, self._translate, self._create_formula_toggle, self._has_active_result, step_provider=self._formula_steps, separate_window=True, module_key="transfer_pump")
         self._formula_panel.grid(row=5, column=0, sticky="ew", pady=(8, 0))
         self._responsive_layout_mode = ""
+        self._reflow_damper = ReflowDamper()
         self._upper.bind("<Configure>", self._on_upper_configure, add="+")
         self._analysis.bind("<Configure>", self._on_upper_configure, add="+")
         self._reference_actions.bind("<Configure>", self._on_action_configure, add="+")
@@ -393,6 +395,9 @@ class TransferPumpPage(ttk.LabelFrame):
         mode = "wide" if content_width >= max(input_result_width, analysis_width) else "stacked"
         if mode == self._responsive_layout_mode:
             return
+        if available_width is not None and self._reflow_damper.blocks(width):
+            return
+        self._reflow_damper.changed(width)
         self._responsive_layout_mode = mode
         self._apply_responsive_layout(mode)
 

@@ -23,6 +23,7 @@ from engineering.pipe_design.transfer_serialization import transfer_from_workspa
 from services.suction_workflow import SuctionWorkflow
 from services.pipe_source_discovery import PipeSourceDiscovery
 from ui.pages.discharge_pipe_source import PipeSourcePanel
+from ui.widgets.reflow_damper import ReflowDamper
 
 from core.local_loss_item import LocalLossItem
 from core.engineering_context import FLUID_SYSTEMS
@@ -338,6 +339,7 @@ class SuctionNPSHPage(ttk.Frame):
             row=4, column=0, columnspan=3, sticky="ew", pady=(12, 0)
         )
         self._responsive_layout_mode = ""
+        self._reflow_damper = ReflowDamper()
         self.bind("<Configure>", self._on_layout_configure, add="+")
         actions.bind("<Configure>", self._on_actions_configure, add="+")
         self.after_idle(self._reflow_layout)
@@ -393,6 +395,9 @@ class SuctionNPSHPage(ttk.Frame):
             mode = "stacked"
         if self._responsive_layout_mode == mode:
             return
+        if available_width is not None and self._reflow_damper.blocks(width):
+            return
+        self._reflow_damper.changed(width)
         self._responsive_layout_mode = mode
         self._apply_responsive_layout(mode)
 

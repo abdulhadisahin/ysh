@@ -46,10 +46,13 @@ for _name in ("showinfo", "showwarning", "showerror"):
 messagebox.askyesnocancel = lambda *a, **k: False
 
 from YSH.app import YSHApplication  # noqa: E402
-from YSH.core.constants import WINDOW_MINIMUM_WIDTH  # noqa: E402
-from YSH.engineering.pipe_design.rules import DesignStatus  # noqa: E402
-from YSH.engineering.pipe_design.transfer import revise_selection  # noqa: E402
-from YSH.engineering.pipe_design.v2_models import PipeCandidate, PipeSelection  # noqa: E402
+
+# The app imports its modules as ``engineering...`` (YSH/ is on sys.path), not ``YSH.engineering...``. Loading both
+# makes two copies of every class (two DesignStatus enums) and the type checks fail, so use the app's names.
+from core.constants import WINDOW_MINIMUM_WIDTH  # noqa: E402
+from engineering.pipe_design.rules import DesignStatus  # noqa: E402
+from engineering.pipe_design.transfer import revise_selection  # noqa: E402
+from engineering.pipe_design.v2_models import PipeCandidate, PipeSelection  # noqa: E402
 
 PAGES = (("discharge_head_loss", "basma"), ("suction_npsh", "emme"))
 _failures = 0

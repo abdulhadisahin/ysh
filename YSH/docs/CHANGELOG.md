@@ -2,6 +2,12 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Fixed an endless layout loop on the Discharge page (also guarded on Suction and Transfer): at some window widths the page chose "wide", the
+  cards then asked for more room, it chose "two columns", they asked for less, and so on about every 40 ms, so the window never settled. A
+  layout change that only undoes the previous one, at the same width and within a quarter of a second, is now ignored (`ReflowDamper`).
+- Fixed the pipe source strip crashing on every window resize with an "unexpected error" dialog (it read `wraplength` back from the label,
+  which Tk answers with an empty string until it is set).
+
 - Discharge and Suction pages: the four-line "Boru Bilgileri" card is now one line, "Boru". Left to right: a Manual / Pipe Design switch
   (new `SegmentedControl`), the result to use (shown only while one is chosen or in use), a short summary of the values (*Di 206,50 mm · Q 25,00 m³/h*),
   a status tag (Current / Result changed / Manual / ...) and, only when the result changed, Update and Keep current values. A changed result

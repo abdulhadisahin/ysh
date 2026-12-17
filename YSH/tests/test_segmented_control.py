@@ -37,9 +37,10 @@ def test_current_selects_without_calling_the_command(root) -> None:
 def test_a_click_selects_and_calls_the_command_once_only_on_a_change(root) -> None:
     calls: list[int] = []
     control = _control(root, calls)
-    second = control.winfo_children()[1]
-    second.event_generate("<Button-1>")
-    second.event_generate("<Button-1>")
+    # A withdrawn window gets no synthetic mouse events, so call what the click binding calls.
+    assert all(label.bind("<Button-1>") for label in control.winfo_children())
+    control._choose(1)
+    control._choose(1)
     assert control.current() == 1 and calls == [1]
 
 
@@ -47,13 +48,11 @@ def test_a_switched_off_option_ignores_clicks_and_keys(root) -> None:
     calls: list[int] = []
     control = _control(root, calls)
     control.set_enabled(1, False)
-    second = control.winfo_children()[1]
-    second.event_generate("<Button-1>")
-    first = control.winfo_children()[0]
-    first.event_generate("<Right>")
+    control._choose(1)
+    control._step(0, 1)
     assert control.current() == 0 and calls == [] and control.is_enabled(1) is False
     control.set_enabled(1, True)
-    second.event_generate("<Button-1>")
+    control._step(0, 1)
     assert control.current() == 1 and calls == [1]
 
 

@@ -46,6 +46,7 @@ class DischargePipeSourcePanel(ttk.Frame):
         self._error = tk.StringVar()
         self._summary = ""
         self._summary_style = "PipeStripHint.TLabel"
+        self._wraplength = 0
         self.columnconfigure(3, weight=1)
         self._caption = ttk.Label(self, style="PipeStripCaption.TLabel")
         self._caption.grid(row=0, column=0, sticky="w", padx=(0, MD))
@@ -79,7 +80,8 @@ class DischargePipeSourcePanel(ttk.Frame):
         others = (self._caption, self._mode_box, self._editor, self._status_label, *self._buttons.values(), self._goto_button)
         used = sum(widget.winfo_reqwidth() + MD for widget in others if widget.winfo_manager())
         width = max(120, event.width - used - 3 * MD)
-        if int(self._summary_label.cget("wraplength")) != width:
+        if width != self._wraplength:
+            self._wraplength = width
             self._summary_label.configure(wraplength=width)
 
     def refresh_texts(self) -> None:

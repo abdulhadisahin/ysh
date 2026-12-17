@@ -160,3 +160,42 @@ def test_every_pill_text_exists_in_both_languages() -> None:
     keys = [f"pipe_strip.pill.{status.value}" for status in PipeLinkStatus] + ["pipe_strip.pill.kept"]
     for key in keys + ["pipe_strip.mode.linked", "pipe_strip.manual_hint", "pipe_strip.provisional"]:
         assert TURKISH[key] and EN[key] and TURKISH[key] != key
+
+
+class _Sized:
+    """A strip part with a requested width, as Tk reports it once the part is placed."""
+
+    def winfo_manager(self) -> str:
+        return "grid"
+
+    def winfo_reqwidth(self) -> int:
+        return 100
+
+
+class _UnsetLabel:
+    """A label whose ``wraplength`` was never set: Tk answers an empty string, which once crashed ``int()``."""
+
+    def __init__(self) -> None:
+        self.wraps: list[int] = []
+
+    def cget(self, _option: str) -> str:
+        return ""
+
+    def configure(self, **options: int) -> None:
+        self.wraps.append(options["wraplength"])
+
+
+def test_fitting_the_summary_wraps_into_the_free_width_once_and_never_reads_the_label_back() -> None:
+    from types import SimpleNamespace
+
+    panel = panel_stub(page_stub())
+    panel._wraplength = 0
+    panel._summary_label = _UnsetLabel()
+    panel._caption = panel._mode_box = panel._editor = panel._status_label = panel._goto_button = _Sized()
+    panel._buttons = {"update": _Sized(), "keep": _Sized()}
+    panel._fit_text(SimpleNamespace(width=1000))
+    panel._fit_text(SimpleNamespace(width=1000))
+    # seven placed parts of 100 px with a 12 px gap each, and three paddings of 12 px
+    assert panel._summary_label.wraps == [1000 - 7 * 112 - 36]
+    panel._fit_text(SimpleNamespace(width=500))
+    assert panel._summary_label.wraps[-1] == 120  # never narrower than a readable line
