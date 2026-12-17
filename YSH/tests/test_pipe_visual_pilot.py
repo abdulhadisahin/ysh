@@ -65,7 +65,7 @@ def test_pipe_semantics_actions_units_and_source_safety_survive_visual_pilot() -
     """All accepted source groups and frozen-report actions remain discoverable."""
     source = (ROOT / 'ui/pages/pipe_design_page.py').read_text(encoding='utf-8')
     for key in ('pipe.group.pipe_data', 'pipe.group.strength', 'pipe.group.safety',
-                'pipe.group.corrosion', 'pipe.group.bend', 'pipe.ab_source_required'):
+                'pipe.group.corrosion', 'pipe.group.bend'):
         assert key in source
     assert 'self._circuit_used_label' not in source
     assert 'result.default_corrosion_allowance' in source

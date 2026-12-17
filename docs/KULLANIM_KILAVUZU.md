@@ -296,7 +296,7 @@ beklenen dosya yolunu yazar.
 | Boru dış çapı da [mm] | Çap aşamasından alınabilir ya da elle yazılır. |
 | Tasarım basıncı pc [bar] | |
 | Malzeme (Rp0,2) | Kütüphaneden seçilir; akma dayanımı ve **kaynağı** gelir. Rp0,2 değerini değiştirebilirsiniz; kaynak bilgisi (Standart / kendi değeriniz) gösterilir. |
-| Emniyet katsayısı B | σ = Rp0,2 / B ile izin verilen gerilmeyi verir. **Emniyet katsayısı tablosu** düğmesi seçenekleri gösterir. |
+| Emniyet katsayısı B | σ = Rp0,2 / B ile izin verilen gerilmeyi verir. **Emniyet katsayısı tablosu** düğmesi Türk Loydu Tablo 8.9'u açar (aşağıya bakın). |
 | Kaynak faktörü v | |
 | Korozyon artımı c [mm] | Kütüphanedeki devre varsayılanından gelir; değiştirilebilir. |
 | Bükme | Bükme payı kullanılacaksa bükme yarıçapı R (1,5D / 2D / 3D / 5D / 10D ya da elle). D243'te D, boru dış çapı olarak alınır. Bükme yoksa b = 0. |
@@ -305,10 +305,19 @@ Boru dış çapı, tasarım basıncı ve malzeme hep görünür. **Emniyet katsa
 korozyon artımı ve bükme** **Gelişmiş ▸** düğmesinin altındadır; kapalıyken tek satırlık özet
 (*Emniyet 1,8 · Kaynak 1,0 · Korozyon 1 mm · Bükme 3D*) değerleri gösterir, düğmeye basınca dört
 girdi açılır. **Et Kalınlığı Hesapla** bu dört girdiden birinde hata bulursa bölüm kendiliğinden
-açılır. "TL A/B kaynak doğrulaması gerekli" uyarısı bölüm kapalıyken de görünür kalır.
+açılır.
 
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
 **s = s₀ + c + b**.
+
+**Emniyet katsayısı tablosu.** *Gelişmiş ▸* altındaki **Emniyet katsayısı tablosu** düğmesi, Türk Loydu
+Askeri Gemi Kuralları (Ocak 2022) Cilt E, Kısım 107, Bölüm 8, Tablo 8.9'u (s. 8-18) açar. İzin verilen
+gerilme, çekme dayanımına uygulanan A (Rm / A) ve akma dayanımına uygulanan B (Rp0,2 / B) ile bulunan
+değerlerin en küçüğüdür (tasarım sıcaklığı 350 °C'ye kadar, madde 2.3.1, s. 8-17). D243 yalnızca B'yi
+kullanır: **σ = Rp0,2 / B**; A bilgi içindir. Pencerede projedeki malzemenin satırı ve kullanılan B ile aynı
+değer işaretlenir. Malzeme tablonun kapsamında değilse (örneğin CuNi) ya da satırı belirlenemiyorsa pencere
+bunu yazar ve satır vurgulamaz. Pencere yalnızca bilgi içindir; girdileri değiştirmez. Boru sınıfı (I, II,
+III), Tablo 8.1'e göre ortama, tasarım basıncına ve sıcaklığa bağlıdır (s. 8-5).
 
 **CuNi10Fe1Mn (bakır-nikel) borular.** Deniz suyu projelerinde malzeme listesinde
 **CuNi10Fe1Mn, CW352H** de bulunur (Proje Ayarları'nda da seçilebilir). Bu

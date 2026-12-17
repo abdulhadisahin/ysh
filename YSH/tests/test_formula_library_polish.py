@@ -92,12 +92,13 @@ def test_detail_groups_preserve_every_original_field(name,group):
     assert detail_group(name)==group
 
 
-def test_unverified_legacy_tl_labels_are_not_presented_as_authoritative():
+def test_safety_factor_note_cites_the_verified_table_without_a_warning():
     for language in ('tr','en'):
         tr=Translator(language).translate
-        assert '8.9' not in tr('formula.safety_factor_reference_note')
+        assert 'Table 8.9' in tr('formula.safety_factor_reference_note') or 'Tablo 8.9' in tr('formula.safety_factor_reference_note')
+        assert 'doğrulaması gerekli' not in tr('formula.safety_factor_reference_note')
+        assert 'verification' not in tr('formula.safety_factor_reference_note')
         assert '8.9' not in tr('pipe.source_notes')
-        assert 'no verified' in tr('pipe.source_notes_warning').lower() or 'doğrul' in tr('pipe.source_notes_warning').lower()
 
 
 @pytest.mark.parametrize('language', ['tr','en'])

@@ -13,7 +13,7 @@ from services.pipe_design_service import PipeDesignService
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTE = "Emniyet katsayısı B, kullanılan kullanıcı girdisidir. Eski A/B referans notları için kaynak doğrulaması gereklidir."
+NOTE = "Emniyet katsayısı B, kullanıcı girdisidir. A ve B katsayıları: Türk Loydu Askeri Gemi Kuralları 2022, Kısım 107, Bölüm 8, Tablo 8.9."
 
 
 def test_table_8_9_reference_is_exact_and_preserves_missing_values() -> None:

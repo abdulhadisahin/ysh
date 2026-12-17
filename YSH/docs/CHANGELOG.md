@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Safety factor table (Pipe Design, Emniyet katsayısı tablosu): redrawn as a quiet table. Türk Loydu Table 8.9 (Chapter 107, January 2022, p. 8-18) was
+  checked cell by cell against TL's published rules, so the "legacy notes, verification required" warnings are gone: the window warning, the yellow
+  A/B line on the Pipe Design page and the note in the formula panel (which now cites the table). The window explains A and B (clause 2.3.1: lowest of
+  Rm / A and Rp0,2 / B; D243 uses only B), points to Table 8.1 for the pipe class, highlights the row of the project's material (stainless steel,
+  carbon steel, steel above 400 N/mm²) and boxes the B cell equal to the B in use. A hand-typed B, a material the table does not cover (CuNi, copper,
+  plastics) and a material that cannot be placed are said in one plain sentence; nothing is guessed. The report reference list now marks the entry primary.
+
 - Scrolling: wheel and touchpad deltas smaller than one detent (a precision touchpad sends many) used to be rounded to zero and dropped, so touchpad
   scrolling stalled and then jumped. The page now moves in pixels (one 120-detent is still a tenth of the viewport) and carries the sub-pixel rest to
   the next event; tables inside a page collect small deltas into whole lines and hand them to the page at their boundary.

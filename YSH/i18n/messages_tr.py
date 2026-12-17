@@ -230,7 +230,7 @@ MESSAGES = {
     "pipe.bend_mode.D5": "5D",
     "pipe.bend_mode.D10": "10D",
     "pipe.bend_mode.MANUAL": "Manuel",
-    "formula.safety_factor_reference_note": 'Emniyet katsayısı B, kullanılan kullanıcı girdisidir. Eski A/B referans notları için kaynak doğrulaması gereklidir.',
+    "formula.safety_factor_reference_note": 'Emniyet katsayısı B, kullanıcı girdisidir. A ve B katsayıları: Türk Loydu Askeri Gemi Kuralları 2022, Kısım 107, Bölüm 8, Tablo 8.9.',
     "formula.stage.pipe_diameter": "1. BORU ÇAPI",
     "formula.stage.allowable_stress": "2. MÜSAADE EDİLEN GERİLME",
     "formula.stage.base_wall_thickness": "3. TEMEL ET KALINLIĞI",
@@ -829,10 +829,7 @@ MESSAGES.update({'formula2.asset_unverified': 'Hazır görsel denklemle uyuşmad
  'library2.section.technical': 'Teknik ayrıntılar',
  'library2.section.source': 'Kaynak / açıklama',
  'pipe.source_notes': 'Emniyet katsayısı tablosu',
- 'pipe.source_notes_title': 'Emniyet katsayısı tablosu',
- 'pipe.source_notes_warning': 'Bu eski referans notlarının belge, sürüm ve tablo doğrulaması '
-                              'yoktur. Doğrulanmış üretim kuralı değildir; hesap girdilerini '
-                              'değiştirmez.'})
+ 'pipe.source_notes_title': 'Emniyet katsayısı tablosu'})
 
 # Pipe semantic grouping presentation labels.
 MESSAGES.update({
@@ -841,7 +838,6 @@ MESSAGES.update({
     'pipe.group.safety': 'Emniyet / Gerilme',
     'pipe.group.corrosion': 'Korozyon Artımı',
     'pipe.group.bend': 'Bükme',
-    'pipe.ab_source_required': 'TL A/B kaynak doğrulaması gerekli. Mevcut katsayılar doğrulanmış TL kuralı olarak sunulmaz.',
     'pipe.corrosion_source_note': 'Varsayılan: seçili devre. Kullanılan: bu hesaba ait c girdisi.',
     'pipe.no_bend_note': 'Bükme yok seçildiğinde b = 0.',
 })
@@ -1360,4 +1356,29 @@ MESSAGES.update({
     'transfer.references.fold_close': 'Referans gemiler ve regresyon ▾',
     'transfer.references.summary_factory': '{count} gemi · fabrika listesi',
     'transfer.references.summary_custom': '{count} gemi · özelleştirilmiş liste',
+})
+
+# Safety factor table window (Türk Loydu Table 8.9).
+MESSAGES.update({
+    'table89.source': 'Türk Loydu Askeri Gemi Kuralları, Ocak 2022, Cilt E, Kısım 107, Bölüm 8, Tablo 8.9 (s. 8-18)',
+    'table89.method': 'İzin verilen gerilme, çekme dayanımına uygulanan A (Rm / A) ve akma dayanımına uygulanan B (Rp0,2 / B) ile bulunan değerlerin en küçüğüdür; tasarım sıcaklığı 350 °C\'ye kadardır (madde 2.3.1, s. 8-17). D243 yalnızca B\'yi kullanır: σ = Rp0,2 / B. A bilgi içindir.',
+    'table89.classes': 'Boru sınıfı (I, II, III), Tablo 8.1\'e göre ortama, tasarım basıncına ve sıcaklığa bağlıdır (s. 8-5).',
+    'table89.material': 'Malzeme: {name}',
+    'table89.no_material': 'Malzeme seçilmedi (Rp0,2 elle girildi)',
+    'table89.safety': 'Kullanılan B: {value}',
+    'table89.not_covered': 'Bu malzeme Tablo 8.9 kapsamında değil; tablo çelik ve dökme demir içindir.',
+    'table89.undetermined': 'Malzemenin tablodaki satırı belirlenemedi, bu yüzden satır vurgulanmadı.',
+    'table89.b_outside': 'Kullanılan B ({value}) bu satırdaki B değerlerinden biri değil; elle girilmiş bir değerdir.',
+    'table89.col.material': 'Malzeme',
+    'table89.col.class_i': 'Sınıf I',
+    'table89.col.class_ii_iii': 'Sınıf II / III',
+    'table89.col.a': 'A',
+    'table89.col.b': 'B',
+    'table89.col.a_basis': 'Rm / A',
+    'table89.col.b_basis': 'Rp0,2 / B',
+    'table89.your_material': 'projedeki malzeme',
+    'table89.legend.row': 'Projedeki malzemenin satırı',
+    'table89.legend.b': 'Kullanılan B ile aynı değer',
+    'table89.legend.dash': '— tabloda değer verilmemiş',
+    'table89.close': 'Kapat',
 })

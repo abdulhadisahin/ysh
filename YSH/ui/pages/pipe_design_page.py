@@ -1,6 +1,6 @@
 """TTK page for Version 1 pipe design."""
 from __future__ import annotations
-from ui.material_labels import material_label
+from ui.material_labels import material_choice_label, material_label
 import math
 import logging
 import tkinter as tk
@@ -13,6 +13,8 @@ from ui.widgets.inline_validation import NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry, numeric_pair
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
+from engineering.pipe_material_family import family_of
+from engineering.turk_loydu_table_8_9 import view_for
 from core.bend_radius import (
     BEND_RADIUS_MODES,
     DEFAULT_BEND_RADIUS_MODE,
@@ -762,10 +764,6 @@ class PipeDesignPage(ttk.Frame):
         self._circuit_default_label.grid(row=2, column=0, sticky="w", pady=(SM, 0))
         ttk.Label(corrosion_group, textvariable=self._circuit_default_c, style="PipeInputValue.TLabel").grid(row=2, column=1, sticky="w", padx=(SM, 0), pady=(SM, 0))
 
-        # The unverified-source warning stays in view even while the safety/weld group is folded.
-        self._ab_source_status = ttk.Label(wall_form, text=self._translate("pipe.ab_source_required"),
-                                           wraplength=520, style="PipeSourceWarning.TLabel")
-        self._ab_source_status.grid(row=2, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(SM, 0))
         self._corrosion_source_note = ttk.Label(corrosion_group,
             text=self._translate("pipe.corrosion_source_note"), wraplength=270, style="PipeInfo.TLabel")
         self._corrosion_source_note.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
@@ -958,8 +956,38 @@ class PipeDesignPage(ttk.Frame):
             messagebox.showwarning(self._translate("pipe.open_standards_pdf"), self._translate(problem, path=path), parent=self)
 
     def _open_table_8_9(self) -> None:
-        """Open an informational reference only; do not mutate inputs or state."""
-        TurkLoyduTable89Dialog(self, self._translate)
+        """Open the reference table, marking the project's material and the B in use; it changes nothing."""
+        record = self._selected_material_record()
+        family = family_of(record.name, record.designation) if record is not None else None
+        safety_factor = self._optional_number("sf")
+        TurkLoyduTable89Dialog(
+            self, self._translate,
+            material_name=material_choice_label(record) if record is not None else "",
+            view=view_for(family.key if family is not None else None, self._optional_number("rp"), safety_factor),
+            safety_factor=safety_factor,
+        )
+
+    def _selected_material_record(self):  # noqa: ANN202
+        """The library material chosen on this page; None while Rp0,2 is typed by hand or nothing is chosen."""
+        if self._manual_source():
+            return None
+        material_id = self._material_ids.get(self._material.get())
+        if material_id is None:
+            return None
+        try:
+            return self._service.get_material(material_id)
+        except LookupError:
+            return None
+
+    def _optional_number(self, key: str) -> float | None:
+        """A page number, or None while the field is empty or not a valid number."""
+        try:
+            return self._number(key)
+        except (ValidationError, ValueError, AssertionError):
+            return None
+
+    def _manual_source(self) -> bool:
+        return self._source.get() in {"Manual", "Manuel", self._translate("message.manual_source")}
 
     def _on_layout_configure(self, event: tk.Event[tk.Misc]) -> None:
         """Reflow only when the live viewport can no longer fit the current cards."""
@@ -1069,7 +1097,6 @@ class PipeDesignPage(ttk.Frame):
     def _fit_wall_notes(self, event: tk.Event[tk.Misc]) -> None:
         """Wrap the wall notes and the folded summary to the card width, so a narrow window never clips them."""
         width = max(240, event.width - 2 * MD)
-        self._ab_source_status.configure(wraplength=width)
         self._wall_advanced.summary_label.configure(wraplength=max(160, width - 140))
 
     def _reveal_wall_field(self, field_key: str | None) -> None:
@@ -1095,7 +1122,6 @@ class PipeDesignPage(ttk.Frame):
         self._wall_inputs.set_title(self._translate("section.wall_thickness_inputs"))
         for label, key in zip(self._wall_group_labels, self._wall_group_keys):
             label.configure(text=self._translate(key))
-        self._ab_source_status.configure(text=self._translate("pipe.ab_source_required"))
         self._wall_advanced.refresh()
         self._standard_wall_label.configure(text=self._t('pipe.minimum_wall' if getattr(self,'_wall_standard_basis',{}).get('nominal_wall_mm') is None and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm') is not None and self._wall_result and getattr(self,'_wall_standard_basis',{}).get('minimum_wall_mm')>=self._wall_result.get('final_wall_thickness_mm',0) else 'pipe.standard_wall'))
         self._corrosion_source_note.configure(text=self._translate("pipe.corrosion_source_note"))
@@ -1393,7 +1419,7 @@ class PipeDesignPage(ttk.Frame):
         self._material_box.configure(values=labels)
     def _set_source_mode(self, reset_value: bool = True) -> None:
         """Toggle source controls without modifying any library record."""
-        manual=self._source.get() in {"Manual", "Manuel", self._translate("message.manual_source")}
+        manual=self._manual_source()
         if manual:self._show_cuni_direct_stress(None)
         self._material_box.configure(state="disabled" if manual else "readonly")
         self._rp_entry.configure(state="normal" if manual else "readonly")

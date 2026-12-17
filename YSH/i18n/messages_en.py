@@ -230,7 +230,7 @@ MESSAGES = {
     "pipe.bend_mode.D5": "5D",
     "pipe.bend_mode.D10": "10D",
     "pipe.bend_mode.MANUAL": "Manual",
-    "formula.safety_factor_reference_note": 'Safety factor B is the used user input. Legacy A/B reference notes require source verification.',
+    "formula.safety_factor_reference_note": 'Safety factor B is a user input. Coefficients A and B: Türk Loydu Rules for Classification of Naval Ships 2022, Chapter 107, Section 8, Table 8.9.',
     "formula.suction_enpy_note": "PE and Pb must be absolute pressures. Positive HEgeo means the pump is above the liquid level. NPSH Margin is shown only when NPSH Required is supplied.",
     "formula.stage.pipe_diameter": "1. PIPE DIAMETER",
     "formula.stage.allowable_stress": "2. ALLOWABLE STRESS",
@@ -814,10 +814,7 @@ MESSAGES.update({'formula2.asset_unverified': 'The prepared artwork does not mat
  'library2.section.technical': 'Technical details',
  'library2.section.source': 'Source / description',
  'pipe.source_notes': 'Safety factor table',
- 'pipe.source_notes_title': 'Safety factor table',
- 'pipe.source_notes_warning': 'These legacy reference notes have no verified document, revision or '
-                              'table provenance. They are not a verified production rule and do '
-                              'not change calculation inputs.'})
+ 'pipe.source_notes_title': 'Safety factor table'})
 
 # Pipe semantic grouping presentation labels.
 MESSAGES.update({
@@ -826,7 +823,6 @@ MESSAGES.update({
     'pipe.group.safety': 'Safety / Allowable Stress',
     'pipe.group.corrosion': 'Corrosion Allowance',
     'pipe.group.bend': 'Bending',
-    'pipe.ab_source_required': 'TL A/B source verification required. Current factors are not presented as a verified TL rule.',
     'pipe.corrosion_source_note': 'Default: selected circuit. Used: the c input for this calculation.',
     'pipe.no_bend_note': 'With no bending selected, b = 0.',
 })
@@ -1348,4 +1344,29 @@ MESSAGES.update({
     'transfer.references.fold_close': 'Reference vessels and regression ▾',
     'transfer.references.summary_factory': '{count} vessels · factory list',
     'transfer.references.summary_custom': '{count} vessels · customised list',
+})
+
+# Safety factor table window (Türk Loydu Table 8.9).
+MESSAGES.update({
+    'table89.source': 'Türk Loydu Rules for Classification of Naval Ships, January 2022, Part E, Chapter 107, Section 8, Table 8.9 (p. 8-18)',
+    'table89.method': 'The allowable stress is the lowest of the values from A (tensile strength, Rm / A) and B (yield or 0.2 % proof stress, Rp0.2 / B), for design temperatures up to 350 °C (clause 2.3.1, p. 8-17). D243 uses only B: σ = Rp0.2 / B. A is shown for information.',
+    'table89.classes': 'The pipe class (I, II, III) follows from Table 8.1: medium, design pressure and temperature (p. 8-5).',
+    'table89.material': 'Material: {name}',
+    'table89.no_material': 'No material selected (Rp0.2 typed by hand)',
+    'table89.safety': 'B in use: {value}',
+    'table89.not_covered': 'This material is not covered by Table 8.9; the table is for steels and cast irons.',
+    'table89.undetermined': 'The material\'s row in the table could not be determined, so no row is highlighted.',
+    'table89.b_outside': 'The B in use ({value}) is none of the B values in this row; it is a hand-typed value.',
+    'table89.col.material': 'Material',
+    'table89.col.class_i': 'Class I',
+    'table89.col.class_ii_iii': 'Class II / III',
+    'table89.col.a': 'A',
+    'table89.col.b': 'B',
+    'table89.col.a_basis': 'Rm / A',
+    'table89.col.b_basis': 'Rp0.2 / B',
+    'table89.your_material': 'the project material',
+    'table89.legend.row': 'Row of the project material',
+    'table89.legend.b': 'Same value as the B in use',
+    'table89.legend.dash': '— no value given in the table',
+    'table89.close': 'Close',
 })

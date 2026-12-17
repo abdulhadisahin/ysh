@@ -285,3 +285,16 @@ def test_pipe_button_prototype_is_not_a_global_button_migration() -> None:
     assert "command=self._calculate_diameter" in source
     assert "command=self._calculate_wall" in source
     assert "command=self._clear_user_state" in source
+
+
+def test_table_89_dialog_only_uses_styles_the_theme_defines() -> None:
+    """Every Table89 style name the window builds (including the prefix + Muted combinations) is configured by the theme."""
+    import re
+
+    theme = (ROOT / "ui/theme/table_89.py").read_text(encoding="utf-8")
+    dialog = (ROOT / "ui/dialogs/turk_loydu_table_8_9_dialog.py").read_text(encoding="utf-8")
+    defined = set(re.findall(r'"(Table89[A-Za-z]*\.T(?:Label|Frame))"', theme))
+    used = set(re.findall(r'"(Table89[A-Za-z]*\.T(?:Label|Frame))"', dialog))
+    used |= {f"{prefix}{muted}.TLabel" for prefix in ("Table89RowCell", "Table89Cell") for muted in ("", "Muted")}
+    assert used <= defined, sorted(used - defined)
+    assert defined <= used, sorted(defined - used)

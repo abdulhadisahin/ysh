@@ -125,7 +125,7 @@ def test_reflow_does_nothing_when_the_layout_mode_is_unchanged() -> None:
     assert not page._wall_advanced.refresh.called
 
 
-def test_the_source_warning_is_not_folded_away() -> None:
+def test_the_bar_folds_exactly_the_two_groups_and_no_warning_label_is_left_on_the_page() -> None:
     source = open(module.__file__, encoding='utf-8').read()
-    assert 'self._ab_source_status = ttk.Label(wall_form' in source
+    assert '_ab_source_status' not in source
     assert 'design_group, allowance_group' in source  # exactly the two groups behind the bar

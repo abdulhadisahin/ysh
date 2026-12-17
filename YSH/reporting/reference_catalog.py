@@ -70,8 +70,9 @@ REFERENCES = (
     # Taken from the documents' reference lists; the licensed texts were not read ('secondary').
     Reference(('pipe_design',), ALL, 'Türk Loydu Askeri Gemi Kuralları 2022, Cilt E Kısım 107 Bölüm 8', 'C.2.1-C.2.6 (s0, b, c formülü)',
         'Boru et kalınlığı formülü (proje hesap dokümanlarındaki atıf)', 'Pipe wall formula (as cited by the project calculation documents)', 'secondary', TL),
-    Reference(('pipe_design',), ('fuel',), 'Türk Loydu Askeri Gemi Kuralları 2022, Cilt E Kısım 107 Bölüm 8', 'Table 8.9 (A = 2,7; B = 1,8)',
-        'Çelik boru emniyet gerilmesi katsayıları (yalnızca bilgi penceresi; hesapta Rm/A kullanılmaz)', 'Steel pipe stress coefficients (information window only; Rm/A is not used in the calculation)', 'secondary', TL),
+    Reference(('pipe_design',), ('fuel',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Table 8.9 (s. 8-18), madde 2.3.1 (s. 8-17)',
+        'Çelik boru emniyet gerilmesi katsayıları A ve B (tablo penceresinde gösterilir; hesapta yalnızca B kullanılır: σ = Rp0,2 / B)',
+        'Steel pipe stress coefficients A and B (shown in the table window; the calculation uses only B: σ = Rp0.2 / B)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'TS EN 12449 (CuNi10Fe1Mn, CW352H)', 'Malzeme tanımı',
         'Yardımcı deniz suyu borusu malzemesi (proje dokümanındaki atıf; güncel baskı EN 12449:2023)', 'Auxiliary seawater tube material (project document citation; current edition EN 12449:2023)', 'secondary'),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10216-1:2014 (EN 10216-1:2013)', 'P235TR2 (1.0255), P235TR1 (1.0254)',

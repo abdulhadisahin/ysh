@@ -41,15 +41,12 @@ def test_material_rp_and_source_share_strength_group() -> None:
 
 
 def test_ab_corrosion_bend_and_results_have_distinct_semantic_owners() -> None:
-    """The safety table stays with safety; its unverified-source warning stays visible when that group is folded."""
+    """The safety table button stays with the safety inputs."""
     assert assigned_parent('_table_89_button') == 'design_group'
-    assert assigned_parent('_ab_source_status') == 'wall_form'
     assert assigned_parent('_circuit_default_label') == 'corrosion_group'
     assert assigned_parent('_corrosion_source_note') == 'corrosion_group'
     assert assigned_parent('_bend_mode_box') == assigned_parent('_bend_result_label') == 'bend_group'
     assert assigned_parent('_wall_result_card') == 'wall_form'
-    assert 'doğrulaması gerekli' in TR['pipe.ab_source_required']
-    assert 'doğrulanmış TL kuralı olarak sunulmaz' in TR['pipe.ab_source_required']
     assert 'b = 0' in TR['pipe.no_bend_note']
 
 
@@ -93,7 +90,7 @@ def test_new_localization_keys_resolve_in_both_languages_and_keep_parameters() -
     """Shared message catalogues preserve English support and formatting placeholders."""
     assert TR.keys() == EN.keys()
     for key in TR:
-        if key.startswith('pipe.group.') or key in ('pipe.ab_source_required', 'pipe.corrosion_source_note',
+        if key.startswith('pipe.group.') or key in ('pipe.corrosion_source_note',
                                                   'pipe.no_bend_note', 'pipe.wall_calculated'):
             for language in ('tr', 'en'):
                 assert Translator(language).translate(key, value='1,95') != key
@@ -163,18 +160,18 @@ def test_micro_correction_hides_only_redundant_corrosion_row() -> None:
     assert page._wall_result == before
 
 
-def test_micro_correction_safety_title_preserves_source_verification() -> None:
-    """Renaming the action/dialog never upgrades the existing unverified source."""
+def test_safety_table_title_and_its_verified_source_line() -> None:
+    """The button and the window keep their plain title; the window names the TL table it reproduces, with no warning."""
     tr = Translator('tr').translate
     for key in ('pipe.source_notes', 'pipe.source_notes_title'):
         assert tr(key) == 'Emniyet katsayısı tablosu'
         assert 'A/B' not in tr(key)
         assert EN[key] == 'Safety factor table'
-    assert 'kaynak doğrulaması gerekli' in tr('pipe.ab_source_required')
-    assert 'Doğrulanmış üretim kuralı değildir' in tr('pipe.source_notes_warning')
+    assert 'Tablo 8.9' in tr('table89.source') and 'Ocak 2022' in tr('table89.source')
+    assert 'pipe.ab_source_required' not in TR and 'pipe.source_notes_warning' not in TR
+    assert 'pipe.ab_source_required' not in EN and 'pipe.source_notes_warning' not in EN
     source = PIPE.read_text(encoding='utf-8')
     assert 'text=self._translate("pipe.source_notes")' in source
-    assert 'text=self._translate("pipe.ab_source_required")' in source
     dialog = (ROOT / 'ui/dialogs/turk_loydu_table_8_9_dialog.py').read_text(encoding='utf-8')
-    assert 'dialog.title(tr("pipe.source_notes_title"))' in dialog
-    assert 'text=tr("pipe.source_notes_warning")' in dialog
+    assert 'dialog.title(self._tr("pipe.source_notes_title"))' in dialog
+    assert 'source_notes_warning' not in dialog
