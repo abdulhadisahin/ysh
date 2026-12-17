@@ -10,7 +10,7 @@ def rule_summary(rule,tr):
     """Present recorded limits and sources without inferring missing metadata."""
     lo,hi=(rule.hard_min,rule.hard_max) if rule.rule_nature=='HARD_LIMIT' else (rule.recommended_min,rule.recommended_max)
     bounds=('≥ '+format_input_number(lo) if lo is not None else '')+(' · ' if lo is not None and hi is not None else '')+('≤ '+format_input_number(hi) if hi is not None else '')
-    source=' · '.join(value for value in (rule.source_authority,rule.source_document,rule.source_edition,rule.source_clause) if value)
+    source=' · '.join(str(catalog_text(tr,value)) for value in (rule.source_authority,rule.source_document,rule.source_edition,rule.source_clause) if value)
     scope=tr('engineering.scope.'+rule.applicability) if rule.applicability else tr('engineering.scope_unrecorded')
     if rule.applicability and scope=='engineering.scope.'+rule.applicability:scope=rule.applicability
     from engineering.source_verification import record_evidence,evidence_rows

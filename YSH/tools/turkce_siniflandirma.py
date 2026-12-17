@@ -51,6 +51,7 @@ ALLOWED_PHRASES = (
     "Hydraulic Institute Data Tool, Fluid Flow - Pipe Frictional Losses",
     "Copper Development Association - Copper-Nickel Seawater System Design",
     "Subsea Environmental Factors for Fastener Design",
+    "Seawater Thermophysical Properties Library - Tables",
     "Wärtsilä 31 Product Guide",
     "copper.org",
     "Hydraulic Institute Data Tool",

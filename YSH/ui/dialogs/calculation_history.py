@@ -11,7 +11,7 @@ from ui.widgets.formula_view import FormulaReferencePanel
 from ui.widgets.scrollable_frame import ScrollableFrame
 from ui.widgets.detail_disclosure import DetailDisclosure
 from ui.history_presentation import (MODULE_LABELS, scalar, result_text, context_names,
-    summary_values, primary_result, stage_label, recorded_checks, recorded_warnings, recorded_state, recorded_sources, frozen_pipe, timestamp, list_timestamp, fire_details, historical_override_values)
+    summary_values, primary_result, stage_label, recorded_checks, recorded_warnings, recorded_state, recorded_sources, frozen_pipe, timestamp, list_timestamp, fire_details, historical_override_values, finding_message)
 from ui.theme.history_visuals import configure_history_visuals, HISTORY_SOFT, HISTORY_MODULE_ACCENTS
 from ui.theme.pipe_pilot import MODULE_ACCENTS
 from ui.theme import colors, typography
@@ -158,7 +158,7 @@ class CalculationHistoryWindow(tk.Toplevel):
         if not checks:self._text(status,tr('history.visual.no_status'))
         for i,finding in enumerate(recorded_warnings(evidence),len(checks)+1):
             if finding.get('message_key'):
-                message=tr(finding['message_key'])
+                message=finding_message(finding,tr)
                 if finding.get('source_status'):message+=' · '+tr('fire.ui.source.'+finding['source_status'])
                 self._text(status,message,'History.Warning.TLabel',i);continue
             if finding.get('recorded_text'):

@@ -1,6 +1,6 @@
 """Calculation-first discharge head-loss ttk page."""
 from __future__ import annotations
-from ui.material_labels import material_label
+from ui.material_labels import legacy_material_label, material_label, saved_material_label
 from ui.widgets.module_visuals import apply_module_visuals
 import tkinter as tk
 from ui.widgets.input_guidance import localize_guidance
@@ -335,7 +335,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
                 field.set("")
             for key,value in dict(state.get("fields",{})).items():
                 if key in self._fields:self._fields[key].set(format_input_number(value))
-            saved_source=str(state.get("source","material"));self._source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._source.set(self._translate("message.manual_source") if self._source_mode=="manual" else self._translate("selection.standard"));self._material.set(str(state.get("material","")));self._viscosity_unit.set(str(state.get("viscosity_unit","cSt")));self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None);self._items={str(uuid4()):LocalLossItem(str(x["name"]),int(x["quantity"]),float(x["k"])) for x in state.get("items",[]) if isinstance(x,dict)};self._refresh();self._set_source_mode(reset_value=False);self._set_semantic_messages([])
+            saved_source=str(state.get("source","material"));self._source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._source.set(self._translate("message.manual_source") if self._source_mode=="manual" else self._translate("selection.standard"));self._material.set(saved_material_label(str(state.get("material","")),self._material_ids,getattr(self,"_material_legacy",{})));self._viscosity_unit.set(str(state.get("viscosity_unit","cSt")));self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None);self._items={str(uuid4()):LocalLossItem(str(x["name"]),int(x["quantity"]),float(x["k"])) for x in state.get("items",[]) if isinstance(x,dict)};self._refresh();self._set_source_mode(reset_value=False);self._set_semantic_messages([])
             self.__dict__.pop("_last_result", None)
             self._clear_result_metrics()
             self._result_summary.set(self._translate("message.no_current_calculation"))
@@ -362,10 +362,11 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         finally:self._suppress_dirty=False
     def _load_materials(self)->None:
         from services.library_scope import material_relevant
-        family=getattr(self,'_project_family',lambda:None)();materials=self._materials.get_all_materials();values=[];self._material_ids.clear()
+        family=getattr(self,'_project_family',lambda:None)();materials=self._materials.get_all_materials();values=[];self._material_ids.clear();self._material_legacy={}
         for material in materials:
             if not material_relevant(family,material.name,material.designation):continue
-            label=material_label(material.name,material.designation);values.append(label);self._material_ids[label]=material.id
+            label=material_label(material.name,material.designation,self._translate);values.append(label);self._material_ids[label]=material.id
+            self._material_legacy[legacy_material_label(material.name,material.designation)]=material.id
         self._material_box["values"]=values
     def _set_source_mode(self, reset_value: bool = True)->None:
         manual=self._source_mode=="manual";self._material_box.configure(state="disabled" if manual else "readonly");self._roughness_entry.configure(state="normal" if manual else "readonly");self._standard_roughness_button.configure(state="normal" if manual else "disabled");(self._fields["k"].set("") if reset_value else None) if manual else self._load_selected_roughness();self._set_semantic_messages([])

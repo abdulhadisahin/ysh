@@ -137,3 +137,29 @@ def historical_override_values(module: str, value: dict) -> tuple[str,str]:
             return scalar(fraction_to_percent(number))+' %'
         return scalar(number)
     return display(value.get('recommended_value')),display(value.get('used_value'))
+
+
+def finding_message(finding: dict, translate) -> str:
+    """The text of a recorded finding that carries a message key, its placeholders filled from what was recorded.
+
+    The same findings the warning panel and the report show: a rule finding reads like the rule text, a value issue names the
+    property and the state, and a message whose values were not recorded falls back to the plain recorded-warning text instead
+    of failing the window.
+    """
+    key=finding['message_key']
+    if finding.get('rule_record_json'):
+        from types import SimpleNamespace
+        from engineering.rule_presentation import finding_text
+        try:return finding_text(SimpleNamespace(**finding),translate)
+        except (KeyError,ValueError,TypeError,AttributeError):return translate('report.recorded_warning')
+    args=dict(finding.get('context') or {})
+    code=str(finding.get('code') or '')
+    try:
+        if code.startswith('engineering.value.'):
+            args['property']=translate('engineering.property.'+args['property'])
+            args['status']=translate('engineering.status.'+args['status'])
+        if code=='d243.pipe.velocity_max' and finding.get('upper_bound') is not None:
+            args['limit']=number(finding['upper_bound'])
+        return translate(key,**args)
+    except (KeyError,ValueError,TypeError):
+        return translate('report.recorded_warning')

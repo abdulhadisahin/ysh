@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import pytest
 
+from i18n.catalog_text import catalog_text
 from i18n.translator import Translator
 from ui.widgets.engineering_page_context import rule_summary
 from .test_fire_phase5cd_navigation import application,shell
@@ -65,7 +66,7 @@ def test_module_editor_has_no_redundant_selectors_and_rules_use_module_line(shel
         assert (rule.recommended_min,rule.recommended_max)==((1.5,2.) if line=='DELIVERY' else (.5,1.))
         panel=window._pages[module]._engineering_panel
         assert window._translate('engineering.line.'+line) in panel.rules['text']
-        assert rule.source_authority in panel.rules['text'] and rule.source_document in panel.rules['text']
+        assert catalog_text(window._translate,rule.source_authority) in panel.rules['text'] and catalog_text(window._translate,rule.source_document) in panel.rules['text']
         assert window._system_context==context
     finally:dialog.destroy()
 
@@ -76,9 +77,10 @@ def test_recorded_limits_source_edition_and_scope_are_shown_without_invention(ca
     rule=next(r for r in catalog.rule_records if r.code=='TL_FFS_SUCTION')
     text=rule_summary(rule,tr)
     assert format_input_number(rule.hard_max) in text and rule.unit in text
-    assert rule.source_authority in text and rule.source_document in text
-    assert rule.source_edition=='July 2019' and rule.source_edition in text
-    assert rule.source_clause in text
+    shown=lambda value:catalog_text(tr,value)  # a factory source is shown in the language of the window
+    assert shown(rule.source_authority) in text and shown(rule.source_document) in text
+    assert rule.source_edition=='July 2019' and shown(rule.source_edition) in text
+    assert shown(rule.source_clause) in text
     assert tr('engineering.scope.TL_FFS') in text
     without=replace(rule,source_edition='',source_clause='',applicability='')
     missing=rule_summary(without,tr)

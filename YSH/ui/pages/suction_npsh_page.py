@@ -1,7 +1,7 @@
 """Tkinter page for suction-line loss and ENPY/NPSH calculations."""
 
 from __future__ import annotations
-from ui.material_labels import material_label
+from ui.material_labels import legacy_material_label, material_label, saved_material_label
 from ui.widgets.module_visuals import apply_module_visuals
 
 import tkinter as tk
@@ -575,7 +575,7 @@ class SuctionNPSHPage(ttk.Frame):
                 field.set("")
             for key, value in dict(state.get("fields", {})).items():
                 if key in self._fields: self._fields[key].set(format_input_number(value))
-            self._viscosity_unit.set(str(state.get("viscosity_unit", "cSt")));saved_source=str(state.get("roughness_source", "material"));self._roughness_source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._roughness_source.set(self._translate("message.manual_source") if self._roughness_source_mode=="manual" else self._translate("selection.standard"));self._material.set(str(state.get("material", "")));self._pressure_unit.set(str(state.get("pressure_unit", "bar")));self._vapour_unit.set(str(state.get("vapour_unit", "bar")) if self._fields["vapour"].get().strip() else "Pa")  # a saved unit only matters beside a typed Pb;self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None)
+            self._viscosity_unit.set(str(state.get("viscosity_unit", "cSt")));saved_source=str(state.get("roughness_source", "material"));self._roughness_source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._roughness_source.set(self._translate("message.manual_source") if self._roughness_source_mode=="manual" else self._translate("selection.standard"));self._material.set(saved_material_label(str(state.get("material", "")), self._material_ids, getattr(self, "_material_legacy", {})));self._pressure_unit.set(str(state.get("pressure_unit", "bar")));self._vapour_unit.set(str(state.get("vapour_unit", "bar")) if self._fields["vapour"].get().strip() else "Pa")  # a saved unit only matters beside a typed Pb;self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None)
             self._items={str(item["id"]):LocalLossItem(str(item["name"]),int(item["quantity"]),float(item["k"])) for item in state.get("items", []) if isinstance(item,dict)};self._refresh_losses();self._set_roughness_source(reset_value=False);self._invalidate_hydraulics(force=True);self._set_status("loss",[]);self._set_status("enpy",[]);self._result.set(str(state.get("result", "")));self._formula.set(str(state.get("formula", "")));self._sync_detail_presentation()
             manual = transfer_from_workspace({"suction_npsh": state}).suction
             self._workflow.discovery.set_input("suction", manual)
@@ -595,14 +595,16 @@ class SuctionNPSHPage(ttk.Frame):
     def _load_materials(self) -> None:
         from services.library_scope import material_relevant
         self._material_ids.clear()
+        self._material_legacy = {}
         labels: list[str] = []
         family = getattr(self, "_project_family", lambda: None)()
         for material in self._materials.get_all_materials():
             if not material_relevant(family, material.name, material.designation):
                 continue
-            label = material_label(material.name, material.designation)
+            label = material_label(material.name, material.designation, self._translate)
             labels.append(label)
             self._material_ids[label] = material.id
+            self._material_legacy[legacy_material_label(material.name, material.designation)] = material.id
         self._material_box.configure(values=labels)
 
     def _set_roughness_source(self, _event: object | None = None, *, reset_value: bool = True) -> None:

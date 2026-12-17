@@ -16,6 +16,7 @@ to the output folder. Exit code 0 = nothing to fix, 1 = something to fix, 3 = th
 from __future__ import annotations
 
 import os
+import re
 import sys
 import tempfile
 import traceback
@@ -35,6 +36,7 @@ OUT = Path(_ARGS[0] if _ARGS else "turkce_denetimi").resolve()
 SHOWN: dict[str, list[Shown]] = {}  # scenario name -> every text seen there
 NOTES: list[str] = []  # steps that could not be done (the audit goes on)
 MESSAGES_SEEN: list[Shown] = []
+ERRORS: list[str] = []  # exceptions that reached the window's callback handler (the program would show 'Beklenmeyen hata')
 TOOLTIPS: list[tuple[object, object]] = []
 
 
@@ -73,8 +75,10 @@ def write_report(failed_run: str = "") -> int:
     known = prefixes()
     everything = [*(item for items in SHOWN.values() for item in items), *MESSAGES_SEEN]
     unique: dict[tuple[str, str], list[str]] = defaultdict(list)
+    first_seen: dict[tuple[str, str], Shown] = {}
     for scenario, items in SHOWN.items():
         for item in items:
+            first_seen.setdefault((item.kind, item.text), item)
             places = unique[(item.kind, item.text)]
             if len(places) < 3 and scenario not in places:
                 places.append(scenario)
@@ -109,20 +113,28 @@ def write_report(failed_run: str = "") -> int:
     lines += ["", f"D. TURKCE HARF ICERMEYEN COK SOZCUKLU METINLER (gozle bakin; cogu dogrudur): {len(phrases)}"]
     lines += [f"  {text[:120]}" for text in phrases[:250]]
     codes: dict[str, int] = defaultdict(int)
-    for (_kind, text) in unique:
+    variable_names = []
+    for (kind_text, _places) in unique.items():
+        kind, text = kind_text
         for token in code_tokens(text):
-            codes[token] += 1
+            if re.fullmatch(r"PY_VAR\d+", token):  # the name of a Tk variable, not a code of the program
+                variable_names.append(first_seen[kind_text])
+            else:
+                codes[token] += 1
     lines += ["", f"F. KOD OLARAK GORUNEN SIMGELER (bilgi; hata sayilmaz, ekranda Turkce ad yerine kod gorunuyorsa duzeltilir): {len(codes)}"]
     lines += [f"  {token}  ({count} metin)" for token, count in sorted(codes.items())]
+    lines += ["", f"G. TK DEGISKEN ADI OLARAK GORUNEN METINLER (ekranda 'PY_VAR12' gibi bir yazi varsa hatadir): {len(variable_names)}"]
+    lines += [f"  [{item.kind}] {item.widget_class} {item.where}: {item.text}" for item in variable_names[:8]]
+    lines += ["", f"H. YAKALANMAYAN HATALAR (program 'Beklenmeyen hata' penceresi gosterirdi): {len(ERRORS)}", *ERRORS[:20]]
     lines += ["", f"E. YAPILAMAYAN ADIMLAR: {len(NOTES)}", *(f"  {note}" for note in NOTES)]
     if failed_run:
         lines += ["", "DENETIM TAMAMLANAMADI:", failed_run]
     (OUT / "turkce_denetimi_raporu.txt").write_text("\n".join(lines), encoding="utf-8")
     interface = sorted({text for (kind, text) in unique if kind not in ("cell", "list_item")})
     (OUT / "turkce_denetimi_tum_metinler.txt").write_text("\n".join(interface), encoding="utf-8")
-    problems = len(static) + len(factory) + len(ui_hits) + len(data_hits)
+    problems = len(static) + len(factory) + len(ui_hits) + len(data_hits) + len(ERRORS)
     print(f"A. katalog sorunu: {len(static)}   A2. fabrika kaydi: {len(factory)}   B. ekran sorunu: {len(ui_hits)}   C. kayit adi: {len(data_hits)}   "
-          f"(yapilamayan adim: {len(NOTES)})", flush=True)
+          f"H. yakalanmayan hata: {len(ERRORS)}   (yapilamayan adim: {len(NOTES)})", flush=True)
     print(f"Rapor: {OUT / 'turkce_denetimi_raporu.txt'}", flush=True)
     return 1 if problems else 0
 
@@ -236,6 +248,14 @@ def _calculate_buttons(widget: tk.Misc) -> list[tk.Misc]:
 
 def run(app: YSHApplication) -> None:
     window, root = app._main_window, app._root
+    handler = root.report_callback_exception
+
+    def remember_error(exception_type: type, value: BaseException, trace: object) -> None:
+        tail = "".join(traceback.format_exception(exception_type, value, trace)).strip().splitlines()[-4:]
+        ERRORS.append("  " + " | ".join(line.strip() for line in tail)[:420])
+        handler(exception_type, value, trace)
+
+    root.report_callback_exception = remember_error
     root.deiconify()
     root.after(SECONDS * 1000, lambda: (write_report("zaman asimi"), os._exit(3)))
 

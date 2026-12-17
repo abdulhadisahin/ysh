@@ -111,3 +111,66 @@ def test_the_context_panel_shows_turkish_names_and_a_code_only_to_tell_equal_nam
     assert fluids == ["Tatlı Su", "Deniz Suyu", "Tatlı Su · WATER2"]
     assert [label for label in panel._choices["circuit"] if panel._choices["circuit"][label] is not None] == ["Kontrol Havası"]
     assert not any("[" in label for key in panel._choices for label in panel._choices[key])
+
+
+# ---- a project saved with the English label still finds its material ---------------------------------------------------
+
+def test_a_saved_english_material_label_finds_the_material_under_todays_turkish_label() -> None:
+    from ui.material_labels import legacy_material_label, saved_material_label
+
+    material = _hydraulic("Cast Iron (asphalt dipped)")
+    old = legacy_material_label(material.name, material.designation)
+    assert old == "Cast Iron (Cast Iron (asphalt dipped))"  # what earlier versions saved
+    today = material_label(material.name, material.designation, TR)
+    labels, legacy = {today: material.id}, {old: material.id}
+    assert saved_material_label(old, labels, legacy) == today
+    assert saved_material_label(today, labels, legacy) == today
+    assert saved_material_label("", labels, legacy) == ""
+    assert saved_material_label("never listed", labels, legacy) == "never listed"
+
+
+def test_the_two_hydraulic_pages_load_a_saved_english_label() -> None:
+    """Pages keep the label of the chosen material in the project file; a project saved before the labels were Turkish still opens."""
+    from services.library_scope import material_relevant  # noqa: F401  (the pages import it the same way)
+    from ui.pages.discharge_head_loss_page import DischargeHeadLossPage
+
+    material = _hydraulic("Galvanized Steel (hot-dip)")
+    page = SimpleNamespace(_project_family=lambda: "fire", _material_ids={}, _material_legacy={}, _translate=TR,
+                           _materials=SimpleNamespace(get_all_materials=lambda: [material]),
+                           _material_box={})
+    DischargeHeadLossPage._load_materials(page)
+    assert list(page._material_ids) == ["Galvanizli Çelik (sıcak daldırma)"]
+    assert page._material_legacy == {"Galvanized Steel (Galvanized Steel (hot-dip))": material.id}
+
+
+# ---- the history window shows a recorded finding, whatever placeholders its message holds ------------------------------
+
+@pytest.mark.parametrize("finding, expected", [
+    ({"code": "engineering.value.density", "message_key": "engineering.value_issue",
+      "context": {"property": "density", "status": "SOURCE_REQUIRED"}}, "Yoğunluk: Kaynak Gerekli"),
+    ({"code": "pipe.x", "message_key": "engineering.value_issue", "context": {}}, "Kayıtlı mühendislik bildirimi"),
+    ({"code": "something", "message_key": "warning.npsh.available_not_above_required"}, None),
+])
+def test_a_recorded_finding_never_fails_the_history_window(finding: dict, expected: str | None) -> None:
+    from ui.history_presentation import finding_message
+
+    text = finding_message(finding, TR)
+    assert text and "{" not in text
+    if expected:
+        assert text == expected
+
+
+def test_a_recorded_rule_finding_reads_like_the_rule_text() -> None:
+    import json
+
+    from ui.history_presentation import finding_message
+
+    record = {"name": "D243 Seawater Velocity Criterion", "status": "OUT_OF_RANGE", "observed_value": 3.4, "unit": "m/s",
+              "rule_nature": "D243_CRITERION", "hard_min": None, "hard_max": None, "recommended_min": None,
+              "recommended_max": 3.0, "source_authority": "D243",
+              "source_document": "Auxiliary seawater system calculation document, Table 4", "verification": "VERIFIED"}
+    finding = {"code": "engineering.rule.D243_SEAWATER_MAX", "message_key": "engineering.rule.finding", "upper_bound": 3.0,
+               "rule_record_json": json.dumps(record)}
+    text = finding_message(finding, TR)
+    assert "D243 Deniz Suyu Hız Kriteri" in text and "Seawater" not in text
+    assert "Yardımcı deniz suyu sistemi hesap belgesi, Tablo 4" in text and "Auxiliary" not in text

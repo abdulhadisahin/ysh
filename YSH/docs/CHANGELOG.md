@@ -2,6 +2,15 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Calculation history: selecting a record whose recorded findings carry a message with placeholders (a value issue "{property}:
+  {status}", a rule finding "{name}: {status}", the D243 velocity limit) failed with `KeyError: 'property'` and the window showed
+  "Beklenmeyen hata". The window now builds the text the way the warning panel and the report do (`history_presentation.finding_message`)
+  and falls back to the plain recorded-warning text when a value was not recorded. The Turkish audit found it (it selects every
+  record); it now reports any exception that reaches the window's callback handler as section H and counts it as a problem.
+- Turkish audit, second round: the pipe-material lists of the Basma and Emme pages show the Turkish names too. These pages save
+  the label of the chosen material in the project file, so a project saved with the old English label still finds its material
+  (`saved_material_label`). The rule line under the page context shows the Turkish source document, and the frozen rule
+  finding shows the Turkish rule name and note.
 - Turkish version: the first run of the Turkish audit found factory library text still in English, now Turkish on the screen (the stored
   record is unchanged, a record the user edited is left alone). The rule list and the surface list showed the stored English names
   ("Galvanized Steel / New", "D243 Seawater Velocity Criterion", "DIESEL FUEL / Delivery") because their rows skipped the display

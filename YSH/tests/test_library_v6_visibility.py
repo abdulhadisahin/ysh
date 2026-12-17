@@ -4,6 +4,7 @@ import pytest
 from .test_fire_phase5cd_navigation import application,shell
 from .test_project_engineering_context import chosen
 from ._tk_geometry import settle_geometry
+from i18n.catalog_text import catalog_text
 from services.library_catalog import VISIBLE_CATEGORIES as CATEGORIES
 
 
@@ -56,7 +57,7 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         assert len(rules)==21
         for code in ('D243_FUEL_MAX','EVERLLENCE_DIESEL_FUEL_DELIVERY','TL_FFS_DELIVERY','CUNI_9010','WARTSILA_CUNI9010'):
             row=window._tree.item(str(rules[code].id),'values')
-            assert row[0]==rules[code].name
+            assert row[0]==catalog_text(window._translate,rules[code].name)  # the list shows the Turkish name of a factory rule
         d243=window._tree.item(str(rules['D243_FUEL_MAX'].id),'values')
         assert '7' in d243[1] and d243[3]=='D243'
         assert window._tree.item(str(rules['TL_FFS_DELIVERY'].id),'values')[3]=='Türk Loydu'
