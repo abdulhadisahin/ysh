@@ -104,7 +104,7 @@ def test_catalog_material_service_identity_and_panel_geometry(shell,language,siz
         dialog=ProjectEngineeringContextDialog(w)
         form=dialog.selection
         assert form.labels['fluid']['text']==w._translate('engineering.select.fluid')
-        assert form.labels['service']['text']==w._translate('engineering.select.service')
+        assert set(form.labels)=={'fluid','material','profile'}  # no service / system choice any more
         assert len(form.choices['material'])>5
         assert not {'surface','mechanical'} & set(form.boxes)  # the material is asked once
         steel=next(r for r in c.catalog.material_records if r.designation=='AISI 316L')

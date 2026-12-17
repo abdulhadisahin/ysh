@@ -62,7 +62,8 @@ def test_context_forms_do_not_ask_line_function_but_preserve_it(shell,module):
     w=shell;context=SystemContext(line_type='DELIVERY',service='SEA_WATER_COOLING')
     form=EngineeringSelectionForm(w._root,w._engineering_context_controller.catalog,w._translate,context,module=module)
     try:
-        assert 'line_type' not in form.variables
+        assert 'line_type' not in form.variables and 'service' not in form.variables
+        assert set(form.boxes)=={'fluid','material','profile'}
         assert form.value().line_type=='DELIVERY'
         assert form.value().service=='SEA_WATER_COOLING'
     finally:form.destroy()

@@ -48,3 +48,13 @@ def test_closing_the_band_folds_the_buttons_again(shell, module) -> None:
     panel = _band(shell, module, open_=False)
     assert panel.editor.winfo_manager() == ""
     assert panel.edit_toggle.cget("text") == TR("disclosure.change_open")
+
+
+@pytest.mark.parametrize("module", PAGES)
+def test_the_boxes_fit_their_text_and_the_note_sits_beside_the_material_box(shell, module) -> None:
+    panel = _band(shell, module, open_=True)
+    assert panel.fluid_box.grid_info()["sticky"] == "w" and panel.material_box.grid_info()["sticky"] == "w"
+    assert int(panel.fluid_box.cget("width")) == int(panel.material_box.cget("width"))
+    assert 24 <= int(panel.fluid_box.cget("width")) <= 52
+    assert int(panel.material_hint.grid_info()["column"]) == int(panel.material_box.grid_info()["column"]) + 1
+    _band(shell, module, open_=False)

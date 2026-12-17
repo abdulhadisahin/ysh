@@ -4,6 +4,7 @@ from tkinter import ttk, messagebox
 from i18n.catalog_text import catalog_text
 from ui.fluid_labels import fluid_labels
 from ui.formatting import format_input_number
+from ui.widgets.choice_width import choice_width
 
 def rule_summary(rule,tr):
     """Present recorded limits and sources without inferring missing metadata."""
@@ -27,19 +28,19 @@ class EngineeringPageContext(ttk.Frame):
         self.strip=ttk.Frame(self);self.strip.grid(row=0,column=0,sticky='ew');self.strip.columnconfigure(0,weight=1)
         self.context_line=ttk.Label(self.strip,anchor='w');self.context_line.grid(row=0,column=0,sticky='ew')
         self.edit_toggle=ttk.Button(self.strip,command=self._toggle_editor);self.edit_toggle.grid(row=0,column=1,sticky='e',padx=(8,0))
-        self.editor=ttk.Frame(self);self.editor.columnconfigure(1,weight=1)
+        self.editor=ttk.Frame(self);self.editor.columnconfigure(3,weight=1)  # spare width goes to the right of the note, not into the boxes
         self._editor_open=False
         self.fluid_label=ttk.Label(self.editor);self.fluid_label.grid(row=0,column=0,sticky='w',padx=(0,10))
-        self.fluid_box=ttk.Combobox(self.editor,state='disabled',width=32);self.fluid_box.grid(row=0,column=1,sticky='ew')
+        self.fluid_box=ttk.Combobox(self.editor,state='disabled',width=32);self.fluid_box.grid(row=0,column=1,sticky='w')
         self.material_label=ttk.Label(self.editor);self.material_label.grid(row=1,column=0,sticky='w',padx=(0,10),pady=(4,0))
-        self.material_box=ttk.Combobox(self.editor,state='disabled',width=32);self.material_box.grid(row=1,column=1,sticky='ew',pady=(4,0))
+        self.material_box=ttk.Combobox(self.editor,state='disabled',width=32);self.material_box.grid(row=1,column=1,sticky='w',pady=(4,0))
         # The material box is read-only: say once where it is changed (always true, with or without a per-calculation choice).
-        self.material_hint=ttk.Label(self.editor,style='Info.TLabel');self.material_hint.grid(row=1,column=2,sticky='w',padx=(8,0),pady=(4,0))
+        self.material_hint=ttk.Label(self.editor,style='Info.TLabel');self.material_hint.grid(row=1,column=2,sticky='w',padx=(10,0),pady=(4,0))
         # One row for the three ways of changing the choice, so each reads as acting on the whole choice, not on one box.
-        self.actions=ttk.Frame(self.editor);self.actions.grid(row=2,column=0,columnspan=3,sticky='w',pady=(8,0))
+        self.actions=ttk.Frame(self.editor);self.actions.grid(row=2,column=0,columnspan=4,sticky='w',pady=(8,0))
         self.project_button=ttk.Button(self.actions,command=controller.window._open_system_context);self.project_button.pack(side='left')
         self.override_button=ttk.Button(self.actions,command=lambda:controller.open_module_context(module));self.override_button.pack(side='left',padx=(8,0))
-        self.surface=ttk.Label(self.editor,style='Info.TLabel',wraplength=650);self.surface.grid(row=3,column=0,columnspan=3,sticky='w',pady=(6,0))
+        self.surface=ttk.Label(self.editor,style='Info.TLabel',wraplength=650);self.surface.grid(row=3,column=0,columnspan=4,sticky='w',pady=(6,0))
         # Sources, limits and catalogue values are kept one click away so the band
         # stays short; the one-line state above always remains visible.
         self.details_toggle=ttk.Button(self.editor,command=self._toggle_details)
@@ -97,7 +98,7 @@ class EngineeringPageContext(ttk.Frame):
 
     def _toggle_details(self):
         self._details_open=not self._details_open
-        if self._details_open:self.details.grid(row=5,column=0,columnspan=3,sticky='ew')
+        if self._details_open:self.details.grid(row=5,column=0,columnspan=4,sticky='ew')
         else:self.details.grid_remove()
         self._refresh_details_toggle()
 
@@ -271,7 +272,10 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')
         from services.library_scope import material_relevant
         from ui.material_labels import material_choice_label
-        self.material_box.configure(values=tuple(material_choice_label(r) for r in c.catalog.material_records if material_relevant(c.family(),r.name,r.designation)))
+        materials=tuple(material_choice_label(r) for r in c.catalog.material_records if material_relevant(c.family(),r.name,r.designation))
+        self.material_box.configure(values=materials)
+        width=choice_width((*self.fluid_choices,*materials))  # both boxes as wide as their longest choice, not as the window
+        self.fluid_box.configure(width=width);self.material_box.configure(width=width)
         changed=not hasattr(self,'operating') or self._shown_context!=context
         if changed:self.fluid_box.set(next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),context.fluid.name_tr if context.fluid else tr('engineering.none')))
         if hasattr(self,'operating'):

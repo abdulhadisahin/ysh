@@ -210,7 +210,6 @@ Bu seçimler hesap sekmelerindeki öneri ve uyarıları etkiler.
 | --- | --- |
 | **Akışkan / Yakıt** | Projenin akışkanı. Yoğunluk ve viskozite için kayıtlı bilgi aralıklarını bu seçim belirler. |
 | **Boru Malzemesi** | Kütüphanedeki malzemelerden biri (AISI 304L, ST37, CuNi10Fe1Mn gibi). **Malzeme bir kez seçilir**; gerisini program ondan çıkarır: pürüzlülük (ε) kaydı, deniz suyunda malzemeye bağlı hız sınırı ve Boru Tasarımı'nda ön seçili gelen malzeme (Rp0,2). Paslanmaz çelikler (AISI 304L, 316L, 316; 1.43xx/1.44xx) → paslanmaz, ST37/ST52/P235TR2 gibi karbon çelikler → karbon çelik, CuNi10Fe1Mn → Cu-Ni 90/10 olarak tanınır. Kütüphanede ayrıca her tür için bir hazır örnek vardır: **Galvanized Steel, Copper, Aluminium Brass, GRE, HDPE, PVC, Cast Iron**. Bunlar yalnızca hidrolik örnektir (pürüzlülüğü Hydraulic Institute Tablo 3.A.1'den gelir, dayanım değeri yoktur); bu yüzden Boru Tasarımı'nın malzeme listesinde görünmezler ve **yakıt projelerinde** de önerilmez (yakıt projesinde yalnızca çelikler görünür). Deniz suyu ve yangın projelerinde seçilebilirler (Cu-Ni yangın projesinde yine görünmez). Programın tanımadığı bir malzemede (örneğin kendi eklediğiniz, adı tanınmayan) pürüzlülük kaydı bağlanmaz ve malzemeye bağlı hız sınırı uygulanmaz; ε'yu hesap sayfasında kendiniz girersiniz. **Malzemeyi Boru Tasarımı, Basma ya da Emme sekmesinde de seçebilirsiniz**: seçim Proje Ayarları'na ve diğer sekmelere kendiliğinden geçer, bir daha seçmeniz gerekmez. Malzemeyi sekmelerde seçmiş ama Proje Ayarları'nda *Seçilmedi* kalmış eski bir proje açıldığında o malzeme proje ayarlarına alınır (projenin kendi pürüzlülük kaydı varsa dokunulmaz). **Malzemeyi sonradan değiştirirseniz** Basma ve Emme sayfalarındaki ε, kütüphaneden gelmişse yeni malzemenin değerine kendiliğinden geçer (ST37 0,045 → AISI 304L 0,015); kendi yazdığınız ε'ya dokunulmaz ve "Güncel değil" diye işaretlenir. Yeni malzemenin kaydında ε değeri yoksa ya da malzeme tanınmıyorsa, kütüphaneden gelen eski ε boş bırakılır (eski metalin değeri taşınmaz). Kendi malzemenizin tanınması için adında *galvaniz*, *bakır*, *aluminium brass*, *GRE/GRP*, *HDPE*, *PVC* veya *dökme demir (cast iron)* geçmesi yeter. |
-| **Servis / Sistem** | Hattın hizmetini (yakıt emme/basma, deniz suyu ya da tatlı su soğutma) seçer; hız gibi kriterler bu servisin kuralına göre değerlendirilir. *Seçilmedi* bırakılabilir. |
 | **Kural Profili** | Hangi kural setinin (D243 vb.) kullanılacağı. Profil seçimi standarda uygunluk **onayı değildir**. |
 | **Kural kapsamı** | Yalnızca **Yangın** ve **Deniz Suyu** projelerinde görünür (ör. *Yangın Söndürme Gemileri*, *500 GT altındaki gemiler*). Yakıt projesinde seçilecek kapsam yoktur, bu bölüm gösterilmez. |
 
@@ -229,8 +228,8 @@ malzemenin bu düğmelerle değiştirildiğini söyler.
 
 Sekme başlıklarındaki işaret hesabın durumunu gösterir: **●** sekmede güncel bir
 sonuç var, **○** henüz sonuç yok ya da girdiler değişti. Emme ve Basma
-sekmelerinde pürüzlülük kaynağı, boru malzemesi, pürüzlülük değeri ve servis
-seçimi **Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırlık özet
+sekmelerinde pürüzlülük kaynağı, boru malzemesi ve pürüzlülük değeri
+**Gelişmiş ▸** başlığının altındadır; kapalıyken tek satırlık özet
 (*Pürüzlülük: Standart · AISI 316L · ε = 0,046 mm*) görünür. Sayfanın
 üstündeki tek satırlık **Boru** şeridi boru değerlerinin nereden geldiğini gösterir: **Manuel** ile
 **Boru Tasarımı** arasındaki seçim her zaman görünür, bağlamak için önce bir düğmeye basmanız gerekmez.
@@ -485,7 +484,7 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
 - **Hesap:** Darcy–Weisbach; sürtünme faktörü **Colebrook–White** ile bulunur.
   Sonuçta Reynolds sayısı, sürtünme faktörü, boru sürtünme kaybı hf, lokal kayıp
   hL, toplam hat kaybı ve **Hs = Hgeo + toplam kayıp** gösterilir.
-- **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve servis için
+- **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve hat (basma ya da emme) için
   kayıtlı referans aralığın dışındaysa sonuç alanındaki [uyarı
   paneli](#uyarılar)nde uyarı görünür; hesap yine de yapılır.
 

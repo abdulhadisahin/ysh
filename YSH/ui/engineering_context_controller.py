@@ -368,9 +368,6 @@ class EngineeringContextController:
                         details=' · '.join(str(source[name]) for name in ('source_organization','document','revision','section','table','effective_date','verification_date') if source.get(name))
                         text+='\n'+tr('engineering.property.'+record['property_name'])+': '+format_input_number(record['value'])+' '+record['unit']+' · '+details
             profile=next((r for r in self.catalog.profile_records if r.id==context.rule_set_id),None)
-            directional=context.service in ('DIESEL_FUEL_SUCTION','DIESEL_FUEL_DELIVERY')
-            if context.service and not (directional and module in ('discharge_head_loss','suction_npsh')):
-                text+='\n'+tr('engineering.select.service')+': '+self.service_label(context.service)
             if profile:text+=' · '+tr('engineering.select.profile')+': '+profile.name
             label.configure(text=text.strip())
             panel=getattr(page,'_engineering_panel',None)
@@ -388,9 +385,6 @@ class EngineeringContextController:
                             if widget is not None:widget.grid()
                 elif module=='pipe_design':page._material_label.configure(text=tr('engineering.strength_material'))
             else:(label.grid if text else label.grid_remove)()
-    def service_label(self,code):
-        key='engineering.service.'+code;text=self.window._translate(key)
-        return code if text==key else text
     def findings(self,module,velocity):
         family=self.family()
         if family is None:return None
@@ -411,7 +405,7 @@ class EngineeringContextController:
         payload={'fluid':fluid,'fluid_id':str(context.fluid_id) if context.fluid_id else None,
                  'material':surface.name if surface else '', 'surface_condition':surface.surface_condition if surface else '',
                  'surface_profile_id':str(context.surface_profile_id) if context.surface_profile_id else None,
-                 'context_scope':'OVERRIDE' if module in self.module_contexts else 'LINKED','service':context.service,
+                 'context_scope':'OVERRIDE' if module in self.module_contexts else 'LINKED',
                  'line_type':{'discharge_head_loss':'DELIVERY','suction_npsh':'SUCTION'}.get(module,context.line_type),'values':[], 'rules':[]}
         if module in self.hydraulic_modules:
             payload['fluid_conditions']={'temperature_c':context.fluid_temperature_c,'salinity_g_kg':context.fluid_salinity_g_kg,

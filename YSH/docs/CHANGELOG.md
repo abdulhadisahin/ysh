@@ -2,6 +2,20 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Turkish audit tool: `YSH/tools/turkce_denetimi.py` opens the program on a temporary data folder and collects every text it shows
+  (all pages of fuel/fire/seawater projects, the calculated example, the validation messages after pressing each "Hesapla", every
+  library window and category, project settings, history, new-project window, tooltips, message boxes) and reports English words,
+  shown translation keys and unfilled `{placeholders}`; `--statik` checks the catalogues and factory records alone. The classifier
+  (`tools/turkce_siniflandirma.py`, no Tk) and its tests (`tests/test_turkce_denetimi.py`) run anywhere.
+- Boxes of the top band and of the project-settings selection form are as wide as their longest choice (24-52 characters, new
+  `ui/widgets/choice_width.py`) instead of stretching over the whole row; the note "Aşağıdaki düğmelerle değiştirilir" now sits beside
+  the material box.
+- Project settings no longer ask for "Servis / Sistem" (fuel delivery / fuel suction / seawater cooling / fresh water cooling). No library
+  rule is tied to a service, the Basma and Emme tabs already fix the line, and a fuel project offering seawater cooling contradicted the
+  system chosen at project creation. Removed: the row in `EngineeringSelectionForm` (and its dead temperature/salinity branches), the
+  "Servis / Sistem" line in the page header, the `engineering.select.service` / `engineering.service*` texts, the `service` entry of the
+  frozen basis and its report row. A project file that still carries a service keeps it untouched (old files load as before); nothing
+  shows or changes it. The manual's "Servis / Sistem" row is gone.
 - Pipe strip: the amber "Güncel" tag and the note "kural kontrolü tamamlanmadı" were on for every project, because the app configures
   neither the manufacturing-tolerance nor the minimum-wall rule, so every Pipe Design result has the status "rule not configured". The
   strip now stays quiet for that status (`QUIET_RULE_STATUSES`, `rule_check_open` in `ui/pages/discharge_pipe_source.py`) and shows the
