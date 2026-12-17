@@ -15,7 +15,8 @@ from ui.pages.discharge_pipe_source import DischargePipeSourcePanel
 from .test_discharge_v2_phase8 import page_stub, panel_stub, revised, source, workflow
 
 TR = Translator("tr").translate
-# The shared test source has no verified engineering rule, so its summary says the rule check is incomplete.
+# A result with an open check (here: a missing source) says so in its summary; the shared test source only lacks configured rules,
+# which the strip does not mention.
 OPEN_CHECK = " · " + TR("pipe_strip.provisional")
 
 
@@ -63,8 +64,8 @@ def test_a_current_link_shows_the_values_and_a_green_tag_without_actions() -> No
     panel = panel_stub(page)
     page._workflow.state = workflow().state
     panel.render()
-    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h" + OPEN_CHECK, "PipeStripSummary.TLabel")
-    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillWarning.TLabel")  # amber: the rule check is open
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h", "PipeStripSummary.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillSuccess.TLabel")
     assert panel._source_box.visible is True
     assert [panel._buttons[key].visible for key in ('update', 'keep')] == [False, False]
 
@@ -90,7 +91,7 @@ def test_a_changed_result_shows_an_amber_tag_the_new_size_and_both_actions() -> 
     page._workflow.state = flow.state
     panel.render()
     assert _pill(panel) == (TR("pipe_strip.pill.LINKED_STALE"), "PipeStripPillWarning.TLabel")
-    assert _shown(panel) == ("TEST DN → TEST DN2" + OPEN_CHECK, "PipeStripSummary.TLabel")
+    assert _shown(panel) == ("TEST DN → TEST DN2", "PipeStripSummary.TLabel")
     assert [panel._buttons[key].visible for key in ('update', 'keep')] == [True, True]
     assert panel._status.get() == TR("discharge.pipe.status.LINKED_STALE")  # the full text stays in the tooltip
 
@@ -102,7 +103,7 @@ def test_a_revision_that_keeps_the_size_still_shows_the_applied_values() -> None
     flow.publish(revised(source()))
     page._workflow.state = flow.state
     panel.render()
-    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h" + OPEN_CHECK, "PipeStripSummary.TLabel")
+    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h", "PipeStripSummary.TLabel")
     assert _pill(panel)[1] == "PipeStripPillWarning.TLabel"
 
 
@@ -249,22 +250,24 @@ def test_the_strip_actions_get_a_compact_module_style_with_the_height_of_an_entr
         assert style.configured["Compact." + prefix + "Secondary.TButton"] == {"padding": (SM, XS)}
 
 
-def test_a_current_link_is_green_only_while_no_rule_check_is_open() -> None:
-    """"Current" says the page equals the Pipe Design result, not that the result was checked: the note and the tag agree."""
+@pytest.mark.parametrize("status,open_check", [
+    (DesignStatus.SUCCESS, False),
+    (DesignStatus.RULE_NOT_CONFIGURED, False),  # tolerance / minimum-wall rules are unset in every project: nothing to act on
+    (DesignStatus.SOURCE_REQUIRED, True),
+    (DesignStatus.NO_STANDARD_WALL_MATCH, True),
+])
+def test_a_current_link_is_amber_with_a_note_only_for_a_real_open_check(status: DesignStatus, open_check: bool) -> None:
+    """"Current" says the page equals the Pipe Design result. Only a check that is really open adds the note and turns the tag amber."""
     page = page_stub()
     panel = panel_stub(page)
-    checked = source(status=DesignStatus.SUCCESS)
-    page._workflow.publish(checked)
-    page._workflow.link(checked.selection_id)
+    item = source(status=status)
+    page._workflow.publish(item)
+    page._workflow.link(item.selection_id)
     panel.render()
-    assert _shown(panel) == ("Di 101,00 mm · Q 20,00 m³/h", "PipeStripSummary.TLabel")
-    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillSuccess.TLabel")
-    page = page_stub()  # the same link to a result whose rule check is open: the tag turns amber
-    panel = panel_stub(page)
-    page._workflow.state = workflow().state
-    panel.render()
-    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPillWarning.TLabel")
-    assert _shown(panel)[0].endswith(OPEN_CHECK)
+    base = "Di 101,00 mm · Q 20,00 m³/h"
+    assert _shown(panel) == (base + (OPEN_CHECK if open_check else ""), "PipeStripSummary.TLabel")
+    assert _pill(panel) == (TR("pipe_strip.pill.LINKED_SYNCED"), "PipeStripPill" + ("Warning" if open_check else "Success") + ".TLabel")
+    assert (TR("discharge.pipe.provisional") in panel._details.get()) is open_check
 
 
 def test_every_out_of_date_label_is_written_the_same_way() -> None:

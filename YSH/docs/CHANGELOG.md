@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Pipe strip: the amber "Güncel" tag and the note "kural kontrolü tamamlanmadı" were on for every project, because the app configures
+  neither the manufacturing-tolerance nor the minimum-wall rule, so every Pipe Design result has the status "rule not configured". The
+  strip now stays quiet for that status (`QUIET_RULE_STATUSES`, `rule_check_open` in `ui/pages/discharge_pipe_source.py`) and shows the
+  note and the amber tag only for a really open check (source required, no standard wall, no candidate). The report still names the
+  unset rules (tolerance allowance not applied, minimum limit not applied).
 - Top context band of Pipe Design, Discharge and Suction (the "Akışkan · Boru · Kaynak" line): the opening button now reads
   *Seçimi değiştir ▸ / Seçimi gizle ▾* (it was *Değiştir ▸ / Gizle ▾*); the three ways of changing the choice sit on one row
   under both boxes and are named by what they do: *Proje ayarlarını düzenle*, *Yalnızca bu hesap için değiştir*, *Projedeki seçime dön*

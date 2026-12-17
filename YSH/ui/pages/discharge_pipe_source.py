@@ -20,6 +20,17 @@ from ui.widgets.segmented_control import SegmentedControl
 from ui.widgets.source_status import pipe_choice_name, pipe_source_name
 
 
+# The manufacturing-tolerance and minimum-wall rules are not configured anywhere in the app, so every Pipe Design result carries
+# "rule not configured" (the report names it). That is the normal state, not something to act on: the strip says nothing about it.
+# Anything else that is open (a missing source, no standard wall, no candidate) is shown with the note and an amber tag.
+QUIET_RULE_STATUSES = (DesignStatus.SUCCESS, DesignStatus.RULE_NOT_CONFIGURED)
+
+
+def rule_check_open(snapshot) -> bool:
+    """True when the applied Pipe Design result has an open check the user should know about."""
+    return snapshot is not None and snapshot.upstream_status not in QUIET_RULE_STATUSES
+
+
 class DischargePipeSourcePanel(ttk.Frame):
     """One line that says where the pipe values come from: typed by hand, or taken from a Pipe Design result.
 
@@ -125,17 +136,17 @@ class DischargePipeSourcePanel(ttk.Frame):
             numbers = (f"Di {format_user_number(values.actual_internal_diameter_mm)} mm · "
                        f"Q {format_user_number(values.flow_rate_m3_h)} m³/h")
             details = f"{prefix} → {numbers}"
-            if snapshot.upstream_status is not DesignStatus.SUCCESS:
+            if rule_check_open(snapshot):
                 details += " · " + self._translate("discharge.pipe.provisional")
             if linked:
                 summary, summary_style = numbers, "PipeStripSummary.TLabel"
                 if (state.status is PipeLinkStatus.LINKED_STALE and current is not None
                         and self._nominal(current.nominal_diameter) != self._nominal(values.nominal_diameter)):
                     summary = f"{self._nominal(values.nominal_diameter)} → {self._nominal(current.nominal_diameter)}"
-                if snapshot.upstream_status is not DesignStatus.SUCCESS:
+                if rule_check_open(snapshot):
                     summary += " · " + self._translate("pipe_strip.provisional")
         self._details.set(details)
-        self._open_check = bool(linked and snapshot and snapshot.upstream_status is not DesignStatus.SUCCESS)
+        self._open_check = bool(linked and rule_check_open(snapshot))
         self._summary, self._summary_style = summary, summary_style
         selected = self.workflow.source(self._selected_id) if self._selected_id else None
         if hasattr(self, "_choice_hint"):

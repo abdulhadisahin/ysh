@@ -848,7 +848,10 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   kaynağı *Manuel*) ε kutusunun yanında **Standarda dön** düğmesi etkinleşir; elle yazdığınız değeri bırakır ve
   seçili boru malzemesinin standart ε değerini geri getirir (malzeme seçili değilse kutu boşalır).
 - **"Güncel" etiketi:** Boru şeridindeki etiket yalnızca "sayfadaki değerler Boru Tasarımı sonucuyla aynı" der.
-  Sonucun kural kontrolü tamamlanmadıysa (şeritte "kural kontrolü tamamlanmadı" yazar) etiket yeşil değil sarıdır.
+  Sonucun kontrolü gerçekten açıksa (örneğin kaynak eksik ya da standart et kalınlığı bulunamadı) şeritte
+  "kural kontrolü tamamlanmadı" yazar ve etiket yeşil değil sarıdır. Üretim toleransı ile asgari et kalınlığı
+  kuralları henüz tanımlı olmadığından bu iki kural her projede eksiktir; şerit bunu ayrıca göstermez
+  (rapor yazar: tolerans payı hesaba katılmadı, asgari sınır uygulanmadı).
   "Güncel değil" her yerde aynı yazılır.
 - **Proje listesi kartlar hâlinde:** Soldaki listede her proje iki satırlı bir kartla görünür: üstte adı, altta son
   değiştirilme zamanı (*17.12.2026 · 13:20*). Çok uzun bir ad sonda "…" ile kısalır; tamamını kartın üzerine gelince

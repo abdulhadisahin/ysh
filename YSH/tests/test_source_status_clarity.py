@@ -111,5 +111,5 @@ def test_fuel_link_current_stale_keep_update_wording(shell,language):
             assert tr('source.state.stale') in panel._status.get()
             panel._buttons['update'].invoke();panel.render()
             assert tr('source.state.current') in panel._status.get()
-            assert panel._status_label.cget('style')=='PipeStripPillWarning.TLabel'  # the test source has an open rule check
+            assert panel._status_label.cget('style')=='PipeStripPillSuccess.TLabel'  # current again; the test source only lacks configured rules
     finally:w._localization.set_language(old)
