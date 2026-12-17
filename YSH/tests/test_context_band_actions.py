@@ -1,0 +1,47 @@
+"""In the real window (needs Tk): the top band keeps its three ways of changing the choice on one row, under both boxes."""
+
+# ruff: noqa: F401, F811
+from __future__ import annotations
+
+import pytest
+
+from i18n.translator import Translator
+
+from .test_fire_phase5cd_navigation import application, shell
+
+TR = Translator("tr").translate
+PAGES = ("pipe_design", "discharge_head_loss", "suction_npsh")
+
+
+def _open_band(window, module):
+    window._root.deiconify()
+    window._root.update()
+    panel = window._pages[module]._engineering_panel
+    panel._toggle_editor()
+    window._root.update()
+    return panel
+
+
+@pytest.mark.parametrize("module", PAGES)
+def test_the_buttons_share_one_row_under_both_boxes(shell, module) -> None:
+    panel = _open_band(shell, module)
+    assert panel.editor.winfo_manager() == "grid"
+    buttons = [panel.project_button, panel.override_button]
+    if hasattr(panel, "project_fluid"):
+        buttons.append(panel.project_fluid)
+    assert all(button.master is panel.actions for button in buttons)
+    assert [str(button.cget("text")) for button in buttons[:2]] == [TR("engineering.edit_project"), TR("engineering.edit_module")]
+    if len(buttons) == 3:
+        assert str(buttons[2].cget("text")) == TR("engineering.use_project")
+    assert int(panel.actions.grid_info()["row"]) > int(panel.material_box.grid_info()["row"])
+    assert panel.edit_toggle.cget("text") == TR("disclosure.change_close")
+    assert panel.material_hint.cget("text") == TR("engineering.material_hint")
+
+
+@pytest.mark.parametrize("module", PAGES)
+def test_closing_the_band_folds_the_buttons_again(shell, module) -> None:
+    panel = _open_band(shell, module)
+    panel._toggle_editor()
+    shell._root.update()
+    assert panel.editor.winfo_manager() == ""
+    assert panel.edit_toggle.cget("text") == TR("disclosure.change_open")

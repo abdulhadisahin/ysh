@@ -1130,7 +1130,7 @@ MESSAGES.update({'engineering.scope.TL_FFS': 'Fire Fighting Ships (explicit scop
 
 MESSAGES.update({'library2.group.fluids': 'Fluids / Fuels', 'library2.category.fluids': 'Fluids / Fuels', 'library2.group.engineering_rules': 'Engineering Rules', 'library2.catalog.no_properties': 'No property references are recorded for this fluid.'})
 
-MESSAGES.update({'engineering.select.fluid': 'Fluid / Fuel', 'engineering.select.material': 'Pipe Material', 'engineering.select.surface': 'Surface Condition', 'engineering.select.service': 'Service / System', 'engineering.select.line_type': 'Line Type', 'engineering.select.profile': 'Rule Profile', 'engineering.strength_material': 'Strength material', 'engineering.edit_project': 'Project context', 'engineering.edit_module': 'Override for this calculation', 'engineering.use_project': 'Use project context', 'engineering.module_notice': 'This selection affects only this calculation. Project fluid and defaults remain unchanged. Manual values are preserved.', 'engineering.density_reference': 'Catalog density', 'field.system_fluid': 'Service / System (velocity reference)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Fuel Delivery', 'engineering.service.DIESEL_FUEL_SUCTION': 'Fuel Suction', 'engineering.service.SEA_WATER_COOLING': 'Seawater Cooling', 'engineering.service.FRESH_WATER_COOLING': 'Fresh Water Cooling'})
+MESSAGES.update({'engineering.select.fluid': 'Fluid / Fuel', 'engineering.select.material': 'Pipe Material', 'engineering.select.surface': 'Surface Condition', 'engineering.select.service': 'Service / System', 'engineering.select.line_type': 'Line Type', 'engineering.select.profile': 'Rule Profile', 'engineering.strength_material': 'Strength material', 'engineering.edit_project': 'Project context', 'engineering.edit_module': 'Change for this calculation only', 'engineering.module_notice': 'This selection affects only this calculation. Project fluid and defaults remain unchanged. Manual values are preserved.', 'engineering.density_reference': 'Catalog density', 'field.system_fluid': 'Service / System (velocity reference)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Fuel Delivery', 'engineering.service.DIESEL_FUEL_SUCTION': 'Fuel Suction', 'engineering.service.SEA_WATER_COOLING': 'Seawater Cooling', 'engineering.service.FRESH_WATER_COOLING': 'Fresh Water Cooling'})
 
 MESSAGES["engineering.project_fluid"] = 'Project fluid (unchanged)'
 MESSAGES['project.system'] = 'System'
@@ -1205,8 +1205,9 @@ MESSAGES['word.source_detail'] = 'Detail'
 # Simpler vocabulary for the project settings dialog.
 MESSAGES.update({
     'engineering.context_title': 'Project Settings', 'context.open_editor': 'Project settings…',
-    'engineering.apply': 'Save', 'engineering.edit_project': 'Project settings',
-    'engineering.use_project': 'Use project settings',
+    'engineering.apply': 'Save', 'engineering.edit_project': 'Edit project settings',
+    'engineering.use_project': 'Back to project selection',
+    'engineering.material_hint': 'Change it with the buttons below',
     'engineering.section.rules_scope': 'Rule scope',
 })
 # Plainer wording for the per-calculation override state.
@@ -1338,8 +1339,8 @@ MESSAGES.update({
     'context.line.none': 'not selected',
     'context.line.fluid_missing': '(not in the list)',
     'engineering.action_detail': 'Details: {reason}',
-    'disclosure.change_open': 'Change ▸',
-    'disclosure.change_close': 'Hide ▾',
+    'disclosure.change_open': 'Change selection ▸',
+    'disclosure.change_close': 'Hide selection ▾',
     'disclosure.advanced_open': 'Advanced ▸',
     'disclosure.advanced_close': 'Advanced ▾',
     'discharge.pipe.goto': 'Go to Pipe Design',

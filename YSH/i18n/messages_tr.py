@@ -1143,7 +1143,7 @@ MESSAGES.update({'engineering.scope.TL_FFS': 'Yangın Söndürme Gemileri (seçi
 
 MESSAGES.update({'library2.group.fluids': 'Akışkanlar / Yakıtlar', 'library2.category.fluids': 'Akışkanlar / Yakıtlar', 'library2.group.engineering_rules': 'Mühendislik Kuralları', 'library2.catalog.no_properties': 'Bu akışkan için özellik referansı kaydedilmemiştir.'})
 
-MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0,2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Bu hesap için değiştir', 'engineering.use_project': 'Proje bağlamını kullan', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma'})
+MESSAGES.update({'engineering.select.fluid': 'Akışkan / Yakıt', 'engineering.select.material': 'Boru Malzemesi', 'engineering.select.surface': 'Yüzey Durumu', 'engineering.select.service': 'Servis / Sistem', 'engineering.select.line_type': 'Hat Tipi', 'engineering.select.profile': 'Kural Profili', 'engineering.strength_material': 'Rp0,2 malzemesi', 'engineering.edit_project': 'Proje bağlamı', 'engineering.edit_module': 'Yalnızca bu hesap için değiştir', 'engineering.module_notice': 'Bu seçim yalnızca bu hesabı etkiler. Proje akışkanı ve varsayılanları değişmez. Manuel değerler korunur.', 'engineering.density_reference': 'Katalog yoğunluğu', 'field.system_fluid': 'Servis / Sistem (hız referansı)', 'engineering.service.DIESEL_FUEL_DELIVERY': 'Yakıt Basma', 'engineering.service.DIESEL_FUEL_SUCTION': 'Yakıt Emme', 'engineering.service.SEA_WATER_COOLING': 'Deniz Suyu Soğutma', 'engineering.service.FRESH_WATER_COOLING': 'Tatlı Su Soğutma'})
 
 MESSAGES["engineering.project_fluid"] = 'Proje akışkanı (değiştirilmedi)'
 MESSAGES['project.system'] = 'Sistem'
@@ -1216,8 +1216,9 @@ MESSAGES['word.source_detail'] = 'Ayrıntı'
 # Simpler vocabulary for the project settings dialog.
 MESSAGES.update({
     'engineering.context_title': 'Proje Ayarları', 'context.open_editor': 'Proje ayarları…',
-    'engineering.apply': 'Kaydet', 'engineering.edit_project': 'Proje ayarları',
-    'engineering.use_project': 'Proje ayarlarını kullan',
+    'engineering.apply': 'Kaydet', 'engineering.edit_project': 'Proje ayarlarını düzenle',
+    'engineering.use_project': 'Projedeki seçime dön',
+    'engineering.material_hint': 'Aşağıdaki düğmelerle değiştirilir',
     'engineering.section.rules_scope': 'Kural kapsamı',
 })
 # Plainer wording for the per-calculation override state.
@@ -1350,8 +1351,8 @@ MESSAGES.update({
     'context.line.none': 'seçilmedi',
     'context.line.fluid_missing': '(listede yok)',
     'engineering.action_detail': 'Ayrıntı: {reason}',
-    'disclosure.change_open': 'Değiştir ▸',
-    'disclosure.change_close': 'Gizle ▾',
+    'disclosure.change_open': 'Seçimi değiştir ▸',
+    'disclosure.change_close': 'Seçimi gizle ▾',
     'disclosure.advanced_open': 'Gelişmiş ▸',
     'disclosure.advanced_close': 'Gelişmiş ▾',
     'discharge.pipe.goto': "Boru Tasarımı'na git",

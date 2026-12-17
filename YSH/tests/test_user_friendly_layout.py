@@ -17,7 +17,7 @@ NEW_KEYS = (
     'context.line.override', 'context.line.none', 'disclosure.change_open',
     'disclosure.change_close', 'disclosure.advanced_open', 'disclosure.advanced_close',
     'discharge.pipe.goto', 'advanced.roughness_summary', 'advanced.roughness_summary_manual',
-    'context.line.fluid_missing', 'engineering.action_detail',
+    'context.line.fluid_missing', 'engineering.action_detail', 'engineering.material_hint',
 )
 
 
@@ -25,6 +25,16 @@ def test_new_texts_exist_in_both_languages() -> None:
     assert all(key in TR and key in EN for key in NEW_KEYS)
     assert '{source}' in TR['advanced.roughness_summary'] and '{source}' in EN['advanced.roughness_summary']
     assert '{material}' not in TR['advanced.roughness_summary_manual']
+
+
+def test_the_band_buttons_say_what_they_change() -> None:
+    """The opening button names the choice, its closing twin repeats the word, and the three ways of changing it are named by what they do."""
+    assert 'selection' in EN['disclosure.change_open'] and 'selection' in EN['disclosure.change_close']
+    assert TR['disclosure.change_open'] == 'Seçimi değiştir ▸' and TR['disclosure.change_close'] == 'Seçimi gizle ▾'
+    assert TR['engineering.edit_project'] == 'Proje ayarlarını düzenle'
+    assert TR['engineering.edit_module'] == 'Yalnızca bu hesap için değiştir'
+    assert TR['engineering.use_project'] == 'Projedeki seçime dön'
+    assert TR['engineering.edit_project'] != TR['engineering.use_project']  # the two used to read almost alike
 
 
 # --- tab marks -------------------------------------------------------------------------------------------
@@ -162,7 +172,7 @@ def context_panel(fluid='NATO F-76', material='AISI 316L', stale=False, operatin
     panel.context_line, panel.edit_toggle, panel.editor = MagicMock(), MagicMock(), MagicMock()
     panel._editor_open = False
     if operating:
-        panel.operating, panel.project_fluid, panel.guidance = MagicMock(), MagicMock(), MagicMock()
+        panel.operating, panel.guidance = MagicMock(), MagicMock()  # the project-fluid button lives in the editor's own row
     return panel
 
 
@@ -193,16 +203,16 @@ def test_the_choices_open_on_request_and_close_again() -> None:
     panel._toggle_editor()
     assert panel.editor.grid.called and panel._editor_open
     assert panel.edit_toggle.configure.call_args.kwargs['text'] == TR['disclosure.change_close']
-    assert panel.project_fluid.grid.called and panel.guidance.grid.called
+    assert panel.guidance.grid.called
     panel._toggle_editor()
-    assert panel.project_fluid.grid_remove.called and panel.guidance.grid_remove.called
+    assert panel.guidance.grid_remove.called
 
 
 def test_a_pending_update_or_keep_decision_keeps_its_explanation_in_view() -> None:
     panel = context_panel(stale=True)
     panel._apply_editor_visibility()
     assert panel.editor.grid_remove.called  # the choices stay folded...
-    assert panel.guidance.grid.called and panel.project_fluid.grid.called  # ...but the decision's help does not
+    assert panel.guidance.grid.called  # ...but the decision's help does not
 
 
 def test_a_page_without_fluid_controls_only_folds_the_editor() -> None:

@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Top context band of Pipe Design, Discharge and Suction (the "Akışkan · Boru · Kaynak" line): the opening button now reads
+  *Seçimi değiştir ▸ / Seçimi gizle ▾* (it was *Değiştir ▸ / Gizle ▾*); the three ways of changing the choice sit on one row
+  under both boxes and are named by what they do: *Proje ayarlarını düzenle*, *Yalnızca bu hesap için değiştir*, *Projedeki seçime dön*
+  (was "Proje ayarları" / "Bu hesap için değiştir" / "Proje ayarlarını kullan", the first and last reading almost alike). The read-only
+  material box gets a short note *Aşağıdaki düğmelerle değiştirilir*. *Projedeki seçime dön* now lives in that row, so while an update/keep
+  decision is pending and the choices are folded only the explanation and the *Güncelle / Mevcut değeri koru* buttons stay in view.
+  Keys: `disclosure.change_open/close`, `engineering.edit_project/edit_module/use_project` (also the title and button of the
+  per-calculation dialog), new `engineering.material_hint`; the dead second definitions of `engineering.use_project` were removed.
 - Four small clarity fixes from the hand check. (1) A project search without a match no longer says "Henüz proje yok" (with a
   picture that says so too): it shows the "Sonuç bulunamadı" picture, "Eşleşen proje yok" and a *Clear search* button
   (`EmptyState.set_image`, `set_content(..., helper)`). (2) The Discharge/Suction context line says *Kaynak: seçilmedi* when nothing is

@@ -31,17 +31,19 @@ class EngineeringPageContext(ttk.Frame):
         self._editor_open=False
         self.fluid_label=ttk.Label(self.editor);self.fluid_label.grid(row=0,column=0,sticky='w',padx=(0,10))
         self.fluid_box=ttk.Combobox(self.editor,state='disabled',width=32);self.fluid_box.grid(row=0,column=1,sticky='ew')
-        self.project_button=ttk.Button(self.editor,command=controller.window._open_system_context)
-        self.project_button.grid(row=0,column=2,sticky='e',padx=(8,0))
-        self.material_label=ttk.Label(self.editor);self.material_label.grid(row=1,column=0,sticky='w',padx=(0,10))
-        self.material_box=ttk.Combobox(self.editor,state='disabled',width=32);self.material_box.grid(row=1,column=1,sticky='ew')
-        self.override_button=ttk.Button(self.editor,command=lambda:controller.open_module_context(module))
-        self.override_button.grid(row=1,column=2,sticky='e',padx=(8,0))
-        self.surface=ttk.Label(self.editor,style='Info.TLabel',wraplength=650);self.surface.grid(row=2,column=0,columnspan=3,sticky='w')
+        self.material_label=ttk.Label(self.editor);self.material_label.grid(row=1,column=0,sticky='w',padx=(0,10),pady=(4,0))
+        self.material_box=ttk.Combobox(self.editor,state='disabled',width=32);self.material_box.grid(row=1,column=1,sticky='ew',pady=(4,0))
+        # The material box is read-only: say once where it is changed (always true, with or without a per-calculation choice).
+        self.material_hint=ttk.Label(self.editor,style='Info.TLabel');self.material_hint.grid(row=1,column=2,sticky='w',padx=(8,0),pady=(4,0))
+        # One row for the three ways of changing the choice, so each reads as acting on the whole choice, not on one box.
+        self.actions=ttk.Frame(self.editor);self.actions.grid(row=2,column=0,columnspan=3,sticky='w',pady=(8,0))
+        self.project_button=ttk.Button(self.actions,command=controller.window._open_system_context);self.project_button.pack(side='left')
+        self.override_button=ttk.Button(self.actions,command=lambda:controller.open_module_context(module));self.override_button.pack(side='left',padx=(8,0))
+        self.surface=ttk.Label(self.editor,style='Info.TLabel',wraplength=650);self.surface.grid(row=3,column=0,columnspan=3,sticky='w',pady=(6,0))
         # Sources, limits and catalogue values are kept one click away so the band
         # stays short; the one-line state above always remains visible.
         self.details_toggle=ttk.Button(self.editor,command=self._toggle_details)
-        self.details_toggle.grid(row=3,column=0,sticky='w',pady=(2,0))
+        self.details_toggle.grid(row=4,column=0,sticky='w',pady=(2,0))
         self.details=ttk.Frame(self.editor);self.details.columnconfigure(0,weight=1)
         self._details_open=False
         self.summary=ttk.Label(self.details,style='Info.TLabel',wraplength=650);self.summary.grid(row=0,column=0,sticky='ew')
@@ -67,8 +69,7 @@ class EngineeringPageContext(ttk.Frame):
         else:self.editor.grid_remove()
         if hasattr(self,'operating'):
             show=self._editor_open or self._links_stale()
-            for widget in (self.project_fluid,self.guidance):
-                (widget.grid if show else widget.grid_remove)()
+            (self.guidance.grid if show else self.guidance.grid_remove)()
         try:
             tr=self.controller.window._translate
             self.edit_toggle.configure(text=tr('disclosure.change_close' if self._editor_open else 'disclosure.change_open'))
@@ -96,7 +97,7 @@ class EngineeringPageContext(ttk.Frame):
 
     def _toggle_details(self):
         self._details_open=not self._details_open
-        if self._details_open:self.details.grid(row=4,column=0,columnspan=3,sticky='ew')
+        if self._details_open:self.details.grid(row=5,column=0,columnspan=3,sticky='ew')
         else:self.details.grid_remove()
         self._refresh_details_toggle()
 
@@ -114,6 +115,7 @@ class EngineeringPageContext(ttk.Frame):
             tr=self.controller.window._translate
             self.fluid_label.configure(text=tr('engineering.select.fluid'))
             self.material_label.configure(text=tr('engineering.select.material'))
+            self.material_hint.configure(text=tr('engineering.material_hint'))
             self.project_button.configure(text=tr('engineering.edit_project'))
             self.override_button.configure(text=tr('engineering.edit_module'))
             if hasattr(self,'operating'):
@@ -134,7 +136,7 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_box.bind('<<ComboboxSelected>>',self._fluid_selected)
         self.controller.window._pages[self.module]._fluid_preflight=self._apply_fluid
         self.operating.columnconfigure(2,weight=1)  # spare width goes to the hint, not between entry and hint
-        self.project_fluid=ttk.Button(self.operating,command=self._project_fluid);self.project_fluid.grid(row=0,column=0,sticky='w',pady=(2,0))
+        self.project_fluid=ttk.Button(self.actions,command=self._project_fluid);self.project_fluid.pack(side='left',padx=(8,0))
         page=self.controller.window._pages[self.module]
         self.density_hint=getattr(page,'_density_hint',None) or tk.StringVar(self)
         page._density_hint=self.density_hint
@@ -143,11 +145,11 @@ class EngineeringPageContext(ttk.Frame):
         self.viscosity_hint=getattr(page,'_viscosity_hint',None) or tk.StringVar(self)
         page._viscosity_hint=self.viscosity_hint
         if self.module=='discharge_head_loss':
-            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=1,column=0,sticky='w',pady=(4,0))
-            numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=1,column=1,sticky='w',padx=6,pady=(4,0))
-            ttk.Label(self.operating,textvariable=self.density_hint,style='Info.TLabel',wraplength=420).grid(row=1,column=2,sticky='w',pady=(4,0))
-        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=2,column=0,columnspan=3,sticky='w')
-        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=3,column=0,columnspan=3,sticky='w')
+            self.density_label=ttk.Label(self.operating);self.density_label.grid(row=0,column=0,sticky='w',pady=(4,0))
+            numeric_entry(self.operating,textvariable=page._fields['fluid_density']).grid(row=0,column=1,sticky='w',padx=6,pady=(4,0))
+            ttk.Label(self.operating,textvariable=self.density_hint,style='Info.TLabel',wraplength=420).grid(row=0,column=2,sticky='w',pady=(4,0))
+        self.guidance=ttk.Label(self.operating,style='Info.TLabel',wraplength=620);self.guidance.grid(row=1,column=0,columnspan=3,sticky='w',pady=(4,0))
+        self.fluid_actions=ttk.Frame(self.operating);self.fluid_actions.grid(row=2,column=0,columnspan=3,sticky='w')
         self.update_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('update'));self.update_fluid.pack(side='left')
         self.keep_fluid=ttk.Button(self.fluid_actions,command=lambda:self._link_action('keep'));self.keep_fluid.pack(side='left',padx=6)
 
@@ -263,6 +265,7 @@ class EngineeringPageContext(ttk.Frame):
         self.fluid_label.configure(text=tr('engineering.select.fluid'))
         self._refresh_details_toggle()
         self.material_label.configure(text=tr('engineering.select.material'))
+        self.material_hint.configure(text=tr('engineering.material_hint'))
         fluids=c.catalog.selectable_fluids(c.family()) if hasattr(self,'operating') else c.catalog.fluid_records
         self.fluid_choices={label:fluid.id for label,fluid in fluid_labels(tr,fluids).items()}
         self.fluid_box.configure(values=tuple(self.fluid_choices),state='readonly' if hasattr(self,'operating') and c.family() else 'disabled')

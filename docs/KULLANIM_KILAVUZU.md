@@ -221,9 +221,11 @@ değişikliklerin projeyi değiştirmediğini hatırlatır.
 
 Hesap sekmelerinin üstündeki tek satır, hesabın neye dayandığını söyler:
 *Akışkan · Boru · Kaynak* (proje ayarları, bu hesaba özel ya da — hiçbir seçim yapılmadıysa — seçilmedi).
-**Değiştir ▸** seçimleri açar; **Proje ayarları** aynı bağlamı sekmeye taşır,
-**Bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler, **Proje
-ayarlarını kullan** sekmeyi projenin ayarlarına geri döndürür.
+**Seçimi değiştir ▸** seçimleri açar (**Seçimi gizle ▾** kapatır). Açılan bölümde akışkan ve boru malzemesi
+kutularının altında üç düğme tek satırda durur: **Proje ayarlarını düzenle** projenin ayarlarını açar,
+**Yalnızca bu hesap için değiştir** yalnızca o sekmedeki hesabı etkiler, **Projedeki seçime dön** (Basma ve Emme)
+sekmenin akışkanını projedeki akışkana geri döndürür. Boru malzemesi kutusu salt okunurdur; yanındaki not,
+malzemenin bu düğmelerle değiştirildiğini söyler.
 
 Sekme başlıklarındaki işaret hesabın durumunu gösterir: **●** sekmede güncel bir
 sonuç var, **○** henüz sonuç yok ya da girdiler değişti. Emme ve Basma
@@ -243,7 +245,7 @@ düğmesi sizi o sekmeye götürür.
 Projede seçili akışkan Basma ya da Emme sekmesinin akışkan listesinde yoksa (kütüphaneden
 kaldırılmış ya da yoğunluk verisi olmayan bir akışkan) bağlam satırında akışkan adının yanında
 *(listede yok)* yazar. **Hesapla** bu durumda reddedilmez; elle girdiğiniz yoğunluk ve
-viskozite aynen kullanılır. Kütüphane değerlerine bağlamak için **Değiştir ▸** ile listeden
+viskozite aynen kullanılır. Kütüphane değerlerine bağlamak için **Seçimi değiştir ▸** ile listeden
 bir akışkan seçin.
 
 ---
