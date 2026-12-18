@@ -1,5 +1,6 @@
 """Frozen report hierarchy/provenance mapping; never evaluate engineering rules."""
 from dataclasses import replace
+from core.engineering_context import fluid_label, line_role_label
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
 from engineering.validation import ValidationIssue
@@ -70,7 +71,8 @@ def finalize_report(snapshot, report, language):
                 if node.get('code') == 'd243.pipe.velocity_max':
                     args['limit'] = format_number(node['upper_bound']).replace(',', '.') if language == 'en' else format_number(node['upper_bound'])
                 elif str(node.get('code','')).startswith('velocity.'):
-                    args.update(fluid=args.get('system',''), role=args.get('line_role',''),
+                    args.update(fluid=fluid_label(args.get('system')) if language == 'tr' else args.get('system',''),
+                                role=line_role_label(args.get('line_role')) if language == 'tr' else args.get('line_role',''),
                                 relation=tr('warning.relation.below' if node.get('lower_bound') is not None and node.get('actual_value') is not None and node['actual_value'] < node['lower_bound'] else 'warning.relation.above'))
                 try:
                     message = tr(key, **args)

@@ -140,8 +140,20 @@ def numeric_fields(fields) -> list[tuple[str, float, str]]:
     return found
 
 
+# The formulas and the report work in Pa; the pages take pressures in the unit the user picks (default bar), so a pressure may stand on the
+# screen as value/1e5 (bar) or value/1e3 (kPa). The standard gravity is a constant inside the calculation: no page shows or asks for it.
+PRESSURE_FACTORS = (1.0, 1e-3, 1e-5)
+STANDARD_GRAVITY = 9.80665
+
+
+def shown_in_some_unit(value: float, unit: str, shown: list[tuple[float, int]]) -> bool:
+    factors = PRESSURE_FACTORS if unit.strip() == "Pa" else (1.0,)
+    return any(is_shown(value * factor, shown) for factor in factors)
+
+
 def missing_on_screen(fields, shown: list[tuple[float, int]]) -> list[str]:
-    return [f"{label} = {value:.10g} {unit}".strip() for label, value, unit in numeric_fields(fields) if not is_shown(value, shown)]
+    return [f"{label} = {value:.10g} {unit}".strip() for label, value, unit in numeric_fields(fields)
+            if not shown_in_some_unit(value, unit, shown) and not (unit.strip() == "m/s²" and value == STANDARD_GRAVITY)]
 
 
 # ---------------------------------------------------------------------------------------------- orchestrator

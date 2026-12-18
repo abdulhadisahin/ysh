@@ -77,6 +77,20 @@ def test_missing_on_screen_names_each_number_the_screen_does_not_show() -> None:
     assert missing_on_screen(fields, shown) == ["hf = 0.1125 m"]
 
 
+def test_a_pressure_in_pa_may_stand_on_the_screen_in_bar_or_kpa() -> None:
+    fields = [field("Emme haznesi mutlak basıncı", 101300.0, "Pa"), field("Buhar basıncı", 8550.0, "Pa"), field("Hazne", 120000.0, "Pa")]
+    shown = screen_numbers(["1,013", "8,55", "120,0"])        # bar, bar, kPa
+    assert missing_on_screen(fields, shown) == []
+    assert missing_on_screen(fields, screen_numbers(["1,013", "9,55", "120,0"])) == ["Buhar basıncı = 8550 Pa"]
+
+
+def test_only_pressures_get_other_units_and_the_standard_gravity_is_a_constant() -> None:
+    assert missing_on_screen([field("Yük", 101300.0, "m")], screen_numbers(["1,013"])) == ["Yük = 101300 m"]
+    assert missing_on_screen([field("Yerçekimi ivmesi", 9.80665, "m/s²")], []) == []
+    assert missing_on_screen([field("Hız", 9.80665, "m/s")], []) == ["Hız = 9.80665 m/s"]
+    assert missing_on_screen([field("Yerçekimi ivmesi", 9.81, "m/s²")], []) == ["Yerçekimi ivmesi = 9.81 m/s²"]
+
+
 # ---------------------------------------------------------------------------------------------- reading a Word file
 
 def test_docx_texts_reads_paragraphs_tables_headers_and_footers_once_each(tmp_path) -> None:

@@ -520,6 +520,12 @@ MESSAGES.update({
     "discharge.pipe.status.LINKED_SOURCE_UNAVAILABLE": 'Linked source has no applicable pipe',
 })
 
+# The keys the findings themselves carry (Word and history texts read the finding's own key; the warning panel builds its text from the code).
+MESSAGES.update({
+    "warning.velocity.outside_recommended_range": MESSAGES["warning.velocity.message"],
+    "warning.npsh.available_not_above_required": MESSAGES["warning.npsh.message"],
+})
+
 # Phase 9 automatic discovery; no technical registry steps in normal UI.
 MESSAGES.update({
     "discharge.pipe.no_available": 'No usable Pipe Design result is available yet.',

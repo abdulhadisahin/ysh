@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Word reports: velocity and Suction (NPSH) warnings were printed with the bare message key ("warning.velocity.outside_recommended_range",
+  "warning.npsh.available_not_above_required") and the engineering sources with their English notes. Found by the first run of
+  `tools/word_denetimi.py` on the real window. The two keys now have texts in both catalogues, the report names the fluid and the line
+  role as the screen does ("Dizel Yakıt Basma", not "DIESEL_FUEL DELIVERY"), and the notes of the engineering sources are translated
+  (`i18n/catalog_text.py`). `tests/test_word_report_numbers.py` checks both warnings in a real Word file, that every message key a
+  warning rule can carry has a text, and that every engineering source is shown in Turkish. The audit tool accepts a pressure in Pa that
+  the page shows in bar or kPa and treats the standard gravity as the program's constant (neither is a report error).
 - Word report tests, layer 3 of the test plan (no Tk): `tests/test_word_report_numbers.py` recomputes the numbers of the Discharge, Suction,
   Pipe Design and Transfer reports from the report's own inputs with the independent references of `test_calculation_accuracy` and checks that
   each number stands in the Word table with its label and unit, rounded only to the digits it prints; every module's and the fire reports'

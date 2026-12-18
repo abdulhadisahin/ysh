@@ -162,3 +162,75 @@ def test_the_fire_foam_source_names_are_shown_in_turkish(tmp_path) -> None:
     text = "\n".join(docx_texts(path))
     assert "D243 Yangın Faz 0 — Kaynak Kararları" in text and "Anma hacimsel karışım esası" in text
     assert "Source Decisions" not in text and "Nominal volumetric" not in text
+
+
+# ---------------------------------------------------------------------------------------------- warnings and their sources in the report
+
+def with_findings(snapshot, findings):
+    from dataclasses import replace
+
+    from engineering.snapshots.serialization import canonical
+    from engineering.warning_rules import SOURCE_REGISTRY
+
+    evidence = dict(snapshot.evidence)
+    evidence["findings"] = findings
+    evidence["finding_sources"] = tuple(SOURCE_REGISTRY[f.source_id] for f in findings if f.source_id in SOURCE_REGISTRY)
+    return replace(snapshot, evidence_json=canonical(evidence))
+
+
+def word_text_of(snapshot, tmp_path) -> list[str]:
+    path = tmp_path / "rapor.docx"
+    path.write_bytes(render_word(adapt_snapshot(snapshot, "tr")))
+    return docx_texts(path)
+
+
+def discharge_snapshot():
+    return next(s for s in representative_snapshots() if s.module_code.value == "discharge_head_loss")
+
+
+def test_a_velocity_warning_reads_like_the_screen_in_turkish(tmp_path) -> None:
+    from engineering.warning_rules import evaluate_velocity
+
+    texts = word_text_of(with_findings(discharge_snapshot(), evaluate_velocity("DIESEL_FUEL", "DELIVERY", 3.9)), tmp_path)
+    assert "Akış hızı, Dizel Yakıt Basma hatları için kullanılan referans aralığın üzerindedir." in texts
+    assert "MAN / Everllence proje kılavuzu · Önerilen debi/hız aralığı; matematiksel geçerlilik sınırı değildir." in texts
+    assert turkish_findings(texts) == []
+
+
+def test_a_velocity_warning_below_the_range_says_below(tmp_path) -> None:
+    from engineering.warning_rules import evaluate_velocity
+
+    texts = word_text_of(with_findings(discharge_snapshot(), evaluate_velocity("SEA_WATER", "DELIVERY", 0.05)), tmp_path)
+    assert any(t.startswith("Akış hızı, Deniz Suyu Basma") and t.endswith("altındadır.") for t in texts), texts
+    assert turkish_findings(texts) == []
+
+
+def test_an_npsh_warning_and_its_source_are_turkish_in_the_report(tmp_path) -> None:
+    from engineering.warning_rules import evaluate_npsh
+
+    texts = word_text_of(with_findings(discharge_snapshot(), evaluate_npsh(2.0, 5.0)), tmp_path)
+    assert any("karşılamamaktadır" in t for t in texts)
+    assert "ANSI/HI 9.6.1 ENPY ilkesi · NPSHr verilmişse mevcut NPSH, pompanın gerektirdiği NPSH değerini aşmalıdır." in texts
+    assert turkish_findings(texts) == []
+
+
+def test_every_message_key_a_warning_rule_can_carry_has_a_text_in_both_languages() -> None:
+    """A finding is frozen with its own message key; a key missing from the catalogue shows in the Word file as the bare key.
+    Only the rules that can fire count: the future material rules are inactive and are never evaluated."""
+    from engineering.warning_rules import VELOCITY_RULES, evaluate_npsh
+    from i18n.messages_en import MESSAGES as ENGLISH
+    from i18n.messages_tr import MESSAGES as TURKISH
+
+    keys = {rule.message_key for rule in VELOCITY_RULES if rule.active} | {finding.message_key for finding in evaluate_npsh(1.0, 5.0)}
+    assert keys == {"warning.velocity.outside_recommended_range", "warning.npsh.available_not_above_required"}
+    assert [k for k in keys if k not in TURKISH] == [] and [k for k in keys if k not in ENGLISH] == []
+
+
+def test_every_engineering_source_is_shown_in_turkish() -> None:
+    from engineering.warning_rules import SOURCE_REGISTRY
+    from i18n.catalog_text import catalog_text
+    from i18n.translator import Translator
+
+    translate = Translator("tr").translate
+    shown = [str(catalog_text(translate, text)) for source in SOURCE_REGISTRY.values() for text in (source.title, source.note)]
+    assert turkish_findings(shown) == []

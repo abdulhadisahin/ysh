@@ -501,6 +501,12 @@ MESSAGES.update({
         + MESSAGES["field.npsh_required"] + " değerini karşılamamaktadır.",
 })
 
+# The keys the findings themselves carry (Word and history texts read the finding's own key; the warning panel builds its text from the code).
+MESSAGES.update({
+    "warning.velocity.outside_recommended_range": MESSAGES["warning.velocity.message"],
+    "warning.npsh.available_not_above_required": MESSAGES["warning.npsh.message"],
+})
+
 
 # Phase 8 discharge pipe source controls; stable keys, localized presentation.
 MESSAGES.update({
