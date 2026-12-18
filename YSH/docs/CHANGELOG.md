@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Save / open checks. `tests/test_save_open_integrity.py` (37 tests, no Tk): a saved workspace comes back exactly after close and
+  reopen (Turkish letters, extreme numbers, a 200 000-character text, 12 save-open cycles), each namespace is read by its own decoder
+  (transfer, system context, fire workspace, navigation) for all three families, an old project without the newer namespaces opens
+  with safe defaults, a newer or damaged file is refused and the open project stays open. New tool `tools/kaydet_ac_denetimi.py`:
+  runs the real program twice on a temporary data folder (second time as a new process), fills every input of a fuel, a seawater
+  and a fire project plus the example project, presses every "Hesapla", saves, closes, reopens, and compares the inputs, the state
+  the pages would save and the results of "Hesapla" with what was saved; its comparison helpers are tested without a window.
 - New `tests/test_calculation_accuracy.py` (85 tests, 0.4 s, no Tk): the calculation engines are compared with references that do not
   use the program's own arithmetic — a separate Colebrook-White solver (143 Re × e/D points, worst difference 7e-12), the Moody chart,
   exact SI Darcy-Weisbach and Hagen-Poiseuille, `statistics` regression, closed-form algebra and hand-worked cases. It covers the
