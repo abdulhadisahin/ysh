@@ -193,7 +193,15 @@ class EngineeringContextController:
         for module in MATERIAL_PAGES:
             page=self.window._pages.get(module)
             if page is not None and page._material_ids.get(page._material.get()) is not None:
+                pages=self.window._pages
+                stale_before={m:getattr(p,'_engineering_context_stale',False) for m,p in pages.items()}
+                material_before={m:p._material.get() for m,p in pages.items() if m in MATERIAL_PAGES}
                 self.material_chosen(module)
+                # Recording the page's own choice as the project's material is not a change of what the results were computed
+                # with: a page keeps the "recalculate" mark only when it had it already or its material was changed by this.
+                for m,p in pages.items():
+                    if m in material_before and p._material.get()!=material_before[m]:continue
+                    p._engineering_context_stale=stale_before[m]
                 # Opening a project is not an edit: it stays "unchanged" until the user changes something.
                 clean=getattr(service,'mark_clean',None)
                 if not was_dirty and clean is not None:clean()

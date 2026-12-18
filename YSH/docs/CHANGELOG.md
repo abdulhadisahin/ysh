@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Example project: it was saved with Pipe Design, Discharge and Suction marked "Mühendislik bağlamı değişti; yeniden hesaplayın". The
+  material chosen on the tabs is adopted as the project's material after the calculations, and that marked every page with a result.
+  Adopting a page's own choice no longer changes the marks: a page is marked only if it already was or if its material was changed
+  by the adoption (`adopt_page_material`). `tests/test_adopt_page_material_keeps_marks.py` (no Tk); the real-Tk reopen test of
+  `test_save_open_realtk.py` found it. First fully clean run of `tools/kaydet_ac_denetimi.py` (all sections 0).
 - Engineering context: Pipe Design and Transfer Pump said "Mühendislik bağlamı değişti; yeniden hesaplayın" when a calculated project was
   opened unchanged, and Pipe Design said it right after a Basma/Emme "Hesapla" in a seawater project. `rules_changed` compared the
   velocity rules now in force with the rules frozen at the last calculation, but a calculation without a flow velocity (wall
