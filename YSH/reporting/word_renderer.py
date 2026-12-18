@@ -25,6 +25,8 @@ GOLD = "F2B705"
 GOLD_SOFT = "FFF8DC"
 
 
+_INTERNAL_ID=re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")  # a stored identity, never for a reader
+
 def _cell_shading(cell, fill: str) -> None:
     props = cell._tc.get_or_add_tcPr()
     shading = OxmlElement("w:shd"); shading.set(qn("w:fill"), fill); props.append(shading)
@@ -302,7 +304,8 @@ def _write_body(doc, report, ui, tr):
         _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.value"),tr("report.unit"),tr("report.source")),
             [(ui.label(f.label,f.symbol,f.unit),_symbol(f.symbol),ui.number(f.value),ui.text(f.unit),ui.source(f.source)) for f in input_rows],language=report.language)
     if report.selections:
-        safe_selections=[f for f in report.selections if not any(token in f.label.casefold() for token in ("uuid","kimliği","identity","revision","schema","model"))]
+        safe_selections=[f for f in report.selections if not any(token in f.label.casefold() for token in ("uuid","kimliği","identity","revision","schema","model"))
+                         and not (isinstance(f.value,str) and _INTERNAL_ID.search(f.value))]  # "Bağlı boru seçimi | 03e96ad1-… · Revizyon 1"
         selection_rows=[(ui.label(f.label,f.symbol,f.unit),ui.source(f.value) if f.label==SOURCE_LABEL else ui.text(ui.number(f.value))) for f in safe_selections]
         selection_rows=[row for row in selection_rows if not (row[0]==SOURCE_LABEL and row[1]=='-')]
         if selection_rows:

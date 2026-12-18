@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import logging
 import os
 import subprocess
 import sys
@@ -32,16 +31,12 @@ sys.path.insert(0, str(ROOT / "YSH"))
 sys.path.insert(0, str(ROOT))
 
 from tools.kaydet_ac_karsilastirma import diff, diff_texts, normalize  # noqa: E402
+from tools.pencere_ortak import (  # noqa: E402,F401  (is_calculate_button is re-exported for the tests)
+    INPUT_CLASSES, fill_generic, in_search_box, install_guards, is_calculate_button, page_roots, press_calculate, settle, walk)
 
 SECONDS = 420
 
 
-def is_calculate_button(text: str) -> bool:
-    """A button that ends in the verb: Hesapla, Çapı Hesapla, ENPY Hesapla. 'Tüm Hesaplar (Word)' is not one (it opens a save dialog)."""
-    return text.strip().casefold().endswith("hesapla")
-
-
-INPUT_CLASSES = ("TEntry", "Entry", "TSpinbox", "Spinbox")
 SECTIONS = (  # key, heading
     ("girdi", "A. GIRDILER KAYDET -> KAPAT -> AC SONRASINDA DEGISTI (ayni oturum)"),
     ("kayit", "A2. KAYDEDILEN DOSYA ILE KAYIT ANINDAKI CANLI DURUM FARKLI"),
@@ -126,78 +121,15 @@ def run_phase(phase: str, data: str, out: Path) -> None:
     from tools.turkce_siniflandirma import collect_texts
 
     state: dict[str, object] = {"findings": {key: [] for key, _ in SECTIONS}, "info": [], "notes": [], "errors": [], "boxes": [], "dialogs": [], "logs": []}
-    boxes: list[str] = state["boxes"]  # type: ignore[assignment]
 
     def save_json(code: int) -> None:
         out.mkdir(parents=True, exist_ok=True)
         (out / f"{phase}.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
         os._exit(code)
 
-    def note_box(*args: object, **kwargs: object) -> None:
-        title = args[0] if args else kwargs.get("title")
-        message = args[1] if len(args) > 1 else kwargs.get("message")
-        boxes.append(f"{title}: {str(message)[:160]}".replace("\n", " "))
-
-    for name in ("showinfo", "showwarning", "showerror"):
-        setattr(messagebox, name, lambda *a, **k: (note_box(*a, **k), "ok")[1])
-    for name in ("askyesno", "askyesnocancel", "askokcancel", "askretrycancel", "askquestion"):
-        setattr(messagebox, name, lambda *a, **k: (note_box(*a, **k), True)[1])
-
-    # A real Windows file dialog would wait for a person: every one is answered "cancelled" at once and only noted.
-    from tkinter import filedialog
-
-    def note_dialog(name: str, **kwargs: object) -> str:
-        state["dialogs"].append(f"{name}: {kwargs.get('title')}")  # type: ignore[union-attr]
-        return ""
-
-    for name in ("asksaveasfilename", "askopenfilename", "askdirectory", "asksaveasfile", "askopenfile"):
-        setattr(filedialog, name, lambda *a, _name=name, **k: note_dialog(_name, **k))
-    filedialog.askopenfilenames = lambda *a, **k: (note_dialog("askopenfilenames", **k), ())[1]  # type: ignore[assignment]
-
-    class RememberErrors(logging.Handler):
-        """The program logs why a step failed (for example a history record); the audit report must carry the reason."""
-        def emit(self, record: logging.LogRecord) -> None:
-            if record.levelno < logging.ERROR:
-                return
-            tail = ""
-            if record.exc_info and record.exc_info[1] is not None:
-                lines = "".join(traceback.format_exception(*record.exc_info)).strip().splitlines()
-                tail = " | " + " | ".join(line.strip() for line in lines[-5:])
-            text = f"{record.name}: {record.getMessage()}{tail}"[:700]
-            if text not in state["logs"]:  # type: ignore[operator]
-                state["logs"].append(text)  # type: ignore[union-attr]
-
-    logging.getLogger().addHandler(RememberErrors())
+    install_guards(state)
 
     from YSH.app import YSHApplication
-
-    def settle(root: tk.Tk) -> None:
-        for _ in range(4):
-            root.update_idletasks()
-            root.update()
-
-    def walk(widget: tk.Misc):
-        yield widget
-        try:
-            children = widget.winfo_children()
-        except tk.TclError:
-            return
-        for child in children:
-            yield from walk(child)
-
-    def page_roots(window) -> list[tk.Misc]:
-        """The pages a person can reach in the open project: the calculation tabs for fuel and seawater, the fire page for fire.
-        The other family's pages exist in the window but are hidden (a fuel page cannot calculate in a fire project: its report
-        family does not match), and the fire page exists in a new process only because the program reopens the last project."""
-        family = window._project_persistence_service.active_system_family
-        if family == "fire":
-            fire = getattr(window, "_fire_workspace", None)
-            return [fire] if fire is not None else []
-        return [page for module, page in getattr(window, "_pages", {}).items() if family is None or module in FAMILY_MODULES[family]]
-
-    def in_search_box(widget: tk.Misc) -> bool:
-        """A table's search / filter box is a view setting, not project data: it is never saved and must not be typed into."""
-        return "!tabletoolbar" in str(widget)
 
     def project_state(window) -> dict[str, object]:
         """What the pages would save, without the fire page's namespace for a fuel or seawater project (a page that exists only
@@ -233,56 +165,6 @@ def run_phase(phase: str, data: str, out: Path) -> None:
         for page in page_roots(window):
             found += [(item.kind, item.text) for item in collect_texts(page)]
         return found
-
-    def press_calculate(window) -> int:
-        pressed = 0
-        for page in page_roots(window):
-            for widget in walk(page):
-                try:
-                    if widget.winfo_class() == "TButton" and is_calculate_button(str(widget.cget("text"))):
-                        widget.invoke()
-                        pressed += 1
-                except Exception:  # noqa: BLE001
-                    continue
-        return pressed
-
-    def set_entry(widget: tk.Misc, value: str) -> None:
-        variable = str(widget.cget("textvariable"))
-        if variable:
-            widget.setvar(variable, value)
-        else:
-            widget.delete(0, "end")
-            widget.insert(0, value)
-
-    def fill_generic(window, root: tk.Tk) -> tuple[int, int, int]:
-        """Give every free input a value of its own: drop-downs the other choice, tick boxes toggled, empty boxes a number."""
-        combos = entries = ticks = 0
-        for page in page_roots(window):
-            for widget in list(walk(page)):
-                try:
-                    if widget.winfo_class() == "TCombobox" and str(widget.cget("state")) != "disabled":
-                        choices = list(widget.cget("values") or ())
-                        if len(choices) > 1:
-                            widget.set(choices[1] if widget.get() == choices[0] else choices[0])
-                            widget.event_generate("<<ComboboxSelected>>")
-                            combos += 1
-                            settle(root)
-                except Exception:  # noqa: BLE001
-                    continue
-        for page in page_roots(window):
-            for widget in list(walk(page)):
-                try:
-                    cls = widget.winfo_class()
-                    if cls in INPUT_CLASSES and not in_search_box(widget) and str(widget.cget("state")) not in ("disabled", "readonly") and not widget.get().strip():
-                        entries += 1
-                        set_entry(widget, f"{3 + entries % 17},{entries % 9 + 1}5")
-                    elif cls in ("TCheckbutton", "Checkbutton") and str(widget.cget("state")) != "disabled":
-                        widget.invoke()
-                        ticks += 1
-                except Exception:  # noqa: BLE001
-                    continue
-        settle(root)
-        return combos, entries, ticks
 
     def step(name: str, action) -> object:
         try:
@@ -343,39 +225,11 @@ def run_phase(phase: str, data: str, out: Path) -> None:
                     f"{label} ({moment}): {module} 'degisti' diyor; formul adimi var={bool(page._formula_steps())}; "
                     f"kurallar degisti={rules}; hesap kaydi var={snapshot is not None}; baglantilar={links}")
 
-        watch: dict[str, object] = {"on": False, "label": ""}
-
-        def install_stale_watch() -> None:
-            """Report which code marks a page 'engineering context changed' while a project is being opened."""
-            for page in window._pages.values():
-                cls = type(page)
-                if cls.__dict__.get("_ysh_watch"):
-                    continue
-
-                def hook(self, name, value) -> None:
-                    if name == "_engineering_context_stale" and value and watch["on"]:
-                        frames = [f"{Path(f.filename).name}:{f.name}:{f.lineno}" for f in traceback.extract_stack(limit=12)[:-1]
-                                  if "tkinter" not in f.filename and "kaydet_ac" not in f.filename]
-                        module = next((m for m, p in window._pages.items() if p is self), "?")
-                        line = f"{watch['label']}: {module} isaretleyen kod: " + " < ".join(reversed(frames[-7:]))
-                        if line not in state["info"]:  # type: ignore[operator]
-                            state["info"].append(line)  # type: ignore[union-attr]
-                    object.__setattr__(self, name, value)
-
-                cls.__setattr__ = hook  # type: ignore[assignment]
-                cls._ysh_watch = True  # type: ignore[attr-defined]
-
         def reopen(project_id) -> None:
             project = persistence.get_project(project_id)
             window._clear_all_pages()
             settle(root)
-            install_stale_watch()
-            watch.update(on=True, label=f"{project.display_name} (acilirken)")
-            try:
-                opened = window._activate_project(project, quiet=True)
-            finally:
-                watch["on"] = False
-            if not opened:
+            if not window._activate_project(project, quiet=True):
                 raise RuntimeError("proje acilamadi")
             settle(root)
             explain_stale(project.display_name, "acildiktan sonra")
@@ -407,13 +261,7 @@ def run_phase(phase: str, data: str, out: Path) -> None:
                     if project is None:
                         raise RuntimeError("etkin proje yok")
                     label = project.display_name
-                    install_stale_watch()
-                    watch.update(on=True, label=f"{label} (hesaplarken)")
-                    try:
-                        pressed = press_calculate(window)
-                    finally:
-                        watch["on"] = False
-                    state["info"].append(f"{label}: {pressed} Hesapla dugmesine basildi")  # type: ignore[union-attr]
+                    state["info"].append(f"{label}: {press_calculate(window)} Hesapla dugmesine basildi")  # type: ignore[union-attr]
                     settle(root)
                     inputs0, results0 = read_inputs(window), read_results(window)
                     live = project_state(window)

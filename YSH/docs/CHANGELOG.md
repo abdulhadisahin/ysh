@@ -2,6 +2,15 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Word report tests, layer 3 of the test plan (no Tk): `tests/test_word_report_numbers.py` recomputes the numbers of the Discharge, Suction,
+  Pipe Design and Transfer reports from the report's own inputs with the independent references of `test_calculation_accuracy` and checks that
+  each number stands in the Word table with its label and unit, rounded only to the digits it prints; every module's and the fire reports'
+  text is judged Turkish. Findings fixed: the foam formula source cell showed the English document and section names ("D243 Fire Phase 0 —
+  Source Decisions", "Nominal volumetric mixing contract"; now in `i18n/catalog_text.py`), and a linked pipe selection's stored UUID
+  ("Bağlı boru seçimi 03e96ad1-… · Revizyon 1") was printed in the report's selection table (the renderer now drops rows that hold a stored
+  identity). New tool `tools/word_denetimi.py` presses every tab's real Word button in the real window and compares the report with that
+  tab's screen (sections F, T, N, G, B); its helpers are tested in `tests/test_word_denetimi.py`. Shared window helpers moved to
+  `tools/pencere_ortak.py` (used by `kaydet_ac_denetimi.py` too).
 - Example project: it was saved with Pipe Design, Discharge and Suction marked "Mühendislik bağlamı değişti; yeniden hesaplayın". The
   material chosen on the tabs is adopted as the project's material after the calculations, and that marked every page with a result.
   Adopting a page's own choice no longer changes the marks: a page is marked only if it already was or if its material was changed

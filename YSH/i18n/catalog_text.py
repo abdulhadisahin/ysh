@@ -61,6 +61,8 @@ PAIRS: tuple[tuple[str, str], ...] = (
      "D243 V2 proje yakıt tasarım azami değeri; bir TL kuralı değildir."),
     ("Phase 0 S03 practical units; limited water straight-pipe scope; not a C-value source or compliance approval.",
      "Faz 0 S03 pratik birimler; sınırlı su düz boru kapsamı; C değeri kaynağı veya uygunluk onayı değildir."),
+    ("D243 Fire Phase 0 — Source Decisions", "D243 Yangın Faz 0 — Kaynak Kararları"),
+    ("4 — Nominal volumetric mixing contract", "4 — Anma hacimsel karışım esası"),
     ("Derived relation under explicit mixture basis; not a source for input defaults or compliance.",
      "Açık karışım esasına göre türetilmiş bağıntı; girdi varsayılanları veya uygunluk için kaynak değildir."),
     ("Stored library dimensions; verification is not inferred.",
