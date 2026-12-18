@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- New tool `tools/belge_projeleri.py`: puts the two systems of the project calculation document (purifier feed pump, transfer pump) into the real
+  program as two fuel projects (Basma and Emme typed by hand, F-76, 3 cSt, 316L, factory loss components), compares the pages with the engines
+  and the document's printed numbers, saves and reopens. `--veri` works on a copy of the data folder; `--gercek --yedek` first copies `projects.db`,
+  then deletes every other project. Where the printed document contradicts itself the values that reproduce its own totals are typed. Tests:
+  `test_belge_projeleri.py`, `test_belge_projeleri_realtk.py` (real window).
 - CuNi10Fe1Mn (CuNiFe) can be chosen in a fuel project. It was hidden there on purpose ("CuNi only for seawater") and its 68 MPa direct
   allowable stress and the EEMUA 16 bar wall series were written for the seawater family only. One set, `wall_standards.CUNI_FAMILIES`
   (seawater, fuel; fire-water projects still do not offer it), now drives the material list, the stress, the nominal wall and Pipe Design's
