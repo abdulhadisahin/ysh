@@ -61,3 +61,30 @@ def test_the_report_counts_every_section_and_decides_the_exit_code(tmp_path) -> 
     assert write_report(tmp_path, {"yaz": {**clean, "errors": ["KeyError"]}, "oku": clean}, []) == 1      # an uncaught error is a problem
     assert write_report(tmp_path, {"yaz": clean}, ["oku: zaman asimi"]) == 3                             # an unfinished audit is never "clean"
     assert "DENETIM TAMAMLANAMADI" in (tmp_path / "kaydet_ac_raporu.txt").read_text(encoding="utf-8")
+
+
+def test_only_a_button_that_ends_in_the_verb_counts_as_calculate() -> None:
+    """'Tüm Hesaplar (Word)' contains "hesapla" and opens a real save dialog: the audit must never press it."""
+    from tools.kaydet_ac_denetimi import is_calculate_button
+
+    for text in ("Hesapla", "Çapı Hesapla", "Et Kalınlığını Hesapla", "ENPY Hesapla", "Tüm Satırları Hesapla", " Hesapla "):
+        assert is_calculate_button(text), text
+    for text in ("Tüm Hesaplar (Word)", "Word Raporu Oluştur", "Hesaplanan", "Hesap Geçmişi", "Hesaplama Adımları", ""):
+        assert not is_calculate_button(text), text
+
+
+def test_the_report_shows_logged_errors_dialogs_and_counted_message_boxes(tmp_path) -> None:
+    from tools.kaydet_ac_denetimi import SECTIONS, write_report
+
+    clean = {"findings": {key: [] for key, _ in SECTIONS}, "info": [], "notes": [], "errors": [], "boxes": [], "dialogs": [], "logs": []}
+    box = "Hesap Geçmişi: Hesap başarılı; tarihsel kayıt saklanamadı."
+    quiet = {**clean, "dialogs": ["asksaveasfilename: Word Raporu Oluştur"], "boxes": [box] * 30}
+    assert write_report(tmp_path, {"yaz": quiet, "oku": clean}, []) == 0        # a cancelled dialog and message boxes alone are only information
+    text = (tmp_path / "kaydet_ac_raporu.txt").read_text(encoding="utf-8")
+    assert "30x [yaz] " + box in text and text.count(box) == 1                 # one line with a count, not thirty lines
+    assert "W. ACILMAK ISTENEN DOSYA PENCERELERI" in text and "Word Raporu Oluştur" in text
+
+    logged = {**clean, "logs": ["ysh.main_window: Calculation succeeded but snapshot capture/persistence failed | sqlite3.IntegrityError"]}
+    assert write_report(tmp_path, {"yaz": logged, "oku": clean}, []) == 1       # an error the program swallowed is a finding
+    text = (tmp_path / "kaydet_ac_raporu.txt").read_text(encoding="utf-8")
+    assert "L. PROGRAMIN GUNLUGUNE YAZDIGI HATALAR" in text and "sqlite3.IntegrityError" in text

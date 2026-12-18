@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
 from i18n.catalog_text import catalog_text
-from ui.fluid_labels import fluid_labels
+from ui.fluid_labels import fluid_label,fluid_labels
 from ui.formatting import format_input_number
 from ui.widgets.choice_width import choice_width
 
@@ -277,7 +277,11 @@ class EngineeringPageContext(ttk.Frame):
         width=choice_width((*self.fluid_choices,*materials))  # both boxes as wide as their longest choice, not as the window
         self.fluid_box.configure(width=width);self.material_box.configure(width=width)
         changed=not hasattr(self,'operating') or self._shown_context!=context
-        if changed:self.fluid_box.set(next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),context.fluid.name_tr if context.fluid else tr('engineering.none')))
+        shown_fluid=next((label for label,identifier in self.fluid_choices.items() if identifier==context.fluid_id),
+                         fluid_label(tr,context.fluid) if context.fluid else tr('engineering.none'))
+        # The box always names the project's fluid the way the list does, also when the context did not change but the list was
+        # rebuilt (a new process builds it before the language and the project are in place).
+        if changed or self.fluid_box.get()!=shown_fluid:self.fluid_box.set(shown_fluid)
         if hasattr(self,'operating'):
             self._loading_conditions=True
             self.project_fluid.configure(text=tr('engineering.use_project'))

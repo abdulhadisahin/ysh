@@ -238,7 +238,7 @@ def _calculate_buttons(widget: tk.Misc) -> list[tk.Misc]:
     found = []
     for child in widget.winfo_children():
         try:
-            if child.winfo_class() == "TButton" and "hesapla" in str(child.cget("text")).lower():
+            if child.winfo_class() == "TButton" and str(child.cget("text")).strip().casefold().endswith("hesapla"):
                 found.append(child)
         except tk.TclError:
             pass

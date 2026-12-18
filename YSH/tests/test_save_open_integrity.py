@@ -83,10 +83,15 @@ def test_many_save_and_open_cycles_never_change_the_document(tmp_path: Path) -> 
         assert states.get(project.id) == reference
 
 
-@pytest.mark.parametrize("value", [
-    0.1 + 0.2, 1e-300, 1.7976931348623157e308, 123456789012345678, -0.0, "", "  boşluklu  ", "satır\nsonu\tsekme",
-    "çğıöşü ÇĞİÖŞÜ", "日本語", "x" * 200_000, [1, [2, [3, [4, [5]]]]], {"a": {"b": {"c": {"d": None}}}}, True, None,
-])
+AWKWARD = {  # short ids on purpose: pytest puts the id in an environment variable, and Windows refuses one over 32 767 characters
+    "0.1+0.2": 0.1 + 0.2, "1e-300": 1e-300, "buyuk-sayi": 1.7976931348623157e308, "buyuk-tamsayi": 123456789012345678,
+    "eksi-sifir": -0.0, "bos": "", "bosluklu": "  boşluklu  ", "satir-sekme": "satır\nsonu\tsekme",
+    "turkce-harfler": "çğıöşü ÇĞİÖŞÜ", "japonca": "日本語", "200-bin-karakter": "x" * 200_000,
+    "ic-ice-liste": [1, [2, [3, [4, [5]]]]], "ic-ice-sozluk": {"a": {"b": {"c": {"d": None}}}}, "dogru": True, "yok": None,
+}
+
+
+@pytest.mark.parametrize("value", list(AWKWARD.values()), ids=list(AWKWARD))
 def test_awkward_values_survive_the_database_unchanged(tmp_path: Path, value) -> None:
     service, _states, _db = build(tmp_path)
     project = service.create_project("değerler")

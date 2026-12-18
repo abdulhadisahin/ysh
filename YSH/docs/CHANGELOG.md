@@ -2,6 +2,21 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Fixes found by the first real run of the save / open audit. (1) Suction & NPSH: opening a project did not restore "Sistem akışkanı"
+  (a `#` comment on a long `;`-joined line of `load_state` swallowed the `_set_warning_fluid` call; it now runs as its own statement).
+  `tests/test_no_code_hidden_in_comments.py` (no Tk) scans the program for any comment that hides code and checks by syntax tree that
+  both pages call `_set_warning_fluid` in `load_state`; `tests/test_save_open_realtk.py` (real Tk) checks the round trip on the
+  real pages. (2) The suction page no longer saves `hydraulic_valid` / `enpy_valid` (nothing read them and they said "a result exists"
+  although results are cleared on open). (3) Context band: the fluid box falls back to the same display text as its list
+  (`NATO F-76`) instead of the stored English name (`NATO F-76 Naval Distillate`), and follows the list when it is rebuilt with the
+  context unchanged (a new process builds it before the language and the project are in place). (4) `tools/kaydet_ac_denetimi.py`
+  pressed "Tüm Hesaplar (Word)" because its text contains "hesapla" (36 real save dialogs): only buttons that end in the verb are
+  pressed now, every `tkinter.filedialog` call is answered "cancel" and listed (section W), the program's logged errors are copied
+  into the report (section L, e.g. why "tarihsel kayıt saklanamadı" appeared), message boxes are listed once with a count, only
+  the pages of the open project's family are read, table search boxes are neither typed into nor compared, and a page that says
+  "engineering context changed" right after opening is explained in the report header. The 200 000-character case of
+  `test_save_open_integrity.py` has a short test id (a long id broke the test on Windows: `PYTEST_CURRENT_TEST` is limited to 32 767
+  characters).
 - Save / open checks. `tests/test_save_open_integrity.py` (37 tests, no Tk): a saved workspace comes back exactly after close and
   reopen (Turkish letters, extreme numbers, a 200 000-character text, 12 save-open cycles), each namespace is read by its own decoder
   (transfer, system context, fire workspace, navigation) for all three families, an old project without the newer namespaces opens
