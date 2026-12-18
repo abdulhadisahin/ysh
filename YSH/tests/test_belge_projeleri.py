@@ -6,7 +6,7 @@ import sys
 import pytest
 
 from tools import belge_projeleri as belge
-from tools.belge_projeleri import PROJECTS, backup_projects, compare, engine_values, loss_selection, number, total_k
+from tools.belge_projeleri import PROJECTS, backup_projects, compare, engine_values, loss_selection, number, total_k, write_report
 
 PURIFIER, TRANSFER = PROJECTS
 
@@ -98,3 +98,13 @@ def test_the_real_data_needs_a_backup_folder_and_one_mode(monkeypatch, arguments
     with pytest.raises(SystemExit):
         belge.main()
     assert ran == []  # nothing was started, so nothing was deleted
+
+
+def test_the_report_is_written_into_an_output_folder_that_does_not_exist_yet(tmp_path, capsys) -> None:
+    """The first copy run ended with exit code 3 because the report folder was never created."""
+    state = {"mod": "KOPYA", "removed": ["a"], "projects": [], "boxes": [], "dialogs": [], "logs": [], "errors": [], "notes": []}
+    out = tmp_path / "yeni" / "rapor"
+    assert write_report(out, state) == 0
+    assert "SILINEN PROJELER (1): a" in (out / "belge_projeleri_raporu.txt").read_text(encoding="utf-8")
+    state["errors"] = ["bir hata"]
+    assert write_report(out, state) == 1

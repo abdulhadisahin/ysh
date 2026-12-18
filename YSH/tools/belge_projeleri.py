@@ -275,6 +275,7 @@ def table(project: DocumentProject, engine: dict[str, dict[str, float]], shown: 
 
 
 def write_report(out: Path, state: dict[str, object]) -> int:
+    out.mkdir(parents=True, exist_ok=True)
     lines = ["BELGE PROJELERI", f"  veri: {state.get('mod')}", ""]
     if state.get("yedek"):
         lines += [f"  yedek: {state['yedek']}", ""]
