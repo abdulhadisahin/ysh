@@ -46,7 +46,8 @@ SECTIONS = (  # key, heading
 
 # ---------------------------------------------------------------------------------------------- pure helpers (no Tk)
 
-SCREEN_NUMBER = re.compile(r"(?<![\w.,])[-+]?\d[\d.]*(?:,\d+)?(?:[eE][+-]?\d+)?")
+SUPERSCRIPT_DIGITS = str.maketrans("⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹", "-+0123456789")
+SCREEN_NUMBER = re.compile(r"(?<![\w.,])[-+]?\d[\d.]*(?:,\d+)?(?:[eE][+-]?\d+| × 10[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+)?")
 GROUPED = re.compile(r"^[-+]?\d{1,3}(?:\.\d{3})+$")
 SUSPECT = re.compile(r"\b(?:None|nan|NaN|inf|Traceback)\b|object at 0x|\{[a-zA-Z_][a-zA-Z0-9_]*\}")
 
@@ -57,7 +58,10 @@ def screen_numbers(texts: list[str]) -> list[tuple[float, int]]:
     found: list[tuple[float, int]] = []
     for text in texts:
         for token in SCREEN_NUMBER.findall(text):
-            mantissa, exponent = re.fullmatch(r"(.*?)(?:[eE]([+-]?\d+))?", token.rstrip(".")).groups()
+            mantissa, exponent, written = re.fullmatch(
+                r"(.*?)(?:[eE]([+-]?\d+)| × 10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?", token.rstrip(".")).groups()
+            if written:  # 7,09 × 10⁻⁵
+                exponent = written.translate(SUPERSCRIPT_DIGITS)
             power = int(exponent) if exponent else 0
             try:
                 if "," in mantissa:

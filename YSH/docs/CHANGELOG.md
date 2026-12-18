@@ -2,6 +2,11 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Friction factor and relative roughness are no longer rounded to two decimals on the screen: f 0,02508 showed as 0,03 and k/Di 7,09 × 10⁻⁵ as
+  0,00. They now show three significant digits (`0,0251`), and below 0,001 as `7,09 × 10⁻⁵` (also ν in the suction formula panel, the formula
+  steps and the Word reports, which wrote `7,09e-05`). Other results keep two decimals. Display only: calculations and saved values are unchanged.
+  `format_small_number` / `format_scientific` in `engineering/precision.py`; the Word audit reads the new written form as one number.
+  Test: `test_small_number_format.py`.
 - New tool `tools/belge_projeleri.py`: puts the two systems of the project calculation document (purifier feed pump, transfer pump) into the real
   program as two fuel projects (Basma and Emme typed by hand, F-76, 3 cSt, 316L, factory loss components), compares the pages with the engines
   and the document's printed numbers, saves and reopens. `--veri` works on a copy of the data folder; `--gercek --yedek` first copies `projects.db`,

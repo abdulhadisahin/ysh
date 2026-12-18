@@ -1,5 +1,6 @@
 """Authoritative human-facing report tokens; frozen codes stay unchanged internally."""
 import re
+from engineering.precision import format_scientific
 from i18n.translator import Translator
 from i18n.messages_tr import MESSAGES as TR
 from reporting.equations import SUBSCRIPT_WORDS as SHARED_SUBSCRIPT_WORDS
@@ -114,6 +115,7 @@ class ReportLanguage:
     def number(self,value):
         if isinstance(value,bool):return self.tr('library2.yes' if value else 'library2.no')
         if isinstance(value,(int,float)):
+            if 0<abs(value)<1e-4:return format_scientific(value,3,',' if self.language=='tr' else '.')
             if 0<abs(value)<.01:text=f'{value:.4g}'
             else:
                 digits=len(str(int(abs(value)))) if abs(value)>=1 else 0

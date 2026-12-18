@@ -33,7 +33,7 @@ from engineering.validation import ValidationError, ValidationIssue
 from engineering.warning_rules import evaluate_velocity
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
-from ui.formatting import format_input_number, format_user_number
+from ui.formatting import format_input_number, format_small_number, format_user_number
 from ui.dialogs.local_loss_item_dialog import LocalLossItemDialog
 from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
 from ui.widgets.engineering_warning_panel import EngineeringWarningPanel
@@ -450,8 +450,8 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         flow_stage = self._translate("formula.stage.flow_and_friction")
         loss_stage = self._translate("formula.stage.hydraulic_losses")
         system_stage = self._translate("formula.stage.system_manometric_head")
-        sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"f = {format_user_number(result.friction_factor)}\nRe = {format_user_number(result.reynolds_number)}\nk/Di = {format_user_number(result.relative_roughness)}", flow_stage, "substitution")
-        sections[3] = FormulaSection("RESULT", f"{self._translate('result.friction_factor')} f = {format_user_number(result.friction_factor)}", flow_stage, "result")
+        sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"f = {format_small_number(result.friction_factor)}\nRe = {format_user_number(result.reynolds_number)}\nk/Di = {format_small_number(result.relative_roughness)}", flow_stage, "substitution")
+        sections[3] = FormulaSection("RESULT", f"{self._translate('result.friction_factor')} f = {format_small_number(result.friction_factor)}", flow_stage, "result")
         sections[6] = FormulaSection("CURRENT SUBSTITUTION", f"Ktotal = {format_user_number(result.local_loss_coefficient_total)}\nhL = {format_user_number(result.local_loss_m)} m\nhf = {format_user_number(result.pipe_friction_loss_m)} m", loss_stage, "substitution")
         sections[7] = FormulaSection("RESULT", f"{self._translate('result.total_hydraulic_loss')} hhat = {format_user_number(result.total_hydraulic_loss_m)} m", loss_stage, "result")
         sections[10] = FormulaSection("CURRENT SUBSTITUTION",f"hhat = hf + hL\nHgeo = {format_input_number(self._fields['h'].get())} m\nHs = Hgeo + hhat", system_stage, "substitution")
@@ -507,8 +507,8 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         if hasattr(self, "_velocity_summary"):
             self._velocity_summary.set(format_user_number(result.flow_velocity_m_s))
         self._reynolds_summary.set(format_user_number(result.reynolds_number))
-        self._relative_roughness_summary.set(format_user_number(result.relative_roughness))
-        self._friction_factor_summary.set(format_user_number(result.friction_factor))
+        self._relative_roughness_summary.set(format_small_number(result.relative_roughness))
+        self._friction_factor_summary.set(format_small_number(result.friction_factor))
         self._k_total_summary.set(format_user_number(result.local_loss_coefficient_total))
         self._head_breakdown.set_shares(head_breakdown(result.system_head_m-result.total_hydraulic_loss_m,result.pipe_friction_loss_m,result.local_loss_m))
         relation_summary=getattr(self,"_system_relation_summary",None)

@@ -275,7 +275,7 @@ def test_reference_vessel_rows_and_compact_source_summary() -> None:
 
 
 def test_small_nonzero_inputs_stay_visible_without_losing_raw_precision() -> None:
-    assert number(2e-6)=='2,00e-06'
+    assert number(2e-6)=='2,00 × 10⁻⁶'
     assert number(0)=='0,00'
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from engineering.precision import format_engineering_value
+from engineering.precision import format_engineering_value, format_scientific, format_small_number
 
 
 DISPLAY_DECIMAL_PLACES = 2
@@ -21,6 +21,8 @@ def format_user_number(value: object) -> str:
     grouped_integer = f"{int(integer):,}".replace(",", ".")
     return f"{grouped_integer},{fraction}"
 
+
+__all__ = ["DISPLAY_DECIMAL_PLACES", "format_input_number", "format_scientific", "format_small_number", "format_user_number"]
 
 _DECIMAL_TEXT = re.compile(r"[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?")
 

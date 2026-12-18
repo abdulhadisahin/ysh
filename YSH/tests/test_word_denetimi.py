@@ -23,6 +23,8 @@ def field(label, value, unit=""):
     ("-12,5 m", [(-12.5, 1)]),
     ("20,00 m³/h", [(20.0, 2)]),
     ("2e-06", [(2e-06, 6)]),                           # an exponent moves the decimals the screen shows
+    ("7,09 × 10⁻⁵", [(7.09e-05, 7)]),                  # the written form of a small ratio: one number, not 7,09 and 10
+    ("ν = 3,00 × 10⁻⁶ m²/s", [(3.0e-06, 8)]),
     ("DN100", []),                                     # a number glued to letters is a name, not a value
 ])
 def test_screen_numbers_reads_turkish_number_text(text, expected) -> None:

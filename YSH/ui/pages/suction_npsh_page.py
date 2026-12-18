@@ -32,7 +32,7 @@ from engineering.validation import ValidationError, ValidationIssue
 from engineering.warning_rules import evaluate_npsh, evaluate_velocity
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
-from ui.formatting import format_input_number, format_user_number
+from ui.formatting import format_input_number, format_scientific, format_small_number, format_user_number
 from ui.dialogs.local_loss_item_dialog import LocalLossItemDialog
 from ui.widgets.scrollable_treeview import ScrollableTreeview
 from ui.widgets.formula_view import FormulaReferencePanel, FormulaSection
@@ -822,7 +822,7 @@ class SuctionNPSHPage(ttk.Frame):
             FormulaSection("RESULT", self._translate("message.available_after_enpy_calculation"), "2. ENPY / NPSH AVAILABLE", "result"),
         ]
         if loss is not None:
-            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"ν = {format_user_number(loss.metadata['viscosity_m2s'])} m²/s\nRe = {format_user_number(loss.reynolds_number)}\nf = {format_user_number(loss.friction_factor)}\nhL = {format_user_number(loss.local_loss_m)} m\nhf = {format_user_number(loss.pipe_friction_loss_m)} m", "1. SUCTION HYDRAULICS", "substitution")
+            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"ν = {format_scientific(loss.metadata['viscosity_m2s'])} m²/s\nRe = {format_user_number(loss.reynolds_number)}\nf = {format_small_number(loss.friction_factor)}\nhL = {format_user_number(loss.local_loss_m)} m\nhf = {format_user_number(loss.pipe_friction_loss_m)} m", "1. SUCTION HYDRAULICS", "substitution")
             sections[3] = FormulaSection("RESULT", f"{self._translate('result.suction_head_loss')} he = {format_user_number(loss.total_hydraulic_loss_m)} m", "1. SUCTION HYDRAULICS", "result")
         if enpy is not None:
             sections[7] = FormulaSection("CURRENT SUBSTITUTION", f"PE = {format_user_number(enpy.metadata['suction_pressure_pa'])} Pa\nPb = {format_user_number(enpy.metadata['vapour_pressure_pa'])} Pa\nHEgeo = {self._fields['height'].get()} m\nhe = {format_user_number(enpy.suction_loss_m)} m\nENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he", "2. ENPY / NPSH AVAILABLE", "substitution")
@@ -876,8 +876,8 @@ class SuctionNPSHPage(ttk.Frame):
         self._detail_values["flow_velocity"].set(f"{value(loss.flow_velocity_m_s)} m/s")
         self._detail_values["reynolds_number"].set(value(loss.reynolds_number))
         self._detail_values["flow_regime"].set(self._regime_text(loss.flow_regime))
-        self._detail_values["relative_roughness"].set(value(loss.relative_roughness))
-        self._detail_values["friction_factor"].set(value(loss.friction_factor))
+        self._detail_values["relative_roughness"].set(format_small_number(loss.relative_roughness))
+        self._detail_values["friction_factor"].set(format_small_number(loss.friction_factor))
         self._detail_values["pipe_loss"].set(f"{value(loss.pipe_friction_loss_m)} m")
         self._detail_values["local_loss"].set(f"{value(loss.local_loss_m)} m")
         self._detail_values["k_total"].set(value(loss.local_loss_coefficient_total))
@@ -885,8 +885,8 @@ class SuctionNPSHPage(ttk.Frame):
             f"{self._translate('result.flow_velocity')}: {value(loss.flow_velocity_m_s)} m/s    "
             f"{self._translate('result.reynolds_number')}: {value(loss.reynolds_number)}    "
             f"{self._translate('result.flow_regime')}: {self._regime_text(loss.flow_regime)}",
-            f"{self._translate('result.relative_roughness')}: {value(loss.relative_roughness)}    "
-            f"{self._translate('result.friction_factor')}: {value(loss.friction_factor)}",
+            f"{self._translate('result.relative_roughness')}: {format_small_number(loss.relative_roughness)}    "
+            f"{self._translate('result.friction_factor')}: {format_small_number(loss.friction_factor)}",
             f"{self._translate('result.pipe_friction_loss')}: {value(loss.pipe_friction_loss_m)} m    "
             f"{self._translate('result.local_loss_coefficient')}: {value(loss.local_loss_coefficient_total)}    "
             f"{self._translate('result.local_loss')}: {value(loss.local_loss_m)} m",

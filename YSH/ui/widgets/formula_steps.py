@@ -21,11 +21,13 @@ class StepSection:
     details: bool = False
 
 
-def number(value: float) -> str:
-    """Format a copy using the shared V2 precision target."""
-    from ui.formatting import format_user_number
+def number(value: float, symbol: str = "") -> str:
+    """Format a copy using the shared V2 precision target (the friction factor keeps three significant digits)."""
+    from ui.formatting import format_scientific, format_small_number, format_user_number
+    if symbol == "f":
+        return format_small_number(value)
     if 0 < abs(value) < 0.005:
-        return f"{value:.2e}".replace(".", ",")
+        return format_scientific(value)
     return format_user_number(value)
 
 
@@ -54,10 +56,10 @@ def step_sections(step: FormulaStep, translate: Callable[[str], str]) -> tuple[S
     sections = [StepSection("formula", tr(step.formula_text) if step.formula_text.startswith("formula2.") else step.formula_text)]
     if step.variables:
         rows = [(tr("formula2.symbol"), tr("formula2.description"), tr("formula2.value"), tr("formula2.unit"))]
-        rows.extend((v.symbol, tr(v.terminology_key), number(v.value), v.unit) for v in step.variables)
+        rows.extend((v.symbol, tr(v.terminology_key), number(v.value, v.symbol), v.unit) for v in step.variables)
         sections.append(StepSection("variables", rows=tuple(rows)))
     if step.reference_variables:
-        rows = tuple((v.context or "", v.symbol, tr(v.terminology_key), number(v.value), v.unit)
+        rows = tuple((v.context or "", v.symbol, tr(v.terminology_key), number(v.value, v.symbol), v.unit)
                      for v in step.reference_variables)
         sections.append(StepSection("reference_data", rows=rows, details=True))
     if step.engineering_basis_json:
@@ -115,9 +117,9 @@ def step_sections(step: FormulaStep, translate: Callable[[str], str]) -> tuple[S
     if links:
         sections.append(StepSection("technical_details", rows=links, details=True))
     if step.substitution or step.variables:
-        binding = "; ".join(f"{v.symbol} = {number(v.value)} {v.unit}" for v in step.variables)
+        binding = "; ".join(f"{v.symbol} = {number(v.value, v.symbol)} {v.unit}" for v in step.variables)
         sections.append(StepSection("substitution", step.substitution or binding))
-    sections.append(StepSection("result", f"{step.result_symbol} = {number(step.result_value)} {step.result_unit}"))
+    sections.append(StepSection("result", f"{step.result_symbol} = {number(step.result_value, step.result_symbol)} {step.result_unit}"))
     if step.check:
         check = step.check
         parts = [tr(f"formula2.check.{check.status.value}")]

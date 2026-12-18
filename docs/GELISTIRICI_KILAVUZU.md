@@ -618,8 +618,12 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
   (`engineering/input_parsing.py` ikisini de kabul eder), ama arayüzün **gösterdiği her
   sayı virgüllüdür**. Alanlara ve etiketlere sayı yazarken `str(değer)` ya da f-string
   kullanmayın: yuvarlamadan, düzenlenebilir metin için `ui/formatting.py::format_input_number`,
-  yuvarlanmış sonuç gösterimi için `format_user_number` kullanın. Raporlar dil ayarına göre
-  biçimlenir (`ReportLanguage.number`) ve bu kuralın dışındadır.
+  yuvarlanmış sonuç gösterimi için `format_user_number` kullanın. Doğası gereği küçük olan
+  değerler (sürtünme katsayısı f, bağıl pürüzlülük k/Di, kinematik viskozite m²/s) iki ondalıkla
+  sıfıra yuvarlanır (0,0251 → 0,03; 7,09 × 10⁻⁵ → 0,00): bunlar için
+  `engineering/precision.py::format_small_number` (üç anlamlı rakam, 0,001'in altında
+  `7,09 × 10⁻⁵`) ve `format_scientific` kullanılır; Word raporları aynı yazılışı verir.
+  Raporlar dil ayarına göre biçimlenir (`ReportLanguage.number`) ve bu kuralın dışındadır.
 - Kütüphane kayıtlarının (malzeme, yüzey durumu, akışkan, kural adı) İngilizce saklanan
   metinlerini listelerde ve etiketlerde **ham göstermeyin**: etiketi
   `i18n/catalog_text.py::catalog_text(translate, metin)` ile üretin, ama kayıt

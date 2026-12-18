@@ -7,6 +7,7 @@ import json
 from typing import TypeAlias
 
 from engineering.formula.models import FormulaStep, ordered_steps
+from engineering.precision import format_scientific
 from engineering.provenance import SourceReference
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.snapshots.serialization import decode
@@ -333,5 +334,7 @@ def format_number(value: Scalar) -> str:
     if isinstance(value, bool):
         return 'Evet' if value else 'Hayır'
     if isinstance(value, (int, float)):
+        if 0 < abs(value) < 1e-4:
+            return format_scientific(value, 4)
         return (f'{value:.4g}' if 0 < abs(value) < 1 else f'{value:.2f}').replace('.', ',')
     return str(value)
