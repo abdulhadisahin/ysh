@@ -272,7 +272,7 @@ def page_stub() -> DischargeHeadLossPage:
     page._fields={key:Var(value) for key,value in dict(d='101',q='20',nu='2',l='20',k='0.015',h='2').items()}
     page._entries={key:Widget() for key in ('d','q')}
     page._source_mode='manual';page._source=Var();page._material=Var()
-    page._material_ids={};page._material_box=Widget();page._roughness_entry=Widget()
+    page._material_ids={};page._material_box=Widget();page._roughness_entry=Widget();page._standard_roughness_button=Widget()
     page._viscosity_unit=Var('cSt');page._warning_fluid=Var();page._warning_fluid_codes={}
     page._warning_panel=SimpleNamespace(set_findings=lambda _:None)
     page._items={'test':LocalLossItem('test',2,.5)}

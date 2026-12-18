@@ -2,6 +2,12 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Second real run of the save / open audit (differences fell from 640 to 6). Test fixes: the fake pages of `test_suction_v2_phase9.py` and
+  `test_discharge_v2_phase8.py` had no `_standard_roughness_button` (added with "Standarda dön") so 7 tests failed; `reopen()` of
+  `test_save_open_realtk.py` called `update_idletasks` on the window object instead of its Tk root. Audit tool: in a fire project it
+  now reads, fills and presses only the fire page (it had pressed the hidden fuel tabs, whose calculations the program correctly
+  refuses in a fire project: "Report system family does not match the calculation module", 27 "tarihsel kayıt saklanamadı" boxes),
+  and it prints which code marks a page "engineering context changed" while a project is calculated or opened.
 - Fixes found by the first real run of the save / open audit. (1) Suction & NPSH: opening a project did not restore "Sistem akışkanı"
   (a `#` comment on a long `;`-joined line of `load_state` swallowed the `_set_warning_fluid` call; it now runs as its own statement).
   `tests/test_no_code_hidden_in_comments.py` (no Tk) scans the program for any comment that hides code and checks by syntax tree that

@@ -185,13 +185,13 @@ def run_phase(phase: str, data: str, out: Path) -> None:
             yield from walk(child)
 
     def page_roots(window) -> list[tk.Misc]:
-        """The pages of the open project's family. The fire page exists in a new process only because the program reopens the
-        last project at start, so it must not be read for a fuel or seawater project."""
-        found = list(getattr(window, "_pages", {}).values())
-        fire = getattr(window, "_fire_workspace", None)
-        if fire is not None and window._project_persistence_service.active_system_family == "fire":
-            found.append(fire)
-        return found
+        """The pages a person can reach in the open project: the calculation tabs for fuel and seawater, the fire page for fire.
+        The other family's pages exist in the window but are hidden (a fuel page cannot calculate in a fire project: its report
+        family does not match), and the fire page exists in a new process only because the program reopens the last project."""
+        if window._project_persistence_service.active_system_family == "fire":
+            fire = getattr(window, "_fire_workspace", None)
+            return [fire] if fire is not None else []
+        return list(getattr(window, "_pages", {}).values())
 
     def in_search_box(widget: tk.Misc) -> bool:
         """A table's search / filter box is a view setting, not project data: it is never saved and must not be typed into."""
@@ -324,6 +324,8 @@ def run_phase(phase: str, data: str, out: Path) -> None:
         def explain_stale(label: str, moment: str) -> None:
             """Why a page says 'engineering context changed' right after opening: what the program looked at to decide it."""
             controller = window._engineering_context_controller
+            if persistence.active_system_family == "fire":
+                return
             for module, page in window._pages.items():
                 if not getattr(page, "_engineering_context_stale", False):
                     continue
@@ -337,11 +339,39 @@ def run_phase(phase: str, data: str, out: Path) -> None:
                     f"{label} ({moment}): {module} 'degisti' diyor; formul adimi var={bool(page._formula_steps())}; "
                     f"kurallar degisti={rules}; hesap kaydi var={snapshot is not None}; baglantilar={links}")
 
+        watch: dict[str, object] = {"on": False, "label": ""}
+
+        def install_stale_watch() -> None:
+            """Report which code marks a page 'engineering context changed' while a project is being opened."""
+            for page in window._pages.values():
+                cls = type(page)
+                if cls.__dict__.get("_ysh_watch"):
+                    continue
+
+                def hook(self, name, value) -> None:
+                    if name == "_engineering_context_stale" and value and watch["on"]:
+                        frames = [f"{Path(f.filename).name}:{f.name}:{f.lineno}" for f in traceback.extract_stack(limit=12)[:-1]
+                                  if "tkinter" not in f.filename and "kaydet_ac" not in f.filename]
+                        module = next((m for m, p in window._pages.items() if p is self), "?")
+                        line = f"{watch['label']}: {module} isaretleyen kod: " + " < ".join(reversed(frames[-7:]))
+                        if line not in state["info"]:  # type: ignore[operator]
+                            state["info"].append(line)  # type: ignore[union-attr]
+                    object.__setattr__(self, name, value)
+
+                cls.__setattr__ = hook  # type: ignore[assignment]
+                cls._ysh_watch = True  # type: ignore[attr-defined]
+
         def reopen(project_id) -> None:
             project = persistence.get_project(project_id)
             window._clear_all_pages()
             settle(root)
-            if not window._activate_project(project, quiet=True):
+            install_stale_watch()
+            watch.update(on=True, label=f"{project.display_name} (acilirken)")
+            try:
+                opened = window._activate_project(project, quiet=True)
+            finally:
+                watch["on"] = False
+            if not opened:
                 raise RuntimeError("proje acilamadi")
             settle(root)
             explain_stale(project.display_name, "acildiktan sonra")
@@ -373,7 +403,13 @@ def run_phase(phase: str, data: str, out: Path) -> None:
                     if project is None:
                         raise RuntimeError("etkin proje yok")
                     label = project.display_name
-                    state["info"].append(f"{label}: {press_calculate(window)} Hesapla dugmesine basildi")  # type: ignore[union-attr]
+                    install_stale_watch()
+                    watch.update(on=True, label=f"{label} (hesaplarken)")
+                    try:
+                        pressed = press_calculate(window)
+                    finally:
+                        watch["on"] = False
+                    state["info"].append(f"{label}: {pressed} Hesapla dugmesine basildi")  # type: ignore[union-attr]
                     settle(root)
                     inputs0, results0 = read_inputs(window), read_results(window)
                     live = project_state(window)

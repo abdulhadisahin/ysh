@@ -30,7 +30,7 @@ def reopen(window) -> None:
     assert window._save_project()
     window._clear_all_pages()
     assert window._activate_project(project, quiet=True)
-    window.update_idletasks()
+    window._root.update_idletasks()
 
 
 @pytest.mark.parametrize("module", ["suction_npsh", "discharge_head_loss"])

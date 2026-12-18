@@ -213,7 +213,7 @@ def suction_page() -> SuctionNPSHPage:
     page._pipe_entries={key:Widget() for key in ('diameter','flow')}
     page._viscosity_unit=Var('cSt');page._pressure_unit=Var('bar');page._vapour_unit=Var('bar')
     page._roughness_source_mode='manual';page._roughness_source=Var();page._material=Var();page._material_ids={}
-    page._material_box=Widget();page._roughness_entry=Widget()
+    page._material_box=Widget();page._roughness_entry=Widget();page._standard_roughness_button=Widget()
     page._warning_fluid=Var();page._warning_fluid_codes={}
     page._suppress_dirty=False;page._events=[];page._dirty_callback=lambda:page._events.append('dirty')
     page._service=SuctionNPSHService(object());page._items={'test':LocalLossItem('test',2,.5)}
