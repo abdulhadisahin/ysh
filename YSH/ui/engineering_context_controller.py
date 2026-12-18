@@ -15,6 +15,21 @@ FIELD_MAP={'discharge_head_loss':{'kinematic_viscosity':'nu','absolute_roughness
 
 MATERIAL_PAGES=('pipe_design','discharge_head_loss','suction_npsh')  # pages with their own pipe-material box
 
+def snapshot_velocity(snapshot):
+    """Flow velocity a frozen calculation was judged against (None when the calculation has none): the velocity rules are
+    evaluated only with it, so only then are rules part of what was frozen."""
+    module=snapshot.module_code.value
+    if module=='fire_hazen_williams':
+        from engineering.pipe_design.selection import actual_velocity
+        from engineering.fire.units import lpm_to_m3h
+        values=snapshot.evidence['facts']['fire']['normalized_inputs']
+        return actual_velocity(lpm_to_m3h(values['flow_lpm']),values['inside_diameter_mm'])
+    if module=='pipe_design':
+        variable=next((v for step in snapshot.formula_steps for v in step.variables if v.symbol=='V'),None)
+        return variable.value if variable else None
+    step=next((step for step in snapshot.formula_steps if step.result_symbol=='V'),None)
+    return step.result_value if step else None
+
 def _conversion_equal(a,b):
     """Allow only machine rounding of unit conversion, never engineering tolerance."""
     return a==b or abs(a-b)<=4*max(math.ulp(a),math.ulp(b))
@@ -231,6 +246,11 @@ class EngineeringContextController:
         self.refresh_labels()
     def rules_changed(self,snapshot,module):
         if self.family() is None or snapshot is None or not snapshot.formula_steps:return False
+        try:
+            # A calculation without a flow velocity (the wall thickness, a pump design) was frozen without evaluating any velocity
+            # rule, so the rules now in force cannot differ from rules that were never applied.
+            if snapshot_velocity(snapshot) is None:return False
+        except (KeyError,TypeError):pass  # unknown evidence layout: compare as before
         annotation=snapshot.formula_steps[0].engineering_basis_json
         if not annotation:return False
         frozen=json.loads(annotation).get('rules',[])
@@ -420,22 +440,12 @@ class EngineeringContextController:
             item['is_override']=link.overridden
             if module=='discharge_head_loss' and name=='density':item['use_role']='REFERENCE_ONLY'
             payload['values'].append(item)
-        evidence=snapshot.evidence;velocity=None
+        evidence=snapshot.evidence
         if family=='seawater':
             payload['seawater_basis']=self.catalog.seawater_basis(context,module)
             if module in self.hydraulic_modules:
                 payload['seawater_basis']['fluid_ready']=all(self.references_for(module).get(n,{}).get('default_value') is not None for n in ('density','kinematic_viscosity'))
-        if module=='pipe_design':
-            variable=next((v for step in snapshot.formula_steps for v in step.variables if v.symbol=='V'),None)
-            velocity=variable.value if variable else None
-        else:
-            variable=next((step for step in snapshot.formula_steps if step.result_symbol=='V'),None)
-            if variable:velocity=variable.result_value
-        if module=='fire_hazen_williams':
-            from engineering.pipe_design.selection import actual_velocity
-            from engineering.fire.units import lpm_to_m3h
-            values=evidence['facts']['fire']['normalized_inputs']
-            velocity=actual_velocity(lpm_to_m3h(values['flow_lpm']),values['inside_diameter_mm'])
+        velocity=snapshot_velocity(snapshot)
         roles={'fire_hazen_williams':'hw','fire_foam_system':'foam'}
         rules=self.catalog.matching_rules(context,family,roles.get(module,module))
         findings=[]

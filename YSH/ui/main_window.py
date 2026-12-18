@@ -1098,6 +1098,9 @@ class MainWindow:
                     persistence, "has_saved_state", lambda _project_id: True
                 )(project.id)
                 _, state = persistence.open(project.id)
+                # Before the pages are loaded: the engineering context compares the rules of the last calculation of each page
+                # with the rules now in force, and a calculation of the project that is being left says nothing about this one.
+                MainWindow._clear_word_snapshots(self)
                 if has_saved_state:
                     self._load_all_page_states(state)
                 else:
@@ -1123,7 +1126,6 @@ class MainWindow:
             return False
         self._active_project = project
         MainWindow._refresh_family_selector(self)
-        MainWindow._clear_word_snapshots(self)
         if hasattr(self, "_projects_tree"):
             search = getattr(self, "_project_search", None)
             if search is not None and search.get():

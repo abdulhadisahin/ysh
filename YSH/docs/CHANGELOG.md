@@ -2,6 +2,15 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Engineering context: Pipe Design and Transfer Pump said "Mühendislik bağlamı değişti; yeniden hesaplayın" when a calculated project was
+  opened unchanged, and Pipe Design said it right after a Basma/Emme "Hesapla" in a seawater project. `rules_changed` compared the
+  velocity rules now in force with the rules frozen at the last calculation, but a calculation without a flow velocity (wall
+  thickness, pump design) freezes no rule at all, so any existing rule looked like a change. It now compares only calculations that
+  had a velocity (`snapshot_velocity`, shared with `freeze`). Also, opening a project clears the previous project's report
+  snapshots before its pages are loaded (they were cleared afterwards, so the check ran against the old project's calculations).
+  `tests/test_rules_changed_without_velocity.py` (no Tk) and a real-Tk test in `test_save_open_realtk.py`. Audit tool: only the tabs
+  of the project's family are read and pressed (the Transfer Pump tab is hidden in a seawater project and refuses to report there,
+  which was the remaining "tarihsel kayıt saklanamadı").
 - Second real run of the save / open audit (differences fell from 640 to 6). Test fixes: the fake pages of `test_suction_v2_phase9.py` and
   `test_discharge_v2_phase8.py` had no `_standard_roughness_button` (added with "Standarda dön") so 7 tests failed; `reopen()` of
   `test_save_open_realtk.py` called `update_idletasks` on the window object instead of its Tk root. Audit tool: in a fire project it

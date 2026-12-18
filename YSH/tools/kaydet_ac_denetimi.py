@@ -122,6 +122,7 @@ def run_phase(phase: str, data: str, out: Path) -> None:
     import tkinter as tk
     from tkinter import messagebox
 
+    from services.engineering_warning_center import FAMILY_MODULES
     from tools.turkce_siniflandirma import collect_texts
 
     state: dict[str, object] = {"findings": {key: [] for key, _ in SECTIONS}, "info": [], "notes": [], "errors": [], "boxes": [], "dialogs": [], "logs": []}
@@ -188,10 +189,11 @@ def run_phase(phase: str, data: str, out: Path) -> None:
         """The pages a person can reach in the open project: the calculation tabs for fuel and seawater, the fire page for fire.
         The other family's pages exist in the window but are hidden (a fuel page cannot calculate in a fire project: its report
         family does not match), and the fire page exists in a new process only because the program reopens the last project."""
-        if window._project_persistence_service.active_system_family == "fire":
+        family = window._project_persistence_service.active_system_family
+        if family == "fire":
             fire = getattr(window, "_fire_workspace", None)
             return [fire] if fire is not None else []
-        return list(getattr(window, "_pages", {}).values())
+        return [page for module, page in getattr(window, "_pages", {}).items() if family is None or module in FAMILY_MODULES[family]]
 
     def in_search_box(widget: tk.Misc) -> bool:
         """A table's search / filter box is a view setting, not project data: it is never saved and must not be typed into."""
@@ -327,6 +329,8 @@ def run_phase(phase: str, data: str, out: Path) -> None:
             if persistence.active_system_family == "fire":
                 return
             for module, page in window._pages.items():
+                if module not in FAMILY_MODULES[persistence.active_system_family]:
+                    continue
                 if not getattr(page, "_engineering_context_stale", False):
                     continue
                 links = {name: f"eski={link.stale}/kayip={link.source_missing}" for name, link in controller.links.get(module, {}).items()}

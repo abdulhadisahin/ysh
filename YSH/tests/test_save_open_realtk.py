@@ -66,3 +66,10 @@ def test_a_band_rebuilt_with_the_context_unchanged_corrects_a_fluid_text_that_is
     panel.refresh("")
     assert panel.fluid_box.get() == correct
 
+
+def test_opening_an_unchanged_project_marks_no_page_as_changed(shell) -> None:
+    """A project saved right after its calculations must not say "engineering context changed" when it is opened."""
+    window = shell
+    assert ExampleProject(window).build().complete
+    reopen(window)
+    assert [m for m, page in window._pages.items() if getattr(page, "_engineering_context_stale", False)] == []
