@@ -105,6 +105,17 @@ def test_the_collector_reads_captions_choices_tabs_headings_and_cells() -> None:
     assert all(item.is_data for item in shown if item.kind == "cell")
 
 
+def test_an_input_box_shows_its_value_not_the_name_of_its_variable() -> None:
+    # Tk answers cget("text") of an entry or combobox with the variable's name ("PY_VAR21"); that is no text on the screen.
+    entry = Fake("TEntry", ".e", text="PY_VAR21", textvariable="v", vars={"v": "12,5"})
+    box = Fake("TCombobox", ".c", text="PY_VAR39", textvariable="w", vars={"w": "Karbon Çelik"}, values=("Karbon Çelik",))
+    label = Fake("TLabel", ".l", text="PY_VAR7")  # a caption that really shows a variable name is still reported
+    texts = {(item.kind, item.text) for item in collect_texts(Fake("Tk", ".", [entry, box, label]))}
+    assert ("text", "12,5") in texts and ("text", "Karbon Çelik") in texts
+    assert ("text", "PY_VAR21") not in texts and ("text", "PY_VAR39") not in texts
+    assert ("text", "PY_VAR7") in texts
+
+
 def test_a_widget_that_cannot_be_read_is_skipped_not_fatal() -> None:
     class Broken(Fake):
         def winfo_children(self):

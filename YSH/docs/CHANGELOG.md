@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Turkish audit tool: section G listed 122 false alarms ("PY_VAR21" …). An entry or combobox has no `text` option; Tk answers
+  `cget("text")` with the name of its variable. The collector no longer reads `text` from `TEntry`, `TCombobox` and `TSpinbox`
+  (their shown value is still read through the variable); a caption that really shows a variable name is still reported.
+- Two outdated tests updated (the surface table now shows the Turkish material and status names; the Basma page test lacked the
+  head-distribution bar added in 0b849d3). A material label no longer repeats its name when the designation already contains it
+  ("HDPE (PE100 (HDPE))" → "PE100 (HDPE)").
+
 - Calculation history: selecting a record whose recorded findings carry a message with placeholders (a value issue "{property}:
   {status}", a rule finding "{name}: {status}", the D243 velocity limit) failed with `KeyError: 'property'` and the window showed
   "Beklenmeyen hata". The window now builds the text the way the warning panel and the report do (`history_presentation.finding_message`)

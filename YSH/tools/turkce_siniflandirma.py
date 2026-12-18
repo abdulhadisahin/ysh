@@ -161,6 +161,9 @@ def _words(value: object) -> list[str]:
     return [str(value)] if value not in (None, "") else []
 
 
+ENTRY_CLASSES = frozenset({"TEntry", "Entry", "TCombobox", "Combobox", "TSpinbox", "Spinbox"})
+
+
 def collect_texts(widget) -> list[Shown]:
     """Every text under a widget: captions, shown values, list choices, headings, tabs, menus, titles and notes.
 
@@ -182,7 +185,8 @@ def collect_texts(widget) -> list[Shown]:
             if text.strip():
                 found.append(Shown(where, kind, text, kind_class))
 
-    add("text", call("cget", "text", default=""))
+    if kind_class not in ENTRY_CLASSES:  # a box has no caption: Tk answers "text" with the name of its variable
+        add("text", call("cget", "text", default=""))
     variable = call("cget", "textvariable", default="")
     if variable:
         add("text", call("getvar", str(variable), default=""))
