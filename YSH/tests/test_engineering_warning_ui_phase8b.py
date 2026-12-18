@@ -71,6 +71,7 @@ def test_discharge_render_result_reacts_to_context_without_changing_result() -> 
     page._set_semantic_messages = lambda _messages: None
     page._result_summary = page._system_head_summary = page._local_loss_summary = page._pipe_loss_summary = page._total_loss_summary = page._reynolds_summary = page._relative_roughness_summary = page._friction_factor_summary = page._k_total_summary = _Value()
     page._translate = lambda key, **_kwargs: key
+    page._head_breakdown = SimpleNamespace(set_shares=lambda *_shares: None)  # the distribution bar of the Basma page
     page._render_result()
     assert page._warning_panel.findings[0].actual_value == 2.30
     page._warning_fluid.set("Deniz Suyu")

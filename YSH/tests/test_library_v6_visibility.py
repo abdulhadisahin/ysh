@@ -66,7 +66,7 @@ def test_visible_catalog_navigation_fluid_details_and_distinct_rules(shell,langu
         assert len(window._controller.records)==13  # eleven D243 rows + the two Hydraulic Institute rows (Cu-Ni 70/30, aluminium brass)
         surface=next(r for r in window._controller.records if r.code=='CARBON_NEW')
         values=window._tree.item(str(surface.id),'values')
-        assert 'mm' in values[1] and values[2]=='Carbon Steel' and values[3]=='NEW_COMMERCIAL'
+        assert 'mm' in values[1] and values[2]==catalog_text(window._translate,'Carbon Steel') and values[3]==catalog_text(window._translate,'NEW_COMMERCIAL')
         assert w._translate('engineering.property.absolute_roughness')==window._tree.heading('value','text')
     finally:
         w.unregister_localizable(window);window.destroy();w._localization.set_language(old)

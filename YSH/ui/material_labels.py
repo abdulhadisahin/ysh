@@ -17,8 +17,8 @@ def _shown(translate, name, designation):
 
 
 def _repeats(name, designation):
-    """The designation already starts with the name: ``Cast Iron`` + ``Cast Iron (asphalt dipped)``."""
-    return bool(name) and designation.casefold().startswith(name.casefold())
+    """The designation already holds the name: ``Cast Iron`` + ``Cast Iron (asphalt dipped)``, ``HDPE`` + ``PE100 (HDPE)``."""
+    return bool(name) and name.casefold() in designation.casefold()
 
 
 def material_label(name, designation, translate=None):
