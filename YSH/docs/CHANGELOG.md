@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- New `tests/test_calculation_accuracy.py` (85 tests, 0.4 s, no Tk): the calculation engines are compared with references that do not
+  use the program's own arithmetic — a separate Colebrook-White solver (143 Re × e/D points, worst difference 7e-12), the Moody chart,
+  exact SI Darcy-Weisbach and Hagen-Poiseuille, `statistics` regression, closed-form algebra and hand-worked cases. It covers the
+  laminar / transitional / turbulent limits (2300 and 4000, continuity), local losses, system head and pressure equivalent, ENPY and
+  its boundaries, pipe diameter and DN choice, wall thickness (inverse check, bend allowance), transfer-pump regression and design
+  sizing, foam and Hazen-Williams, unit conversions, the velocity and NPSH warning bounds, and the factory roughness / strength data.
+  No calculation error was found. 20 deliberate one-line mutations of the calculation code were all caught. The YSH coefficients
+  6.4×10⁶ (straight pipe) and 6400 (local loss) are pinned as 0.35 % above the exact SI constants, as in the Excel method.
 - Turkish audit tool: section G listed 122 false alarms ("PY_VAR21" …). An entry or combobox has no `text` option; Tk answers
   `cget("text")` with the name of its variable. The collector no longer reads `text` from `TEntry`, `TCombobox` and `TSpinbox`
   (their shown value is still read through the variable); a caption that really shows a variable name is still reported.

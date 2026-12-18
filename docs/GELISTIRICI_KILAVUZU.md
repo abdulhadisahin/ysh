@@ -183,6 +183,15 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   yazın; plansız sapma bir hatadır.
 - Excel ile karşılaştırma gibi yineleme içeren hesaplarda sapmayı testte **açık
   bir toleransla** yazın.
+- `tests/test_calculation_accuracy.py` hesapların **bağımsız doğruluk** testidir (yarım
+  saniyede çalışır, Tk ve veritabanı gerekmez; hesap koduna dokunduktan sonra ilk bunu
+  çalıştırın). Referansları programın kendi aritmetiğinden almaz: ayrı bir Colebrook
+  çözücüsü (ikiye bölme), tam SI Darcy-Weisbach ve Hagen-Poiseuille, `statistics`
+  regresyonu, kapalı biçimli cebir, Moody çizelgesi değerleri ve elle yazılmış sayılar
+  (türetimi yanındaki yorumda). Basma/Emme hesabının 6,4×10⁶ ve 6400 katsayıları tam SI
+  sabitinden %0,35 yüksektir (Excel yöntemi); bu oran testte bilerek sabitlenmiştir,
+  değişirse kayıtlı bütün projelerin sonuçları değişir. Hesap formülüne yeni bir
+  dal eklerseniz referansını da bu dosyaya, programın koduna bakmadan yazın.
 - Rapor içeriğini doğrulayan testler üretilen `.docx` dosyasını okur:
   `tests/report_text.py` içindeki `docx_text(bytes)` (paragraflar ve tablo hücreleri
   gövde sırasıyla) ve `word_text(report)` (`render_word` çıktısı) yardımcılarını
