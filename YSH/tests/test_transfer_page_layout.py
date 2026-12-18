@@ -120,7 +120,7 @@ def record(ship, **changes):
 
 def test_the_folded_line_says_factory_list_while_nothing_was_changed() -> None:
     page = page_with(_all_references=[record(ship) for ship in FACTORY_SHIPS])
-    assert page._references_summary() == '10 gemi · fabrika listesi'
+    assert page._references_summary() == '18 gemi · fabrika listesi'
 
 
 @pytest.mark.parametrize('change', ['edited', 'added', 'deleted', 'renamed'])

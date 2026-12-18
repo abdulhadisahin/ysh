@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- The factory reference ships of the empirical (Ampirik) transfer calculation are now 18: the nine of the project document's Table 5 and the nine the
+  user added on 18.12.2026 (TEPE SINIFI HSHM, TCG UFUK, TCG AKAR, TCG YB.K.G., TCG DERYA, TCG Ü.A.E., TCG YZB. G.D., TCG ALB.H.B., TCG YZB.İ.T.; source
+  `D243 gemi listesi`, no design pressure note). TVEG is the same ship as TCG UFUK (233,8 m³ / 20 m³/h) and left the list. The fit of the factory list is
+  y = 0,0390x + 31,754, R² = 0,9359 (the ten ships of the document gave y = 0,0582x + 5,9436, R² = 0,7743). Library step 22 (`update_factory_ships`)
+  updates an existing library: a ship the user typed under one of these names becomes that factory ship and keeps its values, a missing one is inserted,
+  an unchanged TVEG is removed (a changed one stays as the user's own); the library is backed up before the upgrade as for every step. Tests:
+  `test_factory_lists.py`.
 - Friction factor and relative roughness are no longer rounded to two decimals on the screen: f 0,02508 showed as 0,03 and k/Di 7,09 × 10⁻⁵ as
   0,00. They now show three significant digits (`0,0251`), and below 0,001 as `7,09 × 10⁻⁵` (also ν in the suction formula panel, the formula
   steps and the Word reports, which wrote `7,09e-05`). Other results keep two decimals. Display only: calculations and saved values are unchanged.

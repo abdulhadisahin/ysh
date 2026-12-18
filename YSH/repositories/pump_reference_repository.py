@@ -4,7 +4,7 @@ import sqlite3
 from collections.abc import Iterable
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
-from core.factory_defaults import FactoryShip, SHIP_SOURCE
+from core.factory_defaults import FactoryShip
 from core.pump_reference import PumpReference
 from database.library_database import LibraryDatabase
 class PumpReferenceRepository:
@@ -48,7 +48,7 @@ class PumpReferenceRepository:
                 if row is None:row=c.execute("SELECT id FROM pump_references WHERE ship_name=? COLLATE NOCASE AND factory_key IS NULL",(ship.name,)).fetchone()
                 if row is not None and c.execute("SELECT 1 FROM pump_references WHERE ship_name=? COLLATE NOCASE AND id!=?",(ship.name,row["id"])).fetchone():continue
                 if row is None and c.execute("SELECT 1 FROM pump_references WHERE ship_name=? COLLATE NOCASE",(ship.name,)).fetchone():continue
-                values=(ship.name,ship.fuel_capacity_m3,ship.pump_capacity_m3h,ship.description,SHIP_SOURCE)
+                values=(ship.name,ship.fuel_capacity_m3,ship.pump_capacity_m3h,ship.description,ship.source)
                 if row is None:c.execute("INSERT INTO pump_references (id,ship_name,fuel_capacity_m3,pump_capacity_m3h,description,source,created_at,modified_at,factory_key) VALUES (?,?,?,?,?,?,?,?,?)",(str(uuid4()),*values,now,now,ship.key))
                 else:c.execute("UPDATE pump_references SET ship_name=?,fuel_capacity_m3=?,pump_capacity_m3h=?,description=?,source=?,modified_at=?,factory_key=? WHERE id=?",(*values,now,ship.key,row["id"]))
                 restored+=1

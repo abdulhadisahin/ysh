@@ -441,9 +441,11 @@ bağımsızdır: boşaltılacak hacmi ve nominal tulumba debisini yazın; süre
 **Referans gemi listesi (fabrika ayarı).** Liste ve regresyon grafiği yalnızca *Ampirik* kart seçiliyken
 görünür ve **Referans gemiler ve regresyon ▸** satırının arkasında kapalı durur; açmak için satıra
 tıklayın. Satırın yanında gemi sayısı ve listenin hâlâ fabrika listesi olup olmadığı yazar
-(*10 gemi · fabrika listesi* ya da *… · özelleştirilmiş liste*). Program on referans gemiyle gelir
-(G, Barbaros, Ada ve İ sınıfı, TCG Alemdar, TCG Akın, Lojistik Destek Gemisi, TVEG, TCG Kılıç,
-A sınıfı mayın gemisi; kaynak: D243 proje belgesi Tablo 5). Bu gemiler listede kullanıcının
+(*18 gemi · fabrika listesi* ya da *… · özelleştirilmiş liste*). Program 18 referans gemiyle gelir:
+G, Barbaros, Ada ve İ sınıfı, TCG Alemdar, TCG Akın, Lojistik Destek Gemisi, TCG Kılıç ve A sınıfı
+mayın gemisi (kaynak: D243 proje belgesi Tablo 5) ile TEPE SINIFI HSHM, TCG UFUK, TCG AKAR,
+TCG YB.K.G., TCG DERYA, TCG Ü.A.E., TCG YZB. G.D., TCG ALB.H.B. ve TCG YZB.İ.T. (kaynak: D243 gemi
+listesi). Bu gemiler listede kullanıcının
 gemileriyle birlikte görünür ve bağıntıya dahildir. Listeyi dilediğiniz gibi
 değiştirebilirsiniz: **Ekle**, **Düzenle**, **Sil**. Listenin altındaki **Fabrika
 Ayarlarına Dön** düğmesi, değiştirdiğiniz ya da sildiğiniz fabrika gemilerini ilk

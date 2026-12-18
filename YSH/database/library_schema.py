@@ -26,7 +26,7 @@ from engineering.catalog_seeds import (PROFILES, SURFACE_DEFAULT_NOTE, fluid_see
                                         surface_seeds)
 from core.factory_defaults import (AISI_316_DESCRIPTION, AISI_316_ID, AISI_316_NAME, AISI_316_ROUGHNESS_MM,
                                    AISI_316_SOURCE, AISI_316_YIELD_MPA, FACTORY_LOSS_COMPONENTS, FACTORY_SHIPS,
-                                   LOSS_SOURCE, SHIP_SOURCE)
+                                   LISTED_SHIPS, LOSS_SOURCE, RETIRED_FACTORY_SHIPS)
 from engineering.provenance import SourceType, VerificationStatus
 
 # Values come only from controlled domain enums, never user-provided SQL.
@@ -246,7 +246,7 @@ def add_factory_lists(connection: sqlite3.Connection) -> None:
     connection.executemany(
         "INSERT OR IGNORE INTO pump_references (id, ship_name, fuel_capacity_m3, pump_capacity_m3h, description, "
         "source, created_at, modified_at, factory_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [(str(uuid4()), ship.name, ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.description, SHIP_SOURCE,
+        [(str(uuid4()), ship.name, ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.description, ship.source,
           now, now, ship.key) for ship in FACTORY_SHIPS])
     connection.executemany(
         "INSERT OR IGNORE INTO local_loss_components (id, name, k_coefficient, description, source, factory_key, "
@@ -422,3 +422,39 @@ def _seed_asme_pipe_sizes(connection: sqlite3.Connection) -> None:
             "inside_diameter_mm,description,is_system,created_at,modified_at) VALUES(?,?,?,?,?,?,?,1,?,?)",
             [(str(uuid5(NAMESPACE_URL, f"d243:pipe-size:{code}:{dn}")), standard_id, dn, od, wall, inside, description, now, now)
              for dn, od, wall, inside in sizes()])
+
+
+def update_factory_ships(connection: sqlite3.Connection) -> None:
+    """Step 22: the factory reference ships become the 18 ships of the empirical list. Idempotent; the user's data is kept.
+
+    * A ship the user stored under the name of a new factory ship (same ship, typed by hand) becomes that factory ship
+      and keeps its own values, so a later "restore factory ships" knows it.
+    * A new factory ship the library does not hold yet is inserted.
+    * A factory ship that left the list (TVEG, the same ship as TCG UFUK) is removed when it still has its factory
+      values; one the user changed stays as the user's own record, without a factory key.
+    """
+    now = datetime.now(timezone.utc).isoformat()
+    for ship in LISTED_SHIPS:
+        if connection.execute("SELECT 1 FROM pump_references WHERE factory_key=?", (ship.key,)).fetchone():
+            continue
+        own = connection.execute("SELECT id FROM pump_references WHERE ship_name=? COLLATE NOCASE AND factory_key IS NULL",
+                                 (ship.name,)).fetchone()
+        if own is not None:
+            connection.execute("UPDATE pump_references SET factory_key=?, source=?, modified_at=? WHERE id=?",
+                               (ship.key, ship.source, now, own[0]))
+        else:
+            connection.execute(
+                "INSERT OR IGNORE INTO pump_references (id, ship_name, fuel_capacity_m3, pump_capacity_m3h, description, "
+                "source, created_at, modified_at, factory_key) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (str(uuid4()), ship.name, ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.description, ship.source,
+                 now, now, ship.key))
+    for ship in RETIRED_FACTORY_SHIPS:
+        row = connection.execute("SELECT id, fuel_capacity_m3, pump_capacity_m3h, description, ship_name FROM pump_references "
+                                 "WHERE factory_key=?", (ship.key,)).fetchone()
+        if row is None:
+            continue
+        unchanged = (row[1], row[2], row[3], row[4]) == (ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.description, ship.name)
+        if unchanged:
+            connection.execute("DELETE FROM pump_references WHERE id=?", (row[0],))
+        else:
+            connection.execute("UPDATE pump_references SET factory_key=NULL, modified_at=? WHERE id=?", (now, row[0]))

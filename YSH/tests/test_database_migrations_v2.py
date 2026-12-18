@@ -84,7 +84,7 @@ def test_fresh_library_is_created_from_the_baseline_with_explicit_engineering_ca
     db = LibraryDatabase(tmp_path / "fresh.db")
     db.initialize()
     with db.connection() as c:
-        assert _version(c) == LibraryDatabase.SCHEMA_VERSION == 21
+        assert _version(c) == LibraryDatabase.SCHEMA_VERSION == 22
         assert set(LIBRARY_TABLES) | {"schema_version","fluid_aliases","local_loss_components"} | set(TABLES) | set(MODELS) | set(COMPLETION_MODELS) == _tables(c)
         assert all(c.execute(f"SELECT count(*) FROM {name}").fetchone()[0] == 0 for name in TABLES if name not in ("fluids","rule_sets"))
         assert c.execute("SELECT count(*) FROM fluids").fetchone()[0] == 15

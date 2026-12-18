@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from uuid import NAMESPACE_URL, uuid5
 
 SHIP_SOURCE = "D243 Tablo 5"
+SHIP_LIST_SOURCE = "D243 gemi listesi"
 LOSS_SOURCE = "D243 Tablo 7–10"
 
 
@@ -20,11 +21,14 @@ class FactoryShip:
     name: str
     fuel_capacity_m3: float
     pump_capacity_m3h: float
-    design_pressure_bar: float
+    design_pressure_bar: float | None = None
+    source: str = SHIP_SOURCE
 
     @property
     def description(self) -> str:
-        """Table note kept with the record (decimal comma, as the project documents write it)."""
+        """Table note kept with the record (decimal comma, as the project documents write it); empty when not known."""
+        if self.design_pressure_bar is None:
+            return ""
         return f"Sistem dizayn basıncı {self.design_pressure_bar:g}".replace(".", ",") + " bar."
 
 
@@ -37,9 +41,9 @@ class FactoryLossComponent:
     description: str = ""
 
 
-# Tablo 5 without its first row: TF-2000 HSHM is the ship being designed, not a reference. The regression
-# of the project document (y = 0,0582x + 5,9436; R² = 0,7743) is exactly the fit of the ten ships below.
-FACTORY_SHIPS: tuple[FactoryShip, ...] = (
+# Tablo 5 without its first row: TF-2000 HSHM is the ship being designed, not a reference. TVEG of that table is
+# the same ship as TCG UFUK below (233,8 m³ / 20 m³/h) and left the list; it is counted once.
+TABLE_5_SHIPS: tuple[FactoryShip, ...] = (
     FactoryShip("g_class_frigate", "G Sınıfı Fırkateyn", 716.5, 45.0, 3.5),
     FactoryShip("barbaros_class_frigate", "Barbaros Sınıfı Fırkateyn", 422.4, 29.5, 2.5),
     FactoryShip("ada_class_corvette", "Ada Sınıfı Korvet", 222.15, 20.0, 2.5),
@@ -47,10 +51,30 @@ FACTORY_SHIPS: tuple[FactoryShip, ...] = (
     FactoryShip("tcg_alemdar", "TCG Alemdar", 376.47, 32.0, 14.0),
     FactoryShip("tcg_akin", "TCG Akın", 256.47, 25.0, 14.0),
     FactoryShip("logistic_support_ship", "Lojistik Destek Gemisi", 282.35, 10.0, 4.0),
-    FactoryShip("tveg", "TVEG", 233.8, 20.0, 2.5),
     FactoryShip("tcg_kilic", "TCG Kılıç", 89.42, 6.6, 1.5),
     FactoryShip("a_class_minelayer", "A Sınıfı Mayın Gemisi", 44.5, 9.6, 3.1),
 )
+
+# Ships added to the empirical list on 18.12.2026 (library step 22), written as the user typed them. The system
+# design pressure of these ships is not known, so their note stays empty.
+LISTED_SHIPS: tuple[FactoryShip, ...] = tuple(
+    FactoryShip(key, name, fuel, pump, None, SHIP_LIST_SOURCE) for key, name, fuel, pump in (
+        ("tepe_class_hshm", "TEPE SINIFI HSHM", 1144.0, 110.0),
+        ("tcg_ufuk", "TCG UFUK", 233.8, 20.0),
+        ("tcg_akar", "TCG AKAR", 12000.0, 500.0),
+        ("tcg_ybkg", "TCG YB.K.G.", 11300.0, 500.0),
+        ("tcg_derya", "TCG DERYA", 12050.0, 400.0),
+        ("tcg_uae", "TCG Ü.A.E.", 4800.0, 300.0),
+        ("tcg_yzbgd", "TCG YZB. G.D.", 4800.0, 300.0),
+        ("tcg_albhb", "TCG ALB.H.B.", 2000.0, 150.0),
+        ("tcg_yzbit", "TCG YZB.İ.T.", 2000.0, 150.0),
+    ))
+
+FACTORY_SHIPS: tuple[FactoryShip, ...] = TABLE_5_SHIPS + LISTED_SHIPS
+
+# A factory ship that left the list. A library that still holds it unchanged drops it (library step 22); an edited one stays
+# as the user's own record.
+RETIRED_FACTORY_SHIPS: tuple[FactoryShip, ...] = (FactoryShip("tveg", "TVEG", 233.8, 20.0, 2.5),)
 
 FACTORY_LOSS_COMPONENTS: tuple[FactoryLossComponent, ...] = (
     FactoryLossComponent("butterfly_valve", "Kelebek Valf", 2.15),

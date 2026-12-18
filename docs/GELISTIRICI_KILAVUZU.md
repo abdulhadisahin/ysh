@@ -297,9 +297,15 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   `PumpReferenceService.restore_factory_references`, `LocalLossComponentService`
   (`services/local_loss_component_service.py`; adı benzersiz, K ≥ 0). `ship_name`/`name` sütunları
   `COLLATE NOCASE` benzersizdir; SQLite bu karşılaştırmada yalnızca ASCII harfleri katlar
-  (`ı` ile `I` aynı sayılmaz). Tablo 5'te TF-2000 HSHM tasarlanan gemidir, referans değildir;
-  on gemi proje belgesindeki bağıntıyı (y = 0,0582x + 5,9436; R² = 0,7743) birebir üretir
-  (`tests/test_factory_lists.py`).
+  (`ı` ile `I` aynı sayılmaz). Fabrika listesi 18 gemidir: `TABLE_5_SHIPS` (proje belgesi Tablo 5'ten
+  dokuz gemi; TF-2000 HSHM tasarlanan gemidir, referans değildir) ve `LISTED_SHIPS` (18.12.2026'da
+  kullanıcının ampirik listesine eklediği dokuz gemi, adları yazıldığı gibi; tasarım basıncı bilinmediği için
+  notu boştur, kaynağı `D243 gemi listesi`). Tablo 5'teki TVEG, TCG UFUK ile aynı gemi olduğu için listeden
+  çıktı (`RETIRED_FACTORY_SHIPS`). On gemi (Tablo 5 + TVEG) proje belgesindeki bağıntıyı
+  (y = 0,0582x + 5,9436; R² = 0,7743) üretir; 18 gemilik fabrika listesi y = 0,0390x + 31,754, R² = 0,9359
+  verir (`tests/test_factory_lists.py`). Kütüphane adımı 22 (`update_factory_ships`) var olan kütüphaneleri
+  günceller: kullanıcının aynı adla yazdığı gemi fabrika gemisi olur ve kendi değerlerini korur, eksik gemi
+  eklenir, değişmemiş TVEG silinir, kullanıcının değiştirdiği TVEG kendi kaydı olarak kalır.
 - **Eski kütüphane dosyası** (16'dan küçük sürüm ya da sürümsüz eski dosya)
   `LibraryDatabase.initialize()` tarafından silinmeden `…\YSH\backups\libraries-v<eski>-<zaman>.db`
   olarak taşınır ve yeni bir kütüphane oluşturulur. Eski kütüphanedeki kullanıcı
