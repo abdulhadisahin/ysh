@@ -41,14 +41,21 @@ def is_cuni10(designation):
     return material_code(designation) in {'CUNIFE10', 'CUNI10FE', 'CUNI10FE1MN', 'CW352H'}
 
 
+# The project families that offer CuNi10Fe (fire-water projects do not). The same material carries the same 68 MPa and the same
+# EEMUA wall series in each of them.
+CUNI_FAMILIES = frozenset({'seawater', 'fuel'})
+
+
 def auxiliary_cuni_stress(designation, family):
     """68 MPa is already the allowable stress (DPO Standard), not a strength to divide by B.
 
     The user confirms that this application's seawater family is auxiliary
-    seawater. No design temperature is asked, so the value is the user's
-    criterion and never presented as a verified TL temperature selection.
+    seawater, and asked for the same material to be selectable in a fuel
+    project: fuel uses the same value. No design temperature is asked, so the
+    value is the user's criterion and never presented as a verified TL
+    temperature selection.
     """
-    if family != 'seawater' or not is_cuni10(designation):
+    if family not in CUNI_FAMILIES or not is_cuni10(designation):
         return None
     return {'value_mpa': 68.0, 'mode': 'DIRECT_ALLOWABLE',
             'source': 'DPO Standardı', 'table': '8.8', 'publication_date': None,
@@ -143,8 +150,8 @@ def verified_nominal_walls(designation, outside_mm, family, design_pressure_bar=
     Publication: February 1991; verification: 2026-11-25.
     """
     if is_cuni10(designation):
-        # Auxiliary seawater only, matching the CuNi allowable-stress scope.
-        series = cuni_series(design_pressure_bar) if family == 'seawater' else None
+        # The families that offer CuNi (``CUNI_FAMILIES``), matching the CuNi allowable-stress scope.
+        series = cuni_series(design_pressure_bar) if family in CUNI_FAMILIES else None
         table = EEMUA_144_16BAR_CUNI10 if series == 16 else {}
         wall = table.get(float(outside_mm))
         if wall is None:

@@ -21,17 +21,21 @@ class Reference:
     use_en: str
     basis: str  # 'primary' | 'secondary'
     url: str = ''
+    cuni_only: bool = False  # in a fuel report: printed only when the report's pipe is CuNi10Fe (a fuel project also uses steels)
 
 
 REFERENCES = (
     Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Tables 8.6, 8.7',
         'Boru minimum et kalınlığı (bakır alaşımı sütunu; proje deniz suyu dokümanındaki DN250/DN300 = 4 mm değeri TL metninden farklıdır, TL esas alınır)',
         'Minimum pipe wall thickness (copper-alloy column; the 4 mm for DN250/DN300 in the project seawater document differs from the TL text, TL is used)', 'primary', TL),
-    Reference(('pipe_design',), ('seawater',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Table 8.8',
-        'CuNi10Fe izin verilen gerilme (68 N/mm²)', 'CuNi10Fe allowable stress (68 N/mm²)', 'primary', TL),
-    Reference(('pipe_design',), ('seawater',), 'EEMUA 144 / KME OSNA-10, Wieland offshore brochure', 'Standard wall series (16 / 20 bar)',
+    Reference(('pipe_design',), ('fuel',), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Tables 8.6, 8.7',
+        'Boru minimum et kalınlığı (bakır alaşımı sütunu)',
+        'Minimum pipe wall thickness (copper-alloy column)', 'primary', TL, True),
+    Reference(('pipe_design',), ('seawater', 'fuel'), 'Türk Loydu Part 107 Ch.8 (Jan 2022)', 'Table 8.8',
+        'CuNi10Fe izin verilen gerilme (68 N/mm²)', 'CuNi10Fe allowable stress (68 N/mm²)', 'primary', TL, True),
+    Reference(('pipe_design',), ('seawater', 'fuel'), 'EEMUA 144 / KME OSNA-10, Wieland offshore brochure', 'Standard wall series (16 / 20 bar)',
         'CuNi10Fe standart et kalınlığı serileri', 'CuNi10Fe standard wall series', 'secondary',
-        'https://www.wieland.com/en/Media/Files/brochures/offshore.pdf'),
+        'https://www.wieland.com/en/Media/Files/brochures/offshore.pdf', True),
     Reference(('pipe_design',), ALL, 'ISO 4200:1991', 'Table 1 (series A/B/C/E/F/G)',
         'Paslanmaz çelik standart et kalınlıkları', 'Stainless steel standard wall thicknesses', 'primary'),
     Reference(('pipe_design',), ALL, 'EN 10220:2002 / DIN EN 10220:2003-03', 'Dimension tables',
@@ -75,6 +79,9 @@ REFERENCES = (
         'Steel pipe stress coefficients A and B (shown in the table window; the calculation uses only B: σ = Rp0.2 / B)', 'primary', TL),
     Reference(('pipe_design',), ('seawater',), 'TS EN 12449 (CuNi10Fe1Mn, CW352H)', 'Malzeme tanımı',
         'Yardımcı deniz suyu borusu malzemesi (proje dokümanındaki atıf; güncel baskı EN 12449:2023)', 'Auxiliary seawater tube material (project document citation; current edition EN 12449:2023)', 'secondary'),
+    Reference(('pipe_design',), ('fuel',), 'TS EN 12449 (CuNi10Fe1Mn, CW352H)', 'Malzeme tanımı',
+        'Yakıt hattında seçilen CuNi10Fe1Mn boru malzemesi (güncel baskı EN 12449:2023)', 'CuNi10Fe1Mn tube material chosen for the fuel line (current edition EN 12449:2023)',
+        'secondary', '', True),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10216-1:2014 (EN 10216-1:2013)', 'P235TR2 (1.0255), P235TR1 (1.0254)',
         'Yakıt borusu malzeme standardı (Rm = 360 N/mm²)', 'Fuel pipe material standard (Rm = 360 N/mm²)', 'secondary'),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10025-2 (S235JR, 1.0038)', 'Malzeme tanımı',
@@ -101,5 +108,7 @@ REFERENCES = (
 )
 
 
-def references_for(module: str, family: str | None) -> tuple[Reference, ...]:
-    return tuple(r for r in REFERENCES if module in r.modules and (family is None or family in r.families))
+def references_for(module: str, family: str | None, uses_cuni: bool = False) -> tuple[Reference, ...]:
+    """The references of a module in a project family; the CuNi10Fe ones of a fuel report only when its pipe is CuNi10Fe."""
+    return tuple(r for r in REFERENCES if module in r.modules and (family is None or family in r.families)
+                 and (not r.cuni_only or family != 'fuel' or uses_cuni))

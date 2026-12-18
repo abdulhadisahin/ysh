@@ -327,8 +327,10 @@ değer işaretlenir. Malzeme tablonun kapsamında değilse (örneğin CuNi) ya d
 bunu yazar ve satır vurgulamaz. Pencere yalnızca bilgi içindir; girdileri değiştirmez. Boru sınıfı (I, II,
 III), Tablo 8.1'e göre ortama, tasarım basıncına ve sıcaklığa bağlıdır (s. 8-5).
 
-**CuNi10Fe1Mn (bakır-nikel) borular.** Deniz suyu projelerinde malzeme listesinde
-**CuNi10Fe1Mn, CW352H** de bulunur (Proje Ayarları'nda da seçilebilir). Bu
+**CuNi10Fe1Mn (bakır-nikel) borular.** Deniz suyu ve yakıt projelerinde malzeme listesinde
+**CuNi10Fe1Mn, CW352H** de bulunur (Proje Ayarları'nda da seçilebilir; yangın projelerinde
+bulunmaz). Yakıt projesinde de **aynı değerler** kullanılır; 68 MPa ve EEMUA serisi deniz suyu
+dokümanından gelir, yakıt sıcaklığı ve basıncının bu kritere uygun olduğunu siz doğrulamalısınız. Bu
 malzemede akma dayanımı kullanılmaz: izin verilen gerilme **doğrudan 68 MPa**'dır
 (DPO Standardı; TL Kısım 107 Tablo 8.8 yalnızca 50 ve 75 °C için doğrulanmıştır) ve
 emniyet katsayısı B'ye **bölünmez**. Bu yüzden malzemeyi seçince "Akma Dayanımı

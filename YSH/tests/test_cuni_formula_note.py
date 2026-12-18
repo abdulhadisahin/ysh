@@ -93,3 +93,26 @@ def test_word_report_shows_the_translated_cuni_note(shell):
                          [cell.text for table in document.tables for row in table.rows for cell in row.cells])
         assert note in text, language
         assert 'pipe.cuni_direct_user' not in text and 'Annealed CuNi10Fe' not in text
+
+
+def fuel_project(w):
+    """As the New Project dialog creates a fuel project."""
+    assert w._create_project(f'CuNi fuel {uuid4()}', '', '', 'fuel')
+    w._show_family('fuel')
+    w._root.update()
+
+
+def test_cuni_can_be_chosen_and_calculated_in_a_fuel_project(shell):
+    """The user asked for CuNiFe to be selectable in a fuel system: same material, same 68 MPa, the Word report cites its sources."""
+    w = shell
+    fuel_project(w)
+    pipe = calculate_cuni(w, '8')  # picks the CW352H entry of the material list: fails if a fuel project does not offer it
+    assert pipe._cuni_direct_value == 68
+    assert pipe._wall_nominal_value.get() == '3,00 mm'  # the EEMUA 16 bar series, as in a seawater project
+    assert TR_NOTE in stress_notes(pipe, 'tr')
+    snapshot = pipe._word_snapshot
+    assert snapshot is not None
+    document = Document(BytesIO(render_word(adapt_snapshot(snapshot, 'tr'))))
+    text = '\n'.join([p.text for p in document.paragraphs] +
+                     [cell.text for table in document.tables for row in table.rows for cell in row.cells])
+    assert TR_NOTE in text and 'TS EN 12449' in text and 'Tablo 8.8' in text

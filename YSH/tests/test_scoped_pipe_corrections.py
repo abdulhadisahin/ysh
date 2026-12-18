@@ -33,9 +33,11 @@ def test_cuni_allowable_stress_is_direct(material_service,pipe_size_service,engi
 
 def test_stress_scope_and_other_materials_unchanged():
     assert auxiliary_cuni_stress('316L','seawater') is None
-    assert auxiliary_cuni_stress('CuNi10Fe','fuel') is None
-    direct=auxiliary_cuni_stress('CuNi10Fe','seawater')
-    assert direct['value_mpa']==68 and direct['source']=='DPO Standardı' and not direct['tl_temperature_verified']
+    assert auxiliary_cuni_stress('CuNi10Fe','fire') is None and auxiliary_cuni_stress('CuNi10Fe',None) is None
+    assert auxiliary_cuni_stress('P235TR2','fuel') is None
+    for family in ('seawater','fuel'):  # a fuel project takes the same value (the user asked for CuNi10Fe to be selectable there)
+        direct=auxiliary_cuni_stress('CuNi10Fe',family)
+        assert direct['value_mpa']==68 and direct['source']=='DPO Standardı' and not direct['tl_temperature_verified']
 
 
 def test_scoped_cuni_choice_needs_no_invented_library_properties(material_service,pipe_size_service,engineering_constant_service):
@@ -43,7 +45,8 @@ def test_scoped_cuni_choice_needs_no_invented_library_properties(material_servic
     before=tuple(m.to_dict() for m in material_service.get_all_materials())
     from engineering.pipe_design.wall_standards import cuni_wall_material
     reference=cuni_wall_material()
-    assert reference not in service.get_all_materials(system_family='fuel')
+    assert reference not in service.get_all_materials(system_family='fire') and reference not in service.get_all_materials()
+    assert reference in service.get_all_materials(system_family='fuel')
     assert reference in service.get_all_materials(system_family='seawater')
     result=service.calculate(wall=WallThicknessInput(159,8,None,1.8,1,.5),material_id=reference.id,system_family='seawater')
     assert result.wall_thickness.allowable_stress_mpa==68
@@ -88,7 +91,7 @@ def test_historical_colour_thresholds_unchanged(value,status):
     assert rule_status(d243_rule(),value)==status
 
 
-def test_cuni10_nominal_wall_from_eemua_144_for_seawater_only():
+def test_cuni10_nominal_wall_from_eemua_144_for_seawater_and_fuel():
     records=verified_nominal_walls('CuNi10Fe',159,'seawater')
     assert [r.thickness_mm for r in records]==[3.0]
     basis=recommend_wall(1.801754,'CuNi10Fe',159,'seawater',records)
@@ -98,7 +101,8 @@ def test_cuni10_nominal_wall_from_eemua_144_for_seawater_only():
     assert basis['nominal_wall_mm']>=basis['minimum_wall_mm']==2.5
     # A wall at or above the table value gives no recommendation, never a guess.
     assert recommend_wall(3.0,'CuNi10Fe',159,'seawater',records)['nominal_wall_mm'] is None
-    assert not verified_nominal_walls('CuNi10Fe',159,'fuel')
+    assert not verified_nominal_walls('CuNi10Fe',159,'fire')  # fire-water projects do not offer CuNi
+    assert verified_nominal_walls('CuNi10Fe',159,'fuel')[0].thickness_mm==3.0  # a fuel project takes the same EEMUA series
     assert not verified_nominal_walls('CuNi10Fe',160,'seawater')
 
 
@@ -113,3 +117,35 @@ def test_cuni_nominal_walls_16_bar_and_large_sizes():
     assert walls(159) == [3.0] and walls(159, 16) == [3.0] and walls(159, 18) == []
     assert walls(219.1) == [4.0] and walls(914) == [15.5] and walls(168.3) == []  # EEMUA 144 has no 168.3 mm pipe
     assert [r.standard for r in verified_nominal_walls('CuNi10Fe', 159, 'seawater', 12)][0].startswith('EEMUA 234/1 (2016), 16 bar')
+
+
+# ---- CuNi10Fe in a fuel project (the same material, the same 68 MPa and the same EEMUA 16 bar series) -------------------------
+
+@pytest.mark.parametrize('diameter',[108.,159.,508.])
+def test_cuni_in_a_fuel_project_takes_the_same_direct_stress_and_nominal_wall(material_service,pipe_size_service,engineering_constant_service,diameter):
+    from engineering.pipe_design.wall_standards import cuni_wall_material
+    service=PipeDesignService(material_service,pipe_size_service,engineering_constant_service)
+    reference=cuni_wall_material()
+    results={family:service.calculate(wall=WallThicknessInput(diameter,8.,None,1.8,1.,.5),material_id=reference.id,system_family=family)
+             for family in ('seawater','fuel')}
+    fuel=results['fuel']
+    assert not fuel.errors and fuel.wall_thickness.allowable_stress_mpa==68.
+    assert fuel.wall_thickness.base_wall_thickness_mm==diameter*8/(20*68+8)
+    assert fuel.trace['allowable_stress_rule']['source']=='DPO Standardı'
+    assert fuel.wall_thickness.selected_standard_wall_thickness_mm=={108.:3.,159.:3.,508.:8.5}.get(diameter)
+    assert fuel.wall_thickness==results['seawater'].wall_thickness  # one material, one result in either family
+
+
+def test_cuni_in_a_fire_project_still_needs_a_yield_strength(material_service,pipe_size_service,engineering_constant_service):
+    from engineering.pipe_design.wall_standards import cuni_wall_material
+    service=PipeDesignService(material_service,pipe_size_service,engineering_constant_service)
+    from services.material_service import MaterialValidationError
+    with pytest.raises(MaterialValidationError):  # no 68 MPa outside the seawater and fuel families, and the reference holds no strength
+        service.calculate(wall=WallThicknessInput(159,8,None,1.8,1,.5),material_id=cuni_wall_material().id,system_family='fire')
+
+
+def test_a_steel_in_a_fuel_project_is_not_given_the_cuni_stress(material_service,pipe_size_service,engineering_constant_service):
+    material=material_service.create_material(name='Steel '+str(uuid4()),designation='P235TR2',yield_strength_mpa=235.,roughness_mm=.045)
+    service=PipeDesignService(material_service,pipe_size_service,engineering_constant_service)
+    result=service.calculate(wall=WallThicknessInput(159,8,235.,1.8,1.,.5),material_id=material.id,system_family='fuel')
+    assert result.wall_thickness.allowable_stress_mpa==pytest.approx(235/1.8) and 'allowable_stress_rule' not in result.trace

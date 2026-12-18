@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- CuNi10Fe1Mn (CuNiFe) can be chosen in a fuel project. It was hidden there on purpose ("CuNi only for seawater") and its 68 MPa direct
+  allowable stress and the EEMUA 16 bar wall series were written for the seawater family only. One set, `wall_standards.CUNI_FAMILIES`
+  (seawater, fuel; fire-water projects still do not offer it), now drives the material list, the stress, the nominal wall and Pipe Design's
+  material list. Fuel takes the same 68 MPa (DPO Standard) as seawater: that is the project's assumption, the source note says so and the
+  engineer verifies temperature and pressure. Cu-Ni 70/30 stays out of fuel. A fuel Word report cites TL Tables 8.6/8.7 and 8.8, EEMUA and
+  TS EN 12449 only when its pipe is CuNi10Fe (`Reference.cuni_only`); steel fuel reports do not change. Tests: `test_scoped_pipe_corrections.py`,
+  `test_report_references.py`, `test_material_relevance.py` (three old tests that pinned "invisible to fuel" were rewritten) and, in the
+  real window, `test_cuni_formula_note.py::test_cuni_can_be_chosen_and_calculated_in_a_fuel_project`.
 - Word reports: velocity and Suction (NPSH) warnings were printed with the bare message key ("warning.velocity.outside_recommended_range",
   "warning.npsh.available_not_above_required") and the engineering sources with their English notes. Found by the first run of
   `tools/word_denetimi.py` on the real window. The two keys now have texts in both catalogues, the report names the fluid and the line

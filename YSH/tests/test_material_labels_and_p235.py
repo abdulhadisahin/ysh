@@ -39,4 +39,5 @@ def test_catalog_offers_cuni_reference_for_project_settings(tmp_path):
     catalog = EngineeringCatalogService(db)
     ref = cuni_wall_material()
     assert any(r.id == ref.id for r in catalog.material_records)
-    assert material_relevant('seawater', ref.name, ref.designation) and not material_relevant('fuel', ref.name, ref.designation)
+    assert material_relevant('seawater', ref.name, ref.designation) and material_relevant('fuel', ref.name, ref.designation)
+    assert not material_relevant('fire', ref.name, ref.designation)

@@ -827,6 +827,11 @@ Ayrıntı: `docs/arsiv/fire_fighting_source_decisions.md`.
   ile tablo değerlerinin TL metninden (sayfa atfıyla) alınması gerekir; hepsi
   `reference_catalog.py` içinde atıfla bildirilmelidir. Kullanım Kılavuzu 9'da kullanıcıya
   anlatılmıştır.
+- CuNi10Fe1Mn **deniz suyu ve yakıt** projelerinde sunulur (`wall_standards.CUNI_FAMILIES`; yangın projelerinde sunulmaz). Aynı küme dört yerde
+  kullanılır: malzeme listesi süzgeci (`library_scope.material_relevant`; Cu-Ni 70/30 yakıta sunulmaz), 68 MPa doğrudan gerilme
+  (`auxiliary_cuni_stress`), EEMUA serisi (`verified_nominal_walls`) ve Pipe Design'ın malzeme listesi (`PipeDesignService.get_all_materials`).
+  Word kaynakçasında CuNi kaynakları (`Reference.cuni_only`) yakıt raporunda yalnızca raporun dondurulmuş σ adımı CuNi'nin doğrudan gerilmesini
+  taşıyorsa basılır (`word_renderer.uses_cuni_direct_stress`); çelik yakıt raporları değişmez.
 - CuNi10Fe1Mn için yalnızca EEMUA 234/1 **16 bar serisi** önerilir (20 bar serisi ve sıcaklık
   denetimi kaldırıldı). Tasarım basıncı 16 bar'ı aşarsa standart et önerilmez; sonuç notu
   16 bar ve 38 °C sınırını bildirir.

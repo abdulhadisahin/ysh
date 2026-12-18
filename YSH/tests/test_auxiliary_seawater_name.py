@@ -27,4 +27,4 @@ def test_display_rename_cannot_expand_stress_scope():
     assert auxiliary_cuni_stress('CuNi10Fe','seawater')['value_mpa']==68
     assert auxiliary_cuni_stress('CuNiFe10','seawater')['value_mpa']==68
     assert auxiliary_cuni_stress('316L','seawater') is None
-    assert auxiliary_cuni_stress('CuNi10Fe','fuel') is None
+    assert auxiliary_cuni_stress('CuNi10Fe','fire') is None  # CuNi10Fe is offered to seawater and fuel projects only

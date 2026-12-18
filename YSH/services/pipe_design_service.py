@@ -46,7 +46,8 @@ class PipeDesignService:
     def get_all_materials(self, *, system_family: str | None = None) -> Sequence[Material | ScopedWallMaterial]:
         """Return library materials for the wall-thickness source selector."""
         records=self._materials.get_all_materials()
-        if system_family=='seawater':
+        from engineering.pipe_design.wall_standards import CUNI_FAMILIES
+        if system_family in CUNI_FAMILIES:
             from engineering.pipe_design.wall_standards import cuni_wall_material,is_cuni10
             if not any(is_cuni10(r.designation) for r in records):return (*records,cuni_wall_material())
         return records

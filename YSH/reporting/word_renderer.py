@@ -390,7 +390,7 @@ def _write_body(doc, report, ui, tr):
             doc.add_heading(tr("report.provenance"),1)
             _table(doc,(tr("report.source"),tr("word.source_detail")),rows,widths=(5.0,12.0))
     from reporting.reference_catalog import references_for
-    refs=references_for(report.module_code,report.system_family)
+    refs=references_for(report.module_code,report.system_family,uses_cuni_direct_stress(report))
     if refs:
         en=report.language=='en'
         doc.add_heading("References" if en else "Referanslar",1)
@@ -398,6 +398,11 @@ def _write_body(doc, report, ui, tr):
             [(Link(_ref_text(r.document,en),r.url) if r.url else _ref_text(r.document,en),_ref_text(r.table,en),r.use_en if en else r.use_tr,
               ("Primary" if r.basis=="primary" else "Secondary (quoted)") if en else ("Birincil" if r.basis=="primary" else "İkincil (alıntı)")) for r in refs],
             widths=(6.0,3.2,5.8,2.0))
+
+def uses_cuni_direct_stress(report) -> bool:
+    """Did this report's wall calculation take the CuNi10Fe direct allowable stress? (read from the frozen formula steps)"""
+    return any(source.notes == "pipe.cuni_direct_user" for step in report.formulas for source in step.sources)
+
 
 def _write_approval(doc, tr):
     """Approval table and the frozen-data caption that close every report."""
