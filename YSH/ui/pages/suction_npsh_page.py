@@ -11,6 +11,7 @@ from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_ru
 from ui.widgets.numeric_input import numeric_entry
 from ui.manual_entry import ManualEntrySet, edits_number
 from ui.widgets.manual_value_block import ManualValueBlock
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.manual_values import ENPY_STEPS, HYDRAULIC_STEPS
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
@@ -61,6 +62,8 @@ INPUT_RULES = {
 
 class SuctionNPSHPage(ttk.Frame):
     """Collect suction inputs and delegate every calculation to the service."""
+
+    _assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS  # the project's; set by the main window
 
     def __init__(
         self,
@@ -721,7 +724,7 @@ class SuctionNPSHPage(ttk.Frame):
                 roughness_mm=None if material_id else number("roughness"), material_id=material_id,
                 local_losses=tuple(DischargeLocalLoss(item.name, item.quantity, item.k_coefficient)
                                    for item in self._items.values()),
-                manual=self._manual_boxes.manual_values(),
+                manual=self._manual_boxes.manual_values(), assumptions=self._assumptions,
             )
             result = self._service.calculate_suction_loss_v2(value)
         except ValidationError as error:
@@ -789,7 +792,7 @@ class SuctionNPSHPage(ttk.Frame):
                 density_kg_m3=number("density"), static_suction_height_m=number("height"),
                 npsh_required_m=parse_engineering_float(self._fields["required"].get(),
                     field_name="NPSH Required", allow_empty=True, field_key="field.npsh_required"),
-                manual=self._manual_boxes.manual_values(),
+                manual=self._manual_boxes.manual_values(), assumptions=self._assumptions,
             )
             result = self._service.calculate_enpy_v2(loss, value)
         except ValidationError as error:
@@ -840,6 +843,13 @@ class SuctionNPSHPage(ttk.Frame):
             sections[7] = FormulaSection("CURRENT SUBSTITUTION", f"PE = {format_user_number(enpy.metadata['suction_pressure_pa'])} Pa\nPb = {format_user_number(enpy.metadata['vapour_pressure_pa'])} Pa\nHEgeo = {self._fields['height'].get()} m\nhe = {format_user_number(enpy.suction_loss_m)} m\nENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he", "2. ENPY / NPSH AVAILABLE", "substitution")
             sections[8] = FormulaSection("RESULT", f"{self._translate('result.available_npsh')} = {format_user_number(enpy.enpym_available_m)} m" + ("" if enpy.npsh_margin_m is None else f"\n{self._translate('result.npsh_margin')} = {format_user_number(enpy.npsh_margin_m)} m"), "2. ENPY / NPSH AVAILABLE", "result")
         return sections
+
+    def set_assumptions(self, assumptions: CalculationAssumptions) -> None:
+        """The project's calculation assumptions changed: both stages no longer match them."""
+        if assumptions == self._assumptions:
+            return
+        self._assumptions = assumptions
+        self._invalidate_hydraulics()
 
     def _invalidate_hydraulics(self, _event: object | None = None, *_args: object, force: bool = False) -> None:
         """Invalidate both calculation stages after a hydraulic input changes."""

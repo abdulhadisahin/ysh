@@ -9,6 +9,7 @@ from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_ru
 from ui.widgets.numeric_input import numeric_entry
 from ui.manual_entry import ManualEntrySet,edits_number
 from ui.widgets.manual_value_block import ManualValueBlock
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.manual_values import HYDRAULIC_STEPS
 from ui.widgets.head_breakdown_bar import HeadBreakdownBar
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
@@ -52,6 +53,7 @@ INPUT_RULES={"d":FieldRule("field.pipe_inside_diameter"),"q":FieldRule("field.fl
 
 class DischargeHeadLossPage(ttk.LabelFrame):
     """Collects discharge inputs and delegates all results to its service."""
+    _assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS  # the project's; set by the main window
     def __init__(self,parent:tk.Misc,service:object,constants:object,materials:object,translate:Callable[[str],str]|None=None)->None:
         """Build the enabled page without project dependencies."""
         self._translate=translate or Translator().translate;super().__init__(parent,padding=12);self._service=service;self._constants=constants;self._materials=materials;self._items:dict[str,LocalLossItem]={};self._fields={key:tk.StringVar() for key in ("d","q","nu","l","k","h")};self._viscosity_unit=tk.StringVar(value="cSt");self._warning_fluid=tk.StringVar(value=self._translate("message.select"));self._warning_fluid_codes:dict[str,str]={};self._status_messages:list[ValidationIssue]=[];self._message=tk.StringVar(value="");self._result_summary=tk.StringVar(value=self._translate("message.no_current_calculation"));self._system_head_summary=tk.StringVar(value="—");self._local_loss_summary=tk.StringVar(value="—");self._pipe_loss_summary=tk.StringVar(value="—");self._total_loss_summary=tk.StringVar(value="—");self._k_total_summary=tk.StringVar(value="—");self._source_mode="material";self._source=tk.StringVar(value=self._translate("selection.standard"));self._material=tk.StringVar();self._material_ids:dict[str,object]={};self._dirty_callback=None;self._suppress_dirty=True;self._workflow=DischargeWorkflow();self._entries={};self._build();self._attach_validation();self._load_warning_fluids();self._load_materials();self._set_source_mode();self._suppress_dirty=False
@@ -118,7 +120,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         for column,button in enumerate(self._result_action_buttons):button.grid(row=0,column=column,sticky="w",padx=(0 if column==0 else 8,0))
         self._head_pair=ttk.Frame(results);self._head_pair.grid(row=1,column=0,columnspan=2,sticky='ew',pady=(10,0));self._head_pair.columnconfigure(0,weight=1);self._head_pair.columnconfigure(1,weight=1)
         from ui.widgets.discharge_pressure import DischargePressurePanel
-        self._pressure_panel=DischargePressurePanel(self._head_pair,self._translate,lambda:self._fields['fluid_density'].get() if 'fluid_density' in self._fields else '');self._pressure_panel.grid(row=0,column=1,sticky='nw',padx=(10,0))
+        self._pressure_panel=DischargePressurePanel(self._head_pair,self._translate,lambda:self._fields['fluid_density'].get() if 'fluid_density' in self._fields else '',lambda:self._assumptions);self._pressure_panel.grid(row=0,column=1,sticky='nw',padx=(10,0))
         self._system_metric=ResultMetric(self._head_pair,self._translate("result.pump_discharge_head"),self._system_head_summary,"m",normal_style_prefix="DischargeResultMetric");self._system_metric.grid(row=0,column=0,sticky="nw")
         self._total_loss_metric=ResultMetric(results,self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._total_loss_metric.grid(row=2,column=0,columnspan=2,sticky="ew",pady=(6,0))
         self._system_relation_summary=tk.StringVar(value="—")
@@ -234,6 +236,11 @@ class DischargeHeadLossPage(ttk.LabelFrame):
     def _mark_dirty(self,*_args:object)->None:
         """Notify the owner only for genuine user edits."""
         if not self._suppress_dirty and callable(self._dirty_callback):self._dirty_callback()
+    def set_assumptions(self,assumptions:CalculationAssumptions)->None:
+        """The project's calculation assumptions changed: the displayed result no longer matches them."""
+        if assumptions==self._assumptions:return
+        self._assumptions=assumptions
+        self._invalidate_result()
     def _manual_changed(self,_key:str|None=None)->None:
         """A result box was typed over or restored: the displayed result is no longer current."""
         self._mark_dirty();self._invalidate_result()
@@ -459,7 +466,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
                 geodetic_head_m=n("h"), material_id=material_id,
                 local_losses=tuple(DischargeLocalLoss(x.name, x.quantity, x.k_coefficient)
                                    for x in self._items.values()),
-                manual=self._manual_boxes.manual_values(),
+                manual=self._manual_boxes.manual_values(), assumptions=self._assumptions,
             )
             result = self._service.calculate_v2(value)
             self._last_result = result

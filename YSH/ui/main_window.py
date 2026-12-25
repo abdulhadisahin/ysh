@@ -153,6 +153,8 @@ class MainWindow:
         from services.system_context_service import SystemContextService
         self._system_context = SystemContext()
         self._system_context_service = SystemContextService()
+        from engineering.assumptions import DEFAULT_ASSUMPTIONS
+        self._assumptions = DEFAULT_ASSUMPTIONS
         self._localizable_components: list[object] = []
         self._translate = (
             localization.translate if localization is not None else Translator().translate
@@ -714,6 +716,8 @@ class MainWindow:
             state["pipe_transfer"] = transfer
         if hasattr(self, "_system_context"):
             state["system_context"] = self._system_context.to_payload()
+        if hasattr(self, "_assumptions"):
+            state["assumptions"] = self._assumptions.to_payload()
         if getattr(self,'_fire_workspace',None) is not None:
             state['fire_workspace']=self._fire_workspace.export_state()
         elif getattr(self,'_fire_pending_state',None):
@@ -736,6 +740,8 @@ class MainWindow:
         transfer = transfer_from_workspace(state)
         from engineering.system_context import SystemContext
         context = SystemContext.from_workspace(state)
+        from engineering.assumptions import CalculationAssumptions
+        assumptions = CalculationAssumptions.from_payload(state.get("assumptions"))  # a project without them is the default set
         fire_state=state.get('fire_workspace',{})
         if fire_state:
             from services.fire_workspace import FireWorkspace
@@ -743,6 +749,8 @@ class MainWindow:
         navigation = WorkspaceNavigation.from_workspace(state)
         self._fire_pending_state=fire_state
         if getattr(self,'_fire_workspace',None) is not None:self._fire_workspace.load_state(fire_state)
+        if hasattr(self, "_assumptions"):
+            MainWindow._apply_assumptions(self, assumptions)
         for key, page in self._pages.items(): page.load_state(dict(state.get(key, {})))
         if hasattr(self, "_pipe_sources"):
             self._pipe_sources.load(transfer)
@@ -773,6 +781,9 @@ class MainWindow:
         if hasattr(self, "_system_context"):
             from engineering.system_context import SystemContext
             MainWindow._apply_system_context(self, SystemContext())
+        if hasattr(self, "_assumptions"):
+            from engineering.assumptions import DEFAULT_ASSUMPTIONS
+            MainWindow._apply_assumptions(self, DEFAULT_ASSUMPTIONS)
 
         if hasattr(self, '_navigation'):
             family = MainWindow._locked_project_family(self) or 'fuel'
@@ -1826,6 +1837,18 @@ class MainWindow:
         editor=getattr(self,'_context_editor',None)
         if editor is not None and editor.winfo_exists():editor.set_service(service)
         MainWindow._apply_system_context(self, self._system_context)
+
+    def _change_assumptions(self, assumptions) -> None:
+        """The user edited the project's calculation assumptions: results are discarded and the project is dirty."""
+        MainWindow._apply_assumptions(self, assumptions)
+        self._mark_workspace_dirty()
+
+    def _apply_assumptions(self, assumptions) -> None:
+        """Hand the project's calculation assumptions to every page that calculates with them."""
+        self._assumptions = assumptions
+        for page in getattr(self, "_pages", {}).values():
+            if hasattr(page, "set_assumptions"):
+                page.set_assumptions(assumptions)
 
     def _change_system_context(self, context: SystemContext) -> None:
         MainWindow._apply_system_context(self, context)

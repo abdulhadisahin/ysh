@@ -538,6 +538,17 @@ serileştirmesi `engineering.assumptions` modülünü kabul eder. `hf` formül r
 `QUARANTINED_ASSETS`e alındı. Testler: `tests/test_assumptions.py`; eski sayıları sabitleyen testler
 `EXCEL_ASSUMPTIONS` (g = 9,81) ya da testin kendi `WORKBOOK` kabulünü (g = 9,80665, Excel katsayıları) verir.
 
+**Projeyle birlikte saklama.** Kabuller proje dosyasında `state["assumptions"]` anahtarıyla durur (`to_payload()`:
+`{"gravity_m_s2", "loss_method"}`). `MainWindow._export_all_page_states` her kayıtta yazar; `_load_all_page_states` proje
+durumunu ayrıştırır (`CalculationAssumptions.from_payload`), **sayfalar yüklenmeden önce**, böylece bozuk bir kabul dosyayı hiçbir
+sayfaya dokunmadan reddeder; anahtarı olmayan (eski) proje o günün varsayılanıyla açılır, önceki projenin kabulü sonrakine geçmez.
+`_clear_all_pages` varsayılana döner. `MainWindow._apply_assumptions` kabulü `self._assumptions`a yazar ve `set_assumptions` taşıyan
+her sayfaya (Basma, Emme) iletir; kabul değişince sayfa gösterdiği sonucu düşürür (`_invalidate_result` /
+`_invalidate_hydraulics`), çünkü eski sonuç yeni kabulle üretilmemiştir. `MainWindow._change_assumptions` bunu yapıp çalışma
+alanını değişmiş işaretler (kabul penceresi bunu çağıracak). Testler: `tests/test_assumptions_project.py` (Tk'siz: dışa/içe
+aktarma, eksik ve bozuk anahtar, temizleme, dağıtım), `tests/test_assumptions_realtk.py` (gerçek Tk: Basma ve Emme 6400'ü ve
+g = 9,81'i kullanır, sonuç düşer, proje dosyası turu).
+
 ### 7.0 Elle girilen ara değerler
 
 Kullanıcı bir hesabın ara adımını (`V, Re, k_Di, f, hf, hL`; ENPY için `PE, Pb`) sonuç kutusuna yazarak

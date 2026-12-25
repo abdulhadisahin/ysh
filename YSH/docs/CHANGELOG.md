@@ -7,8 +7,11 @@
   lowers every discharge and suction head loss by about 0.35 % against the Excel workbook (6400 and 6.4 x 10^6); the method "EXCEL"
   keeps the workbook values. The pressure equivalent (bar) now uses the same g (9.80665 instead of 9.81, about 0.03 % lower).
   Formula steps, the page formula panels and the Word report name the coefficients (Cl, Cf) and show their values instead of the fixed
-  numbers; the `hf` formula picture (fixed 6.4 x 10^6) is no longer shown. `assumptions=` travels the same way as `manual=`. The window
-  that edits the assumptions and the per-project storage follow in the next step. Tests: `test_assumptions.py`; the golden file moved
+  numbers; the `hf` formula picture (fixed 6.4 x 10^6) is no longer shown. `assumptions=` travels the same way as `manual=`. The
+  assumptions belong to the project: they are saved in the project file (`assumptions`), restored when it opens (a project without
+  them opens with the default set; a damaged entry is refused before any page is loaded), reset by a new project, and handed to the
+  Discharge and Suction pages, which drop a result the new assumptions have made stale. The window that edits them follows in the
+  next step. Tests: `test_assumptions.py`, `test_assumptions_project.py`, `test_assumptions_realtk.py`; the golden file moved
   by the 0.35 % (and gained the four new metadata keys); tests that pin the old numbers now say which method they pin.
 - Pipe design: the minimum wall thickness s (= s0 + c + b) can be typed over by hand. The box "Minimum et kalınlığı s" sits above the
   "Et Kalınlığı Hesapla" button (calculated value shown in it, chip Hesaplanan/Manuel, one Gerekçe when typed); the typed s replaces the
