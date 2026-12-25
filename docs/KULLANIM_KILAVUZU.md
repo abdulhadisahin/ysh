@@ -249,7 +249,7 @@ bir akışkan seçin.
 
 ### Hesap kabulleri
 
-**Proje → Hesap kabulleri…** projenin hesaplarında kullanılan iki kabulü gösterir ve değiştirmenizi sağlar.
+**Proje → Hesap kabulleri…** projenin hesaplarında kullanılan dört kabulü gösterir ve değiştirmenizi sağlar.
 Kabuller **projeyle birlikte** kaydedilir: her proje kendi kabullerini taşır, yeni proje varsayılanlarla başlar,
 kabul anahtarı olmayan eski bir proje de varsayılanlarla açılır. Pencere çalışan sekmeleri etkilemez; **Tamam**'a
 basana kadar hiçbir şey değişmez.
@@ -258,14 +258,19 @@ basana kadar hiçbir şey değişmez.
 | --- | --- |
 | **Yerçekimi ivmesi (g)** | Varsayılan 9,80665 m/s². Nokta ya da virgülle yazılır; 9 ile 10 m/s² dışı kabul edilmez. Yanındaki etiket **Varsayılan** ya da **Değiştirildi** der; **↺ Varsayılan** değeri geri getirir. Basınç eşdeğeri (bar), ENPY ve hız yüksekliği aynı g'yi kullanır. |
 | **Yük kaybı katsayıları** | **Tam SI** (varsayılan): Cl ve Cf yukarıdaki g'den türetilir (g = 9,80665 için Cl = 6.377,71 ve Cf = 6.377.707,02). **Yaklaşık değerler**: Excel çalışma kitabındaki gibi yuvarlatılmış 6400 ve 6,4 × 10⁶; g bunları etkilemez. Her satırın yanında o yöntemin güncel Cl ve Cf değerleri görünür. |
+| **İstenen emniyet payı (ENPYm − NPSHr)** | Emme / ENPY bölümünde. Varsayılan **0 m**: ENPY, NPSHr'nin altına düşmedikçe uyarı çıkmaz. Buraya bir değer (0 ile 20 m) yazarsanız mevcut ENPY ile gerekli ENPY arasındaki fark bu paydan küçük kaldığında da (fark sıfırın üstünde olsa bile) **uyarı panelinde ve formül penceresinde** uyarı çıkar. Mevcut ENPY'ye pay eklenmez ya da ondan düşülmez; yalnızca karşılaştırma değişir. Gerekli ENPY girilmemişse karşılaştırılacak bir şey olmadığından uyarı çıkmaz. |
+| **CuNi10Fe izin verilen gerilme** | Boru tasarımı bölümünde. Varsayılan **68 MPa** (DPO Standardı); 20 ile 200 MPa arası kabul edilir. Boru Tasarımı'nda CuNi10Fe seçiliyken et kalınlığı bu değerle hesaplanır, formül penceresi ve rapor değeri σCuNi olarak gösterir. Varsayılandan farklı bir değer standart kaynağı değil **sizin kabulünüz** olarak yazılır ("Hesap Kabulleri"). Altında bilgi satırı olarak CuNi standart et serisi (EEMUA 234/1, 16 bar, 38 °C'ye kadar geçerli) yazar; programda tek seri vardır, bu satır değiştirilemez. |
 
-**Excel çalışma kitabı değerleri (g 9,81; Cl 6400)** düğmesi iki satırı birden çalışma kitabına getirir; kendi
-sonuçlarınızı Excel'le karşılaştırırken kullanın. **Tümünü varsayılana al** ikisini de varsayılana döndürür (yine
-**Tamam**'a basana kadar uygulanmaz). **İptal** ya da pencerenin kapatılması değişikliği atar. Yazdığınız g
-geçersizse (ör. 20 ya da harf) nedeni pencerede yazar ve **Tamam** kapalı kalır.
+Her sayı satırında kutu, birim, **Varsayılan / Değiştirildi** etiketi ve **↺ Varsayılan** düğmesi aynı satırdadır; düğme
+yalnızca o satırı geri alır. **Excel çalışma kitabı değerleri (g 9,81; Cl 6400)** düğmesi yalnızca g'yi ve katsayı
+yöntemini çalışma kitabına getirir (emniyet payı ve CuNi gerilmesine dokunmaz); kendi sonuçlarınızı Excel'le
+karşılaştırırken kullanın. **Tümünü varsayılana al** dört kabulü de varsayılana döndürür (yine **Tamam**'a basana
+kadar uygulanmaz). **İptal** ya da pencerenin kapatılması değişikliği atar. Yazdığınız bir sayı geçersizse (ör. g için
+20, CuNi gerilmesi için 500 ya da harf) nedeni ve izin verilen sınırlar pencerede yazar ve **Tamam** kapalı kalır.
 
 Kabuller değişince Basma ve Emme sekmelerindeki eski sonuç silinir (bu kabullerle hesaplanmamıştır); **Hesapla**
-ile yeniden hesaplayın. Proje değişmiş sayılır ve kaydedilmelidir.
+ile yeniden hesaplayın. Boru Tasarımı'nda CuNi gerilmesi değiştiyse ekrandaki gerilme ve et kalınlığı yeni değere
+göre yenilenir. Proje değişmiş sayılır ve kaydedilmelidir.
 
 ---
 
@@ -364,7 +369,8 @@ III), Tablo 8.1'e göre ortama, tasarım basıncına ve sıcaklığa bağlıdır
 bulunmaz). Yakıt projesinde de **aynı değerler** kullanılır; 68 MPa ve EEMUA serisi deniz suyu
 dokümanından gelir, yakıt sıcaklığı ve basıncının bu kritere uygun olduğunu siz doğrulamalısınız. Bu
 malzemede akma dayanımı kullanılmaz: izin verilen gerilme **doğrudan 68 MPa**'dır
-(DPO Standardı; TL Kısım 107 Tablo 8.8 yalnızca 50 ve 75 °C için doğrulanmıştır) ve
+(DPO Standardı; TL Kısım 107 Tablo 8.8 yalnızca 50 ve 75 °C için doğrulanmıştır; değeri **Proje → Hesap kabulleri…**
+penceresinden değiştirebilirsiniz, bkz. 4) ve
 emniyet katsayısı B'ye **bölünmez**. Bu yüzden malzemeyi seçince "Akma Dayanımı
 Rp0,2" etiketi **"İzin verilen gerilme σmüs (doğrudan)"** olur ve 68 MPa görünür;
 başka bir malzemeye geçince eski etiket geri gelir. En küçük et kalınlığı TL
@@ -567,7 +573,8 @@ PE ve Pb **mutlak** basınç olmalıdır (bar, kPa veya Pa seçebilirsiniz; PE k
 (ENPYg) girmezseniz ENPY marjı hesaplanamaz ve program "uygun" ya da "yetersiz"
 demez; yalnızca mevcut ENPY'yi gösterir. ENPYg girilmişse ve mevcut ENPY bunu
 karşılamıyorsa uyarı panelinde uyarı çıkar. Program kendiliğinden bir
-güvenlik payı eklemez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap
+güvenlik payı eklemez; bir pay istiyorsanız **Proje → Hesap kabulleri…** penceresinde **İstenen emniyet payı**
+satırına yazarsınız (bkz. 4): fark o paydan küçük kalınca ayrı bir uyarı çıkar, ENPY değeri değişmez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap
 ister.
 
 Sonuç kartındaki ara değerler (V, Re, ε/D, f, hf, hL ve ENPY aşamasındaki PE/(ρg) ile Pb/(ρg)) 5.3'teki
@@ -687,7 +694,8 @@ alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri el
 değiştirdiyseniz (5.3) **Kullanılan Katsayılar / Seçimler**in ardına **Elle Değiştirilen
 Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer, birim ve gerekçe.
 Hesap kabullerinden (4) biri varsayılandan farklıysa **Hesap Kabulleri** tablosu da eklenir: yalnızca farklı olan kabul,
-kullanılan değeri ve yerine geçtiği varsayılanla yazılır (ör. g = 9,81 m/s², varsayılan 9,80665). Hepsi varsayılansa bu
+kullanılan değeri ve yerine geçtiği varsayılanla yazılır (ör. g = 9,81 m/s², varsayılan 9,80665). İstenen emniyet payı
+yalnızca Emme / ENPY raporunda, CuNi gerilmesi yalnızca CuNi10Fe ile yapılmış Boru Tasarımı raporunda yer alır. Hepsi varsayılansa bu
 tablo yoktur. Tablo, hesabın yapıldığı andaki kabulleri gösterir; sonradan değiştirseniz de eski kaydın raporu değişmez.
 
 **Tüm hesaplar tek Word dosyasında.** Boru Tasarımı, Yakıt Transfer Tulumbası, Tulumba

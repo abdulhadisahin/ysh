@@ -35,7 +35,8 @@ class SuctionNPSHCalculator:
         """Calculate available ENPY from existing loss, without recomputing it.
 
         PE/Pb are absolute pressures in Pa; positive HEgeo subtracts head.
-        NPSHr is an optional external input. No automatic safety margin is added.
+        NPSHr is an optional external input. No safety margin is added to the result; the margin the person wants is only
+        compared with ΔENPY = ENPYm − NPSHr (Hesap Kabulleri, default 0 m).
         Existing entry points validate inputs before calling this arithmetic-only
         method: combined calculate() validates Pa values; the staged service
         validates raw pressure values before conversion, preserving its contract.
@@ -48,8 +49,11 @@ class SuctionNPSHCalculator:
         warnings = []
         if enpy < 0:
             warnings.append(ValidationIssue("negative_available_npsh"))
+        wanted = assumptions.npsh_margin_m
         if margin is not None and margin < 0:
             warnings.append(ValidationIssue("npsh_below_required"))
+        elif margin is not None and margin < wanted:
+            warnings.append(ValidationIssue("npsh_margin_insufficient", None, {"margin": margin, "wanted": wanted}))
         metadata = {"formula": "ENPYm = PE/(rho*g) - Pb/(rho*g) - HEgeo - he", "gravity_m_s2": g}
         applied = tuple(record for record in (pe_manual, pb_manual) if record is not None)
         if applied:

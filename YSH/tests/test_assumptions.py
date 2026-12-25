@@ -138,3 +138,31 @@ def test_replacing_a_field_keeps_the_object_frozen_and_validated() -> None:
     assert changed.gravity_m_s2 == 9.81 and DEFAULT_ASSUMPTIONS.gravity_m_s2 == 9.80665
     with pytest.raises(ValidationError):
         replace(DEFAULT_ASSUMPTIONS, gravity_m_s2=0)
+
+
+# -- the wanted ENPY margin and the CuNi10Fe allowable stress ------------------------------------------------------------
+
+def test_the_new_assumptions_have_their_defaults_and_travel_in_the_payload() -> None:
+    from engineering.assumptions import CalculationAssumptions, DEFAULT_ASSUMPTIONS
+    assert DEFAULT_ASSUMPTIONS.npsh_margin_m == 0.0 and DEFAULT_ASSUMPTIONS.cuni_stress_mpa == 68.0 and DEFAULT_ASSUMPTIONS.is_default
+    used = CalculationAssumptions(9.81, "EXCEL", 0.5, 72.5)
+    assert used.to_payload() == {"gravity_m_s2": 9.81, "loss_method": "EXCEL", "npsh_margin_m": 0.5, "cuni_stress_mpa": 72.5}
+    assert CalculationAssumptions.from_payload(used.to_payload()) == used and not used.is_default
+    # a payload from before the two rows existed keeps working
+    assert CalculationAssumptions.from_payload({"gravity_m_s2": 9.81, "loss_method": "EXCEL"}) == CalculationAssumptions(9.81, "EXCEL")
+
+
+@pytest.mark.parametrize("field,value,code", [("npsh_margin_m", -0.1, "assumption_npsh_margin_range"),
+                                              ("npsh_margin_m", 20.5, "assumption_npsh_margin_range"),
+                                              ("cuni_stress_mpa", 19.0, "assumption_cuni_stress_range"),
+                                              ("cuni_stress_mpa", 201.0, "assumption_cuni_stress_range"),
+                                              ("npsh_margin_m", float("nan"), "valid_number"), ("cuni_stress_mpa", True, "valid_number"),
+                                              ("cuni_stress_mpa", "68", "valid_number")])
+def test_the_new_assumptions_refuse_unusable_numbers(field, value, code) -> None:
+    from engineering.assumptions import CalculationAssumptions
+    from engineering.validation import ValidationError
+    with pytest.raises(ValidationError) as caught:
+        CalculationAssumptions(**{field: value})
+    assert caught.value.issue.code == code
+    if code != "valid_number":
+        assert set(caught.value.issue.params) == {"minimum", "maximum"}

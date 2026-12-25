@@ -7,15 +7,16 @@ from engineering.provenance import SourceReference, SourceType
 
 
 def suction_steps(result: SuctionV2Result) -> tuple[FormulaStep, ...]:
-    """Preserve production margin semantics: only a negative margin warns."""
+    """ΔENPY = ENPYm − NPSHr warns below the wanted safety margin of the project (default 0 m: only a negative margin warns)."""
     inp = result.input
     check = None
     configured = ()
     if inp.npsh_required_m is not None:
-        check = FormulaCheck(status=CheckStatus.WARNING if result.npsh_margin_m < 0 else CheckStatus.PASS,
+        wanted = inp.assumptions.npsh_margin_m
+        check = FormulaCheck(status=CheckStatus.WARNING if result.npsh_margin_m < wanted else CheckStatus.PASS,
                              actual_value=result.enpym_available_m,
-                             reference_value=inp.npsh_required_m, operator=">=",
-                             reason_key="formula2.npsh_check")
+                             reference_value=inp.npsh_required_m + wanted, operator=">=",
+                             reason_key="formula2.npsh_check_margin" if wanted > 0 else "formula2.npsh_check")
         configured = (used("NPSHr", inp.npsh_required_m, "m"),)
     manual = SourceReference(source_type=SourceType.USER_INPUT)
     variables = (

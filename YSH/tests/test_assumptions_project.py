@@ -55,9 +55,9 @@ def window(assumptions=DEFAULT_ASSUMPTIONS) -> tuple[MainWindow, Page, Page]:
 def test_the_project_file_always_names_its_assumptions() -> None:
     shell, _, _ = window()
     state = json.loads(json.dumps(shell._export_all_page_states()))
-    assert state["assumptions"] == {"gravity_m_s2": 9.80665, "loss_method": "SI"}
+    assert state["assumptions"] == {"gravity_m_s2": 9.80665, "loss_method": "SI", "npsh_margin_m": 0.0, "cuni_stress_mpa": 68.0}
     shell, _, _ = window(EXCEL_ASSUMPTIONS)
-    assert shell._export_all_page_states()["assumptions"] == {"gravity_m_s2": 9.81, "loss_method": "EXCEL"}
+    assert shell._export_all_page_states()["assumptions"] == {"gravity_m_s2": 9.81, "loss_method": "EXCEL", "npsh_margin_m": 0.0, "cuni_stress_mpa": 68.0}
 
 
 def test_a_saved_project_restores_its_assumptions_and_tells_the_calculating_pages() -> None:
@@ -99,3 +99,22 @@ def test_a_change_reaches_the_calculating_pages_and_dirties_the_project() -> Non
     shell._mark_workspace_dirty = lambda: dirty.append(True)
     shell._change_assumptions(EXCEL_ASSUMPTIONS)
     assert shell._assumptions == EXCEL_ASSUMPTIONS and hydraulic.assumptions == [EXCEL_ASSUMPTIONS] and dirty == [True]
+
+
+def test_a_project_saved_before_the_margin_and_the_stress_existed_opens_with_their_defaults() -> None:
+    old = {"gravity_m_s2": 9.81, "loss_method": "EXCEL"}
+    shell, hydraulic, _ = window()
+    state = shell._export_all_page_states()
+    state["assumptions"] = old
+    shell._load_all_page_states(state)
+    assert shell._assumptions == CalculationAssumptions(9.81, "EXCEL", 0.0, 68.0)
+
+
+@pytest.mark.parametrize("payload", [{"npsh_margin_m": -1}, {"npsh_margin_m": 99}, {"cuni_stress_mpa": 1}, {"cuni_stress_mpa": "68"}])
+def test_an_unusable_margin_or_stress_is_refused_before_any_page_is_loaded(payload) -> None:
+    state = window()[0]._export_all_page_states()
+    state["assumptions"] = payload
+    shell, hydraulic, _ = window()
+    with pytest.raises(ValidationError):
+        shell._load_all_page_states(state)
+    assert not hydraulic.loaded and shell._assumptions is DEFAULT_ASSUMPTIONS

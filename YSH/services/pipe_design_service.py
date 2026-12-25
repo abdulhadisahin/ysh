@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from core.material import Material
 from core.pipe_standard import PipeStandard
 from engineering.pipe_design.calculator import PipeDesignCalculator
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.manual_values import MINIMUM_WALL, NO_MANUAL_VALUES, ManualValues
 from engineering.pipe_design.models import PipeDesignCalculationResult, PipeDiameterInput, WallThicknessInput
 from services.engineering_constant_service import EngineeringConstantService
@@ -73,8 +74,9 @@ class PipeDesignService:
     def get_active_corrosion_allowance_circuits(self) -> Sequence[CorrosionAllowanceCircuit]:
         """Return circuit defaults for the Pipe Design current calculation."""
         return () if self._circuits is None else self._circuits.get_active_circuits()
-    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None, manual: ManualValues = NO_MANUAL_VALUES) -> PipeDesignCalculationResult:
-        """Calculate provided sections while retaining errors and traceability."""
+    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None, manual: ManualValues = NO_MANUAL_VALUES,
+        assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS) -> PipeDesignCalculationResult:
+        """Calculate provided sections while retaining errors and traceability (CuNi10Fe takes the assumptions' allowable stress)."""
         result=PipeDesignCalculationResult(trace={"module_identifier":"pipe_design","module_version":"1","manual_input":manual_input,"constants":self.get_current_constants()})
         material = None
         direct_stress = None
@@ -82,7 +84,7 @@ class PipeDesignService:
             if material_id is not None and wall is not None:
                 from engineering.pipe_design.wall_standards import auxiliary_cuni_stress
                 material=self.get_material(material_id)
-                direct_stress=auxiliary_cuni_stress(material.designation,system_family)
+                direct_stress=auxiliary_cuni_stress(material.designation,system_family,assumptions.cuni_stress_mpa)
                 if direct_stress is None:self._materials.validate_required_properties(material,"yield_strength_mpa")
                 wall.yield_strength_mpa=material.yield_strength_mpa
                 result.trace["material"]={"id":str(material.id),"designation":material.designation,"standard":material.standard,"source":material.source,"yield_strength_mpa":material.yield_strength_mpa}
@@ -109,7 +111,7 @@ class PipeDesignService:
                     from engineering.pipe_design.validation import validate_wall_input, _positive
                     from engineering.pipe_design.calculator import wall_from_stress
                     _positive(wall.safety_factor,'field.safety_factor')
-                    validate_wall_input(replace(wall,yield_strength_mpa=68.,safety_factor=1.))
+                    validate_wall_input(replace(wall,yield_strength_mpa=direct_stress['value_mpa'],safety_factor=1.))
                     result.wall_thickness=wall_from_stress(wall.outside_diameter_mm,wall.design_pressure_bar,
                         direct_stress['value_mpa'],wall.weld_factor,wall.corrosion_allowance_mm,
                         wall.bend_allowance_enabled,wall.bend_radius_mm)

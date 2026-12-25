@@ -315,45 +315,59 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                    manual_values=tuple(manual_values),assumptions=frozen_assumptions(snapshot,language))
 
 
-def _frozen_assumption_payload(node: object) -> object | None:
-    """The first ``assumptions`` entry of the frozen facts that has the shape of the calculation assumptions."""
+def _find_frozen(node: object, accepts) -> object | None:
+    """The first dict value stored under a key that ``accepts(key, value)``, searched through the frozen facts."""
     if isinstance(node, dict):
-        found = node.get('assumptions')
-        if isinstance(found, dict) and 'loss_method' in found:
-            return found
+        for key, value in node.items():
+            if accepts(key, value):
+                return value
         for value in node.values():
-            result = _frozen_assumption_payload(value)
+            result = _find_frozen(value, accepts)
             if result is not None:
                 return result
     elif isinstance(node, (list, tuple)):
         for value in node:
-            result = _frozen_assumption_payload(value)
+            result = _find_frozen(value, accepts)
             if result is not None:
                 return result
     return None
 
 
 def frozen_assumptions(snapshot: CalculationSnapshot, language: str) -> tuple[ReportAssumption, ...]:
-    """The calculation assumptions the calculation was made with that differ from the defaults; nothing for a default set."""
+    """The calculation assumptions the calculation was made with that differ from the defaults; nothing for a default set.
+
+    g and the head-loss method belong to Basma and Emme, the wanted ENPY margin to Emme only, and the CuNi10Fe allowable stress to
+    the wall calculation of Boru Tasarımı (its rule records that the value came from the assumptions).
+    """
     if snapshot.module_code.value in ('fire_foam_system', 'fire_hazen_williams'):
         return ()
-    payload = _frozen_assumption_payload(snapshot.evidence.get('facts'))
-    if payload is None:
-        return ()
-    from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
+    from engineering.assumptions import CUNI_STRESS_DEFAULT_MPA, DEFAULT_ASSUMPTIONS, CalculationAssumptions
     from engineering.validation import ValidationError
-    try:
-        used = CalculationAssumptions.from_payload(payload)
-    except ValidationError:
-        return ()
+    facts = snapshot.evidence.get('facts')
     tr = Translator(language).translate
-    decimal = (lambda number: repr(float(number)).replace('.', ',')) if language == 'tr' else (lambda number: repr(float(number)))
+    def decimal(number: float) -> str:
+        """The number as typed: 68 not 68.0, comma in Turkish; every digit kept (repr), so 9.80665 is not rounded."""
+        text = repr(float(number))
+        text = text[:-2] if text.endswith('.0') else text
+        return text.replace('.', ',') if language == 'tr' else text
     rows: list[ReportAssumption] = []
-    if used.gravity_m_s2 != DEFAULT_ASSUMPTIONS.gravity_m_s2:
-        rows.append(ReportAssumption(tr('assumption.gravity'), decimal(used.gravity_m_s2), 'm/s²', decimal(DEFAULT_ASSUMPTIONS.gravity_m_s2)))
-    if used.loss_method != DEFAULT_ASSUMPTIONS.loss_method:
-        rows.append(ReportAssumption(tr('assumption.loss_method'), tr('assumptions.method.' + used.loss_method.lower()), '',
-                                     tr('assumptions.method.' + DEFAULT_ASSUMPTIONS.loss_method.lower())))
+    payload = _find_frozen(facts, lambda key, value: key == 'assumptions' and isinstance(value, dict) and 'loss_method' in value)
+    if payload is not None:
+        try:
+            used = CalculationAssumptions.from_payload(payload)
+        except ValidationError:
+            used = DEFAULT_ASSUMPTIONS
+        if used.gravity_m_s2 != DEFAULT_ASSUMPTIONS.gravity_m_s2:
+            rows.append(ReportAssumption(tr('assumption.gravity'), decimal(used.gravity_m_s2), 'm/s²', decimal(DEFAULT_ASSUMPTIONS.gravity_m_s2)))
+        if used.loss_method != DEFAULT_ASSUMPTIONS.loss_method:
+            rows.append(ReportAssumption(tr('assumption.loss_method'), tr('assumptions.method.' + used.loss_method.lower()), '',
+                                         tr('assumptions.method.' + DEFAULT_ASSUMPTIONS.loss_method.lower())))
+        if snapshot.module_code.value == 'suction_npsh' and used.npsh_margin_m != DEFAULT_ASSUMPTIONS.npsh_margin_m:
+            rows.append(ReportAssumption(tr('assumption.npsh_margin'), decimal(used.npsh_margin_m), 'm',
+                                         decimal(DEFAULT_ASSUMPTIONS.npsh_margin_m)))
+    rule = _find_frozen(facts, lambda key, value: key == 'allowable_stress_rule' and isinstance(value, dict))
+    if isinstance(rule, dict) and rule.get('scope') == 'pipe.cuni_direct_assumption' and rule.get('value_mpa') != CUNI_STRESS_DEFAULT_MPA:
+        rows.append(ReportAssumption(tr('assumption.cuni_stress'), decimal(rule['value_mpa']), 'MPa', decimal(CUNI_STRESS_DEFAULT_MPA)))
     return tuple(rows)
 
 

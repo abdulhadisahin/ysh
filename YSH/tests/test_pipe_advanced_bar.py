@@ -6,6 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from engineering.assumptions import DEFAULT_ASSUMPTIONS
 from engineering.validation import ValidationError, ValidationIssue
 from i18n.messages_en import MESSAGES as EN
 from i18n.messages_tr import MESSAGES as TR
@@ -65,7 +66,7 @@ def test_only_errors_in_folded_inputs_open_the_fold(key, opens) -> None:
 
 def test_wall_calculation_opens_the_fold_when_a_folded_input_is_wrong() -> None:
     page = SimpleNamespace(_wall_advanced=MagicMock(), _fields={'rp': Var('')}, _message=Var(), _service=MagicMock(),
-        _translate=Translator('tr').translate, _center_error_text='')
+        _translate=Translator('tr').translate, _center_error_text='', _assumptions=DEFAULT_ASSUMPTIONS)
     page._using_library_source = lambda: False
     page._translator_proxy = lambda: SimpleNamespace(translate=page._translate)
     page._reveal_wall_field = lambda key: PipeDesignPage._reveal_wall_field(page, key)

@@ -1198,7 +1198,7 @@ MESSAGES.update(_catalog_text_messages())
 MESSAGES['engineering.method.CORRELATION'] = 'Computed from published correlation (Sharqawy et al., 2010)'
 MESSAGES['hydro.salinity_required'] = "Density and viscosity cannot be computed without salinity; enter salinity [g/kg] and press 'Apply fluid'."
 MESSAGES['hydro.temperature_required'] = 'Density and viscosity cannot be computed without temperature.'
-MESSAGES['message.cuni_direct_stress'] = 'CuNi10Fe1Mn: Rp0.2 is not needed; the allowable stress is taken directly as 68 N/mm² (TL Part 107, Table 8.8).'
+MESSAGES['message.cuni_direct_stress'] = 'CuNi10Fe1Mn: Rp0.2 is not needed; the allowable stress is taken directly as {stress} N/mm² (TL Part 107, Table 8.8).'
 MESSAGES['engineering.section.fluid_material'] = 'Fluid and material'
 MESSAGES['engineering.section.rules_scope'] = 'Rule scope and mechanical material'
 MESSAGES['engineering.section.values'] = 'Values applied to calculations'
@@ -1436,4 +1436,24 @@ MESSAGES.update({
     'assumptions.ok': 'OK',
     'report.assumptions': 'Calculation Assumptions',
     'report.assumptions.default': 'Default',
+    'assumption.npsh_margin': 'Wanted ENPY safety margin',
+    'assumption.cuni_stress': 'CuNi10Fe allowable stress',
+    'validation.assumption_npsh_margin_range': '{field_name} must be between {minimum} and {maximum} m.',
+    'validation.assumption_cuni_stress_range': '{field_name} must be between {minimum} and {maximum} MPa.',
+    'validation.npsh_margin_insufficient': 'The ENPY margin (ENPYm − NPSHr) is {margin} m, below the wanted safety margin of {wanted} m.',
+    'formula2.npsh_check_margin': 'Available ENPY is compared with the entered ENPYr plus the wanted safety margin (calculation assumptions).',
+    'assumptions.section.npsh': 'Suction / ENPY',
+    'assumptions.npsh_margin': 'Wanted safety margin (ENPYm − NPSHr)',
+    'assumptions.npsh_margin.unit': 'm',
+    'assumptions.npsh_margin.note': 'At 0 m a warning appears only when ENPY falls below NPSHr; with a value, it also appears when that margin is not reached.',
+    'assumptions.section.pipe': 'Pipe design',
+    'assumptions.cuni_stress': 'CuNi10Fe allowable stress',
+    'assumptions.cuni_stress.unit': 'MPa',
+    'assumptions.cuni_series': 'CuNi standard wall series: EEMUA 234/1, 16 bar (valid up to 38 °C). The program has one series; it cannot be changed.',
+    'warning.npsh.margin_below_wanted': 'Available ENPY exceeds NPSHr but does not reach the safety margin wanted in the calculation assumptions.',
+    'warning.npsh.margin': 'ENPY margin (ENPYm − NPSHr)',
+    'warning.npsh.margin_wanted': 'Wanted safety margin',
+    'message.cuni_direct_stress_assumption': 'CuNi10Fe1Mn: Rp0.2 is not needed; the allowable stress is taken directly as {stress} N/mm² (calculation assumptions).',
+    'pipe.cuni_direct_assumption': 'σallow is the value typed in the calculation assumptions window (default 68 MPa, DPO Standard); it is not a standard source value. TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is the EEMUA 234/1 16 bar series; design pressure must not exceed 16 bar and fluid temperature must not exceed 38 °C.',
+    'pipe.cuni_stress_source_assumption': 'Calculation assumption',
 })

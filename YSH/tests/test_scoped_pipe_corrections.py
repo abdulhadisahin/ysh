@@ -27,8 +27,8 @@ def test_cuni_allowable_stress_is_direct(material_service,pipe_size_service,engi
     assert result.wall_thickness.selected_standard_wall_thickness_mm=={108.:3.,159.:3.,508.:8.5}.get(diameter)
     from engineering.formula.pipe import legacy_pipe_steps
     stress=next(s for s in legacy_pipe_steps(result) if s.step_id=='pipe.stress')
-    assert stress.formula_text=='σallow = 68 MPa'
-    assert not stress.variables
+    assert stress.formula_text=='σallow = σCuNi'  # symbolic: the value is a bound variable, so a changed assumption never contradicts the text
+    assert [(v.symbol,v.value,v.unit) for v in stress.variables]==[('σCuNi',68.,'MPa')]
 
 
 def test_stress_scope_and_other_materials_unchanged():

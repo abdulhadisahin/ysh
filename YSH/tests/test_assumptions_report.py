@@ -90,4 +90,4 @@ def test_the_report_in_english_uses_a_decimal_point() -> None:
 def test_the_assumptions_are_frozen_with_the_calculation_not_read_from_today() -> None:
     snapshot = discharge(EXCEL_ASSUMPTIONS)
     assert adapt_snapshot(snapshot, "tr").assumptions == adapt_snapshot(snapshot, "tr").assumptions != ()
-    assert snapshot.evidence["facts"]["input"]["assumptions"] == {"gravity_m_s2": 9.81, "loss_method": "EXCEL"}
+    assert snapshot.evidence["facts"]["input"]["assumptions"] == {"gravity_m_s2": 9.81, "loss_method": "EXCEL", "npsh_margin_m": 0.0, "cuni_stress_mpa": 68.0}

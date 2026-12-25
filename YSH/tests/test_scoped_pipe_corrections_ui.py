@@ -102,7 +102,7 @@ def test_pipe_direct_stress_nominal_result_and_saved_basis(shell):
     page.clear_state();page.load_state(state)
     assert page._wall_result['allowable_stress_mpa']==68
     stress=next(s for s in page._formula_steps() if s.step_id=='pipe.stress')
-    assert stress.formula_text=='σallow = 68 MPa'
+    assert stress.formula_text=='σallow = σCuNi' and stress.variables[0].value==68
     page._material.set(next(label for label,identity in page._material_ids.items() if identity==stainless.id))
     page._load_selected_material();page._fields['da'].set('168.3')
     # Another material restores the Rp0,2 label, field and source selector.

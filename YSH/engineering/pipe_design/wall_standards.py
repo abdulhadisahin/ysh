@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import re
 from uuid import UUID
 
+from engineering.assumptions import CUNI_STRESS_DEFAULT_MPA
 from engineering.pipe_design.validation import _positive
 
 TL_DOCUMENT = 'Türk Loydu Kısım 107, Bölüm 8 (Ocak 2022)'
@@ -46,8 +47,11 @@ def is_cuni10(designation):
 CUNI_FAMILIES = frozenset({'seawater', 'fuel'})
 
 
-def auxiliary_cuni_stress(designation, family):
-    """68 MPa is already the allowable stress (DPO Standard), not a strength to divide by B.
+def auxiliary_cuni_stress(designation, family, stress_mpa=CUNI_STRESS_DEFAULT_MPA):
+    """68 MPa (the default) is already the allowable stress (DPO Standard), not a strength to divide by B.
+
+    ``stress_mpa`` is the value of the project's calculation assumptions; only the default is the DPO Standard value, a different one
+    is the person's own assumption and is named so in the source and the note.
 
     The user confirms that this application's seawater family is auxiliary
     seawater, and asked for the same material to be selectable in a fuel
@@ -57,11 +61,12 @@ def auxiliary_cuni_stress(designation, family):
     """
     if family not in CUNI_FAMILIES or not is_cuni10(designation):
         return None
-    return {'value_mpa': 68.0, 'mode': 'DIRECT_ALLOWABLE',
-            'source': 'DPO Standardı', 'table': '8.8', 'publication_date': None,
+    default = stress_mpa == CUNI_STRESS_DEFAULT_MPA
+    return {'value_mpa': float(stress_mpa), 'mode': 'DIRECT_ALLOWABLE',
+            'source': 'DPO Standardı' if default else 'Hesap Kabulleri', 'table': '8.8', 'publication_date': None,
             'verification_date': None, 'url': TL_URL, 'tl_temperature_verified': False,
             # i18n key: the Formula window and the Word report show it translated as the source note.
-            'scope': 'pipe.cuni_direct_user'}
+            'scope': 'pipe.cuni_direct_user' if default else 'pipe.cuni_direct_assumption'}
 
 
 def minimum_wall(designation, outside_mm):

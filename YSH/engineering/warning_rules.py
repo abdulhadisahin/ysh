@@ -167,6 +167,30 @@ def evaluate_npsh(enpym_available_m: float, npsh_required_m: float | None) -> tu
     ),)
 
 
+def evaluate_npsh_margin(enpym_available_m: float, npsh_required_m: float | None, wanted_margin_m: float) -> tuple[EngineeringFinding, ...]:
+    """Flag an ENPYm above NPSHr that still falls short of the safety margin the project wants (Hesap Kabulleri).
+
+    With no wanted margin (the default 0 m) nothing is flagged here; an ENPYm that does not exceed NPSHr is the critical finding of
+    ``evaluate_npsh`` and is not repeated.
+    """
+    if npsh_required_m is None or wanted_margin_m <= 0:
+        return ()
+    margin = enpym_available_m - npsh_required_m
+    if margin <= 0 or margin >= wanted_margin_m:
+        return ()
+    return (EngineeringFinding(
+        code="npsh.margin_below_wanted",
+        severity=WarningSeverity.ENGINEERING_WARNING,
+        message_key="warning.npsh.margin_below_wanted",
+        actual_value=float(margin),
+        lower_bound=float(wanted_margin_m),
+        upper_bound=None,
+        unit="m",
+        source_id=None,
+        context={},
+    ),)
+
+
 def validation_finding(issue: ValidationIssue) -> EngineeringFinding:
     """Adapt existing semantic validation into the common ERROR taxonomy."""
     return EngineeringFinding(

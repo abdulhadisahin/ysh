@@ -2,6 +2,16 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Calculation assumptions (Hesap Kabulleri), second step: two more rows in the window. "Wanted safety margin (ENPYm - NPSHr)" (default 0 m,
+  0-20 m): ENPYm itself is never changed; with a wanted margin above 0 a margin between 0 and that value raises a new warning
+  (`npsh_margin_insufficient`, panel finding `npsh.margin_below_wanted`) and the formula check compares ENPYm with NPSHr + margin; a margin
+  below 0 keeps the existing `npsh_below_required`. "CuNi10Fe allowable stress" (default 68 MPa, 20-200 MPa) replaces the fixed 68 in the
+  Pipe Design wall calculation; a changed value is labelled as the user's assumption (source "Hesap Kabulleri"), not as the DPO standard, and the
+  stress formula text is now symbolic (`sigma_allow = sigma_CuNi`, with the value as a variable) so it can never contradict the number. The
+  CuNi standard wall series (EEMUA 234/1, 16 bar, valid to 38 C) is a read-only info line: only that table exists. The "Excel workbook
+  values" button still sets only g and the method. Each row has its own reset. The project file keeps four keys (an old two-key file opens
+  with the defaults for the new ones); the Word report lists the margin (suction report) and the CuNi stress (pipe wall report) only when
+  they differ from the default. Pipe Design recalculates its shown stress when the assumption changes.
 - Calculation assumptions window (Project > Calculation assumptions...): shows and edits g (default 9,80665 m/s², 9-10 accepted, dot or
   comma) and the head-loss coefficient method (exact SI, derived from g, or the rounded "approximate values" of the Excel workbook, Cl 6400 / Cf 6.4 x 10^6, each
   row showing its current Cl and Cf). One button loads the workbook values (g 9,81; Cl 6400), another returns everything to the defaults;

@@ -23,7 +23,7 @@ MATHTEXT_LINES = {
     "he = hf + hL": r"h_e = h_f + h_L",
     "ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he": r"ENPY_m = \frac{P_E}{\rho g} - \frac{P_b}{\rho g} - H_{E\mathrm{geo}} - h_e",
     "ΔENPY = ENPYm − NPSHr": r"\Delta ENPY = ENPY_m - NPSH_r",
-    "σallow = 68 MPa": r"\sigma_{\mathrm{allow}} = 68\,\mathrm{MPa}",
+    "σallow = σCuNi": r"\sigma_{\mathrm{allow}} = \sigma_{\mathrm{CuNi}}",
     "1/√f = −2 log10(k/(3.7Di) + 2.51/(Re√f))":
         r"\frac{1}{\sqrt{f}} = {-2}\log_{10}\left(\frac{k}{3.7D_i}+\frac{2.51}{Re\sqrt{f}}\right)",
     "Qgerekli = Vtransfer / tdef": r"Q_{\mathrm{required}} = \frac{V_{\mathrm{transfer}}}{t_{\mathrm{target}}}",

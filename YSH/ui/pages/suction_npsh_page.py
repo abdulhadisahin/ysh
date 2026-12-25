@@ -33,7 +33,7 @@ from core.local_loss_item import LocalLossItem
 from core.engineering_context import FLUID_SYSTEMS
 from engineering.input_parsing import parse_engineering_float
 from engineering.validation import ValidationError, ValidationIssue
-from engineering.warning_rules import evaluate_npsh, evaluate_velocity
+from engineering.warning_rules import evaluate_npsh, evaluate_npsh_margin, evaluate_velocity
 from i18n.translator import Translator
 from i18n.validation import render_validation_issue
 from ui.formatting import format_input_number, format_scientific, format_small_number, format_user_number
@@ -556,6 +556,7 @@ class SuctionNPSHPage(ttk.Frame):
         if enpy is not None and enpy.npsh_margin_m is not None:
             required = enpy.enpym_available_m - enpy.npsh_margin_m
             findings.extend(evaluate_npsh(enpy.enpym_available_m, required))
+            findings.extend(evaluate_npsh_margin(enpy.enpym_available_m, required, self._assumptions.npsh_margin_m))
         if hasattr(self, "_warning_panel"):
             self._warning_panel.set_findings(findings)
 

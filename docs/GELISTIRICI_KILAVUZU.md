@@ -526,7 +526,7 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
 
 ### 7.00 Hesap kabulleri (`engineering/assumptions.py`)
 
-`CalculationAssumptions(gravity_m_s2=9,80665, loss_method="SI"|"EXCEL")` projeye aittir; kütüphaneden okunmaz,
+`CalculationAssumptions(gravity_m_s2=9,80665, loss_method="SI"|"EXCEL", npsh_margin_m=0, cuni_stress_mpa=68)` projeye aittir; kütüphaneden okunmaz,
 böylece bir proje her zaman aynı sayıları üretir. `local_loss_coefficient` (Cl) ve `pipe_loss_coefficient` (Cf)
 özellikleri katsayıları verir: SI'da `8·10¹² / (π² g 3600²)` ve bunun 1000 katı, EXCEL'de 6400 ve 6,4·10⁶ (g
 katsayıya girmez). `assumptions=` parametresi `manual=` ile aynı yolu izler: `DischargeV2Input`/`SuctionV2Input`/
@@ -539,17 +539,36 @@ serileştirmesi `engineering.assumptions` modülünü kabul eder. `hf` formül r
 `EXCEL_ASSUMPTIONS` (g = 9,81) ya da testin kendi `WORKBOOK` kabulünü (g = 9,80665, yaklaşık değerler: Cl 6400, Cf 6,4 × 10⁶) verir.
 
 **Projeyle birlikte saklama.** Kabuller proje dosyasında `state["assumptions"]` anahtarıyla durur (`to_payload()`:
-`{"gravity_m_s2", "loss_method"}`). `MainWindow._export_all_page_states` her kayıtta yazar; `_load_all_page_states` proje
+`{"gravity_m_s2", "loss_method", "npsh_margin_m", "cuni_stress_mpa"}`; eksik anahtar varsayılanını alır, yani eski 2 anahtarlı dosya açılır). `MainWindow._export_all_page_states` her kayıtta yazar; `_load_all_page_states` proje
 durumunu ayrıştırır (`CalculationAssumptions.from_payload`), **sayfalar yüklenmeden önce**, böylece bozuk bir kabul dosyayı hiçbir
 sayfaya dokunmadan reddeder; anahtarı olmayan (eski) proje o günün varsayılanıyla açılır, önceki projenin kabulü sonrakine geçmez.
 `_clear_all_pages` varsayılana döner. `MainWindow._apply_assumptions` kabulü `self._assumptions`a yazar ve `set_assumptions` taşıyan
-her sayfaya (Basma, Emme) iletir; kabul değişince sayfa gösterdiği sonucu düşürür (`_invalidate_result` /
+her sayfaya (Basma, Emme, Boru Tasarımı) iletir; kabul değişince sayfa gösterdiği sonucu düşürür (`_invalidate_result` /
 `_invalidate_hydraulics`), çünkü eski sonuç yeni kabulle üretilmemiştir. `MainWindow._change_assumptions` bunu yapıp çalışma
 alanını değişmiş işaretler (kabul penceresi bunu çağıracak). Testler: `tests/test_assumptions_project.py` (Tk'siz: dışa/içe
 aktarma, eksik ve bozuk anahtar, temizleme, dağıtım), `tests/test_assumptions_realtk.py` (gerçek Tk: Basma ve Emme 6400'ü ve
 g = 9,81'i kullanır, sonuç düşer, proje dosyası turu).
 
-**Pencere ve rapor.** `ui/assumptions_form.py` pencerenin Tk'siz durumudur (`AssumptionsForm`: yazılan g metni, seçili yöntem,
+**İstenen ENPY payı ve CuNi gerilmesi.** İki alan da sınırlı sayıdır (`_checked`: pay 0–20 m, gerilme 20–200 MPa, g 9–10;
+`assumption_npsh_margin_range`, `assumption_cuni_stress_range`). *Pay:* `SuctionNPSHCalculator.calculate_enpy` ENPYm'i **değiştirmez**;
+`ΔENPY = ENPYm − NPSHr` sıfırın altındaysa mevcut `npsh_below_required`, sıfır ile istenen pay arasındaysa yeni
+`npsh_margin_insufficient` (parametreler `margin`, `wanted`) uyarısını üretir; `evaluate_npsh_margin` aynısını uyarı paneli
+bulgusu olarak verir (`npsh.margin_below_wanted`, yalnızca 0 < ΔENPY < istenen pay; eşitlik yeterlidir). Formül kontrolü
+`NPSHr + istenen pay` ile karşılaştırır (`formula2.npsh_check_margin`, pay 0 iken eski `formula2.npsh_check`). *Gerilme:*
+`PipeDesignService.calculate(..., assumptions=)` değeri `auxiliary_cuni_stress(..., stress_mpa)`a verir; varsayılanda kaynak
+"DPO Standardı" ve kapsam `pipe.cuni_direct_user`, değişmişse kaynak "Hesap Kabulleri" ve kapsam `pipe.cuni_direct_assumption`
+olur (Word dalı `uses_cuni_direct_stress` ikisini de tanır). Formül metni sembolik kaldı (`σallow = σCuNi`, değişken `σCuNi`, terimler
+`i18n/terminology.py`'de, LaTeX karşılığı `reporting/equations.py`'de): sabit "68 MPa" yazan eski metin kabul değişince
+yanlış olurdu. Rapor satırları: pay yalnızca `suction_npsh` modülünde, gerilme yalnızca dondurulmuş
+`allowable_stress_rule` kapsamı `pipe.cuni_direct_assumption` ise yazılır (`frozen_assumptions`, özyinelemeli `_find_frozen`).
+"CuNi standart et serisi 16 bar" penceredeki **salt okunur bilgi satırıdır**: programda yalnızca 16 bar tablosu vardır, 20 bar
+sütunu doğrulanmadığı için sunulmaz. "Excel çalışma kitabı değerleri" düğmesi yalnızca g ve yöntemi ayarlar. Pencere satırları
+`ui/dialogs/calculation_assumptions_dialog.py::_NumberRow` (etiket, kutu, birim, Varsayılan/Değiştirildi, ↺) ve
+`AssumptionsForm` satır API'sidir (`edit(satır, metin)`, `reset_row`, `row_problem`, `row_is_default`; satırlar `GRAVITY`,
+`NPSH_MARGIN`, `CUNI_STRESS`). Testler: `test_assumptions.py`, `test_assumptions_form.py`, `test_assumptions_npsh_margin.py`,
+`test_assumptions_cuni_stress.py`, `test_assumptions_realtk.py`.
+
+**Pencere ve rapor.** `ui/assumptions_form.py` pencerenin Tk'siz durumudur (`AssumptionsForm`: yazılan sayı metinleri, seçili yöntem,
 `parsed()`, `problem()`, `changed()`, `coefficients(yöntem)`); `ui/dialogs/calculation_assumptions_dialog.py` yalnızca widget'lardır.
 Pencere bir kopyayı düzenler ve **Tamam**'da `MainWindow._change_assumptions(yeni)` çağırır (değişiklik yoksa hiçbir şey yapmaz);
 Proje menüsü girdisi `MainWindow._open_assumptions` (tek pencere). Geçersiz g `ValidationIssue` olarak gelir

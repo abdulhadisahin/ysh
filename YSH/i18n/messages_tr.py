@@ -1209,7 +1209,7 @@ MESSAGES.update(_catalog_text_messages())
 MESSAGES['engineering.method.CORRELATION'] = 'Yayımlanmış korelasyondan hesaplandı (Sharqawy ve ark., 2010)'
 MESSAGES['hydro.salinity_required'] = "Tuzluluk girilmeden yoğunluk ve viskozite hesaplanamaz; tuzluluğu [g/kg] girip 'Akışkanı Uygula'ya basın."
 MESSAGES['hydro.temperature_required'] = 'Sıcaklık girilmeden yoğunluk ve viskozite hesaplanamaz.'
-MESSAGES['message.cuni_direct_stress'] = 'CuNi10Fe1Mn: Rp0,2 gerekmez; izin verilen gerilme doğrudan 68 N/mm² alınır (TL Kısım 107, Tablo 8.8).'
+MESSAGES['message.cuni_direct_stress'] = 'CuNi10Fe1Mn: Rp0,2 gerekmez; izin verilen gerilme doğrudan {stress} N/mm² alınır (TL Kısım 107, Tablo 8.8).'
 MESSAGES['engineering.section.fluid_material'] = 'Akışkan ve malzeme'
 MESSAGES['engineering.section.rules_scope'] = 'Kural kapsamı ve mekanik malzeme'
 MESSAGES['engineering.section.values'] = 'Hesaplara uygulanan değerler'
@@ -1448,4 +1448,24 @@ MESSAGES.update({
     'assumptions.ok': 'Tamam',
     'report.assumptions': 'Hesap Kabulleri',
     'report.assumptions.default': 'Varsayılan',
+    'assumption.npsh_margin': 'İstenen ENPY emniyet payı',
+    'assumption.cuni_stress': 'CuNi10Fe izin verilen gerilme',
+    'validation.assumption_npsh_margin_range': '{field_name}, {minimum} ile {maximum} m arasında olmalıdır.',
+    'validation.assumption_cuni_stress_range': '{field_name}, {minimum} ile {maximum} MPa arasında olmalıdır.',
+    'validation.npsh_margin_insufficient': "ENPY payı (ENPYm − NPSHr) {margin} m; istenen emniyet payı olan {wanted} m'nin altındadır.",
+    'formula2.npsh_check_margin': 'Mevcut ENPY, girilen ENPYg ile istenen emniyet payının toplamıyla karşılaştırılır (Hesap Kabulleri).',
+    'assumptions.section.npsh': 'Emme / ENPY',
+    'assumptions.npsh_margin': 'İstenen emniyet payı (ENPYm − NPSHr)',
+    'assumptions.npsh_margin.unit': 'm',
+    'assumptions.npsh_margin.note': "0 m iken ENPY, NPSHr'nin altına düşmedikçe uyarı çıkmaz; bir değer yazarsanız o paya ulaşılmadığında da uyarı çıkar.",
+    'assumptions.section.pipe': 'Boru tasarımı',
+    'assumptions.cuni_stress': 'CuNi10Fe izin verilen gerilme',
+    'assumptions.cuni_stress.unit': 'MPa',
+    'assumptions.cuni_series': "CuNi standart et serisi: EEMUA 234/1, 16 bar (38 °C'ye kadar geçerli). Programda tek seri vardır; değiştirilemez.",
+    'warning.npsh.margin_below_wanted': "Mevcut ENPY, NPSHr'yi aşıyor ama Hesap Kabulleri'nde istenen emniyet payına ulaşmıyor.",
+    'warning.npsh.margin': 'ENPY payı (ENPYm − NPSHr)',
+    'warning.npsh.margin_wanted': 'İstenen emniyet payı',
+    'message.cuni_direct_stress_assumption': 'CuNi10Fe1Mn: Rp0,2 gerekmez; izin verilen gerilme doğrudan {stress} N/mm² alınır (Hesap Kabulleri).',
+    'pipe.cuni_direct_assumption': 'σmüs, Hesap Kabulleri penceresinde yazılan değerdir (varsayılan 68 MPa, DPO Standardı); standart bir kaynak değeri değildir. TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisidir; tasarım basıncı 16 bar değerini, akışkan sıcaklığı 38 °C değerini aşmamalıdır.',
+    'pipe.cuni_stress_source_assumption': 'Hesap kabulü',
 })

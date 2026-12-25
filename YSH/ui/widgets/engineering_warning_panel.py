@@ -116,6 +116,12 @@ class EngineeringWarningPanel(ttk.Frame):
                 f"{self._translate('warning.available_enpy')}: {format_user_number(finding.actual_value)} {finding.unit}",
                 f"{self._translate('warning.required_npsh')}: {format_user_number(finding.lower_bound)} {finding.unit}",
             ]
+        elif finding.code == "npsh.margin_below_wanted":
+            details = [
+                self._translate(finding.message_key),
+                f"{self._translate('warning.npsh.margin')}: {format_user_number(finding.actual_value)} {finding.unit}",
+                f"{self._translate('warning.npsh.margin_wanted')}: {format_user_number(finding.lower_bound)} {finding.unit}",
+            ]
         else:
             details = [self._translate(finding.message_key)]
         if finding.source_id:

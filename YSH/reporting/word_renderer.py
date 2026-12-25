@@ -409,7 +409,7 @@ def _write_body(doc, report, ui, tr):
 
 def uses_cuni_direct_stress(report) -> bool:
     """Did this report's wall calculation take the CuNi10Fe direct allowable stress? (read from the frozen formula steps)"""
-    return any(source.notes == "pipe.cuni_direct_user" for step in report.formulas for source in step.sources)
+    return any(source.notes in ("pipe.cuni_direct_user", "pipe.cuni_direct_assumption") for step in report.formulas for source in step.sources)
 
 
 def _write_approval(doc, tr):

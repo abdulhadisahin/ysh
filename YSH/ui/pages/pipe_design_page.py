@@ -11,6 +11,7 @@ from tkinter import ttk
 from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.inline_validation import NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry, numeric_pair
+from engineering.assumptions import CUNI_STRESS_DEFAULT_MPA, DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
 from engineering.manual_values import MINIMUM_WALL, WALL_STEPS, ManualApplied
@@ -98,6 +99,7 @@ _PIPE_RECOMMENDED_BUTTON_PALETTE = RoundedButtonPalette(
 
 class PipeDesignPage(ttk.Frame):
     """Displays the pipe-diameter and wall-thickness workflow."""
+    _assumptions = DEFAULT_ASSUMPTIONS  # the project's calculation assumptions (CuNi10Fe allowable stress); set by the main window
     def __init__(
         self,
         parent: tk.Misc,
@@ -1448,10 +1450,11 @@ class PipeDesignPage(ttk.Frame):
         if material_id is None:return
         material=self._service.get_material(material_id)
         from engineering.pipe_design.wall_standards import auxiliary_cuni_stress
-        direct=auxiliary_cuni_stress(material.designation,getattr(self,'_wall_project_family',lambda:None)())
+        direct=auxiliary_cuni_stress(material.designation,getattr(self,'_wall_project_family',lambda:None)(),self._assumptions.cuni_stress_mpa)
         self._show_cuni_direct_stress(direct['value_mpa'] if direct else None)
         if direct:
-            self._fields['rp'].set('');self._message.set(self._t('message.cuni_direct_stress'));return
+            stress=format_user_number(direct['value_mpa'])
+            self._fields['rp'].set('');self._message.set(self._t('message.cuni_direct_stress' if direct['scope']=='pipe.cuni_direct_user' else 'message.cuni_direct_stress_assumption',stress=stress));return
         if material.yield_strength_mpa is None:
             self._fields["rp"].set("");self._message.set(self._translate("validation.material_yield_missing"));return
         self._fields["rp"].set(format_input_number(material.yield_strength_mpa));self._message.set(self._translate("message.ready"))
@@ -1470,7 +1473,7 @@ class PipeDesignPage(ttk.Frame):
                 self._cuni_stress_display = tk.StringVar(master=self)
                 self._cuni_source_display = tk.StringVar(master=self)
             self._cuni_stress_display.set(format_user_number(value_mpa))
-            self._cuni_source_display.set(self._t('pipe.cuni_stress_source'))
+            self._cuni_source_display.set(self._t('pipe.cuni_stress_source' if value_mpa==CUNI_STRESS_DEFAULT_MPA else 'pipe.cuni_stress_source_assumption'))
             label.configure(text=self._t('pipe.cuni_allowable_stress'))
             self._rp_entry.configure(textvariable=self._cuni_stress_display)
             self._source_box.configure(textvariable=self._cuni_source_display, state='disabled')
@@ -1566,6 +1569,7 @@ class PipeDesignPage(ttk.Frame):
             options={}
             family=getattr(self,'_wall_project_family',lambda:None)()
             if family is not None:options['system_family']=family
+            options['assumptions']=self._assumptions
             strength=self._number('rp') if self._fields['rp'].get().strip() else None
             result=self._service.calculate(wall=WallThicknessInput(self._number("da"),self._number("pc"),strength,self._number("sf"),self._number("wf"),self._number("c"),self._bend.get(),self._number("r") if self._bend.get() else None),material_id=material_id,manual=self._manual_boxes.manual_values(),**options)
             if result.errors:
@@ -1674,7 +1678,8 @@ class PipeDesignPage(ttk.Frame):
         if self._wall_result:
             result = self._wall_result
             if getattr(self,'_wall_stress_basis',{}):
-                sections[4]=FormulaSection('FORMULA','σallow = 68 MPa',stress_stage,'formula')
+                sections[4]=FormulaSection('FORMULA','σallow = σCuNi',stress_stage,'formula')
+                sections[5]=FormulaSection('VARIABLES',f"σallow | {self._translate('result.allowable_stress')} | MPa\nσCuNi | {self._translate('assumption.cuni_stress')} | MPa","2. ALLOWABLE STRESS",'variables')
             circuit_context = f"{self._translate('field.circuit')} = {self._selected_circuit_name()}\n{self._translate('result.default_corrosion_allowance')} = {self._circuit_default_c.get()}\n{self._translate('result.used_corrosion_allowance')} = {self._circuit_used_c.get()}"
             weld_factor = format_user_number(self._number("wf"))
             safety_factor = format_user_number(self._number("sf"))
@@ -1726,6 +1731,17 @@ class PipeDesignPage(ttk.Frame):
     def _manual_changed(self, _key: str | None = None) -> None:
         """The minimum wall thickness was typed over (or restored): the shown wall result is no longer current."""
         self._on_part2_change()
+
+    def set_assumptions(self, assumptions: CalculationAssumptions) -> None:
+        """The project's calculation assumptions changed; only a different CuNi10Fe allowable stress touches this page."""
+        if assumptions == self._assumptions:
+            return
+        stress_changed = assumptions.cuni_stress_mpa != self._assumptions.cuni_stress_mpa
+        self._assumptions = assumptions
+        if stress_changed and (getattr(self, "_cuni_direct_active", False) or getattr(self, "_wall_stress_basis", None)):
+            if getattr(self, "_cuni_direct_active", False):
+                self._show_cuni_direct_stress(assumptions.cuni_stress_mpa)
+            self._on_part2_change()
 
     def _show_manual_wall(self) -> None:
         """Show the calculated s in its box, or empty the box when no wall result is current (a typed value stays)."""
@@ -1788,7 +1804,7 @@ class PipeDesignPage(ttk.Frame):
         else:summary+='\n'+self._t('pipe.minimum_unverified')
         stress_basis=getattr(self,'_wall_stress_basis',{})
         if stress_basis:
-            summary+='\n'+self._t('pipe.cuni_direct_user')
+            summary+='\n'+self._t(stress_basis.get('scope') or 'pipe.cuni_direct_user')
         if hasattr(self,'_wall_standard_text'):self._wall_standard_text.set(summary)
         if hasattr(self, "_wall_corrosion"):
             value = result.get("corrosion_allowance_mm")
