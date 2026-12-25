@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from engineering.head_loss.calculator import DischargeHeadLossCalculator
 from engineering.head_loss.models import DischargeHeadLossInput
+from engineering.manual_values import NO_MANUAL_VALUES, SUCTION_PRESSURE_HEAD, VAPOUR_PRESSURE_HEAD, ManualValues
 from engineering.suction_npsh.models import ENPYInput, SuctionNPSHInput, SuctionNPSHResult
 from engineering.validation import ValidationError, ValidationIssue
 
@@ -10,24 +11,24 @@ from engineering.validation import ValidationError, ValidationIssue
 class SuctionNPSHCalculator:
     """Reuse shared hydraulics and evaluate ENPY with one implementation."""
 
-    def calculate(self, value: SuctionNPSHInput) -> SuctionNPSHResult:
+    def calculate(self, value: SuctionNPSHInput, manual: ManualValues = NO_MANUAL_VALUES) -> SuctionNPSHResult:
         """Keep the combined API and its ENPY-before-hydraulics validation order."""
         self._validate_input(value)
         loss = DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(
             value.inside_diameter_mm, value.flow_rate_m3h,
             value.kinematic_viscosity_m2s, value.pipe_length_m,
             value.roughness_mm, 0, value.local_loss_items,
-        ))
+        ), manual)
         result = self.calculate_enpy(ENPYInput(
             loss.total_hydraulic_loss_m, value.suction_pressure_pa,
             value.vapour_pressure_pa, value.density_kg_m3,
             value.static_suction_height_m, value.npsh_required_m,
-        ))
+        ), manual)
         result.warnings[:0] = loss.warnings
         result.metadata["head_loss"] = loss
         return result
 
-    def calculate_enpy(self, value: ENPYInput) -> SuctionNPSHResult:
+    def calculate_enpy(self, value: ENPYInput, manual: ManualValues = NO_MANUAL_VALUES) -> SuctionNPSHResult:
         """Calculate available ENPY from existing loss, without recomputing it.
 
         PE/Pb are absolute pressures in Pa; positive HEgeo subtracts head.
@@ -37,8 +38,8 @@ class SuctionNPSHCalculator:
         validates raw pressure values before conversion, preserving its contract.
         """
         g = 9.80665
-        pe = value.suction_pressure_pa / (value.density_kg_m3 * g)
-        pb = value.vapour_pressure_pa / (value.density_kg_m3 * g)
+        pe, pe_manual = manual.pick(SUCTION_PRESSURE_HEAD, value.suction_pressure_pa / (value.density_kg_m3 * g))
+        pb, pb_manual = manual.pick(VAPOUR_PRESSURE_HEAD, value.vapour_pressure_pa / (value.density_kg_m3 * g))
         enpy = pe - pb - value.static_suction_height_m - value.suction_line_loss_m
         margin = None if value.npsh_required_m is None else enpy - value.npsh_required_m
         warnings = []
@@ -46,9 +47,12 @@ class SuctionNPSHCalculator:
             warnings.append(ValidationIssue("negative_available_npsh"))
         if margin is not None and margin < 0:
             warnings.append(ValidationIssue("npsh_below_required"))
+        metadata = {"formula": "ENPYm = PE/(rho*g) - Pb/(rho*g) - HEgeo - he", "gravity_m_s2": g}
+        applied = tuple(record for record in (pe_manual, pb_manual) if record is not None)
+        if applied:
+            metadata["manual"] = applied
         return SuctionNPSHResult(
-            value.suction_line_loss_m, pe, pb, enpy, margin, [], warnings,
-            {"formula": "ENPYm = PE/(rho*g) - Pb/(rho*g) - HEgeo - he", "gravity_m_s2": g},
+            value.suction_line_loss_m, pe, pb, enpy, margin, [], warnings, metadata,
         )
 
     @staticmethod

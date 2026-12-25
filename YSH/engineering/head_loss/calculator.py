@@ -3,26 +3,53 @@ from __future__ import annotations
 import math
 from engineering.head_loss.friction_factor import turbulent_friction_factor
 from engineering.head_loss.models import DischargeHeadLossInput,DischargeHeadLossResult
+from engineering.manual_values import FRICTION_FACTOR,LOCAL_LOSS,NO_MANUAL_VALUES,PIPE_LOSS,REYNOLDS,RELATIVE_ROUGHNESS,VELOCITY,ManualValues
 from engineering.validation import ValidationError, ValidationIssue
 class DischargeHeadLossCalculator:
     """Calculates velocity, Darcy friction, losses, and system head."""
-    def calculate(self,value:DischargeHeadLossInput)->DischargeHeadLossResult:
-        """Perform SI unit conversion and canonical Darcy-Weisbach equations."""
+    def calculate(self,value:DischargeHeadLossInput,manual:ManualValues=NO_MANUAL_VALUES)->DischargeHeadLossResult:
+        """Perform SI unit conversion and canonical Darcy-Weisbach equations.
+
+        A hand-entered value replaces its step; the steps after it continue from it and the steps before it stay
+        calculated. Without hand-entered values the arithmetic is exactly the canonical one.
+        """
         self._validate_input(value)
-        d=value.inside_diameter_mm/1000;q=value.flow_rate_m3h/3600;k=value.roughness_mm/1000;area=math.pi*d*d/4;velocity=q/area;reynolds=velocity*d/value.kinematic_viscosity_m2s;relative=k/d;warnings=[]
-        if reynolds<2300:factor=64/reynolds;regime="Laminar"
-        else:
-            try:turbulent=turbulent_friction_factor(reynolds,relative)
-            except ValueError as error:raise ValidationError(ValidationIssue("friction_factor_unavailable")) from error
-            if reynolds<4000:
-                laminar=64/reynolds;factor=laminar+(turbulent-laminar)*((reynolds-2300)/1700);regime="Transitional";warnings.append(ValidationIssue("transitional_flow_regime"))
-            else:factor=turbulent;regime="Turbulent"
-        dynamic=velocity*velocity/(2*9.80665);total_k=sum(item.subtotal_k for item in value.local_loss_items);pipe=6.4e6*factor*value.pipe_length_m*value.flow_rate_m3h**2/value.inside_diameter_mm**5;local=6400*total_k*value.flow_rate_m3h**2/value.inside_diameter_mm**4;total=pipe+local
-        legacy_pipe=6.4e6*factor*value.pipe_length_m*value.flow_rate_m3h**2/value.inside_diameter_mm**5
+        d=value.inside_diameter_mm/1000;q=value.flow_rate_m3h/3600;k=value.roughness_mm/1000;area=math.pi*d*d/4
+        applied=[]
+        def pick(key:str,calculated:float|None)->float:
+            number,record=manual.pick(key,calculated)
+            if record is not None:applied.append(record)
+            return number
+        velocity=pick(VELOCITY,q/area)
+        reynolds=pick(REYNOLDS,velocity*d/value.kinematic_viscosity_m2s)
+        relative=pick(RELATIVE_ROUGHNESS,k/d)
+        warnings=[]
+        regime,calculated_factor=self._friction(reynolds,relative,warnings,needed=FRICTION_FACTOR not in manual)
+        factor=pick(FRICTION_FACTOR,calculated_factor)
+        dynamic=velocity*velocity/(2*9.80665);total_k=sum(item.subtotal_k for item in value.local_loss_items)
+        pipe=pick(PIPE_LOSS,6.4e6*factor*value.pipe_length_m*value.flow_rate_m3h**2/value.inside_diameter_mm**5)
+        local=pick(LOCAL_LOSS,6400*total_k*value.flow_rate_m3h**2/value.inside_diameter_mm**4)
+        total=pipe+local
         derived_local=6377.707*total_k*value.flow_rate_m3h**2/value.inside_diameter_mm**4
         recorded_local=6400*total_k*value.flow_rate_m3h**2/value.inside_diameter_mm**5
         warnings.append(ValidationIssue("excel_local_loss_unresolved"))
-        return DischargeHeadLossResult(velocity,reynolds,relative,regime,factor,pipe,total_k,local,total,value.geodetic_head_m+total,[],warnings,{"formula":"YSH coefficient forms","audit":{"si_dynamic_pipe_m":factor*(value.pipe_length_m/d)*dynamic,"coefficient_pipe_m":pipe,"coefficient_d4_local_m":local,"derived_d4_local_m":derived_local,"recorded_d5_local_m":recorded_local}})
+        metadata={"formula":"YSH coefficient forms","audit":{"si_dynamic_pipe_m":factor*(value.pipe_length_m/d)*dynamic,"coefficient_pipe_m":pipe,"coefficient_d4_local_m":local,"derived_d4_local_m":derived_local,"recorded_d5_local_m":recorded_local}}
+        if applied:metadata["manual"]=tuple(applied)
+        return DischargeHeadLossResult(velocity,reynolds,relative,regime,factor,pipe,total_k,local,total,value.geodetic_head_m+total,[],warnings,metadata)
+
+    @staticmethod
+    def _friction(reynolds:float,relative:float,warnings:list[ValidationIssue],needed:bool)->tuple[str,float|None]:
+        """Flow regime and the calculated friction factor; the factor may be absent only when the user supplies it."""
+        if reynolds<2300:return "Laminar",64/reynolds
+        try:turbulent=turbulent_friction_factor(reynolds,relative)
+        except ValueError as error:
+            if needed:raise ValidationError(ValidationIssue("friction_factor_unavailable")) from error
+            return ("Transitional" if reynolds<4000 else "Turbulent"),None
+        if reynolds<4000:
+            laminar=64/reynolds
+            if needed:warnings.append(ValidationIssue("transitional_flow_regime"))
+            return "Transitional",laminar+(turbulent-laminar)*((reynolds-2300)/1700)
+        return "Turbulent",turbulent
 
     @staticmethod
     def _validate_input(value:DischargeHeadLossInput)->None:

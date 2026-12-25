@@ -1,5 +1,6 @@
 """Small adapters for values already supplied by result models."""
 from engineering.formula.models import FormulaStep, FormulaVariable, SelectionReason
+from engineering.manual_values import ManualApplied
 from engineering.provenance import EngineeringValue, OverridePolicy, SourceReference, SourceType
 
 
@@ -34,3 +35,21 @@ def step(step_id: str, symbol: str, value: float, unit: str, formula: str,
                        formula_text=formula, variables=variables,
                        result_value=value, result_unit=unit, result_symbol=symbol,
                        display_order=order, **kwargs)
+
+
+def manual_used(applied: ManualApplied) -> EngineeringValue:
+    """A hand-entered step value: the calculated value is the recommendation, the entry is the override."""
+    source = SourceReference(source_type=SourceType.USER_INPUT)
+    if applied.calculated is None or applied.calculated == applied.value:
+        # Nothing to compare with (or identical): shown as the user's own value, with the reason in the report.
+        return EngineeringValue(used_value=applied.value, unit=applied.unit, symbol=applied.symbol, source=source,
+                                override_policy=OverridePolicy.USER_INPUT, selection_reason=applied.reason)
+    return EngineeringValue(used_value=applied.value, unit=applied.unit, symbol=applied.symbol, source=source,
+                            override_policy=OverridePolicy.SUGGESTED, recommended_value=applied.calculated,
+                            override_reason=applied.reason)
+
+
+def manual_for(result: object, *keys: str) -> tuple[EngineeringValue, ...]:
+    """The hand-entered values of a result that belong to one step, ready for that step's used values."""
+    applied = getattr(result, "metadata", {}).get("manual", ())
+    return tuple(manual_used(item) for item in applied if item.key in keys)

@@ -148,9 +148,9 @@ def test_no_automatic_one_metre_margin_and_enpy_has_one_arithmetic_source(monkey
     from engineering.suction_npsh.calculator import SuctionNPSHCalculator
     original=SuctionNPSHCalculator.calculate_enpy
     calls=[]
-    def counted(self,value):
+    def counted(self,value,*rest):
         calls.append(value)
-        return original(self,value)
+        return original(self,value,*rest)
     monkeypatch.setattr(SuctionNPSHCalculator,'calculate_enpy',counted)
     service=SuctionNPSHService(object())
     loss=service.calculate_suction_loss_v2(suction_input())

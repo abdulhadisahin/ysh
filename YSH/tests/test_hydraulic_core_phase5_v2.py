@@ -35,8 +35,8 @@ def _hydraulics(nu=2e-6, diameter=100, length=20):
 def test_all_paths_call_the_same_velocity_reynolds_friction_and_loss_implementation(monkeypatch, nu):
     original = DischargeHeadLossCalculator.calculate
     calls = []
-    def tracked(self, value):
-        result = original(self, value)
+    def tracked(self, value, *rest):
+        result = original(self, value, *rest)
         calls.append((value, result))
         return result
     monkeypatch.setattr(DischargeHeadLossCalculator, "calculate", tracked)
@@ -136,7 +136,7 @@ def test_staged_service_delegates_enpy_and_never_recalculates_hydraulics(monkeyp
     service = SuctionNPSHService(object())
     received = []
     sentinel = SuctionNPSHResult(7, 111, 222, 333, 444)
-    def enpy(value):
+    def enpy(value, *rest):
         received.append(value)
         return sentinel
     def unexpected(*args, **kwargs):
@@ -152,7 +152,7 @@ def test_combined_calculator_uses_the_same_enpy_method(monkeypatch):
     calculator = SuctionNPSHCalculator()
     received = []
     sentinel = SuctionNPSHResult(7, 111, 222, 333, 444)
-    def enpy(value):
+    def enpy(value, *rest):
         received.append(value)
         return sentinel
     monkeypatch.setattr(calculator, "calculate_enpy", enpy)

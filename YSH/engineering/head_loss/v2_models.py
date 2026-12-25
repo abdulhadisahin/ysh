@@ -9,6 +9,7 @@ from engineering.validation import ValidationError, ValidationIssue
 
 from core.local_loss_item import LocalLossItem
 from engineering.head_loss.models import DischargeHeadLossResult
+from engineering.manual_values import NO_MANUAL_VALUES, ManualValues
 from engineering.pipe_design.transfer import PipeInputState
 
 
@@ -48,6 +49,7 @@ class DischargeV2Input:
     geodetic_head_m: float
     local_losses: tuple[DischargeLocalLoss, ...] = ()
     material_id: UUID | None = None
+    manual: ManualValues = NO_MANUAL_VALUES
 
     def __post_init__(self) -> None:
         if not isinstance(self.pipe_input, PipeInputState):

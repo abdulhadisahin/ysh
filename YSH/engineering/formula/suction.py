@@ -1,5 +1,5 @@
 """ENPY explanations consume the one authoritative result and its used inputs."""
-from engineering.formula.common import step, used, variable
+from engineering.formula.common import manual_for, step, used, variable
 from engineering.formula.discharge import hydraulic_steps
 from engineering.formula.models import CheckStatus, FormulaCheck, FormulaStep
 from engineering.suction_npsh.v2_models import SuctionV2Result
@@ -29,7 +29,7 @@ def suction_steps(result: SuctionV2Result) -> tuple[FormulaStep, ...]:
     steps = list(hydraulic_steps(result.hydraulic))
     steps.append(step("suction.ENPYm", "ENPYm", result.enpym_available_m, "m",
                       "ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he", variables, 6,
-                      used_values=configured, check=check))
+                      used_values=(*configured, *manual_for(result, "PE", "Pb")), check=check))
     if result.npsh_margin_m is not None:
         steps.append(step("suction.margin", "ΔENPY", result.npsh_margin_m, "m", "ΔENPY = ENPYm − NPSHr",
                           (variable("ENPYm", result.enpym_available_m, "m"),

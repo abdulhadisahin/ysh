@@ -1,7 +1,7 @@
 """Hydraulic explanation adapter: every result is read, never recalculated."""
 from dataclasses import replace
 
-from engineering.formula.common import step, used, variable
+from engineering.formula.common import manual_for, step, used, variable
 from engineering.formula.models import FormulaStep, SelectionReason
 from engineering.head_loss.v2_models import DischargeV2Result
 from engineering.pipe_design.transfer import PipeInputMode
@@ -45,14 +45,17 @@ def hydraulic_steps(result: DischargeV2Result | SuctionV2LossResult) -> tuple[Fo
         "Turbulent": "1/√f = −2 log10(k/(3.7Di) + 2.51/(Re√f))",
     }.get(result.flow_regime, "formula2.f_equation")
     steps = [
-        step(f"{prefix}.V", "V", result.flow_velocity_m_s, "m/s", "V = 4Q / (πDi²)", (q, di), 0),
-        step(f"{prefix}.Re", "Re", result.reynolds_number, "", "Re = VDi / ν", (v, di, nu), 1),
+        step(f"{prefix}.V", "V", result.flow_velocity_m_s, "m/s", "V = 4Q / (πDi²)", (q, di), 0,
+             used_values=manual_for(result, "V")),
+        step(f"{prefix}.Re", "Re", result.reynolds_number, "", "Re = VDi / ν", (v, di, nu), 1,
+             used_values=manual_for(result, "Re")),
         step(f"{prefix}.f", "f", result.friction_factor, "", friction_formula, (re, k, di), 2,
-             used_values=(used("k", inp.roughness_mm, "mm", source=k_source),)),
-        step(f"{prefix}.hf", "hf", result.pipe_friction_loss_m, "m", "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵", (f, length, q, di), 3),
+             used_values=(used("k", inp.roughness_mm, "mm", source=k_source), *manual_for(result, "k_Di", "f"))),
+        step(f"{prefix}.hf", "hf", result.pipe_friction_loss_m, "m", "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵", (f, length, q, di), 3,
+             used_values=manual_for(result, "hf")),
         step(f"{prefix}.hL", "hL", result.local_loss_m, "m", "hL = 6400 × Ktotal × Q² / Di⁴", (kt, q, di), 4,
              used_values=(used("Ktotal", result.local_loss_coefficient_total,
-                               source=SourceReference(source_type=SourceType.CALCULATED)),)),
+                               source=SourceReference(source_type=SourceType.CALCULATED)), *manual_for(result, "hL"))),
         step(f"{prefix}.{total_symbol}", total_symbol, result.total_hydraulic_loss_m, "m",
              f"{total_symbol} = hf + hL", (hf, hl), 5),
     ]

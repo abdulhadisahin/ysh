@@ -6,6 +6,7 @@ from uuid import UUID
 
 from engineering.head_loss.models import DischargeHeadLossResult
 from engineering.head_loss.v2_models import DischargeLocalLoss
+from engineering.manual_values import NO_MANUAL_VALUES, ManualValues
 from engineering.pipe_design.transfer import PipeInputState
 from engineering.suction_npsh.models import SuctionNPSHResult
 
@@ -21,6 +22,7 @@ class SuctionV2Input:
     roughness_mm: float | None
     local_losses: tuple[DischargeLocalLoss, ...] = ()
     material_id: UUID | None = None
+    manual: ManualValues = NO_MANUAL_VALUES
 
     def __post_init__(self) -> None:
         if not isinstance(self.pipe_input, PipeInputState):
@@ -42,6 +44,7 @@ class ENPYV2Input:
     density_kg_m3: float
     static_suction_height_m: float
     npsh_required_m: float | None = None
+    manual: ManualValues = NO_MANUAL_VALUES
 
 
 @dataclass(slots=True, kw_only=True)
