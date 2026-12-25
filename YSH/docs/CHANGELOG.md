@@ -2,6 +2,12 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Calculation assumptions window (Project > Calculation assumptions...): shows and edits g (default 9,80665 m/s², 9-10 accepted, dot or
+  comma) and the head-loss coefficient method (exact SI, derived from g, or the workbook's Excel coefficients Cl 6400 / Cf 6.4 x 10^6, each
+  row showing its current Cl and Cf). One button loads the workbook values (g 9,81; Cl 6400), another returns everything to the defaults;
+  nothing applies before OK, and an unusable g is explained and keeps OK closed. The Word report gets a "Hesap Kabulleri" table when an
+  assumption differs from the default (only the differing rows, with the default they replace), read from the facts frozen with the
+  calculation. The Word audit no longer exempts g, Cl and Cf: it looks for those numbers in the opened window.
 - Calculation assumptions (Hesap Kabulleri), calculation layer: the head-loss coefficients and g are now the project's assumptions
   (`engineering/assumptions.py`). Default: exact SI, g = 9.80665, Cl = 6377.7 and Cf = 6.3777 x 10^6 (derived from g and pi), which
   lowers every discharge and suction head loss by about 0.35 % against the Excel workbook (6400 and 6.4 x 10^6); the method "EXCEL"
@@ -10,8 +16,7 @@
   numbers; the `hf` formula picture (fixed 6.4 x 10^6) is no longer shown. `assumptions=` travels the same way as `manual=`. The
   assumptions belong to the project: they are saved in the project file (`assumptions`), restored when it opens (a project without
   them opens with the default set; a damaged entry is refused before any page is loaded), reset by a new project, and handed to the
-  Discharge and Suction pages, which drop a result the new assumptions have made stale. The window that edits them follows in the
-  next step. Tests: `test_assumptions.py`, `test_assumptions_project.py`, `test_assumptions_realtk.py`; the golden file moved
+  Discharge and Suction pages, which drop a result the new assumptions have made stale. Tests: `test_assumptions.py`, `test_assumptions_project.py`, `test_assumptions_realtk.py`; the golden file moved
   by the 0.35 % (and gained the four new metadata keys); tests that pin the old numbers now say which method they pin.
 - Pipe design: the minimum wall thickness s (= s0 + c + b) can be typed over by hand. The box "Minimum et kalınlığı s" sits above the
   "Et Kalınlığı Hesapla" button (calculated value shown in it, chip Hesaplanan/Manuel, one Gerekçe when typed); the typed s replaces the

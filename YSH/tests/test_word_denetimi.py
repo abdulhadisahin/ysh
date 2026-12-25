@@ -86,19 +86,26 @@ def test_a_pressure_in_pa_may_stand_on_the_screen_in_bar_or_kpa() -> None:
     assert missing_on_screen(fields, screen_numbers(["1,013", "9,55", "120,0"])) == ["Buhar basıncı = 8550 Pa"]
 
 
-def test_only_pressures_get_other_units_and_the_standard_gravity_is_a_constant() -> None:
+def test_only_pressures_get_other_units_and_gravity_is_not_a_free_pass() -> None:
     assert missing_on_screen([field("Yük", 101300.0, "m")], screen_numbers(["1,013"])) == ["Yük = 101300 m"]
-    assert missing_on_screen([field("Yerçekimi ivmesi", 9.80665, "m/s²")], []) == []
+    assert missing_on_screen([field("Yerçekimi ivmesi", 9.80665, "m/s²")], []) == ["Yerçekimi ivmesi = 9.80665 m/s²"]
     assert missing_on_screen([field("Hız", 9.80665, "m/s")], []) == ["Hız = 9.80665 m/s"]
-    assert missing_on_screen([field("Yerçekimi ivmesi", 9.81, "m/s²")], []) == ["Yerçekimi ivmesi = 9.81 m/s²"]
 
 
-def test_the_head_loss_coefficients_of_the_default_assumptions_are_constants_too() -> None:
+def test_the_assumptions_are_checked_against_the_window_that_shows_them() -> None:
     from engineering.assumptions import DEFAULT_ASSUMPTIONS
+    window = screen_numbers(["9,80665", "Cl = 6.377,71 · Cf = 6.377.707,02", "Cl = 6.400,00 · Cf = 6.400.000,00"])
     cl, cf = DEFAULT_ASSUMPTIONS.local_loss_coefficient, DEFAULT_ASSUMPTIONS.pipe_loss_coefficient
-    assert missing_on_screen([field("Yük kaybı katsayısı, yerel (Cl)", cl, ""), field("Yük kaybı katsayısı, boru (Cf)", cf, "")], []) == []
-    assert missing_on_screen([field("Yük kaybı katsayısı, yerel (Cl)", 6400.0, "")], []) == ["Yük kaybı katsayısı, yerel (Cl) = 6400"]
-    assert missing_on_screen([field("Yük", cl, "m")], []) == [f"Yük = {cl:.10g} m"]
+    gravity = field("Yerçekimi ivmesi", 9.80665, "m/s²")
+    coefficients = [field("Yük kaybı katsayısı, yerel (Cl)", cl, ""), field("Yük kaybı katsayısı, boru (Cf)", cf, "")]
+    assert missing_on_screen([gravity, *coefficients], [], window) == []
+    # without the window nothing is exempt, and a number the window does not show is still a finding
+    assert len(missing_on_screen([gravity, *coefficients], [])) == 3
+    assert missing_on_screen([field("Yerçekimi ivmesi", 9.81, "m/s²")], [], window) == ["Yerçekimi ivmesi = 9.81 m/s²"]
+    assert missing_on_screen([field("Yük kaybı katsayısı, yerel (Cl)", 6401.0, "")], [], window) == ["Yük kaybı katsayısı, yerel (Cl) = 6401"]
+    # only the assumptions' own inputs may be matched by the window
+    assert missing_on_screen([field("Hız", 9.80665, "m/s"), field("Yük", cl, "m")], [], window) == ["Hız = 9.80665 m/s", f"Yük = {cl:.10g} m"]
+    assert missing_on_screen([gravity], screen_numbers(["9,80665"])) == []  # a page that shows it itself needs no window
 
 
 # ---------------------------------------------------------------------------------------------- reading a Word file

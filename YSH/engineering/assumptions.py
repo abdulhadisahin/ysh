@@ -40,7 +40,8 @@ class CalculationAssumptions:
         if isinstance(number, bool) or not isinstance(number, (int, float)) or not math.isfinite(number):
             raise ValidationError(ValidationIssue("valid_number", "assumption.gravity"))
         if not GRAVITY_MINIMUM_M_S2 <= number <= GRAVITY_MAXIMUM_M_S2:
-            raise ValidationError(ValidationIssue("assumption_gravity_range", "assumption.gravity"))
+            raise ValidationError(ValidationIssue("assumption_gravity_range", "assumption.gravity",
+                                                  {"minimum": GRAVITY_MINIMUM_M_S2, "maximum": GRAVITY_MAXIMUM_M_S2}))
         if self.loss_method not in LOSS_METHODS:
             raise ValidationError(ValidationIssue("assumption_loss_method_invalid", "assumption.loss_method"))
 

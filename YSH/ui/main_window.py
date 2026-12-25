@@ -846,6 +846,7 @@ class MainWindow:
         project_menu.add_command(label=self._translate("menu.project.refresh"), command=self._refresh_projects)
         project_menu.add_command(label=self._translate("history.title"), command=self._open_calculation_history)
         project_menu.add_command(label=self._translate("context.open_editor"), command=self._open_system_context)
+        project_menu.add_command(label=self._translate("assumptions.menu"), command=self._open_assumptions)
         project_menu.add_command(label=self._translate("word.combined.menu"), command=self._export_combined_word)
         self._project_menu = project_menu
         menu_bar.add_cascade(label=self._translate("menu.project"), menu=project_menu)
@@ -882,7 +883,8 @@ class MainWindow:
         self._project_menu.entryconfigure(0, label=self._translate("menu.project.refresh"))
         self._project_menu.entryconfigure(1, label=self._translate("history.title"))
         self._project_menu.entryconfigure(2, label=self._translate("context.open_editor"))
-        self._project_menu.entryconfigure(3, label=self._translate("word.combined.menu"))
+        self._project_menu.entryconfigure(3, label=self._translate("assumptions.menu"))
+        self._project_menu.entryconfigure(4, label=self._translate("word.combined.menu"))
         self._help_menu.entryconfigure(0, label=self._translate("menu.help.about"))
         self._root.configure(menu=self._menu_bar)
         update = getattr(self._root, "update_idletasks", None)
@@ -1837,6 +1839,15 @@ class MainWindow:
         editor=getattr(self,'_context_editor',None)
         if editor is not None and editor.winfo_exists():editor.set_service(service)
         MainWindow._apply_system_context(self, self._system_context)
+
+    def _open_assumptions(self) -> None:
+        """The window of the project's calculation assumptions (one at a time)."""
+        dialog = getattr(self, "_assumptions_dialog", None)
+        if dialog is not None and dialog.window.winfo_exists():
+            dialog.window.lift()
+            return
+        from ui.dialogs.calculation_assumptions_dialog import CalculationAssumptionsDialog
+        self._assumptions_dialog = CalculationAssumptionsDialog(self)
 
     def _change_assumptions(self, assumptions) -> None:
         """The user edited the project's calculation assumptions: results are discarded and the project is dirty."""

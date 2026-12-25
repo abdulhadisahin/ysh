@@ -247,6 +247,26 @@ kaldırılmış ya da yoğunluk verisi olmayan bir akışkan) bağlam satırınd
 viskozite aynen kullanılır. Kütüphane değerlerine bağlamak için **Seçimi değiştir ▸** ile listeden
 bir akışkan seçin.
 
+### Hesap kabulleri
+
+**Proje → Hesap kabulleri…** projenin hesaplarında kullanılan iki kabulü gösterir ve değiştirmenizi sağlar.
+Kabuller **projeyle birlikte** kaydedilir: her proje kendi kabullerini taşır, yeni proje varsayılanlarla başlar,
+kabul anahtarı olmayan eski bir proje de varsayılanlarla açılır. Pencere çalışan sekmeleri etkilemez; **Tamam**'a
+basana kadar hiçbir şey değişmez.
+
+| Satır | Anlamı |
+| --- | --- |
+| **Yerçekimi ivmesi (g)** | Varsayılan 9,80665 m/s². Nokta ya da virgülle yazılır; 9 ile 10 m/s² dışı kabul edilmez. Yanındaki etiket **Varsayılan** ya da **Değiştirildi** der; **↺ Varsayılan** değeri geri getirir. Basınç eşdeğeri (bar), ENPY ve hız yüksekliği aynı g'yi kullanır. |
+| **Yük kaybı katsayıları** | **Tam SI** (varsayılan): Cl ve Cf yukarıdaki g'den türetilir (g = 9,80665 için Cl = 6.377,71 ve Cf = 6.377.707,02). **Excel katsayıları**: çalışma kitabındaki yuvarlak 6400 ve 6,4 × 10⁶; g bunları etkilemez. Her satırın yanında o yöntemin güncel Cl ve Cf değerleri görünür. |
+
+**Excel çalışma kitabı değerleri (g 9,81; Cl 6400)** düğmesi iki satırı birden çalışma kitabına getirir; kendi
+sonuçlarınızı Excel'le karşılaştırırken kullanın. **Tümünü varsayılana al** ikisini de varsayılana döndürür (yine
+**Tamam**'a basana kadar uygulanmaz). **İptal** ya da pencerenin kapatılması değişikliği atar. Yazdığınız g
+geçersizse (ör. 20 ya da harf) nedeni pencerede yazar ve **Tamam** kapalı kalır.
+
+Kabuller değişince Basma ve Emme sekmelerindeki eski sonuç silinir (bu kabullerle hesaplanmamıştır); **Hesapla**
+ile yeniden hesaplayın. Proje değişmiş sayılır ve kaydedilmelidir.
+
 ---
 
 ## 5. Hesap modülleri
@@ -502,7 +522,8 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
   (Q m³/h, Di mm, L m); varsayılan **g = 9,80665 m/s²** ile Cl = 6377,7 ve Cf = 6,3777 × 10⁶ olur. Excel
   çalışma kitabı bu katsayıları 6400 ve 6,4 × 10⁶ diye yuvarlar, bu yüzden yük kayıpları Excel'dekinden
   yaklaşık %0,35 düşük çıkar. Basınç eşdeğeri (bar) ve Emme'nin ENPY hesabı da aynı g'yi kullanır
-  (Excel'de 9,81). Formül penceresi ve Word raporu Cl ve Cf değerlerini girdi olarak gösterir.
+  (Excel'de 9,81). Formül penceresi ve Word raporu Cl ve Cf değerlerini girdi olarak gösterir. g'yi ve
+  katsayı yöntemini **Proje → Hesap kabulleri…** penceresinden değiştirebilirsiniz (bkz. 4).
   Sonuçta Reynolds sayısı, sürtünme faktörü, boru sürtünme kaybı hf, lokal kayıp
   hL, toplam hat kaybı ve **Hs = Hgeo + toplam kayıp** gösterilir.
 - **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve hat (basma ya da emme) için
@@ -665,6 +686,9 @@ Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay /
 alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri elle
 değiştirdiyseniz (5.3) **Kullanılan Katsayılar / Seçimler**in ardına **Elle Değiştirilen
 Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer, birim ve gerekçe.
+Hesap kabullerinden (4) biri varsayılandan farklıysa **Hesap Kabulleri** tablosu da eklenir: yalnızca farklı olan kabul,
+kullanılan değeri ve yerine geçtiği varsayılanla yazılır (ör. g = 9,81 m/s², varsayılan 9,80665). Hepsi varsayılansa bu
+tablo yoktur. Tablo, hesabın yapıldığı andaki kabulleri gösterir; sonradan değiştirseniz de eski kaydın raporu değişmez.
 
 **Tüm hesaplar tek Word dosyasında.** Boru Tasarımı, Yakıt Transfer Tulumbası, Tulumba
 Basma Yük Kaybı ve Tulumba Emme Yük Kaybı ve ENPY sekmelerinin hesap sonrası düğme
@@ -853,7 +877,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
 | Tüm Hesaplar (Word) raporunda bir hesap eksik | O sekmedeki hesap yapılmamış ya da girdi değiştiği için eskimiş; hesabı yeniden yapıp raporu tekrar alın (Kapsam tablosu eksik hesabı gösterir). |
 | Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
-| Hesap sonucum Excel'den biraz farklı | Yük kaybı katsayıları tam SI değerleridir (Cl = 6377,7; Excel 6400) ve g = 9,80665'tir (Excel 9,81): kayıplar yaklaşık %0,35 düşük, basınç (bar) yaklaşık %0,03 düşük çıkar. Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
+| Hesap sonucum Excel'den biraz farklı | Yük kaybı katsayıları tam SI değerleridir (Cl = 6377,7; Excel 6400) ve g = 9,80665'tir (Excel 9,81): kayıplar yaklaşık %0,35 düşük, basınç (bar) yaklaşık %0,03 düşük çıkar. Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. Excel'le birebir karşılaştırmak için **Proje → Hesap kabulleri…** penceresinde **Excel çalışma kitabı değerleri** düğmesini kullanın. |
 | Proje yükseltmesi sonrası veri eksik | Programı kapatın ve `backups` klasöründeki proje yedeğini geri yükleyin (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). |
 
 ---

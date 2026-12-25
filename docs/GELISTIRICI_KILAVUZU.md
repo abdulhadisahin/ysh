@@ -549,6 +549,18 @@ alanını değişmiş işaretler (kabul penceresi bunu çağıracak). Testler: `
 aktarma, eksik ve bozuk anahtar, temizleme, dağıtım), `tests/test_assumptions_realtk.py` (gerçek Tk: Basma ve Emme 6400'ü ve
 g = 9,81'i kullanır, sonuç düşer, proje dosyası turu).
 
+**Pencere ve rapor.** `ui/assumptions_form.py` pencerenin Tk'siz durumudur (`AssumptionsForm`: yazılan g metni, seçili yöntem,
+`parsed()`, `problem()`, `changed()`, `coefficients(yöntem)`); `ui/dialogs/calculation_assumptions_dialog.py` yalnızca widget'lardır.
+Pencere bir kopyayı düzenler ve **Tamam**'da `MainWindow._change_assumptions(yeni)` çağırır (değişiklik yoksa hiçbir şey yapmaz);
+Proje menüsü girdisi `MainWindow._open_assumptions` (tek pencere). Geçersiz g `ValidationIssue` olarak gelir
+(`valid_number`, `required`, `assumption_gravity_range` + `minimum`/`maximum` parametreleri) ve `render_validation_issue` ile
+yazılır. Word raporu: `EngineeringReport.assumptions` (`ReportAssumption(label, value, unit, default)`) `reporting.models.
+frozen_assumptions` ile **dondurulmuş snapshot gerçeklerinden** (`facts[...]["assumptions"]`) okunur, bugünün kabullerinden değil;
+yalnızca varsayılandan farklı satırlar yazılır, hepsi varsayılansa alan boştur ve renderer tablo eklemez. Yangın snapshot'ları
+taranmaz. `tools/word_denetimi.py` artık g, Cl ve Cf'yi muaf saymaz: bu girdilerin sayılarını Hesap Kabulleri penceresini açıp
+(`assumption_numbers`) o pencerenin metinlerinde arar. Testler: `test_assumptions_form.py`, `test_assumptions_report.py`,
+`test_assumptions_realtk.py` (pencere bölümü), `test_word_denetimi.py`.
+
 ### 7.0 Elle girilen ara değerler
 
 Kullanıcı bir hesabın ara adımını (`V, Re, k_Di, f, hf, hL`; ENPY için `PE, Pb`) sonuç kutusuna yazarak

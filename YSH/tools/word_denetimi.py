@@ -145,10 +145,10 @@ def numeric_fields(fields) -> list[tuple[str, float, str]]:
 
 
 # The formulas and the report work in Pa; the pages take pressures in the unit the user picks (default bar), so a pressure may stand on the
-# screen as value/1e5 (bar) or value/1e3 (kPa). The calculation assumptions (the standard gravity and the two head-loss coefficients derived
-# from it) are constants inside the calculation: the pages show them only in their formula panel, and no page asks for them (until the
-# window of the calculation assumptions exists, which is where they will be checked).
+# screen as value/1e5 (bar) or value/1e3 (kPa). The calculation assumptions (g and the head-loss coefficients Cl and Cf) are not asked for on
+# the pages: their screen is the Hesap Kabulleri window, so a number of those inputs counts as shown when that window shows it.
 PRESSURE_FACTORS = (1.0, 1e-3, 1e-5)
+ASSUMPTION_LABELS = ("Yük kaybı katsayısı", "Head-loss coefficient")
 
 
 def shown_in_some_unit(value: float, unit: str, shown: list[tuple[float, int]]) -> bool:
@@ -156,17 +156,21 @@ def shown_in_some_unit(value: float, unit: str, shown: list[tuple[float, int]]) 
     return any(is_shown(value * factor, shown) for factor in factors)
 
 
-def is_assumption_constant(value: float, unit: str) -> bool:
-    """The default assumptions' g (m/s²) and head-loss coefficients Cl and Cf (no unit); any other number stays a finding."""
-    from engineering.assumptions import DEFAULT_ASSUMPTIONS
-    if unit.strip() == "m/s²":
-        return value == DEFAULT_ASSUMPTIONS.gravity_m_s2
-    return unit.strip() == "" and value in (DEFAULT_ASSUMPTIONS.local_loss_coefficient, DEFAULT_ASSUMPTIONS.pipe_loss_coefficient)
+def is_assumption_field(label: str, unit: str) -> bool:
+    """g (m/s²) and the two head-loss coefficients: the inputs whose screen is the assumptions window, not the page."""
+    return unit.strip() == "m/s²" or any(name in label for name in ASSUMPTION_LABELS)
 
 
-def missing_on_screen(fields, shown: list[tuple[float, int]]) -> list[str]:
-    return [f"{label} = {value:.10g} {unit}".strip() for label, value, unit in numeric_fields(fields)
-            if not shown_in_some_unit(value, unit, shown) and not is_assumption_constant(value, unit)]
+def missing_on_screen(fields, shown: list[tuple[float, int]], assumptions_shown: list[tuple[float, int]] | None = None) -> list[str]:
+    """Numbers of the fields that the page (and, for the assumptions, the Hesap Kabulleri window) does not show."""
+    missing = []
+    for label, value, unit in numeric_fields(fields):
+        if shown_in_some_unit(value, unit, shown):
+            continue
+        if assumptions_shown is not None and is_assumption_field(label, unit) and is_shown(value, assumptions_shown):
+            continue
+        missing.append(f"{label} = {value:.10g} {unit}".strip())
+    return missing
 
 
 # ---------------------------------------------------------------------------------------------- orchestrator
@@ -235,6 +239,7 @@ def run_phase(data: str, out: Path) -> None:
     word_dir = out / "word"
     word_dir.mkdir(parents=True, exist_ok=True)
     current: dict[str, str] = {"label": "x", "name": ""}
+    running: dict[str, object] = {}  # "app": the application the scenario drives
     counter = [0]
 
     def save_json(code: int) -> None:
@@ -305,10 +310,26 @@ def run_phase(data: str, out: Path) -> None:
         add("turkce", project, [f"{label}: {line}" for line in turkish_findings(texts)])
         return texts
 
+    def assumption_numbers() -> list[tuple[float, int]]:
+        """What the Hesap Kabulleri window of the open project shows: opened like a person would, read, and closed again."""
+        app = running["app"]
+        window = app._main_window
+        window._open_assumptions()
+        settle(app._root)
+        dialog = window._assumptions_dialog
+        if dialog is None:
+            return []
+        try:
+            return screen_numbers(screen_texts(dialog.window))
+        finally:
+            dialog.cancel()
+            settle(app._root)
+
     def check_numbers(project: str, label: str, report, screen: list[str], texts: list[str]) -> None:
         shown = screen_numbers(screen)
-        add("sayi", project, [f"{label}: {line}" for line in missing_on_screen((*report.results, report.primary_result), shown)])
-        add("girdi", project, [f"{label}: {line}" for line in missing_on_screen(report.inputs, shown)])
+        window_shown = step("hesap kabulleri penceresi", assumption_numbers) or []
+        add("sayi", project, [f"{label}: {line}" for line in missing_on_screen((*report.results, report.primary_result), shown, window_shown)])
+        add("girdi", project, [f"{label}: {line}" for line in missing_on_screen(report.inputs, shown, window_shown)])
         language = ReportLanguage(report.language)
         joined = "\n".join(texts)
         for field in (*report.results, report.primary_result):
@@ -317,6 +338,7 @@ def run_phase(data: str, out: Path) -> None:
                     add("dosya", project, [f"{label}: sonuc '{field.label}' ({language.number(field.value)}) Word metninde yok"])
 
     def scenario(app: YSHApplication) -> None:
+        running["app"] = app
         window, root = app._main_window, app._root
         persistence = window._project_persistence_service
         handler = root.report_callback_exception

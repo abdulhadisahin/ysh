@@ -58,6 +58,15 @@ class ReportManualValue:
 
 
 @dataclass(frozen=True, slots=True)
+class ReportAssumption:
+    """A calculation assumption of the project that differs from the default, with the default it replaced (shown as text)."""
+    label: str
+    value: str
+    unit: str
+    default: str
+
+
+@dataclass(frozen=True, slots=True)
 class ReportSource:
     """Available frozen provenance fields, with no inferred verification."""
     rows: tuple[tuple[str, str], ...]
@@ -96,6 +105,7 @@ class EngineeringReport:
     transfer_graph: TransferGraph | None = None
     transfer_details: tuple[ReportField, ...] = ()
     manual_values: tuple[ReportManualValue, ...] = ()
+    assumptions: tuple[ReportAssumption, ...] = ()
 
     def to_json(self) -> str:
         """Serialize without display rounding or mutable references."""
@@ -302,7 +312,49 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
     from reporting.presentation import finalize_report
     final=finalize_report(snapshot, report, language)
     return replace(final,transfer_graph=frozen_transfer_graph(snapshot),transfer_details=frozen_transfer_details(snapshot,language),
-                   manual_values=tuple(manual_values))
+                   manual_values=tuple(manual_values),assumptions=frozen_assumptions(snapshot,language))
+
+
+def _frozen_assumption_payload(node: object) -> object | None:
+    """The first ``assumptions`` entry of the frozen facts that has the shape of the calculation assumptions."""
+    if isinstance(node, dict):
+        found = node.get('assumptions')
+        if isinstance(found, dict) and 'loss_method' in found:
+            return found
+        for value in node.values():
+            result = _frozen_assumption_payload(value)
+            if result is not None:
+                return result
+    elif isinstance(node, (list, tuple)):
+        for value in node:
+            result = _frozen_assumption_payload(value)
+            if result is not None:
+                return result
+    return None
+
+
+def frozen_assumptions(snapshot: CalculationSnapshot, language: str) -> tuple[ReportAssumption, ...]:
+    """The calculation assumptions the calculation was made with that differ from the defaults; nothing for a default set."""
+    if snapshot.module_code.value in ('fire_foam_system', 'fire_hazen_williams'):
+        return ()
+    payload = _frozen_assumption_payload(snapshot.evidence.get('facts'))
+    if payload is None:
+        return ()
+    from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
+    from engineering.validation import ValidationError
+    try:
+        used = CalculationAssumptions.from_payload(payload)
+    except ValidationError:
+        return ()
+    tr = Translator(language).translate
+    decimal = (lambda number: repr(float(number)).replace('.', ',')) if language == 'tr' else (lambda number: repr(float(number)))
+    rows: list[ReportAssumption] = []
+    if used.gravity_m_s2 != DEFAULT_ASSUMPTIONS.gravity_m_s2:
+        rows.append(ReportAssumption(tr('assumption.gravity'), decimal(used.gravity_m_s2), 'm/s²', decimal(DEFAULT_ASSUMPTIONS.gravity_m_s2)))
+    if used.loss_method != DEFAULT_ASSUMPTIONS.loss_method:
+        rows.append(ReportAssumption(tr('assumption.loss_method'), tr('assumptions.method.' + used.loss_method.lower()), '',
+                                     tr('assumptions.method.' + DEFAULT_ASSUMPTIONS.loss_method.lower())))
+    return tuple(rows)
 
 
 def frozen_transfer_details(snapshot: CalculationSnapshot, language: str) -> tuple[ReportField,...]:
