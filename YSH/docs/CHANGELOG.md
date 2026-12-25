@@ -7,6 +7,8 @@
   decimal comma and no trailing zeros ("7,1 m/s", not "7.1"); the reference is one phrase ("1 – 6 m/s", "en çok 7 m/s", "en az 1 m/s") instead of
   " … 7.0 m/s" with an empty side; the source line no longer repeats itself ("D243 · D243"); the raw rule code HARD_LIMIT is gone from the Turkish note.
   The same text is used in the panel, the history and the Word report. The "Referans Aralığı" label replaces "Kaynak Aralığı / Referans".
+- Library lists and fluid pickers show only the Turkish name: the program key (BLACK_WATER, COMPRESSED_AIR, ASME_B36_19_SCH10S, EN_10220 ...) is no longer
+  printed next to a readable name. Short product codes (F76, DMA, 316L) stay, and two fluids with the same name are still told apart by their key.
 - Pipe Design: the identity line ("Yakıt · Devre") names the circuit through the catalog translation and the language, like the circuit picker.
 - Version 5.0.0 (`YSH/product.py`, `pyproject.toml` x2, `build/version_info.txt`, `build/installer/ysh.iss`); release record `docs/SURUM_KAYDI_V5.md`.
   The screenshot tool now also saves the Hesap Kabulleri window (`32_hesap_kabulleri`), which the user manual links. Developer guide: library

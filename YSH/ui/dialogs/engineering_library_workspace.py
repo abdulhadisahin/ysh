@@ -29,6 +29,7 @@ from engineering.catalog_completion import OperatingFluidProperty, MechanicalGra
 from i18n.catalog_text import CONSTANT_DISPLAY_KEYS, catalog_text
 from services.library_scope import scoped, visible_categories, allowed_fluid_ids, row_visible, category_visible
 from ui.formatting import format_input_number
+from ui.fluid_labels import is_internal_code
 
 
 def _scope_categories(window):
@@ -111,9 +112,11 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         label=' · '.join(str(v) for v in (catalog_text(translate,getattr(record,'name_tr',None)),name,f'{format_input_number(record.value)} {record.unit}') if v)
         if getattr(record,'reference_temperature_c',None) is not None: label+=f' · {format_input_number(record.reference_temperature_c)} °C'
         return label
-    return ' · '.join(str(localized_library_value(key,getattr(record,key),translate) if translate else getattr(record,key)) for key in
-        ('code','designation','nominal_diameter','name_tr','display_name','ship_name','property_name')
-        if getattr(record,key,None) is not None) or str(getattr(record,'id',''))
+    named=any(getattr(record,key,None) is not None for key in ('name_tr','display_name'))
+    # a program key (BLACK_WATER, ASME_B36_19_SCH10S) next to a readable name only repeats it: the list shows the name
+    keys=tuple(key for key in ('code','designation','nominal_diameter','name_tr','display_name','ship_name','property_name')
+               if getattr(record,key,None) is not None and not (key=='code' and named and is_internal_code(record.code)))
+    return ' · '.join(str(localized_library_value(key,getattr(record,key),translate) if translate else getattr(record,key)) for key in keys) or str(getattr(record,'id',''))
 
 
 def record_verification(record: object) -> VerificationStatus | None:

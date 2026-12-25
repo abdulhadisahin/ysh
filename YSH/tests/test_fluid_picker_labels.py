@@ -31,3 +31,17 @@ def test_fuel_picker_leaves_out_fluids_without_density_data():
     assert not fuel & {"RMG_380", "RMK_500", "RME_180", "RMA_20"}  # removed from the library in schema v16
     assert {f.code for f in catalog.selectable_fluids("seawater")} == {f.code for f in catalog.project_fluids("seawater")}
     assert {f.code for f in catalog.selectable_fluids("fire")} == {f.code for f in catalog.project_fluids("fire")}
+
+
+def test_a_program_key_is_never_shown_next_to_a_readable_name() -> None:
+    from ui.fluid_labels import is_internal_code
+    assert all(is_internal_code(code) for code in ("BLACK_WATER", "COMPRESSED_AIR", "ASME_B36_19_SCH10S", "EN_10220"))
+    assert not any(is_internal_code(code) for code in ("F76", "F44", "DMA", "316L", "WATER", "", None))
+    assert fluid_label(None, _fluid("Siyah Su", "BLACK_WATER")) == "Siyah Su"
+    assert fluid_label(None, _fluid("Basınçlı Hava", "COMPRESSED_AIR")) == "Basınçlı Hava"
+    assert fluid_label(None, _fluid("Diesel", "A1")) == "Diesel · A1"          # a short product code still adds information
+
+
+def test_two_same_named_fluids_are_still_told_apart_even_by_a_program_key() -> None:
+    labels = fluid_labels(None, [_fluid("Su", "GREY_WATER"), _fluid("Su", "BLACK_WATER")])
+    assert sorted(labels) == ["Su · BLACK_WATER", "Su · GREY_WATER"]
