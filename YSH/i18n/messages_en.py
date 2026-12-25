@@ -1457,3 +1457,18 @@ MESSAGES.update({
     'pipe.cuni_direct_assumption': 'σallow is the value typed in the calculation assumptions window (default 68 MPa, DPO Standard); it is not a standard source value. TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is the EEMUA 234/1 16 bar series; design pressure must not exceed 16 bar and fluid temperature must not exceed 38 °C.',
     'pipe.cuni_stress_source_assumption': 'Calculation assumption',
 })
+
+MESSAGES.update({
+    'format.decimal_mark': '.',
+    'engineering.rule.headline.above.WARNING': '{name}: the value is slightly above the reference range.',
+    'engineering.rule.headline.above.OUT_OF_RANGE': '{name}: the value is above the reference range.',
+    'engineering.rule.headline.above.CRITICAL': '{name}: the value is far above the reference range.',
+    'engineering.rule.headline.below.WARNING': '{name}: the value is slightly below the reference range.',
+    'engineering.rule.headline.below.OUT_OF_RANGE': '{name}: the value is below the reference range.',
+    'engineering.rule.headline.below.CRITICAL': '{name}: the value is far below the reference range.',
+    'engineering.rule.headline.SOURCE_REQUIRED': '{name}: this rule needs a source record.',
+    'engineering.reference': 'Reference Range',
+    'engineering.reference.between': '{low} – {high} {unit}',
+    'engineering.reference.max': 'at most {high} {unit}',
+    'engineering.reference.min': 'at least {low} {unit}',
+})

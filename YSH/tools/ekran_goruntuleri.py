@@ -355,6 +355,8 @@ def run_dialog_tour(app: YSHApplication) -> None:
         window._library_window = None
     shot_dialog(root, "30_proje_ayarlari", window._open_system_context)
     shot_dialog(root, "31_gecmis", window._open_calculation_history)
+    shot_dialog(root, "32_hesap_kabulleri", window._open_assumptions)
+    window._assumptions_dialog = None  # the shot closed the window itself
     window._save_project()  # a clean project opens New Project without the save question
     shot_dialog(root, "33_yeni_proje", window._open_new_project)
 

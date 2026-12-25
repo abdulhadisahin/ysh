@@ -1469,3 +1469,18 @@ MESSAGES.update({
     'pipe.cuni_direct_assumption': 'σmüs, Hesap Kabulleri penceresinde yazılan değerdir (varsayılan 68 MPa, DPO Standardı); standart bir kaynak değeri değildir. TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisidir; tasarım basıncı 16 bar değerini, akışkan sıcaklığı 38 °C değerini aşmamalıdır.',
     'pipe.cuni_stress_source_assumption': 'Hesap kabulü',
 })
+
+MESSAGES.update({
+    'format.decimal_mark': ',',
+    'engineering.rule.headline.above.WARNING': '{name}: değer referans aralığının biraz üstünde.',
+    'engineering.rule.headline.above.OUT_OF_RANGE': '{name}: değer referans aralığının üstünde.',
+    'engineering.rule.headline.above.CRITICAL': '{name}: değer referans aralığının çok üstünde.',
+    'engineering.rule.headline.below.WARNING': '{name}: değer referans aralığının biraz altında.',
+    'engineering.rule.headline.below.OUT_OF_RANGE': '{name}: değer referans aralığının altında.',
+    'engineering.rule.headline.below.CRITICAL': '{name}: değer referans aralığının çok altında.',
+    'engineering.rule.headline.SOURCE_REQUIRED': '{name}: bu kural için kaynak kaydı gerekli.',
+    'engineering.reference': 'Referans Aralığı',
+    'engineering.reference.between': '{low} – {high} {unit}',
+    'engineering.reference.max': 'en çok {high} {unit}',
+    'engineering.reference.min': 'en az {low} {unit}',
+})

@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased (after D243 V4.5.0)
+## D243 V5.0.0 — calculation assumptions, hand-typed intermediate values, audits, calmer pages (2026-12-25)
 
+- Rule warnings (velocity limits and other source rules) read as a sentence: "...: değer referans aralığının üstünde." (or "biraz üstünde",
+  "çok üstünde", "altında") instead of a status with a colour word ("Aralık Dışı / Kırmızı"; the colour stays in the badge). Numbers use the
+  decimal comma and no trailing zeros ("7,1 m/s", not "7.1"); the reference is one phrase ("1 – 6 m/s", "en çok 7 m/s", "en az 1 m/s") instead of
+  " … 7.0 m/s" with an empty side; the source line no longer repeats itself ("D243 · D243"); the raw rule code HARD_LIMIT is gone from the Turkish note.
+  The same text is used in the panel, the history and the Word report. The "Referans Aralığı" label replaces "Kaynak Aralığı / Referans".
+- Pipe Design: the identity line ("Yakıt · Devre") names the circuit through the catalog translation and the language, like the circuit picker.
+- Version 5.0.0 (`YSH/product.py`, `pyproject.toml` x2, `build/version_info.txt`, `build/installer/ysh.iss`); release record `docs/SURUM_KAYDI_V5.md`.
+  The screenshot tool now also saves the Hesap Kabulleri window (`32_hesap_kabulleri`), which the user manual links. Developer guide: library
+  schema 22 (the 18 factory reference ships) is documented.
 - Calculation assumptions (Hesap Kabulleri), second step: two more rows in the window. "Wanted safety margin (ENPYm - NPSHr)" (default 0 m,
   0-20 m): ENPYm itself is never changed; with a wanted margin above 0 a margin between 0 and that value raises a new warning
   (`npsh_margin_insufficient`, panel finding `npsh.margin_below_wanted`) and the formula check compares ENPYm with NPSHr + margin; a margin

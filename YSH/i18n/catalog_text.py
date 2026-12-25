@@ -96,7 +96,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
     ("Absolute roughness epsilon, not Darcy f. Exact surface condition applies; source edition not supplied.",
      "Mutlak pürüzlülük ε’dur, Darcy f değildir. Yüzey durumu tam olarak eşleşmelidir; kaynak baskısı sağlanmadı."),
     ("Internal criterion; not a classification HARD_LIMIT. Does not prevent calculation.",
-     "Dahili kriter; klas kuruluşunun sert sınırı (HARD_LIMIT) değildir. Hesabı engellemez."),
+     "Dahili kriter; klas kuruluşunun sert sınırı değildir. Hesabı engellemez."),
     ("User-approved starting profile. Engine/project guide edition must be selected before claiming applicability. Other editions may differ.",
      "Kullanıcı onaylı başlangıç profili. Uygulanabilirlik iddia edilmeden önce motor/proje kılavuzu baskısı seçilmelidir. Diğer baskılar farklı olabilir."),
     ("Line length and pressure drop can require different design values. Exact edition/profile not supplied.",

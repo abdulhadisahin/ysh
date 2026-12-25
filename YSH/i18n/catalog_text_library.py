@@ -34,7 +34,7 @@ PAIRS: tuple[tuple[str, str], ...] = (
     ('Engine product-guide recommendation for sea water piping on the pump delivery side; not a classification rule.',
      'Motor ürün kılavuzunun pompa basma tarafındaki deniz suyu boruları için tavsiyesi; bir klas kuralı değildir.'),
     ('Internal criterion taken from the project document where it is lower than the other seawater limits; not a classification HARD_LIMIT. Does not prevent calculation.',
-     'Proje belgesinden alınan dahili kriter; diğer deniz suyu sınırlarından düşük olduğu yerde kullanılır. Klas kuruluşunun sert sınırı (HARD_LIMIT) değildir. Hesabı engellemez.'),
+     'Proje belgesinden alınan dahili kriter; diğer deniz suyu sınırlarından düşük olduğu yerde kullanılır. Klas kuruluşunun sert sınırı değildir. Hesabı engellemez.'),
     ('Typical maximum; depends on alloy, pipe diameter and specification. Reduce by 0.25-0.5 m/s with rolled-over flanges and by 1-1.5 m/s with entrained sand. Guidance, not a hard limit.',
      'Tipik azami değer; alaşıma, boru çapına ve şartnameye bağlıdır. Kıvrılmış kenarlı flanşlarda 0,25–0,5 m/s, sürüklenen kum varsa 1–1,5 m/s düşürün. Yol göstericidir, sert sınır değildir.'),
     ('Table 5-1, recommended maximum velocities on pump delivery side, for guidance',

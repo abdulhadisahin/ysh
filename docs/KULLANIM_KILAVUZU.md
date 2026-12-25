@@ -1,6 +1,6 @@
 # D243 Boru ve Tulumba Boyutlandırma Programı — Kullanım Kılavuzu
 
-**Sürüm 4.5.0** · Windows masaüstü uygulaması · İnternet gerektirmez
+**Sürüm 5.0.0** · Windows masaüstü uygulaması · İnternet gerektirmez
 
 Bu kılavuz D243'ü kullanacak mühendisler içindir. Programın nasıl kurulduğunu,
 proje açıp hesap yapmayı, sonucun nasıl kontrol edileceğini ve sorun çıktığında
@@ -253,6 +253,8 @@ bir akışkan seçin.
 Kabuller **projeyle birlikte** kaydedilir: her proje kendi kabullerini taşır, yeni proje varsayılanlarla başlar,
 kabul anahtarı olmayan eski bir proje de varsayılanlarla açılır. Pencere çalışan sekmeleri etkilemez; **Tamam**'a
 basana kadar hiçbir şey değişmez.
+
+![Hesap Kabulleri penceresi](ekranlar/32_hesap_kabulleri.png)
 
 | Satır | Anlamı |
 | --- | --- |
@@ -891,6 +893,29 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 ---
 
 ## 12. Sürüm notları
+
+### Sürüm 5.0.0
+
+- **Hesap kabulleri (Proje → Hesap kabulleri…).** Yerçekimi ivmesi g, yük kaybı katsayı yöntemi, istenen ENPY emniyet payı
+  ve CuNi10Fe izin verilen gerilmesi artık projeyle birlikte saklanan kabullerdir (bkz. 4). Varsayılan **tam SI**'dır:
+  Cl ve Cf g'den türetilir, bu yüzden basma ve emme yük kayıpları Excel çalışma kitabına göre yaklaşık %0,35 düşük çıkar.
+  Excel'le karşılaştırmak için **Excel çalışma kitabı değerleri** düğmesi vardır. Varsayılandan farklı bir kabul Word
+  raporuna "Hesap Kabulleri" tablosuyla yazılır.
+- **Ara değerler elle değiştirilebilir.** Basma ve Emme sonuç kartındaki V, Re, ε/D, f, hf, hL (ENPY'de PE/(ρg) ve Pb/(ρg)),
+  Boru Tasarımı'nda da asgari et kalınlığı s sonuç kutusuna yazılarak değiştirilir; değişiklik gerekçesiyle raporda "Elle
+  Değiştirilen Değerler" tablosunda görünür (5.3).
+- **Pürüzlülük (ε).** Standart/Manuel seçimi kalktı: standart ε'nun yazılı olduğu kutuya yazmak kaynağı kendiliğinden elle girilmiş yapar.
+  f ve ε/D artık ekranda iki ondalığa yuvarlanmaz (f 0,02508 gibi görünür).
+- **CuNi10Fe1Mn** yakıt projelerinde de seçilebilir (68 MPa ve EEMUA serisi için doğrulamayı siz yaparsınız).
+- **Daha anlaşılır uyarılar.** Hız ve kaynak kuralı uyarıları artık "değer referans aralığının üstünde" gibi cümlelerle yazılır;
+  sayılar ondalık virgülle, referans "en çok 7 m/s" ya da "1 – 6 m/s" biçimindedir. Word raporunda ham anahtar adı çıkan hız
+  ve Emme uyarıları düzeltildi.
+- **Sakinleşen sayfalar.** Basma ve Emme'de "Boru" tek satırdır; proje listesi iki satırlı kartlardır; sol panel ve logo büyüdü;
+  emniyet katsayısı tablosu sadeleşti; kaydırma ve açılış hızlandı; Basma'da "Sistem yüksekliğinin dağılımı" çubuğu var.
+- **Doğruluk ve denetim.** Hesap motorları, Word rapor sayıları ve kaydet/aç turları ayrı testlerle doğrulanır; Türkçe
+  denetimi arayüzde kalan İngilizce metinleri bulur. Yardım → Hakkında'da sürüm satırı ve yapımcı adı yazar.
+- Kütüphane şeması 22'dir: ampirik transfer hesabının fabrika referans gemileri 18 gemi olur. Eski kütüphane açılışta yükselir
+  ve değerlerini değiştirdiğiniz kayıtlar korunur.
 
 ### Sürüm 4.5.0
 

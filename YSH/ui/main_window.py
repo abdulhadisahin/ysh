@@ -76,6 +76,7 @@ from ui.theme import apply_theme, colors
 from ui.theme.spacing import LG, MD, SM, XL
 from i18n.manager import LocalizationManager
 from i18n.translator import Translator
+from i18n.catalog_text import catalog_text
 from YSH.product import PRODUCT_FULL_NAME, PRODUCT_SHORT_NAME, PRODUCT_VERSION
 
 LOGGER = logging.getLogger(__name__)
@@ -1667,7 +1668,9 @@ class MainWindow:
         service=getattr(self,'_system_context_service',None)
         if service is not None and context.system is not None and context.system.code==expected:
             circuit=next((r for r in service.circuits(context.system_id) if r.id==context.circuit_id),None)
-            if circuit is not None:text+=' · '+circuit.name_tr
+            if circuit is not None:
+                language=getattr(getattr(self._translate,'__self__',None),'language','tr')
+                text+=' · '+str(catalog_text(self._translate,(circuit.name_en if language=='en' else circuit.name_tr) or circuit.name_tr))
         display.set(text)
 
 

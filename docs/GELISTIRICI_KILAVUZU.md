@@ -1,6 +1,6 @@
 # D243 — Geliştirici Kılavuzu
 
-**Sürüm 4.5.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
+**Sürüm 5.0.0** · Python 3.14 · Tkinter · SQLite · Windows · çevrimdışı
 
 Bu kılavuz D243'ü geliştirecek, test edecek ve paketleyecek kişiler içindir.
 Kullanıcıya dönük anlatım için [Kullanım Kılavuzu](KULLANIM_KILAVUZU.md);
@@ -59,7 +59,8 @@ main.py                  Giriş noktası (YSH/ klasörünü import yoluna ekler)
 pyproject.toml           Sürüm, bağımlılıklar, pytest ayarı (testpaths = YSH/tests)
 build/                   PyInstaller spec, build_exe.ps1, sürüm bilgisi, kurulum betiği
 docs/                    Kullanıcı ve geliştirici kılavuzları (.md ve .docx), sürüm kayıtları
-                         (SURUM_KAYDI_V4.md: etiket, ZIP boyutu ve SHA-256, bilinen sınırlar)
+                         (SURUM_KAYDI_V4.md: etiket, ZIP boyutu ve SHA-256, bilinen sınırlar; SURUM_KAYDI_V4_5.md ve
+                         SURUM_KAYDI_V5.md: kaynak sürümleri, exe yok)
   ekranlar/              Kılavuzun ekran görüntüleri (tools/ekran_goruntuleri.py üretir)
   arsiv/                 Tarihsel notlar: faz/sürüm belgeleri, Yangın faz belgeleri, eski yol
                          haritası, kaldırılan özellikler (PDF raporu, silinen akışkanlar)
@@ -232,7 +233,7 @@ python YSH\tools\ekran_goruntuleri.py --kilavuz docs\ekranlar
 ```
 
 `--kilavuz` yalnızca `docs\KULLANIM_KILAVUZU.md`'nin bağlandığı PNG'leri (her
-`ekranlar/…png`; şu an 19 dosya) kaydeder; başka görüntü ve `rapor.txt` yazmaz, bu yüzden
+`ekranlar/…png`; şu an 20 dosya) kaydeder; başka görüntü ve `rapor.txt` yazmaz, bu yüzden
 `docs\ekranlar`'da takip dışı dosya oluşmaz ve ardından `git status --short` yalnızca
 değişen PNG'leri gösterir. Kılavuzun bağladığı bir görüntü üretilemezse konsola `FAIL`
 yazılır ve betik 1 ile çıkar. Kılavuza yeni bir görüntü bağlarken önce betiğin o adı
@@ -260,7 +261,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **21**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+(şema sürümü **22**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
 `LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
@@ -285,8 +286,11 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
   silinmiş akışkan yeniden oluşturulmaz, kullanıcının değiştirdiği ya da sildiği kayıt geri gelmez) ve
   **21** = `library_schema.py::add_roughness_table` (HI pürüzlülük tablosu: iki yeni yüzey kaydı `CUNI_7030_NEW` / `ALUMINIUM_BRASS_DRAWN`; özgün değerini ve notunu
   hâlâ taşıyan fabrika kayıtlarına tablo değeri/çapraz kontrol notu yazılır, yani GRE değer alır; kullanıcının değiştirdiği değer ya da not ve sildiği kayıt
-  dokunulmaz; yedi hidrolik örnek malzeme yalnızca malzeme içeren kütüphaneye `INSERT OR IGNORE` ile eklenir, boş tabloyu `MaterialService` doldurur). 16, 17, 18,
-  19 ya da 20 sürümlü bir kütüphane açılışta bu adımlarla 21'e yükselir; kullanıcı düzenlemeleri ve
+  dokunulmaz; yedi hidrolik örnek malzeme yalnızca malzeme içeren kütüphaneye `INSERT OR IGNORE` ile eklenir, boş tabloyu `MaterialService` doldurur) ve
+  **22** = `library_schema.py::update_factory_ships` (ampirik transfer hesabının fabrika referans gemileri 18 gemi olur: aynı gemiyi elle yazmış kullanıcı kaydı
+  fabrika gemisi sayılır ve kendi değerlerini korur, listede olmayan yeni fabrika gemisi eklenir, listeden çıkan ve değerleri hâlâ fabrikaya ait olan gemi
+  (TVEG, TCG UFUK ile aynı gemi) silinir; kullanıcının değiştirdiği kalır). 16, 17, 18,
+  19, 20 ya da 21 sürümlü bir kütüphane açılışta bu adımlarla 22'ye yükselir; kullanıcı düzenlemeleri ve
   kendi gemileri korunur, fabrika adıyla önceden kaydedilmiş bir kullanıcı gemisi ezilmez.
   Malzeme verisi tek yerdedir: `core/factory_defaults.py` (`AISI_316_*`).
 - **Fabrika listeleri.** Veri tek yerdedir: `core/factory_defaults.py` (`FACTORY_SHIPS`,
@@ -794,7 +798,7 @@ Tkinter ile çalışırken karşılaşılan, tekrar eden tuzaklar:
 
 ### 10.1 Sürüm numarası
 
-Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `4.5.0`). Aynı numara şu
+Tek kaynak: `YSH/product.py::PRODUCT_VERSION` (şu an `5.0.0`). Aynı numara şu
 yerlerde de yazılıdır ve **bir test (`test_installer_packaging`) birbirine eşit
 olduklarını denetler**: `pyproject.toml` (iki dosya), `build/version_info.txt`
 (`filevers`, `prodvers`, `FileVersion`, `ProductVersion`) ve
@@ -852,7 +856,7 @@ içermemelidir. Veri `%LOCALAPPDATA%\YSH` altında oluşur.
    şema sürümü baseline'dan (16) küçükse eski dosya silinmeden
    `backups\libraries-v<eski>-<zaman>.db` olarak taşınır ve yeni kütüphane oluşur
    (kullanıcının eski kütüphane düzenlemeleri taşınmaz; yayın notunda belirtin).
-   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 21) yükselmelidir.
+   16 ve üstü sürümlü kütüphane korunmalı, gerekli adımlarla (şu an 22) yükselmelidir.
 5. **Temiz makine denemesi:** Python/geliştirme araçları olmayan bir Windows'ta
    ZIP'i çıkarıp çalıştırın; ilk açılış, proje oluşturma, her modülden bir hesap,
    Formül, Geçmiş, Word raporu ve kapanışı deneyin. Farklı ekran ölçeklemelerinde
@@ -898,8 +902,8 @@ gösterir. Çalışma sırasındaki geri çağrı hataları için bkz. 8.
   arşivlendi (`feature/visual-identity(old)`, `d243-v2-handoff(old)`,
   `release/no-watermark(old)`, `archive/visual-identity-wip-a3da(old)` …); bunlara iş
   yapmayın, gerekirse içeriğe bakın. Etiketler: `D243-V2-FINAL`, `D243-V4.0.0`
-  (4.0.0 yayını) ve `D243-V4.5.0` (4.5.0 kaynak sürümü; exe derlenmedi). Sonraki yayın için yeni etiket açın,
-  mevcut etiketi taşımayın.
+  (4.0.0 yayını), `D243-V4.5.0` (4.5.0 kaynak sürümü; exe derlenmedi) ve `D243-V5.0.0` (5.0.0 kaynak sürümü; exe
+  derlenmedi; etiket kullanıcının bilgisayarında atılır). Sonraki yayın için yeni etiket açın, mevcut etiketi taşımayın.
   Büyük işleri ayrı dallarda yapıp `--ff-only` ile birleştirmek çakışmayı azaltır.
 - Yayın kaydı `docs/SURUM_KAYDI_V4.md` içindedir (etiket, commit, ZIP adı, boyut ve
   SHA-256, sonda sonucu, bilinen sınırlar); yeni yayında benzer bir kayıt yazın ve ZIP'e
