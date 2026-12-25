@@ -205,12 +205,13 @@ def test_the_pipe_page_shows_and_uses_the_assumed_cuni_stress(shell) -> None:
         page._fields[key].set(value)
     page._calculate_wall()
     assert page._wall_result["allowable_stress_mpa"] == 68
-    default_wall = page._wall_result["calculated_wall_thickness_mm"]
+    default_wall = page._wall_result["base_wall_thickness_mm"]  # s0; "calculated_wall_thickness_mm" exists only for a typed wall
     shell._change_assumptions(CalculationAssumptions(cuni_stress_mpa=80.0))
     assert page._rp_entry.get() == "80,00" and page._source_box.get() == shell._translate("pipe.cuni_stress_source_assumption")
     assert not page._wall_result                      # the wall shown was made with 68: it is dropped until recalculated
     page._calculate_wall()
     assert page._wall_result["allowable_stress_mpa"] == 80
-    assert page._wall_result["calculated_wall_thickness_mm"] < default_wall
+    assert page._wall_result["base_wall_thickness_mm"] == pytest.approx(159.0 * 8 / (20 * 80 + 8))
+    assert page._wall_result["base_wall_thickness_mm"] < default_wall
     shell._change_assumptions(DEFAULT_ASSUMPTIONS)
     assert page._rp_entry.get() == "68,00" and page._source_box.get() == shell._translate("pipe.cuni_stress_source")
