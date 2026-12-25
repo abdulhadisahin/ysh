@@ -32,7 +32,7 @@ def test_upper_density_is_the_only_input_and_943m_gives_077bar(shell):
     page._fields['fluid_density'].set('830')
     assert page._last_result is result
     assert panel.used_density==830
-    assert panel.pressure_bar==pytest.approx(.76781889)
+    assert panel.pressure_bar==pytest.approx(830*9.80665*9.43/100000)  # g = 9,80665, the project default; 0,7676 bar
     assert panel.value.get()=='0,77 bar'
     assert not any(isinstance(w,(ttk.Entry,ttk.Combobox)) for w in descendants(panel))
     entries=[w for w in descendants(page) if isinstance(w,ttk.Entry) and str(w.cget('textvariable'))==str(page._fields['fluid_density'])]

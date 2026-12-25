@@ -93,6 +93,14 @@ def test_only_pressures_get_other_units_and_the_standard_gravity_is_a_constant()
     assert missing_on_screen([field("Yerçekimi ivmesi", 9.81, "m/s²")], []) == ["Yerçekimi ivmesi = 9.81 m/s²"]
 
 
+def test_the_head_loss_coefficients_of_the_default_assumptions_are_constants_too() -> None:
+    from engineering.assumptions import DEFAULT_ASSUMPTIONS
+    cl, cf = DEFAULT_ASSUMPTIONS.local_loss_coefficient, DEFAULT_ASSUMPTIONS.pipe_loss_coefficient
+    assert missing_on_screen([field("Yük kaybı katsayısı, yerel (Cl)", cl, ""), field("Yük kaybı katsayısı, boru (Cf)", cf, "")], []) == []
+    assert missing_on_screen([field("Yük kaybı katsayısı, yerel (Cl)", 6400.0, "")], []) == ["Yük kaybı katsayısı, yerel (Cl) = 6400"]
+    assert missing_on_screen([field("Yük", cl, "m")], []) == [f"Yük = {cl:.10g} m"]
+
+
 # ---------------------------------------------------------------------------------------------- reading a Word file
 
 def test_docx_texts_reads_paragraphs_tables_headers_and_footers_once_each(tmp_path) -> None:

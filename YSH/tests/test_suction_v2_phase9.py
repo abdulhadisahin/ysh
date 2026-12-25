@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 import pytest
 
 from core.local_loss_item import LocalLossItem
-from engineering.manual_values import ENPY_STEPS, HYDRAULIC_STEPS
+from engineering.manual_values import ENPY_STEPS, HYDRAULIC_STEPS, WALL_STEPS
 from ui.manual_entry import ManualEntrySet
 from engineering.head_loss.models import DischargeHeadLossResult
 from engineering.head_loss.v2_models import DischargeLocalLoss
@@ -379,7 +379,7 @@ def test_pipe_design_normal_calculation_event_publishes_and_revises_automaticall
     pipe._sync_pipe_result_empty_state=lambda:None
     pipe._message=Var();pipe._translate=Translator('tr').translate
     pipe._material_ids={};pipe._material=Var();pipe._bend=Var(False);pipe._fields={'rp':Var('195')}
-    pipe._update_wall_summary=lambda:None
+    pipe._update_wall_summary=lambda:None;pipe._manual_boxes=ManualEntrySet(WALL_STEPS)
     state['fields']['da']='110'
     pipe.set_pipe_selection_listener(window._publish_pipe_selection,window._pipe_sources.remove)
     pipe._calculate_diameter()
