@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, replace
 from io import BytesIO
+from pathlib import Path
 
 import pytest
 from docx import Document
@@ -122,5 +123,5 @@ def test_the_selection_card_names_a_manual_wall_manual(page_and_controller) -> N
 
 
 def test_the_wall_card_headline_uses_the_same_two_labels() -> None:
-    source = open('ui/pages/pipe_design_page.py', encoding='utf-8').read()
+    source = (Path(__file__).resolve().parents[1] / 'ui' / 'pages' / 'pipe_design_page.py').read_text(encoding='utf-8')
     assert "'wall.choice.selected_manual' if choice.mode == 'MANUAL' else 'wall.choice.selected'" in source
