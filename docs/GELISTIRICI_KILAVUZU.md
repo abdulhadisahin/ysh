@@ -536,7 +536,7 @@ katsayıya girmez). `assumptions=` parametresi `manual=` ile aynı yolu izler: `
 `hf = Cf × f × L × Q² / Di⁵`) Cl ve Cf'yi değişken olarak bağlar, Word raporu girdi olarak yazar. Anlık görüntü
 serileştirmesi `engineering.assumptions` modülünü kabul eder. `hf` formül resmi sabit 6,4×10⁶ gösterdiği için
 `QUARANTINED_ASSETS`e alındı. Testler: `tests/test_assumptions.py`; eski sayıları sabitleyen testler
-`EXCEL_ASSUMPTIONS` (g = 9,81) ya da testin kendi `WORKBOOK` kabulünü (g = 9,80665, Excel katsayıları) verir.
+`EXCEL_ASSUMPTIONS` (g = 9,81) ya da testin kendi `WORKBOOK` kabulünü (g = 9,80665, yaklaşık değerler: Cl 6400, Cf 6,4 × 10⁶) verir.
 
 **Projeyle birlikte saklama.** Kabuller proje dosyasında `state["assumptions"]` anahtarıyla durur (`to_payload()`:
 `{"gravity_m_s2", "loss_method"}`). `MainWindow._export_all_page_states` her kayıtta yazar; `_load_all_page_states` proje

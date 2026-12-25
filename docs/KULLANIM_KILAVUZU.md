@@ -257,7 +257,7 @@ basana kadar hiçbir şey değişmez.
 | Satır | Anlamı |
 | --- | --- |
 | **Yerçekimi ivmesi (g)** | Varsayılan 9,80665 m/s². Nokta ya da virgülle yazılır; 9 ile 10 m/s² dışı kabul edilmez. Yanındaki etiket **Varsayılan** ya da **Değiştirildi** der; **↺ Varsayılan** değeri geri getirir. Basınç eşdeğeri (bar), ENPY ve hız yüksekliği aynı g'yi kullanır. |
-| **Yük kaybı katsayıları** | **Tam SI** (varsayılan): Cl ve Cf yukarıdaki g'den türetilir (g = 9,80665 için Cl = 6.377,71 ve Cf = 6.377.707,02). **Excel katsayıları**: çalışma kitabındaki yuvarlak 6400 ve 6,4 × 10⁶; g bunları etkilemez. Her satırın yanında o yöntemin güncel Cl ve Cf değerleri görünür. |
+| **Yük kaybı katsayıları** | **Tam SI** (varsayılan): Cl ve Cf yukarıdaki g'den türetilir (g = 9,80665 için Cl = 6.377,71 ve Cf = 6.377.707,02). **Yaklaşık değerler**: Excel çalışma kitabındaki gibi yuvarlatılmış 6400 ve 6,4 × 10⁶; g bunları etkilemez. Her satırın yanında o yöntemin güncel Cl ve Cf değerleri görünür. |
 
 **Excel çalışma kitabı değerleri (g 9,81; Cl 6400)** düğmesi iki satırı birden çalışma kitabına getirir; kendi
 sonuçlarınızı Excel'le karşılaştırırken kullanın. **Tümünü varsayılana al** ikisini de varsayılana döndürür (yine

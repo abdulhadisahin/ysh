@@ -3,7 +3,7 @@
 ## Unreleased (after D243 V4.5.0)
 
 - Calculation assumptions window (Project > Calculation assumptions...): shows and edits g (default 9,80665 m/s², 9-10 accepted, dot or
-  comma) and the head-loss coefficient method (exact SI, derived from g, or the workbook's Excel coefficients Cl 6400 / Cf 6.4 x 10^6, each
+  comma) and the head-loss coefficient method (exact SI, derived from g, or the rounded "approximate values" of the Excel workbook, Cl 6400 / Cf 6.4 x 10^6, each
   row showing its current Cl and Cf). One button loads the workbook values (g 9,81; Cl 6400), another returns everything to the defaults;
   nothing applies before OK, and an unusable g is explained and keeps OK closed. The Word report gets a "Hesap Kabulleri" table when an
   assumption differs from the default (only the differing rows, with the default they replace), read from the facts frozen with the

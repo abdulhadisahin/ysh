@@ -64,12 +64,12 @@ def test_the_workbook_assumptions_are_named_with_the_defaults_they_replace(make)
     report = adapt_snapshot(make(EXCEL_ASSUMPTIONS), "tr")
     assert [(a.label, a.value, a.unit, a.default) for a in report.assumptions] == [
         ("Yerçekimi ivmesi (g)", "9,81", "m/s²", "9,80665"),
-        ("Yük kaybı katsayıları", "Excel katsayıları", "", "Tam SI")]
+        ("Yük kaybı katsayıları", "Yaklaşık değerler", "", "Tam SI")]
     assert "Hesap Kabulleri" in heading_texts(report)
     rows = word_rows(report)
     assert ["Parametre", "Değer", "Birim", "Varsayılan"] in rows
     assert ["Yerçekimi ivmesi (g)", "9,81", "m/s²", "9,80665"] in rows
-    assert ["Yük kaybı katsayıları", "Excel katsayıları", "", "Tam SI"] in rows
+    assert ["Yük kaybı katsayıları", "Yaklaşık değerler", "", "Tam SI"] in rows
     assert turkish_findings(["\n".join(" | ".join(row) for row in rows)]) == []
 
 
@@ -83,7 +83,7 @@ def test_only_what_differs_is_listed() -> None:
 def test_the_report_in_english_uses_a_decimal_point() -> None:
     report = adapt_snapshot(discharge(EXCEL_ASSUMPTIONS), "en")
     assert [(a.label, a.value, a.default) for a in report.assumptions] == [
-        ("Gravitational acceleration (g)", "9.81", "9.80665"), ("Head-loss coefficients", "Excel coefficients", "Exact SI")]
+        ("Gravitational acceleration (g)", "9.81", "9.80665"), ("Head-loss coefficients", "Approximate values", "Exact SI")]
     assert "Calculation Assumptions" in heading_texts(report)
 
 
