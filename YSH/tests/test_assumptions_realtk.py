@@ -83,7 +83,7 @@ def test_the_window_opens_on_the_projects_assumptions(shell) -> None:
     assert dialog.chip.cget("text") == "Varsayılan" and str(dialog.gravity_reset.cget("state")) == "disabled"
     assert dialog.coefficients["SI"].cget("text") == "Cl = 6.377,71 · Cf = 6.377.707,02"
     assert dialog.coefficients["EXCEL"].cget("text") == "Cl = 6.400,00 · Cf = 6.400.000,00"
-    assert str(dialog.ok_button.cget("state")) == "normal" and not dialog.problem.winfo_ismapped()
+    assert str(dialog.ok_button.cget("state")) == "normal" and not dialog.problem.grid_info()  # the problem line is not in the layout
     dialog.cancel()
 
 
@@ -127,7 +127,7 @@ def test_unusable_gravity_is_explained_and_tamam_is_closed(shell) -> None:
     dialog = opened(shell)
     dialog.gravity.set("20")
     shell._root.update()
-    assert dialog.problem.winfo_ismapped() and "9" in dialog.problem.cget("text") and "10" in dialog.problem.cget("text")
+    assert dialog.problem.grid_info() and "9" in dialog.problem.cget("text") and "10" in dialog.problem.cget("text")
     assert str(dialog.ok_button.cget("state")) == "disabled"
     dialog.apply()
     assert shell._assumptions == DEFAULT_ASSUMPTIONS and shell._assumptions_dialog is dialog
