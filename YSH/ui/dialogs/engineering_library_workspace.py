@@ -30,6 +30,7 @@ from i18n.catalog_text import CONSTANT_DISPLAY_KEYS, catalog_text
 from services.library_scope import scoped, visible_categories, allowed_fluid_ids, row_visible, category_visible
 from ui.formatting import format_input_number
 from ui.fluid_labels import is_internal_code
+from engineering.pipe_design.standard_names import standard_name
 
 
 def _scope_categories(window):
@@ -93,7 +94,7 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         kind=translate(source_label_key(source)) if translate else source.source_type.value
         return ' · '.join(str(catalog_text(translate,v) if translate else v) for v in (kind,source.source_organization,source.document,source.revision) if v)
     if hasattr(record,'outside_diameter_mm'):
-        return f'{record.standard} · {record.nominal_diameter} · OD {format_input_number(record.outside_diameter_mm)} / s {format_input_number(record.wall_thickness_mm)} / ID {format_input_number(record.inside_diameter_mm)} mm'
+        return f'{standard_name(record.standard)} · {record.nominal_diameter} · OD {format_input_number(record.outside_diameter_mm)} / s {format_input_number(record.wall_thickness_mm)} / ID {format_input_number(record.inside_diameter_mm)} mm'
     if hasattr(record,'catalog_summary'):
         if translate is None:return record.catalog_summary
         source=translate('engineering.verification.'+record.verification)

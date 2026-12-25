@@ -10,6 +10,7 @@ from engineering.formula.models import FormulaStep, ordered_steps
 from engineering.manual_values import MANUAL_SOURCE_NOTE, STEPS as MANUAL_STEPS
 from engineering.precision import format_scientific
 from engineering.provenance import SourceReference
+from engineering.snapshots.model_text import model_version_text
 from engineering.snapshots.models import CalculationSnapshot
 from engineering.snapshots.serialization import decode
 from engineering.pipe_design.standard_names import standard_name
@@ -304,7 +305,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
         snapshot.created_at, tuple(identification), tuple(inputs), tuple(dict.fromkeys(selections)), steps, results,
         tuple(dict.fromkeys(warnings)), tuple(sources),
         (ReportField('Snapshot şeması', '', snapshot.schema_version),
-         ReportField('Hesap modeli', '', snapshot.model_version),
+         ReportField('Hesap modeli', '', model_version_text(tr, snapshot.model_version)),
          ReportField('Bağlam revizyonu', '', snapshot.context.revision)))
     if is_fire:
         from reporting.fire import enrich_fire_report

@@ -1484,3 +1484,13 @@ MESSAGES.update({
     'engineering.reference.max': 'en çok {high} {unit}',
     'engineering.reference.min': 'en az {low} {unit}',
 })
+
+MESSAGES.update({
+    'calculation.model.PIPE_LEGACY_1': 'Boru hesabı (tek geçişli)',
+    'calculation.model.PIPE_V2_CONFIGURED_1': 'Boru hesabı (yapılandırılmış seçim)',
+    'calculation.model.HYDRAULIC_COEFFICIENTS_1': 'Basma hattı kayıp katsayıları',
+    'calculation.model.SUCTION_HYDRAULICS_1': 'Emme hattı hidroliği',
+    'calculation.model.ENPY_SINGLE_SOURCE_1': 'ENPY (tek kaynaklı hesap)',
+    'calculation.model.TRANSFER_VOLUME_TIME_1': 'Transfer: hacim ve süre',
+    'calculation.model.TRANSFER_OLS_VESSEL_REFERENCE_1': 'Transfer: tank referansı ile seviye farkı',
+})

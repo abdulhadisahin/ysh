@@ -9,6 +9,8 @@
   The same text is used in the panel, the history and the Word report. The "Referans Aralığı" label replaces "Kaynak Aralığı / Referans".
 - Library lists and fluid pickers show only the Turkish name: the program key (BLACK_WATER, COMPRESSED_AIR, ASME_B36_19_SCH10S, EN_10220 ...) is no longer
   printed next to a readable name. Short product codes (F76, DMA, 316L) stay, and two fluids with the same name are still told apart by their key.
+- The history and the Word report name the calculation model in Turkish ("Emme hattı hidroliği", "ENPY (tek kaynaklı hesap)" ...) instead of the internal key
+  (SUCTION_HYDRAULICS_1, ENPY_SINGLE_SOURCE_1 ...); the stored value is unchanged. Pipe-size library rows show "ASME B36.19M SCH 10S" instead of ASME_B36_19_SCH10S.
 - Pipe Design: the identity line ("Yakıt · Devre") names the circuit through the catalog translation and the language, like the circuit picker.
 - Version 5.0.0 (`YSH/product.py`, `pyproject.toml` x2, `build/version_info.txt`, `build/installer/ysh.iss`); release record `docs/SURUM_KAYDI_V5.md`.
   The screenshot tool now also saves the Hesap Kabulleri window (`32_hesap_kabulleri`), which the user manual links. Developer guide: library

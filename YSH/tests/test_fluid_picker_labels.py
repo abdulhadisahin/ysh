@@ -45,3 +45,15 @@ def test_a_program_key_is_never_shown_next_to_a_readable_name() -> None:
 def test_two_same_named_fluids_are_still_told_apart_even_by_a_program_key() -> None:
     labels = fluid_labels(None, [_fluid("Su", "GREY_WATER"), _fluid("Su", "BLACK_WATER")])
     assert sorted(labels) == ["Su · BLACK_WATER", "Su · GREY_WATER"]
+
+
+def test_a_library_row_shows_the_readable_standard_and_no_program_key() -> None:
+    from types import SimpleNamespace
+    from ui.dialogs.engineering_library_workspace import record_label
+    pipe = SimpleNamespace(standard="ASME_B36_19_SCH10S", nominal_diameter="DN 50", outside_diameter_mm=60.3, wall_thickness_mm=2.77, inside_diameter_mm=54.76)
+    assert record_label(pipe).startswith("ASME B36.19M SCH 10S · DN 50")
+    assert "ASME_B36_19" not in record_label(pipe)
+    row = SimpleNamespace(code="BLACK_WATER", name_tr="Siyah Su", display_name=None)
+    assert record_label(row) == "Siyah Su"
+    unnamed = SimpleNamespace(code="ENG_D243", designation=None)
+    assert record_label(unnamed) == "ENG_D243"          # with no readable name the key is the only identity, so it stays

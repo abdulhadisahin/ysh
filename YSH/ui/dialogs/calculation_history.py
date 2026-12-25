@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter.scrolledtext import ScrolledText
 from uuid import UUID
+from engineering.snapshots.model_text import model_version_text
 from services.snapshot_history_service import SnapshotHistoryService, HistoryError
 from ui.widgets.formula_view import FormulaReferencePanel
 from ui.widgets.scrollable_frame import ScrollableFrame
@@ -181,7 +182,7 @@ class CalculationHistoryWindow(tk.Toplevel):
             self._text(provenance.body,text,row=i)
         metadata=DetailDisclosure(self._body,tr('history.visual.diagnostics'),style='History.Body.TFrame',body_style='History.Body.TFrame')
         metadata.grid(row=7,column=0,sticky='ew',pady=(0,SM))
-        self._text(metadata.body,timestamp(snapshot.created_at)+'\n'+tr('history.visual.record_id')+': '+str(snapshot.snapshot_id)+'\n'+scalar(snapshot.model_version),'History.Metadata.TLabel')
+        self._text(metadata.body,timestamp(snapshot.created_at)+'\n'+tr('history.visual.record_id')+': '+str(snapshot.snapshot_id)+'\n'+scalar(model_version_text(tr,snapshot.model_version)),'History.Metadata.TLabel')
         self._raw(snapshot.to_payload(),8)
         self._formula_panel=panel=FormulaReferencePanel(self._actions,lambda:[],tr,
             toggle_button_factory=lambda parent,text,command:ttk.Button(parent,text=text,command=command,style='History.Primary.TButton'),

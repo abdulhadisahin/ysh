@@ -1472,3 +1472,13 @@ MESSAGES.update({
     'engineering.reference.max': 'at most {high} {unit}',
     'engineering.reference.min': 'at least {low} {unit}',
 })
+
+MESSAGES.update({
+    'calculation.model.PIPE_LEGACY_1': 'Pipe calculation (single pass)',
+    'calculation.model.PIPE_V2_CONFIGURED_1': 'Pipe calculation (configured selection)',
+    'calculation.model.HYDRAULIC_COEFFICIENTS_1': 'Discharge line loss coefficients',
+    'calculation.model.SUCTION_HYDRAULICS_1': 'Suction line hydraulics',
+    'calculation.model.ENPY_SINGLE_SOURCE_1': 'NPSH (single-source calculation)',
+    'calculation.model.TRANSFER_VOLUME_TIME_1': 'Transfer: volume and time',
+    'calculation.model.TRANSFER_OLS_VESSEL_REFERENCE_1': 'Transfer: vessel reference level difference',
+})
