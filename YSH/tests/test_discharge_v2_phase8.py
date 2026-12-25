@@ -9,6 +9,8 @@ import pytest
 
 from core.local_loss_item import LocalLossItem
 from engineering.head_loss.models import DischargeHeadLossResult
+from engineering.manual_values import HYDRAULIC_STEPS
+from ui.manual_entry import ManualEntrySet
 from engineering.head_loss.v2_models import DischargeLocalLoss, DischargeV2Input, DischargeV2Result
 from engineering.pipe_design.rules import DesignStatus
 from engineering.pipe_design.transfer import (
@@ -289,6 +291,8 @@ def page_stub() -> DischargeHeadLossPage:
     page._sync_result_empty_state=lambda:None
     page._refresh=lambda:None
     page._result_summary=Var()
+    page._manual_boxes=ManualEntrySet(HYDRAULIC_STEPS)
+    page._manual_block=SimpleNamespace(refresh=lambda:None)
     return page
 
 

@@ -1,6 +1,6 @@
 """Small adapters for values already supplied by result models."""
 from engineering.formula.models import FormulaStep, FormulaVariable, SelectionReason
-from engineering.manual_values import ManualApplied
+from engineering.manual_values import MANUAL_SOURCE_NOTE, ManualApplied
 from engineering.provenance import EngineeringValue, OverridePolicy, SourceReference, SourceType
 
 
@@ -39,7 +39,7 @@ def step(step_id: str, symbol: str, value: float, unit: str, formula: str,
 
 def manual_used(applied: ManualApplied) -> EngineeringValue:
     """A hand-entered step value: the calculated value is the recommendation, the entry is the override."""
-    source = SourceReference(source_type=SourceType.USER_INPUT)
+    source = SourceReference(source_type=SourceType.USER_INPUT, notes=MANUAL_SOURCE_NOTE)
     if applied.calculated is None or applied.calculated == applied.value:
         # Nothing to compare with (or identical): shown as the user's own value, with the reason in the report.
         return EngineeringValue(used_value=applied.value, unit=applied.unit, symbol=applied.symbol, source=source,

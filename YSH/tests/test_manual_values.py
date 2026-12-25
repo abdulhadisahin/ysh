@@ -216,6 +216,15 @@ def test_suction_service_hands_hydraulic_and_enpy_values_to_their_stages() -> No
     assert plain.hydraulic.friction_factor != 0.03
 
 
+def test_each_stage_reports_only_the_values_it_used() -> None:
+    """The suction page shows the note "calculated: …" of a box from the stage that used it."""
+    service = SuctionNPSHService(object())
+    both = manual(f=0.03, PE=15.0, Pb=0.4)
+    result = service.calculate_v2(suction_input(manual=both), enpy_input(manual=both))
+    assert [applied.key for applied in result.hydraulic.metadata["manual"]] == ["f"]
+    assert [applied.key for applied in result.metadata["manual"]] == ["PE", "Pb"]
+
+
 # --- formula steps ----------------------------------------------------------------------------
 
 def step_of(steps: tuple, step_id: str):
@@ -267,3 +276,70 @@ def test_snapshot_serialization_keeps_the_entered_value_and_its_reason() -> None
     assert restored == steps
     (value,) = [v for v in step_of(restored, "discharge.f").used_values if v.symbol == "f"]
     assert value.used_value == 0.03 and value.override_reason == REASON
+
+
+# --- the report -------------------------------------------------------------------------------
+
+def _word_text(snapshot, language="tr"):
+    from io import BytesIO
+    from docx import Document
+    from reporting.models import adapt_snapshot
+    from reporting.word_renderer import render_word
+    report = adapt_snapshot(snapshot, language)
+    document = Document(BytesIO(render_word(report)))
+    return report, document
+
+
+def _snapshot(result):
+    from engineering.snapshots.builders import build_snapshot
+    from engineering.snapshots.models import ModuleCode
+    from .test_system_context_phase12 import context
+    return build_snapshot(ModuleCode.DISCHARGE, "hydraulics", result, context=context())
+
+
+def test_the_report_lists_hand_entered_values_in_their_own_table() -> None:
+    service = DischargeHeadLossService(object())
+    plain = service.calculate_v2(discharge_inputs())
+    result = service.calculate_v2(discharge_inputs(manual=manual(f=0.03, hL=4.0)))
+    report, document = _word_text(_snapshot(result))
+    assert [(m.symbol, m.used, m.reason) for m in report.manual_values] == [
+        ("f", 0.03, REASON), ("hL", 4.0, REASON)]
+    assert report.manual_values[0].calculated == plain.friction_factor
+    tables = [[[cell.text for cell in row.cells] for row in table.rows] for table in document.tables]
+    manual_table = next(rows for rows in tables if rows[0][-1] == "Gerekçe" and rows[0][2] == "Hesaplanan")
+    assert rows_symbols(manual_table) == ["f", "hL"]
+    assert all(REASON in row[-1] for row in manual_table[1:])
+    heading_texts = [p.text for p in document.paragraphs]
+    assert "Elle Değiştirilen Değerler" in heading_texts
+
+
+def rows_symbols(table: list[list[str]]) -> list[str]:
+    return [row[1] for row in table[1:]]
+
+
+def test_a_report_without_hand_entered_values_has_no_such_table() -> None:
+    result = DischargeHeadLossService(object()).calculate_v2(discharge_inputs())
+    report, document = _word_text(_snapshot(result))
+    assert report.manual_values == ()
+    assert "Elle Değiştirilen Değerler" not in [p.text for p in document.paragraphs]
+
+
+def test_the_english_report_has_the_same_table() -> None:
+    result = DischargeHeadLossService(object()).calculate_v2(discharge_inputs(manual=manual(f=0.03)))
+    report, document = _word_text(_snapshot(result), "en")
+    assert "Values Entered by Hand" in [p.text for p in document.paragraphs]
+    assert report.manual_values[0].label == "Darcy friction factor"
+
+
+def test_the_entered_value_is_not_repeated_as_selection_rows() -> None:
+    result = DischargeHeadLossService(object()).calculate_v2(discharge_inputs(manual=manual(f=0.03)))
+    report, _document = _word_text(_snapshot(result))
+    labels = [field.label for field in report.selections]
+    assert "Override gerekçesi" not in labels and "Önerilen değer" not in labels
+
+
+def test_the_translations_exist_in_both_languages() -> None:
+    from i18n.messages_en import MESSAGES as EN
+    from i18n.messages_tr import MESSAGES as TR
+    keys = [k for k in TR if k.startswith(("manual.", "report.manual", "field.manual", "validation.manual"))]
+    assert len(keys) >= 17 and set(TR) == set(EN)

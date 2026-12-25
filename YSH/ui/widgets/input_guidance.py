@@ -25,8 +25,7 @@ def localize_guidance(page, module, translate):
     elif module=='discharge':
         pairs=[(page._field_label_h,'guidance.discharge_height'),
                (page._active_roughness_label,'guidance.roughness'),
-               (page._k_total_context_label,'guidance.sum_k'),
-               (next(label for _metric,label,key in page._supporting_metric_widgets if key=='result.local_loss_coefficient'),'guidance.sum_k')]
+               (page._k_total_context_label,'guidance.sum_k')]
         empty=page._result_empty_state
     elif module=='suction':
         pairs=[(page._field_label_height[0],'guidance.suction_height'),

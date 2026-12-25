@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 import pytest
 
 from core.local_loss_item import LocalLossItem
+from engineering.manual_values import ENPY_STEPS, HYDRAULIC_STEPS
+from ui.manual_entry import ManualEntrySet
 from engineering.head_loss.models import DischargeHeadLossResult
 from engineering.head_loss.v2_models import DischargeLocalLoss
 from engineering.pipe_design.transfer import PipeInputMode, PipeLinkStatus, PipeInputState, PipeTransferProjectState, PipeValues
@@ -221,6 +223,7 @@ def suction_page() -> SuctionNPSHPage:
     page._suction_loss_summary=Var();page._enpy_summary=Var();page._k_total_summary=Var()
     page._detail_values={key:Var() for key in ('flow_velocity','reynolds_number','flow_regime','relative_roughness','friction_factor','pipe_loss','local_loss','k_total','suction_pressure_head','vapour_pressure_head','npsh_margin')}
     page._loss_status_messages=[];page._enpy_status_messages=[]
+    page._manual_boxes=ManualEntrySet(HYDRAULIC_STEPS+ENPY_STEPS);page._manual_block=SimpleNamespace(refresh=lambda:None)
     page._refresh_losses=lambda:None
     page._sync_detail_presentation=lambda:None
     page._evaluate_engineering_warnings=lambda:None

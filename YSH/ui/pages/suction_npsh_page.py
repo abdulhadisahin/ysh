@@ -9,6 +9,9 @@ from ui.widgets.input_guidance import localize_guidance
 from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry
+from ui.manual_entry import ManualEntrySet, edits_number
+from ui.widgets.manual_value_block import ManualValueBlock
+from engineering.manual_values import ENPY_STEPS, HYDRAULIC_STEPS
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
 from collections.abc import Callable
@@ -99,13 +102,10 @@ class SuctionNPSHPage(ttk.Frame):
         self._k_total_summary = tk.StringVar(value="—")
         self._detail_values = {
             key: tk.StringVar(value="—")
-            for key in (
-                "flow_velocity", "reynolds_number", "flow_regime",
-                "relative_roughness", "friction_factor", "pipe_loss",
-                "local_loss", "k_total", "suction_pressure_head",
-                "vapour_pressure_head", "npsh_margin",
-            )
+            for key in ("flow_regime", "k_total", "npsh_margin")
         }
+        # V, Re, k/Di, f, hf, hL of the suction line and PE/(ρg), Pb/(ρg) of the ENPY stage: boxes that can be typed over
+        self._manual_boxes = ManualEntrySet(HYDRAULIC_STEPS + ENPY_STEPS)
         self._formula = tk.StringVar()
         self._dirty_callback: object | None = None
         self._suppress_dirty = True
@@ -188,6 +188,9 @@ class SuctionNPSHPage(ttk.Frame):
         self._roughness_entry.grid(row=7, column=1, sticky="e", padx=(12, 0), pady=3)
         self._roughness_unit_label = ttk.Label(fluid, text="mm")
         self._roughness_unit_label.grid(row=7, column=2, sticky="w", padx=8)
+        self._roughness_entry.bind("<Key>", self._roughness_typed, add="+")
+        self._roughness_entry.bind("<<Paste>>", self._roughness_edited, add="+")
+        self._roughness_entry.bind("<<Cut>>", self._roughness_edited, add="+")
         self._standard_roughness_button = ttk.Button(
             fluid, text=self._translate("roughness.use_standard"), command=self._use_standard_roughness)
         self._standard_roughness_button.ysh_compact = True
@@ -294,21 +297,15 @@ class SuctionNPSHPage(ttk.Frame):
         )
         self._details_title.grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 5))
         self._detail_labels: list[tuple[ttk.Label, str]] = []
+        self._manual_block = ManualValueBlock(self._details_card, self._manual_boxes, self._translate, self._manual_changed)
+        self._manual_block.grid(row=1, column=0, columnspan=2, sticky="ew")
         detail_specs = (
-            ("flow_velocity", "result.flow_velocity"),
-            ("reynolds_number", "result.reynolds_number"),
             ("flow_regime", "result.flow_regime"),
-            ("relative_roughness", "result.relative_roughness"),
-            ("friction_factor", "result.friction_factor"),
-            ("pipe_loss", "result.pipe_friction_loss"),
-            ("local_loss", "result.local_loss"),
             ("k_total", "result.local_loss_coefficient"),
-            ("suction_pressure_head", "result.suction_pressure_head"),
-            ("vapour_pressure_head", "result.vapour_pressure_head"),
             ("npsh_margin", "result.npsh_margin"),
         )
         for index, (value_key, label_key) in enumerate(detail_specs):
-            row = index // 2 + 1
+            row = index // 2 + 2
             column = index % 2
             metric = ttk.Frame(self._details_card, style="EngineeringDetails.TFrame")
             metric.grid(row=row, column=column, sticky="ew", padx=(0 if column == 0 else 10, 0), pady=3)
@@ -514,6 +511,7 @@ class SuctionNPSHPage(ttk.Frame):
         self._details_title.configure(text=self._translate("section.calculation_details"))
         for label, key in self._detail_labels:
             label.configure(text=self._translate(key))
+        self._manual_block.refresh_texts()
         self._render_status()
         self._render_current_results()
         self._formula_panel.refresh_texts()
@@ -565,7 +563,7 @@ class SuctionNPSHPage(ttk.Frame):
 
     def export_state(self) -> dict[str, object]:
         """Serialize page inputs without storing rendered stage-status text."""
-        return {"fields": {key: value.get() for key, value in self._fields.items()}, "viscosity_unit": self._viscosity_unit.get(), "roughness_source": self._roughness_source_mode, "material": self._material.get(), "pressure_unit": self._pressure_unit.get(), "vapour_unit": self._vapour_unit.get(), "warning_fluid": self._selected_warning_fluid(), "items": [{"id": identifier, "name": item.name, "quantity": item.quantity, "k": item.k_coefficient} for identifier, item in self._items.items()], "result": self._result.get(), "formula": self._formula.get()}
+        return {"fields": {key: value.get() for key, value in self._fields.items()}, "viscosity_unit": self._viscosity_unit.get(), "roughness_source": self._roughness_source_mode, "material": self._material.get(), "pressure_unit": self._pressure_unit.get(), "vapour_unit": self._vapour_unit.get(), "warning_fluid": self._selected_warning_fluid(), "items": [{"id": identifier, "name": item.name, "quantity": item.quantity, "k": item.k_coefficient} for identifier, item in self._items.items()], "result": self._result.get(), "formula": self._formula.get(), "manual": self._manual_boxes.to_state()}
 
     def load_state(self, state: dict[str, object]) -> None:
         """Restore saved page data without modifying shared materials."""
@@ -577,7 +575,7 @@ class SuctionNPSHPage(ttk.Frame):
                 if key in self._fields: self._fields[key].set(format_input_number(value))
             self._viscosity_unit.set(str(state.get("viscosity_unit", "cSt")));saved_source=str(state.get("roughness_source", "material"));self._roughness_source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._roughness_source.set(self._translate("message.manual_source") if self._roughness_source_mode=="manual" else self._translate("selection.standard"));self._material.set(saved_material_label(str(state.get("material", "")), self._material_ids, getattr(self, "_material_legacy", {})));self._pressure_unit.set(str(state.get("pressure_unit", "bar")));self._vapour_unit.set(str(state.get("vapour_unit", "bar")) if self._fields["vapour"].get().strip() else "Pa")  # a saved unit only matters beside a typed Pb
             self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None)
-            self._items={str(item["id"]):LocalLossItem(str(item["name"]),int(item["quantity"]),float(item["k"])) for item in state.get("items", []) if isinstance(item,dict)};self._refresh_losses();self._set_roughness_source(reset_value=False);self._invalidate_hydraulics(force=True);self._set_status("loss",[]);self._set_status("enpy",[]);self._result.set(str(state.get("result", "")));self._formula.set(str(state.get("formula", "")));self._sync_detail_presentation()
+            self._items={str(item["id"]):LocalLossItem(str(item["name"]),int(item["quantity"]),float(item["k"])) for item in state.get("items", []) if isinstance(item,dict)};self._refresh_losses();self._set_roughness_source(reset_value=False);self._invalidate_hydraulics(force=True);self._set_status("loss",[]);self._set_status("enpy",[]);self._result.set(str(state.get("result", "")));self._formula.set(str(state.get("formula", "")));self._manual_boxes.load_state(state.get("manual"));self._manual_block.refresh();self._sync_detail_presentation()
             manual = transfer_from_workspace({"suction_npsh": state}).suction
             self._workflow.discovery.set_input("suction", manual)
             self._on_pipe_sources_changed()
@@ -611,7 +609,7 @@ class SuctionNPSHPage(ttk.Frame):
     def _set_roughness_source(self, _event: object | None = None, *, reset_value: bool = True) -> None:
         manual = self._roughness_source_mode == "manual"
         self._material_box.configure(state="disabled" if manual else "readonly")
-        self._roughness_entry.configure(state="normal" if manual else "readonly")
+        self._roughness_entry.configure(state="normal")
         self._standard_roughness_button.configure(state="normal" if manual else "disabled")
         if manual:
             if reset_value:
@@ -619,6 +617,18 @@ class SuctionNPSHPage(ttk.Frame):
         else:
             self._load_selected_roughness()
         self._invalidate_hydraulics()
+
+    def _roughness_typed(self, event: object) -> None:
+        """Typing in the box that shows the standard ε makes it manual at once, keeping the text to be edited in place."""
+        if edits_number(getattr(event, "char", ""), getattr(event, "keysym", "")):
+            self._roughness_edited(event)
+
+    def _roughness_edited(self, _event: object | None = None) -> None:
+        if self._roughness_source_mode == "manual":
+            return
+        self._roughness_source_box.current(1)
+        self._roughness_source_mode = "manual"
+        self._set_roughness_source(reset_value=False)
 
     def _select_roughness_source(self, _event: object | None = None) -> None:
         """Map a selected display value to the stable roughness-source state."""
@@ -711,6 +721,7 @@ class SuctionNPSHPage(ttk.Frame):
                 roughness_mm=None if material_id else number("roughness"), material_id=material_id,
                 local_losses=tuple(DischargeLocalLoss(item.name, item.quantity, item.k_coefficient)
                                    for item in self._items.values()),
+                manual=self._manual_boxes.manual_values(),
             )
             result = self._service.calculate_suction_loss_v2(value)
         except ValidationError as error:
@@ -778,6 +789,7 @@ class SuctionNPSHPage(ttk.Frame):
                 density_kg_m3=number("density"), static_suction_height_m=number("height"),
                 npsh_required_m=parse_engineering_float(self._fields["required"].get(),
                     field_name="NPSH Required", allow_empty=True, field_key="field.npsh_required"),
+                manual=self._manual_boxes.manual_values(),
             )
             result = self._service.calculate_enpy_v2(loss, value)
         except ValidationError as error:
@@ -840,6 +852,8 @@ class SuctionNPSHPage(ttk.Frame):
         self._k_total_summary.set("—")
         for detail_value in self._detail_values.values():
             detail_value.set("—")
+        self._manual_boxes.clear_result()
+        self._manual_block.refresh()
         self._sync_detail_presentation()
         self._formula.set("")
         self._set_status("loss", [])
@@ -856,6 +870,8 @@ class SuctionNPSHPage(ttk.Frame):
         self.__dict__.pop("_last_enpy", None)
         self._result.set(getattr(self, "_loss_display", ""))
         self._enpy_summary.set("—")
+        self._manual_boxes.clear_result(ENPY_STEPS)
+        self._manual_block.refresh()
         self._formula.set("")
         self._set_status("enpy", [])
         self._mark_dirty()
@@ -873,13 +889,11 @@ class SuctionNPSHPage(ttk.Frame):
             self._sync_detail_presentation()
             return
         value = format_user_number
-        self._detail_values["flow_velocity"].set(f"{value(loss.flow_velocity_m_s)} m/s")
-        self._detail_values["reynolds_number"].set(value(loss.reynolds_number))
+        self._manual_boxes.show_result(
+            {"V": loss.flow_velocity_m_s, "Re": loss.reynolds_number, "k_Di": loss.relative_roughness,
+             "f": loss.friction_factor, "hf": loss.pipe_friction_loss_m, "hL": loss.local_loss_m},
+            loss.metadata.get("manual", ()))
         self._detail_values["flow_regime"].set(self._regime_text(loss.flow_regime))
-        self._detail_values["relative_roughness"].set(format_small_number(loss.relative_roughness))
-        self._detail_values["friction_factor"].set(format_small_number(loss.friction_factor))
-        self._detail_values["pipe_loss"].set(f"{value(loss.pipe_friction_loss_m)} m")
-        self._detail_values["local_loss"].set(f"{value(loss.local_loss_m)} m")
         self._detail_values["k_total"].set(value(loss.local_loss_coefficient_total))
         display = "\n".join((
             f"{self._translate('result.flow_velocity')}: {value(loss.flow_velocity_m_s)} m/s    "
@@ -894,12 +908,9 @@ class SuctionNPSHPage(ttk.Frame):
         ))
         enpy = getattr(self, "_last_enpy", None)
         if enpy is not None:
-            self._detail_values["suction_pressure_head"].set(
-                f"{value(enpy.suction_pressure_head_m)} m"
-            )
-            self._detail_values["vapour_pressure_head"].set(
-                f"{value(enpy.vapour_pressure_head_m)} m"
-            )
+            self._manual_boxes.show_result(
+                {"PE": enpy.suction_pressure_head_m, "Pb": enpy.vapour_pressure_head_m},
+                enpy.metadata.get("manual", ()))
             self._detail_values["npsh_margin"].set(
                 "—" if enpy.npsh_margin_m is None else f"{value(enpy.npsh_margin_m)} m"
             )
@@ -910,8 +921,9 @@ class SuctionNPSHPage(ttk.Frame):
                 + ("" if enpy.npsh_margin_m is None else f"    {self._translate('result.npsh_margin')}: {value(enpy.npsh_margin_m)} m")
             )
         else:
-            for key in ("suction_pressure_head", "vapour_pressure_head", "npsh_margin"):
-                self._detail_values[key].set("—")
+            self._manual_boxes.clear_result(ENPY_STEPS)
+            self._detail_values["npsh_margin"].set("—")
+        self._manual_block.refresh()
         self._loss_display = display
         self._result.set(display)
         self._sync_detail_presentation()
@@ -957,9 +969,17 @@ class SuctionNPSHPage(ttk.Frame):
         self._roughness_source.set(self._translate("selection.standard"))
         self._pressure_unit.set("bar")
         self._vapour_unit.set("Pa")
+        self._manual_boxes.reset()
         self._set_roughness_source()
         self._invalidate_hydraulics(force=True)
         self._mark_dirty()
+
+    def _manual_changed(self, key: str | None = None) -> None:
+        """A box was typed over (or restored): the stage that uses it, and what follows, is no longer current."""
+        if key in ENPY_STEPS:
+            self._invalidate_enpy()
+        else:
+            self._invalidate_hydraulics()
 
     def _set_status(self, stage: str, messages: list[ValidationIssue]) -> None:
         """Store semantic status separately for the hydraulic and ENPY stages."""

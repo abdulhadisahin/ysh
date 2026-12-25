@@ -491,6 +491,22 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
 - **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve hat (basma ya da emme) için
   kayıtlı referans aralığın dışındaysa sonuç alanındaki [uyarı
   paneli](#uyarılar)nde uyarı görünür; hesap yine de yapılır.
+- **Ara sonuçları elle değiştirme.** Sonuç kartında hız V, Reynolds sayısı Re, bağıl pürüzlülük ε/D,
+  sürtünme faktörü f, boru sürtünme kaybı hf ve lokal kayıp hL birer kutudur; birine sayı yazabilirsiniz
+  (örneğin f yerine Moody diyagramından okuduğunuz değeri). Yazmaya başladığınız anda kutunun yanındaki etiket
+  **Hesaplanan**dan **Manuel**e döner ve gri bir not programın hesapladığı değeri gösterir. Sonraki
+  adımlar yazdığınız değerden devam eder, önceki adımlar hesaplanmış kalır. Kutuyu boş bırakır ya da
+  hesaplanan değeri yazarsanız (ya da **↺ Hesaplanan** düğmesine basarsanız) kutu yeniden hesaplanana döner.
+  Bir ya da daha fazla değer elle değişmişse kartın altında bir **Gerekçe** kutusu çıkar ve doldurulması
+  zorunludur (hazır öneriler: *Moody diyagramından okundu*, *Proje belgesindeki değer*, *Üretici verisi*;
+  kendi gerekçenizi de yazabilirsiniz). Yazdıkça eski sonuç silinir; **Hesapla**ya basınca yazdığınız değer
+  kullanılır. Formül penceresi ve Word raporu elle girilen değeri, hesaplanan değeri ve gerekçeyi birlikte
+  gösterir (raporda ayrı bir **Elle Değiştirilen Değerler** tablosu), yazdığınız değerler proje dosyasında
+  saklanır. Hiçbir şey elle değiştirilmediyse sonuçlar öncekiyle birebir aynıdır. Toplam değerler (Hs, P,
+  ENPY, toplam kayıp) hep hesaplanır; elle yalnızca ara adımlar değiştirilir.
+- **Pürüzlülük kutusu.** Standart (malzeme kütüphanesinden) pürüzlülük gösterilirken kutuya doğrudan
+  yazabilirsiniz: kaynak seçimi kendiliğinden **Manuel**e döner ve standart sayı kutuda kalır, üzerinde
+  düzeltme yaparsınız. **Standart Değeri Kullan** düğmesi malzemenin değerine geri döner.
 
 ### 5.4 Tulumba Emme Yük Kaybı ve ENPY (Yakıt ve Deniz suyu)
 
@@ -515,6 +531,11 @@ demez; yalnızca mevcut ENPY'yi gösterir. ENPYg girilmişse ve mevcut ENPY bunu
 karşılamıyorsa uyarı panelinde uyarı çıkar. Program kendiliğinden bir
 güvenlik payı eklemez. Girdi değiştiğinde yalnızca etkilenen aşama yeniden hesap
 ister.
+
+Sonuç kartındaki ara değerler (V, Re, ε/D, f, hf, hL ve ENPY aşamasındaki PE/(ρg) ile Pb/(ρg)) 5.3'teki
+gibi elle değiştirilebilir ve tek bir **Gerekçe** kutusu kullanır. Hidrolik bir değer yazarsanız iki aşama da
+yeniden hesap ister, PE/(ρg) ya da Pb/(ρg) yazarsanız yalnızca ENPY aşaması. Pürüzlülük kutusuna yazınca
+kaynak seçimi yine kendiliğinden **Manuel**e döner.
 
 ### 5.5 Köpük Sistemi (Yangın)
 
@@ -624,7 +645,9 @@ A4 `.docx` raporu üretir; kaydedeceğiniz klasörü ve dosya adını sorar. Rap
 şu bölümleri içerir: **Proje**, **Girdi Verileri**, **Kullanılan Katsayılar /
 Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühendislik
 Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
-alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz.
+alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri elle
+değiştirdiyseniz (5.3) **Kullanılan Katsayılar / Seçimler**in ardına **Elle Değiştirilen
+Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer, birim ve gerekçe.
 
 **Tüm hesaplar tek Word dosyasında.** Boru Tasarımı, Yakıt Transfer Tulumbası, Tulumba
 Basma Yük Kaybı ve Tulumba Emme Yük Kaybı ve ENPY sekmelerinin hesap sonrası düğme

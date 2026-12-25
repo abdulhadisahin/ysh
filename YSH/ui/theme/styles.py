@@ -9,6 +9,7 @@ from . import colors, typography
 from .spacing import SM
 from .pipe_pilot import configure_pipe_pilot
 from .pipe_strip import configure_pipe_strip
+from .manual_chip import configure_manual_chip
 from .table_89 import configure_table_89
 from .module_visuals import configure_module_visuals
 from .formula_visuals import configure_formula_visuals
@@ -369,6 +370,7 @@ def apply_theme(root: tk.Misc) -> None:
     configure_pipe_pilot(style)
     configure_table_89(style)
     configure_pipe_strip(style)
+    configure_manual_chip(style)
     configure_module_visuals(style)
     configure_formula_visuals(style)
 

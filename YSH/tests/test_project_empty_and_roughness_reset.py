@@ -72,7 +72,7 @@ def test_basma_goes_back_from_a_typed_roughness_to_the_standard_one(shell) -> No
     page._select_source_mode()
     page._fields["k"].set("9,9")
     button.invoke()
-    assert page._fields["k"].get() == standard and str(page._roughness_entry.cget("state")) == "readonly"
+    assert page._fields["k"].get() == standard and str(page._roughness_entry.cget("state")) == "normal"  # typing in it makes it manual
 
 
 def test_emme_goes_back_from_a_typed_roughness_to_the_standard_one(shell) -> None:
@@ -96,4 +96,4 @@ def test_emme_goes_back_from_a_typed_roughness_to_the_standard_one(shell) -> Non
     page._select_roughness_source()
     page._fields["roughness"].set("9,9")
     button.invoke()
-    assert page._fields["roughness"].get() == standard and str(page._roughness_entry.cget("state")) == "readonly"
+    assert page._fields["roughness"].get() == standard and str(page._roughness_entry.cget("state")) == "normal"  # typing in it makes it manual

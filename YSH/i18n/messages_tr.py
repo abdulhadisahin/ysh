@@ -1403,3 +1403,22 @@ MESSAGES.update({
     'table89.legend.dash': '— tabloda değer verilmemiş',
     'table89.close': 'Kapat',
 })
+
+MESSAGES.update({
+    'manual.chip.manual': 'Manuel',
+    'manual.chip.calculated': 'Hesaplanan',
+    'manual.restore.calculated': '↺ Hesaplanan',
+    'manual.calculated_value': 'hesaplanan {value}',
+    'manual.banner': '{count} değer elle değiştirildi',
+    'manual.reason.label': 'Gerekçe',
+    'manual.reason.help': 'Bir ara değeri elle değiştirince gerekçe istenir.',
+    'manual.reason.suggestion.moody': 'Moody diyagramından okundu',
+    'manual.reason.suggestion.document': 'Proje belgesindeki değer',
+    'manual.reason.suggestion.manufacturer': 'Üretici verisi',
+    'manual.source_note': 'Kullanıcı tarafından elle girildi.',
+    'field.manual_reason': 'Gerekçe',
+    'validation.manual_reason_required': 'Elle girilen değerin gerekçesi yazılmalıdır.',
+    'report.manual_values': 'Elle Değiştirilen Değerler',
+    'report.manual_calculated': 'Hesaplanan',
+    'report.manual_used': 'Kullanılan',
+})

@@ -47,14 +47,14 @@ def test_pipe_page_explains_rp02_next_to_its_value_and_its_source() -> None:
                                        ('rp', 'guidance.rp02'), ('source', 'guidance.rp02')]
 
 
-def test_discharge_page_explains_sum_k_in_the_toolbar_and_the_result_list() -> None:
-    w = widgets('h', 'rough', 'toolbar_k', 'speed', 'result_k')
+def test_discharge_page_explains_sum_k_in_the_toolbar() -> None:
+    """ΣK is shown in the toolbar only; the result card holds the boxes that can be typed over."""
+    w = widgets('h', 'rough', 'toolbar_k')
     page = SimpleNamespace(_field_label_h=w['h'], _active_roughness_label=w['rough'], _k_total_context_label=w['toolbar_k'],
-                           _supporting_metric_widgets=[(None, w['speed'], 'result.flow_velocity'), (None, w['result_k'], 'result.local_loss_coefficient')],
                            _result_empty_state=FakeEmptyState())
     names = pairs_for('discharge', page)
-    assert ('toolbar_k', 'guidance.sum_k') in names and ('result_k', 'guidance.sum_k') in names
-    assert ('speed', 'guidance.sum_k') not in names
+    assert ('toolbar_k', 'guidance.sum_k') in names
+    assert ('h', 'guidance.discharge_height') in names and ('rough', 'guidance.roughness') in names
 
 
 def test_suction_page_explains_sum_k_the_margin_and_the_optional_required_enpy() -> None:

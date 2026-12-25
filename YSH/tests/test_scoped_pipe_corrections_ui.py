@@ -23,7 +23,7 @@ def test_material_roughness_controls_restore_and_fit(shell,size):
         page._material.set(label);page._load_selected_roughness()
         material=page._materials.get_material(page._material_ids[label])
         assert parse_engineering_float(page._fields[field].get(),field_name=field)==material.roughness_mm
-        assert str(page._roughness_entry['state'])=='readonly'
+        assert str(page._roughness_entry['state'])=='normal'  # typing in the standard value makes it manual
         if not page._advanced.expanded:page._advanced.toggle()  # the roughness settings sit behind Gelişmiş
         settle_geometry(w._root,page,source,page._material_box,page._roughness_entry)
         for widget in (source,page._material_box,page._roughness_entry):

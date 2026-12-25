@@ -43,10 +43,8 @@ def test_discharge_results_keep_system_head_primary_and_hydraulic_values_seconda
     assert 'self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeLossMetric"' in source
     assert 'normal_style_prefix="DischargeResultMetric"' in source
     assert 'normal_style_prefix="DischargeLossMetric"' in source
+    assert "self._manual_block=ManualValueBlock(" in source  # V, Re, k/Di, f, hf and hL are boxes that can be typed over
     for metric in (
-        "self._reynolds_summary",
-        "self._relative_roughness_summary",
-        "self._friction_factor_summary",
         "self._local_loss_summary",
         "self._pipe_loss_summary",
         "self._total_loss_summary",
@@ -59,7 +57,6 @@ def test_discharge_initial_metrics_and_sigma_k_use_page_owned_result_state() -> 
     source = _page_source()
 
     assert 'self._k_total_summary=tk.StringVar(value="—")' in source
-    assert '"result.local_loss_coefficient",self._k_total_summary' in source
     assert 'self._k_total_context_label=ttk.Label(self._k_total_context,text="ΣK:"' in source
     assert 'layout_local_loss_toolbar(self._loss_actions,self._loss_action_buttons,self._k_total_context)' in source
     assert "result.local_loss_coefficient_total" in source
@@ -115,7 +112,6 @@ def test_discharge_actions_and_supporting_metrics_reflow_in_place() -> None:
 
     for required_element in (
         "def _reflow_action_buttons",
-        "def _reflow_supporting_metrics",
         "self._loss_action_buttons",
         "self._result_action_buttons",
         "self._system_metric=ResultMetric",
@@ -143,6 +139,6 @@ def test_discharge_uses_structured_metrics_without_redundant_result_dump() -> No
 
     assert "self._system_metric=ResultMetric" in source
     assert "self._total_loss_metric=ResultMetric(results" in source
-    assert "self._supporting_metric_widgets" in source
+    assert "self._manual_block=ManualValueBlock(" in source
     assert "self._system_relation_summary" in source
     assert 'ttk.Label(results,textvariable=self._result_summary' not in source

@@ -7,6 +7,7 @@ import json
 from typing import TypeAlias
 
 from engineering.formula.models import FormulaStep, ordered_steps
+from engineering.manual_values import MANUAL_SOURCE_NOTE, STEPS as MANUAL_STEPS
 from engineering.precision import format_scientific
 from engineering.provenance import SourceReference
 from engineering.snapshots.models import CalculationSnapshot
@@ -43,6 +44,17 @@ class ReportField:
     value: Scalar
     unit: str = ''
     source: str = ''
+
+
+@dataclass(frozen=True, slots=True)
+class ReportManualValue:
+    """A step value the user entered by hand, with the calculated value it replaced and the reason."""
+    label: str
+    symbol: str
+    calculated: Scalar | None
+    used: Scalar
+    unit: str
+    reason: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +95,7 @@ class EngineeringReport:
     engineering_basis_json: str | None = None
     transfer_graph: TransferGraph | None = None
     transfer_details: tuple[ReportField, ...] = ()
+    manual_values: tuple[ReportManualValue, ...] = ()
 
     def to_json(self) -> str:
         """Serialize without display rounding or mutable references."""
@@ -120,6 +133,8 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
     selections: list[ReportField] = []
     warnings: list[str] = []
     sources: list[ReportSource] = []
+    manual_values: list[ReportManualValue] = []
+    manual_labels = {symbol: field_key for symbol, _unit, field_key, _zero in MANUAL_STEPS.values()}
     identification = [ReportField('Tarih / saat', '', snapshot.created_at.isoformat()),
                       ReportField('Snapshot kimliği', '', str(snapshot.snapshot_id)),
                       ReportField('Hesap türü', '', {'selection': 'Boru seçimi', 'hydraulics': 'Hidrolik', 'diameter': 'Çap', 'wall': 'Et kalınlığı'}.get(snapshot.stage, snapshot.stage.upper()))]
@@ -138,6 +153,12 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                 selections.append(ReportField('Bağlı boru seçimi', variable.symbol,
                     f'{variable.source_selection_id} · Revizyon {variable.source_revision}'))
         for value in step.used_values:
+            if value.source.notes == MANUAL_SOURCE_NOTE:  # printed in its own table, not as selection rows
+                entry = ReportManualValue(tr(manual_labels.get(value.symbol or '', 'manual.chip.manual')), value.symbol or '',
+                    value.recommended_value, value.used_value, value.unit, value.override_reason or value.selection_reason or '')
+                if entry not in manual_values:
+                    manual_values.append(entry)
+                continue
             selections.append(ReportField('Kaynak / doğrulama', value.symbol or '',
                 ' · '.join(text for label, text in source_rows(value.source, language))))
             selections.append(ReportField(tr(value.terminology_key) if value.terminology_key else value.symbol or 'Kullanılan değer',
@@ -280,7 +301,8 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
         report = enrich_fire_report(snapshot, report, language)
     from reporting.presentation import finalize_report
     final=finalize_report(snapshot, report, language)
-    return replace(final,transfer_graph=frozen_transfer_graph(snapshot),transfer_details=frozen_transfer_details(snapshot,language))
+    return replace(final,transfer_graph=frozen_transfer_graph(snapshot),transfer_details=frozen_transfer_details(snapshot,language),
+                   manual_values=tuple(manual_values))
 
 
 def frozen_transfer_details(snapshot: CalculationSnapshot, language: str) -> tuple[ReportField,...]:

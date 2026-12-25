@@ -2,6 +2,20 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Intermediate results can be typed over by hand (Basma and Emme pages): V, Re, k/Di, f, hf, hL and, in the ENPY stage, PE/(ρg) and
+  Pb/(ρg) are boxes; typing in one makes it *Manuel* from the first key (chip, grey note "hesaplanan …", banner "N değer elle değiştirildi",
+  "↺ Hesaplanan"), later steps continue from the typed value and earlier ones stay calculated. One **Gerekçe** is required for hand-entered
+  values (suggestions: Moody diyagramından okundu / Proje belgesindeki değer / Üretici verisi). The Formül window shows value/calculated/reason,
+  the Word report gets the table **Elle Değiştirilen Değerler**, the project file keeps what was typed (`"manual"` key). Without hand-entered
+  values every result is identical to before (compared with the old calculator on 20 000 random inputs). Engine: `engineering/manual_values.py`;
+  Tk-free behaviour: `ui/manual_entry.py`; widget: `ui/widgets/manual_value_block.py`. The supporting-metric labels V/Re/ε-D/f of the Basma
+  page became these boxes (ΣK stays in the toolbar); the Emme "calculation details" card holds them too. Tests: `test_manual_values.py`,
+  `test_manual_entry.py`, `test_manual_value_block_realtk.py` (real Tk, user's PC only).
+- The roughness box no longer needs the Standart/Manuel choice: typing in the box that shows the standard ε (Basma and Emme) switches the source to
+  Manuel on the first digit, sign, BackSpace, Delete, paste or cut and keeps the standard number to be edited in place; "Standart Değeri Kullan" goes
+  back. The box is always editable (it was read-only while the standard value was shown). Choosing Manuel in the list still empties the box.
+- Fixed with it: the Basma page's abbreviation hint looked up a result widget that the new boxes replaced (it would have stopped the page from opening);
+  the hint for ΣK stays on the toolbar label.
 - The factory reference ships of the empirical (Ampirik) transfer calculation are now 18: the nine of the project document's Table 5 and the nine the
   user added on 18.12.2026 (TEPE SINIFI HSHM, TCG UFUK, TCG AKAR, TCG YB.K.G., TCG DERYA, TCG Ü.A.E., TCG YZB. G.D., TCG ALB.H.B., TCG YZB.İ.T.; source
   `D243 gemi listesi`, no design pressure note). TVEG is the same ship as TCG UFUK (233,8 m³ / 20 m³/h) and left the list. The fit of the factory list is

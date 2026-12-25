@@ -7,6 +7,9 @@ from ui.widgets.input_guidance import localize_guidance
 from ui.widgets.advanced_group import AdvancedGroup
 from ui.widgets.inline_validation import ANY, NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry
+from ui.manual_entry import ManualEntrySet,edits_number
+from ui.widgets.manual_value_block import ManualValueBlock
+from engineering.manual_values import HYDRAULIC_STEPS
 from ui.widgets.head_breakdown_bar import HeadBreakdownBar
 from ui.widgets.local_loss_toolbar import layout_local_loss_toolbar
 import logging
@@ -51,7 +54,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
     """Collects discharge inputs and delegates all results to its service."""
     def __init__(self,parent:tk.Misc,service:object,constants:object,materials:object,translate:Callable[[str],str]|None=None)->None:
         """Build the enabled page without project dependencies."""
-        self._translate=translate or Translator().translate;super().__init__(parent,padding=12);self._service=service;self._constants=constants;self._materials=materials;self._items:dict[str,LocalLossItem]={};self._fields={key:tk.StringVar() for key in ("d","q","nu","l","k","h")};self._viscosity_unit=tk.StringVar(value="cSt");self._warning_fluid=tk.StringVar(value=self._translate("message.select"));self._warning_fluid_codes:dict[str,str]={};self._status_messages:list[ValidationIssue]=[];self._message=tk.StringVar(value="");self._result_summary=tk.StringVar(value=self._translate("message.no_current_calculation"));self._system_head_summary=tk.StringVar(value="—");self._local_loss_summary=tk.StringVar(value="—");self._pipe_loss_summary=tk.StringVar(value="—");self._total_loss_summary=tk.StringVar(value="—");self._reynolds_summary=tk.StringVar(value="—");self._relative_roughness_summary=tk.StringVar(value="—");self._friction_factor_summary=tk.StringVar(value="—");self._k_total_summary=tk.StringVar(value="—");self._source_mode="material";self._source=tk.StringVar(value=self._translate("selection.standard"));self._material=tk.StringVar();self._material_ids:dict[str,object]={};self._dirty_callback=None;self._suppress_dirty=True;self._velocity_summary=tk.StringVar(value="—");self._workflow=DischargeWorkflow();self._entries={};self._build();self._attach_validation();self._load_warning_fluids();self._load_materials();self._set_source_mode();self._suppress_dirty=False
+        self._translate=translate or Translator().translate;super().__init__(parent,padding=12);self._service=service;self._constants=constants;self._materials=materials;self._items:dict[str,LocalLossItem]={};self._fields={key:tk.StringVar() for key in ("d","q","nu","l","k","h")};self._viscosity_unit=tk.StringVar(value="cSt");self._warning_fluid=tk.StringVar(value=self._translate("message.select"));self._warning_fluid_codes:dict[str,str]={};self._status_messages:list[ValidationIssue]=[];self._message=tk.StringVar(value="");self._result_summary=tk.StringVar(value=self._translate("message.no_current_calculation"));self._system_head_summary=tk.StringVar(value="—");self._local_loss_summary=tk.StringVar(value="—");self._pipe_loss_summary=tk.StringVar(value="—");self._total_loss_summary=tk.StringVar(value="—");self._k_total_summary=tk.StringVar(value="—");self._source_mode="material";self._source=tk.StringVar(value=self._translate("selection.standard"));self._material=tk.StringVar();self._material_ids:dict[str,object]={};self._dirty_callback=None;self._suppress_dirty=True;self._workflow=DischargeWorkflow();self._entries={};self._build();self._attach_validation();self._load_warning_fluids();self._load_materials();self._set_source_mode();self._suppress_dirty=False
         for variable in (*self._fields.values(),self._viscosity_unit,self._source,self._material):variable.trace_add("write",self._mark_dirty);variable.trace_add("write",self._invalidate_result)
         self._warning_fluid.trace_add("write",self._on_warning_context_changed)
     def _attach_validation(self)->None:
@@ -63,6 +66,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         if self._source_mode=="manual":return self._translate("advanced.roughness_summary_manual",source=source,value=value)
         return self._translate("advanced.roughness_summary",source=source,material=self._material.get().strip() or "—",value=value)
     def _build(self)->None:
+        self._manual_boxes=ManualEntrySet(HYDRAULIC_STEPS)
         self.columnconfigure(0,weight=1)
         self._header=SectionHeader(self,self._translate("page.discharge.title"),self._translate("page.discharge.description"));self._header.grid(row=0,column=0,sticky="ew",pady=(0,10))
         self._pipe_source_panel = DischargePipeSourcePanel(
@@ -84,6 +88,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._material_label=ttk.Label(pipe,text=self._translate("selection.pipe_material"));self._material_label.grid(row=7,column=0,sticky="w",pady=3);self._material_box=ttk.Combobox(pipe,textvariable=self._material,state="readonly",width=22);self._material_box.grid(row=7,column=1,columnspan=2,sticky="ew",padx=(8,0));self._material_box.bind("<<ComboboxSelected>>",lambda _:self._load_selected_roughness())
         self._active_roughness_label=ttk.Label(pipe,text=self._translate("selection.absolute_roughness"));self._active_roughness_label.grid(row=8,column=0,sticky="w",pady=3);self._roughness_entry=numeric_entry(pipe,textvariable=self._fields["k"]);self._roughness_entry.grid(row=8,column=1,sticky="e",padx=(8,0),pady=3)
         self._roughness_unit_label=ttk.Label(pipe,text="mm");self._roughness_unit_label.grid(row=8,column=2,sticky="w",padx=(8,0))
+        self._roughness_entry.bind("<Key>",self._roughness_typed,add="+");self._roughness_entry.bind("<<Paste>>",self._roughness_edited,add="+");self._roughness_entry.bind("<<Cut>>",self._roughness_edited,add="+")
         self._standard_roughness_button=ttk.Button(pipe,text=self._translate("roughness.use_standard"),command=self._use_standard_roughness);self._standard_roughness_button.ysh_compact=True;self._standard_roughness_button.grid(row=8,column=3,sticky="w",padx=(8,0),pady=3)
         self._warning_fluid_label=ttk.Label(pipe,text=self._translate("field.system_fluid"));self._warning_fluid_label.grid(row=9,column=0,sticky="w",pady=3);self._warning_fluid_box=ttk.Combobox(pipe,textvariable=self._warning_fluid,state="readonly",width=22);self._warning_fluid_box.grid(row=9,column=1,columnspan=2,sticky="w",padx=(8,0),pady=3)
         self._advanced=AdvancedGroup(pipe,5,self._translate,(self._source_label,self._source_box,self._material_label,self._material_box,self._active_roughness_label,self._roughness_entry,self._roughness_unit_label,self._standard_roughness_button),self._advanced_summary)
@@ -124,16 +129,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._local_loss_metric=ResultMetric(losses_metrics,self._translate("result.local_loss"),self._local_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._local_loss_metric.grid(row=0,column=0,sticky="ew",padx=(0,4))
         self._pipe_loss_metric=ResultMetric(losses_metrics,self._translate("result.pipe_friction_loss"),self._pipe_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._pipe_loss_metric.grid(row=0,column=1,sticky="ew",padx=(4,0))
         self._supporting_metrics=ttk.Frame(results);self._supporting_metrics.grid(row=6,column=0,columnspan=2,sticky="ew",pady=(8,0))
-        self._supporting_metric_widgets=[]
-        for label,value in (("result.flow_velocity",self._velocity_summary),("result.reynolds_number",self._reynolds_summary),("result.relative_roughness",self._relative_roughness_summary),("result.friction_factor",self._friction_factor_summary),("result.local_loss_coefficient",self._k_total_summary)):
-            metric=ttk.Frame(self._supporting_metrics)
-            label_widget=ttk.Label(metric,text=self._translate(label),style="ResultMetricLabel.TLabel")
-            label_widget.grid(row=0,column=0,sticky="w")
-            value_widget=ttk.Label(metric,textvariable=value,style="ResultMetricLabel.TLabel")
-            value_widget.grid(row=0,column=1,sticky="e",padx=(8,0))
-            metric.columnconfigure(1,weight=1)
-            self._supporting_metric_widgets.append((metric,label_widget,label))
-        self._reflow_supporting_metrics()
+        self._manual_block=ManualValueBlock(self._supporting_metrics,self._manual_boxes,self._translate,self._manual_changed);self._manual_block.grid(row=0,column=0,sticky="ew");self._supporting_metrics.columnconfigure(0,weight=1)
         self._result_empty_state=EmptyState(results,"result",self._translate("guidance.empty.title"),self._translate("guidance.empty.discharge"),image_size=145);self._result_empty_state.grid(row=1,column=0,columnspan=2,sticky="nsew");self._result_metrics=(self._total_loss_metric,self._head_pair,self._system_relation,losses_metrics,self._supporting_metrics)
         self._warning_panel=EngineeringWarningPanel(results,self._translate);self._warning_panel.grid(row=7,column=0,columnspan=2,sticky="ew",pady=(8,0));self._warning_panel.set_findings(())
         ttk.Label(self,textvariable=self._message,wraplength=1000).grid(row=3,column=0,sticky="w",pady=(8,0))
@@ -141,7 +137,6 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._responsive_layout_mode="";self._reflow_damper=ReflowDamper()
         self._workspace.bind("<Configure>",self._on_workspace_configure,add="+")
         self._result_actions.bind("<Configure>",self._on_action_configure,add="+")
-        self._results_card.bind("<Configure>",self._on_results_configure,add="+")
         self.after_idle(self._reflow_layout)
         self._sync_result_empty_state()
         apply_module_visuals(self, "discharge_head_loss")
@@ -157,8 +152,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         manual=self._source_mode=="manual";self._suppress_dirty=True;self._source.set(self._translate("message.manual_source") if manual else self._translate("selection.standard"));self._suppress_dirty=False;self._header.set_content(self._translate("page.discharge.title"),self._translate("page.discharge.description"));self._pipe_card.configure(text=self._translate("section.hydraulic_inputs"));self._losses_card.configure(text=self._translate("section.local_losses"));self._results_card.configure(text=self._translate("section.calculation_results"));self._calculate_button.configure(text=self._translate("calculation.calculate"));self._clear_button.configure(text=self._translate("common.clear"));self._system_metric.set_label(self._translate("result.pump_discharge_head"));self._total_loss_metric.set_label(self._translate("result.total_hydraulic_loss"));self._local_loss_metric.set_label(self._translate("result.local_loss"));self._pipe_loss_metric.set_label(self._translate("result.pipe_friction_loss"));self._field_label_d.configure(text=self._translate("field.pipe_inside_diameter"));self._field_label_q.configure(text=self._translate("field.flow_rate"));self._field_label_nu.configure(text=self._translate("field.kinematic_viscosity"));self._field_label_l.configure(text=self._translate("field.pipe_length"));self._field_label_h.configure(text=self._translate("field.geodetic_head"));self._source_label.configure(text=self._translate("field.roughness_source"));self._material_label.configure(text=self._translate("selection.pipe_material"));self._active_roughness_label.configure(text=self._translate("selection.absolute_roughness"));self._standard_roughness_button.configure(text=self._translate("roughness.use_standard"));self._source_box.configure(values=(self._translate("selection.standard"),self._translate("message.manual_source")));self._tree.heading("name",text=self._translate("table.component"));self._tree.heading("quantity",text=self._translate("table.quantity"));self._tree.heading("total",text=self._translate("table.quantity_times_k"));self._add_button.configure(text=self._translate("common.add"));self._edit_button.configure(text=self._translate("common.edit"));self._delete_button.configure(text=self._translate("common.delete"));self._clear_all_button.configure(text=self._translate("action.clear_all"));
         self._warning_fluid_label.configure(text=self._translate("field.system_fluid"));self._load_warning_fluids();self._warning_panel.refresh_texts()
         if getattr(self,"_advanced",None) is not None:self._advanced.refresh()
-        for _metric,label,key in self._supporting_metric_widgets:
-            label.configure(text=self._translate(key))
+        self._manual_block.refresh_texts()
         self._pipe_source_panel.refresh_texts()
         self._render_status();self._render_result();self._formula_panel.refresh_texts();self.after_idle(self._reflow_layout)
 
@@ -212,7 +206,6 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             self._losses_card.grid_configure(row=1,column=0,columnspan=1,padx=0,pady=(10,0))
             self._results_card.grid_configure(row=2,column=0,columnspan=1,padx=0,pady=(10,0))
         self.after_idle(self._reflow_action_buttons)
-        self.after_idle(self._reflow_supporting_metrics)
 
     def _on_action_configure(self,_event:tk.Event[tk.Misc])->None:
         """Keep result actions fully visible at narrow widths."""
@@ -236,26 +229,14 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             else:
                 button.grid_configure(row=0,column=index,padx=(0 if index==0 else 8,0),pady=0,sticky="w")
 
-    def _on_results_configure(self,event:tk.Event[tk.Misc])->None:
-        """Adapt secondary metrics to the width available inside the result card."""
-        self._reflow_supporting_metrics(event.width)
-
-    def _reflow_supporting_metrics(self,available_width:int|None=None)->None:
-        """Keep Re, ε, f, and ΣK readable in a two-column or stacked grid."""
-        width=available_width or self._results_card.winfo_width()
-        if width<=1 or not hasattr(self,"_supporting_metric_widgets"):
-            return
-        two_columns=width>=2*max(metric.winfo_reqwidth() for metric,_,_ in self._supporting_metric_widgets)+20
-        for column in range(2):
-            self._supporting_metrics.columnconfigure(column,weight=1 if two_columns else 0)
-        for index,(metric,_,_) in enumerate(self._supporting_metric_widgets):
-            row,column=(divmod(index,2) if two_columns else (index,0))
-            metric.grid_configure(row=row,column=column,sticky="ew",padx=(0 if column==0 else 8,0),pady=(0 if row==0 else 4,0))
     def set_dirty_callback(self, callback: object) -> None:
         """Register the optional active-project dirty callback.""";self._dirty_callback=callback
     def _mark_dirty(self,*_args:object)->None:
         """Notify the owner only for genuine user edits."""
         if not self._suppress_dirty and callable(self._dirty_callback):self._dirty_callback()
+    def _manual_changed(self,_key:str|None=None)->None:
+        """A result box was typed over or restored: the displayed result is no longer current."""
+        self._mark_dirty();self._invalidate_result()
     def _invalidate_result(self,*_args:object)->None:
         """Discard stale hydraulic result details after a user input changes."""
         if not self._suppress_dirty:
@@ -277,16 +258,13 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             self._local_loss_summary,
             self._pipe_loss_summary,
             self._total_loss_summary,
-            self._reynolds_summary,
-            self._relative_roughness_summary,
-            self._friction_factor_summary,
             self._k_total_summary,
         ):value.set("—")
         if hasattr(self,'_pressure_panel'):self._pressure_panel.clear()
         if hasattr(self,'_head_breakdown'):self._head_breakdown.clear()
-        if hasattr(self, "_velocity_summary"):
-            self._velocity_summary.set("—")
         if hasattr(self,"_system_relation_summary"):self._system_relation_summary.set("—")
+        self._manual_boxes.clear_result()
+        if hasattr(self,"_manual_block"):self._manual_block.refresh()
     def _sync_result_empty_state(self)->None:
         """Show guidance only for a clean, uncalculated result card."""
         if not hasattr(self,"_result_metrics") or not hasattr(self,"_result_empty_state"):return
@@ -323,7 +301,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
 
     def export_state(self)->dict[str,object]:
         """Serialize editable fields, selectors, local losses, and message."""
-        return {"fields":{k:v.get() for k,v in self._fields.items()},"pressure":dict(getattr(self,"_legacy_pressure_preferences",{})),"source":self._source_mode,"material":self._material.get(),"viscosity_unit":self._viscosity_unit.get(),"warning_fluid":self._selected_warning_fluid(),"items":[{"name":x.name,"quantity":x.quantity,"k":x.k_coefficient} for x in self._items.values()]}
+        return {"fields":{k:v.get() for k,v in self._fields.items()},"pressure":dict(getattr(self,"_legacy_pressure_preferences",{})),"source":self._source_mode,"material":self._material.get(),"viscosity_unit":self._viscosity_unit.get(),"warning_fluid":self._selected_warning_fluid(),"manual":self._manual_boxes.to_state(),"items":[{"name":x.name,"quantity":x.quantity,"k":x.k_coefficient} for x in self._items.values()]}
     def load_state(self,state:dict[str,object])->None:
         """Restore state without touching material library records."""
         self._suppress_dirty=True
@@ -337,6 +315,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
                 if key in self._fields:self._fields[key].set(format_input_number(value))
             saved_source=str(state.get("source","material"));self._source_mode="manual" if saved_source in {"manual","Manual"} else "material";self._source.set(self._translate("message.manual_source") if self._source_mode=="manual" else self._translate("selection.standard"));self._material.set(saved_material_label(str(state.get("material","")),self._material_ids,getattr(self,"_material_legacy",{})));self._viscosity_unit.set(str(state.get("viscosity_unit","cSt")));self._set_warning_fluid(state.get("warning_fluid") if isinstance(state.get("warning_fluid"),str) else None);self._items={str(uuid4()):LocalLossItem(str(x["name"]),int(x["quantity"]),float(x["k"])) for x in state.get("items",[]) if isinstance(x,dict)};self._refresh();self._set_source_mode(reset_value=False);self._set_semantic_messages([])
             self.__dict__.pop("_last_result", None)
+            self._manual_boxes.load_state(state.get("manual"))
             self._clear_result_metrics()
             self._result_summary.set(self._translate("message.no_current_calculation"))
             self._warning_panel.set_findings(())
@@ -369,9 +348,15 @@ class DischargeHeadLossPage(ttk.LabelFrame):
             self._material_legacy[legacy_material_label(material.name,material.designation)]=material.id
         self._material_box["values"]=values
     def _set_source_mode(self, reset_value: bool = True)->None:
-        manual=self._source_mode=="manual";self._material_box.configure(state="disabled" if manual else "readonly");self._roughness_entry.configure(state="normal" if manual else "readonly");self._standard_roughness_button.configure(state="normal" if manual else "disabled");(self._fields["k"].set("") if reset_value else None) if manual else self._load_selected_roughness();self._set_semantic_messages([])
+        manual=self._source_mode=="manual";self._material_box.configure(state="disabled" if manual else "readonly");self._roughness_entry.configure(state="normal");self._standard_roughness_button.configure(state="normal" if manual else "disabled");(self._fields["k"].set("") if reset_value else None) if manual else self._load_selected_roughness();self._set_semantic_messages([])
         if getattr(self,"_advanced",None) is not None:self._advanced.refresh_summary()
 
+    def _roughness_typed(self,event:object)->None:
+        """Typing in the box that shows the standard ε makes it manual at once, keeping the text to be edited in place."""
+        if edits_number(getattr(event,"char",""),getattr(event,"keysym","")):self._roughness_edited(event)
+    def _roughness_edited(self,_event:object|None=None)->None:
+        if self._source_mode=="manual":return
+        self._source_box.current(1);self._source_mode="manual";self._set_source_mode(reset_value=False)
     def _select_source_mode(self)->None:
         """Map the selected display entry to a stable non-localized source value."""
         self._source_mode="manual" if self._source_box.current()==1 else "material";self._set_source_mode()
@@ -414,6 +399,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         if hasattr(self, "_workflow"):
             self._workflow.manual()
         for field in self._fields.values():field.set("")
+        self._manual_boxes.reset()
         self._set_warning_fluid(None)
         self._items.clear();self._refresh();self._viscosity_unit.set("cSt");self._source_mode="material";self._source.set(self._translate("selection.standard"));self._material.set("");self._set_source_mode();self._set_semantic_messages([]);self.__dict__.pop("_last_result",None);self._result_summary.set(self._translate("message.no_current_calculation"));self._clear_result_metrics();self._mark_dirty();self._refresh_formula_panel()
         if hasattr(self, "_pipe_source_panel"):
@@ -473,6 +459,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
                 geodetic_head_m=n("h"), material_id=material_id,
                 local_losses=tuple(DischargeLocalLoss(x.name, x.quantity, x.k_coefficient)
                                    for x in self._items.values()),
+                manual=self._manual_boxes.manual_values(),
             )
             result = self._service.calculate_v2(value)
             self._last_result = result
@@ -504,11 +491,8 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         self._local_loss_summary.set(format_user_number(result.local_loss_m))
         self._pipe_loss_summary.set(format_user_number(result.pipe_friction_loss_m))
         self._total_loss_summary.set(format_user_number(result.total_hydraulic_loss_m))
-        if hasattr(self, "_velocity_summary"):
-            self._velocity_summary.set(format_user_number(result.flow_velocity_m_s))
-        self._reynolds_summary.set(format_user_number(result.reynolds_number))
-        self._relative_roughness_summary.set(format_small_number(result.relative_roughness))
-        self._friction_factor_summary.set(format_small_number(result.friction_factor))
+        self._manual_boxes.show_result({"V":result.flow_velocity_m_s,"Re":result.reynolds_number,"k_Di":result.relative_roughness,"f":result.friction_factor,"hf":result.pipe_friction_loss_m,"hL":result.local_loss_m},result.metadata.get("manual",()))
+        self._manual_block.refresh()
         self._k_total_summary.set(format_user_number(result.local_loss_coefficient_total))
         self._head_breakdown.set_shares(head_breakdown(result.system_head_m-result.total_hydraulic_loss_m,result.pipe_friction_loss_m,result.local_loss_m))
         relation_summary=getattr(self,"_system_relation_summary",None)

@@ -25,6 +25,11 @@ LOCAL_LOSS = "hL"
 SUCTION_PRESSURE_HEAD = "PE"
 VAPOUR_PRESSURE_HEAD = "Pb"
 
+#: the steps of the hydraulic stage, in the order a page shows them (discharge and suction share them)
+HYDRAULIC_STEPS = (VELOCITY, REYNOLDS, RELATIVE_ROUGHNESS, FRICTION_FACTOR, PIPE_LOSS, LOCAL_LOSS)
+#: the two heads of the ENPY stage
+ENPY_STEPS = (SUCTION_PRESSURE_HEAD, VAPOUR_PRESSURE_HEAD)
+
 #: key -> (symbol shown in formulas, unit, field key used in validation messages, zero allowed)
 STEPS: Mapping[str, tuple[str, str, str, bool]] = {
     VELOCITY: ("V", "m/s", "result.flow_velocity", False),
@@ -38,6 +43,8 @@ STEPS: Mapping[str, tuple[str, str, str, bool]] = {
 }
 
 REASON_FIELD = "field.manual_reason"
+#: i18n key stored as the note of a hand-entered value's source: how the report and the Formula window recognise it.
+MANUAL_SOURCE_NOTE = "manual.source_note"
 
 
 @dataclass(frozen=True, slots=True)

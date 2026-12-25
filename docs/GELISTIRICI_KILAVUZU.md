@@ -522,6 +522,46 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
 
 ---
 
+### 7.0 Elle girilen ara değerler
+
+Kullanıcı bir hesabın ara adımını (`V, Re, k_Di, f, hf, hL`; ENPY için `PE, Pb`) sonuç kutusuna yazarak
+değiştirebilir. Tasarım kuralları:
+
+- **Motor.** `engineering/manual_values.py` adım anahtarlarını (`STEPS`), `ManualValue` (değer + zorunlu
+  gerekçe; hatalar `ValidationError` kodlarıyla: `valid_number`, `greater_than_zero`, `zero_or_greater`,
+  `manual_reason_required`), `ManualApplied` (kullanılan + hesaplanan + gerekçe) ve değişmez `ManualValues`
+  kümesini tanımlar. `head_loss/calculator.py` ve `suction_npsh/calculator.py` her adımda `pick(anahtar,
+  hesaplanan)` ile yazılan değeri alır; **sonraki adımlar yazılan değerden devam eder, önceki adımlar
+  hesaplanmış kalır**; hesaplanan değer, yazılan değerlerin yukarı akışındaki *kullanılan* değerlerden bulunur.
+  Hiç değer yoksa sonuç, öncekiyle birebir aynıdır (20 000 rastgele girdiyle eski hesaplayıcıya karşı denendi);
+  `metadata["manual"]` yalnızca değer uygulandıysa vardır. f elle girildiğinde Colebrook çözülemese de hesap
+  sürer ve geçiş bölgesi uyarısı çıkmaz.
+- **Servis ve girdiler.** `DischargeV2Input.manual`, `SuctionV2Input.manual` ve `ENPYV2Input.manual`; servisler
+  bunu hesaplayıcıya iletir. Emme sayfasında iki aşama aynı kümeyi alır, her aşama yalnız kendi anahtarlarını
+  kullanır ve `metadata["manual"]`a yalnız kullandıklarını yazar.
+- **Kanıt (provenance).** Mevcut çerçeve kullanılır: elle girilen değer `OverridePolicy.SUGGESTED` (hesaplanan
+  değer önerilen, yazılan kullanılan, gerekçe = değiştirme gerekçesi) olarak `FormulaStep.used_values`a girer;
+  hesaplanan boşsa ya da yazılana eşitse `USER_INPUT` + `selection_reason`. Kaynak notu
+  `manual.source_note`tur (`MANUAL_SOURCE_NOTE`); Formül penceresi ve rapor bu notla elle girilenleri tanır.
+  **Formül penceresi yalnızca gösterir** (mimari gereği hesap yapmaz); düzenleme sonuç kutularındadır.
+  `engineering.manual_values` modülü `snapshots/serialization.py::_FACT_MODULES` içindedir (anlık görüntüye
+  yazılabilmesi için).
+- **Word.** `reporting/models.py::adapt_snapshot` elle girilenleri `EngineeringReport.manual_values`a toplar
+  (seçim satırlarında tekrarlanmaz); `word_renderer.py::_write_body` **Elle Değiştirilen Değerler** tablosunu
+  yazar. Serbest metin gerekçe `ui.redact` ile geçer.
+- **Arayüz.** Davranış Tk'siz `ui/manual_entry.py`dedir (`ManualEntry`, `ManualEntrySet`, `edits_number`;
+  ekransız test edilir); gereçler `ui/widgets/manual_value_block.py` (satırlar: etiket, kutu, birim, etiket
+  *Hesaplanan/Manuel*, "↺ Hesaplanan", gri not; tek **Gerekçe** kutusu; afiş "N değer elle değiştirildi").
+  Yazmanın ilk tuşunda kutu Manuel olur, kutudan çıkarken boş ya da hesaplanana eşit değer Hesaplanan'a döner.
+  Yazı yazmak eski sonucu geçersiz kılar (`_manual_changed`: Basma sayfasında sonucu, Emme sayfasında
+  hidrolik anahtar için iki aşamayı, PE/Pb için yalnızca ENPY'yi); yeni sonuç **Hesapla** ile gelir. Sayfa
+  durumu `"manual": {"reason": ..., "values": {anahtar: yazılan metin}}` anahtarıyla proje dosyasına yazılır
+  (yarım girilmiş metin de saklanır; hesapta `ManualValues` oluşturulurken doğrulanır). Pürüzlülük kutusu
+  hep `normal`dir; `<Key>` ile rakam/işaret/BackSpace/Delete (`edits_number`) ya da yapıştır/kes, kaynağı
+  `_set_source_mode(reset_value=False)` ile Manuel'e çevirir ve metni korur.
+- **Testler.** `test_manual_values.py` (motor, servis, formül, anlık görüntü, Word), `test_manual_entry.py`
+  (Tk'siz davranış), `test_manual_value_block_realtk.py` (gerçek Tk: yalnız kullanıcının bilgisayarında koşar).
+
 ### 7.1 Et kalınlığı seçimi (Boru Tasarımı)
 
 Hesaplanan et kalınlığı *minimumdur*; nihai et kalınlığını kullanıcı seçer. Katmanlar:

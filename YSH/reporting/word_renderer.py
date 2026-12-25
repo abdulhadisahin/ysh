@@ -311,6 +311,10 @@ def _write_body(doc, report, ui, tr):
         if selection_rows:
             doc.add_heading(tr("report.selections"),1)
             _table(doc,(tr("report.parameter"),tr("report.value")),selection_rows)
+    if report.manual_values:
+        doc.add_heading(tr("report.manual_values"),1)
+        _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.manual_calculated"),tr("report.manual_used"),tr("report.unit"),tr("manual.reason.label")),
+            [(ui.label(m.label,m.symbol,m.unit),_symbol(m.symbol),ui.number(m.calculated) if m.calculated is not None else "-",ui.number(m.used),ui.text(m.unit),ui.redact(m.reason)) for m in report.manual_values],language=report.language)
     if report.engineering_basis_json:
         import json
         try: explanations=basis_explanations(json.loads(report.engineering_basis_json),report.language)

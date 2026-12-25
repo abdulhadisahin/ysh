@@ -1391,3 +1391,22 @@ MESSAGES.update({
     'table89.legend.dash': '— no value given in the table',
     'table89.close': 'Close',
 })
+
+MESSAGES.update({
+    'manual.chip.manual': 'Manual',
+    'manual.chip.calculated': 'Calculated',
+    'manual.restore.calculated': '↺ Calculated',
+    'manual.calculated_value': 'calculated {value}',
+    'manual.banner': '{count} value(s) entered by hand',
+    'manual.reason.label': 'Reason',
+    'manual.reason.help': 'A reason is asked for when an intermediate value is entered by hand.',
+    'manual.reason.suggestion.moody': 'Read from the Moody chart',
+    'manual.reason.suggestion.document': 'Value in the project document',
+    'manual.reason.suggestion.manufacturer': 'Manufacturer data',
+    'manual.source_note': 'Entered by hand by the user.',
+    'field.manual_reason': 'Reason',
+    'validation.manual_reason_required': 'A reason must be written for a value entered by hand.',
+    'report.manual_values': 'Values Entered by Hand',
+    'report.manual_calculated': 'Calculated',
+    'report.manual_used': 'Used',
+})

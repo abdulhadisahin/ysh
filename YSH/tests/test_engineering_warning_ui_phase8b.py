@@ -7,6 +7,8 @@ from types import SimpleNamespace
 
 from core.engineering_context import CIRCUIT_TO_WARNING_FLUID, FLUID_SYSTEMS, LINE_ROLES
 from engineering.warning_rules import evaluate_npsh, evaluate_velocity
+from engineering.manual_values import HYDRAULIC_STEPS
+from ui.manual_entry import ManualEntrySet
 from ui.pages.pipe_design_page import PipeDesignPage
 from ui.pages.discharge_head_loss_page import DischargeHeadLossPage
 from ui.pages.suction_npsh_page import SuctionNPSHPage
@@ -64,7 +66,7 @@ def test_pipe_actual_calculate_callback_preserves_velocity_without_man_advice() 
 
 def test_discharge_render_result_reacts_to_context_without_changing_result() -> None:
     page = DischargeHeadLossPage.__new__(DischargeHeadLossPage)
-    page._last_result = SimpleNamespace(flow_velocity_m_s=2.30, pipe_friction_loss_m=1.0, local_loss_m=2.0, total_hydraulic_loss_m=3.0, system_head_m=4.0, reynolds_number=1.0, relative_roughness=0.1, friction_factor=0.02, local_loss_coefficient_total=2.0, warnings=[])
+    page._last_result = SimpleNamespace(flow_velocity_m_s=2.30, pipe_friction_loss_m=1.0, local_loss_m=2.0, total_hydraulic_loss_m=3.0, system_head_m=4.0, reynolds_number=1.0, relative_roughness=0.1, friction_factor=0.02, local_loss_coefficient_total=2.0, metadata={}, warnings=[])
     page._warning_fluid_codes = {"Dizel Yakıt": "DIESEL_FUEL", "Deniz Suyu": "SEA_WATER"}
     page._warning_fluid = _Value("Dizel Yakıt")
     page._warning_panel = _Panel()
@@ -72,6 +74,8 @@ def test_discharge_render_result_reacts_to_context_without_changing_result() -> 
     page._result_summary = page._system_head_summary = page._local_loss_summary = page._pipe_loss_summary = page._total_loss_summary = page._reynolds_summary = page._relative_roughness_summary = page._friction_factor_summary = page._k_total_summary = _Value()
     page._translate = lambda key, **_kwargs: key
     page._head_breakdown = SimpleNamespace(set_shares=lambda *_shares: None)  # the distribution bar of the Basma page
+    page._manual_boxes = ManualEntrySet(HYDRAULIC_STEPS)
+    page._manual_block = SimpleNamespace(refresh=lambda: None)
     page._render_result()
     assert page._warning_panel.findings[0].actual_value == 2.30
     page._warning_fluid.set("Deniz Suyu")
