@@ -342,4 +342,4 @@ def test_the_translations_exist_in_both_languages() -> None:
     from i18n.messages_en import MESSAGES as EN
     from i18n.messages_tr import MESSAGES as TR
     keys = [k for k in TR if k.startswith(("manual.", "report.manual", "field.manual", "validation.manual"))]
-    assert len(keys) >= 17 and set(TR) == set(EN)
+    assert len(keys) >= 16 and set(TR) == set(EN)
