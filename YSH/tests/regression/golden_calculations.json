@@ -431,32 +431,40 @@
   "allowable_stress_mpa": 108.33333333333333,
   "base_wall_thickness_mm": 0.7656917279741613,
   "bend_allowance_mm": 0.10209223039655486,
+  "calculated_wall_thickness_mm": null,
   "corrosion_allowance_mm": 1.0,
   "final_wall_thickness_mm": 1.867783958370716,
+  "manual_reason": null,
   "selected_standard_wall_thickness_mm": null
  },
  "pipe_wall_bend_manual": {
   "allowable_stress_mpa": 150.0,
   "base_wall_thickness_mm": 0.22250922509225093,
   "bend_allowance_mm": 0.017889741697416976,
+  "calculated_wall_thickness_mm": null,
   "corrosion_allowance_mm": 0.5,
   "final_wall_thickness_mm": 0.7403989667896679,
+  "manual_reason": null,
   "selected_standard_wall_thickness_mm": null
  },
  "pipe_wall_high_pressure": {
   "allowable_stress_mpa": 156.66666666666666,
   "base_wall_thickness_mm": 2.1214285714285714,
   "bend_allowance_mm": 0.0,
+  "calculated_wall_thickness_mm": null,
   "corrosion_allowance_mm": 1.5,
   "final_wall_thickness_mm": 3.6214285714285714,
+  "manual_reason": null,
   "selected_standard_wall_thickness_mm": null
  },
  "pipe_wall_straight": {
   "allowable_stress_mpa": 108.33333333333333,
   "base_wall_thickness_mm": 0.7656917279741613,
   "bend_allowance_mm": 0.0,
+  "calculated_wall_thickness_mm": null,
   "corrosion_allowance_mm": 1.0,
   "final_wall_thickness_mm": 1.7656917279741613,
+  "manual_reason": null,
   "selected_standard_wall_thickness_mm": null
  },
  "suction_enpy": {

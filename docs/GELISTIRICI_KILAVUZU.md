@@ -536,6 +536,14 @@ değiştirebilir. Tasarım kuralları:
   Hiç değer yoksa sonuç, öncekiyle birebir aynıdır (20 000 rastgele girdiyle eski hesaplayıcıya karşı denendi);
   `metadata["manual"]` yalnızca değer uygulandıysa vardır. f elle girildiğinde Colebrook çözülemese de hesap
   sürer ve geçiş bölgesi uyarısı çıkmaz.
+- **Boru Tasarımı, minimum et kalınlığı.** Adım anahtarı `s` (`MINIMUM_WALL`, `WALL_STEPS`). `PipeDesignService.calculate(..., manual=)`
+  `s = s0 + c + b` bulunduktan sonra, standart et önerisinden (`recommend_wall`) **önce** `manual.pick("s", ...)` uygular:
+  `WallThicknessResult.final_wall_thickness_mm` yazılan değer olur, `calculated_wall_thickness_mm` ve `manual_reason` doldurulur
+  (yalnız elle girildiyse `to_dict`e yazılır; eski kayıtlar bu alanlar olmadan yüklenir). Bu yüzden Türk Loydu asgari karşılaştırması,
+  `wall_options`, Basma/Emme aktarımı ve Et Kalınlığı Seçimi yazılan değerden devam eder. `legacy_pipe_steps` `pipe.wall` adımına
+  `manual_used(...)` ekler; rapor ve Formül penceresi genel mekanizmayla okur. Sayfada kutu girdi alanındadır (Hesapla düğmesinin üstü,
+  `_reflow_wall_workspace` satırları +1); sonuç kartında olsaydı yazarken sonuçla birlikte gizlenirdi. Yazmak `_on_part2_change` ile sonucu
+  geçersiz kılar; kutu görünür kalır. Sayfa durumu `"manual"` anahtarıyla saklanır. `tests/test_manual_wall.py`.
 - **Servis ve girdiler.** `DischargeV2Input.manual`, `SuctionV2Input.manual` ve `ENPYV2Input.manual`; servisler
   bunu hesaplayıcıya iletir. Emme sayfasında iki aşama aynı kümeyi alır, her aşama yalnız kendi anahtarlarını
   kullanır ve `metadata["manual"]`a yalnız kullandıklarını yazar.

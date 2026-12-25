@@ -13,6 +13,9 @@ from ui.widgets.inline_validation import NON_NEGATIVE, FieldRule, attach_rules
 from ui.widgets.numeric_input import numeric_entry, numeric_pair
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
+from engineering.manual_values import MINIMUM_WALL, WALL_STEPS, ManualApplied
+from ui.manual_entry import ManualEntrySet
+from ui.widgets.manual_value_block import ManualValueBlock
 from engineering.pipe_material_family import family_of
 from engineering.turk_loydu_table_8_9 import view_for
 from core.bend_radius import (
@@ -115,6 +118,7 @@ class PipeDesignPage(ttk.Frame):
             value=self._t("message.no_current_wall_calculation")
         )
         self._wall_value = tk.StringVar(value="—")
+        self._manual_boxes = ManualEntrySet(WALL_STEPS)  # the minimum wall thickness s can be typed over
         self._wall_supporting = tk.StringVar(value="—")
         self._wall_allowable = tk.StringVar(value="—")
         self._wall_base = tk.StringVar(value="—")
@@ -309,6 +313,7 @@ class PipeDesignPage(ttk.Frame):
             "diameter_result": dict(self._diameter_result),
             "diameter_warning_velocity_m_s": self._diameter_warning_velocity_m_s,
             "wall_result": dict(self._wall_result),
+            "manual": self._manual_boxes.to_state(),
             "wall_standard_basis": dict(self._wall_standard_basis),
             "wall_stress_basis": dict(self._wall_stress_basis),
             **self._wall_choice_state(),
@@ -366,6 +371,7 @@ class PipeDesignPage(ttk.Frame):
             self._diameter_warning_velocity_m_s = float(saved_velocity) if isinstance(saved_velocity, (int, float)) and not isinstance(saved_velocity, bool) else None
             self._diameter_warning_codes = self._warning_codes_from_result()
             self._wall_result = dict(state.get("wall_result", {}))
+            self._manual_boxes.load_state(state.get("manual"))
             self._wall_standard_basis = dict(state.get("wall_standard_basis", {}))
             self._wall_stress_basis = dict(state.get("wall_stress_basis", {}))
             self._manual_da_override = bool(state.get("manual_outside_diameter_override", False))
@@ -400,6 +406,7 @@ class PipeDesignPage(ttk.Frame):
         self._source_selection_id = None
         self._wall_standard_basis = {}
         self._wall_stress_basis = {}
+        self._manual_boxes.reset()
         self._wall_choice_event("reset")
         self._batch_diameter.load_inputs([])
         previous_suppress=self._suppress_dirty;self._suppress_dirty=True
@@ -798,9 +805,13 @@ class PipeDesignPage(ttk.Frame):
         diameter_button.grid(row=4, column=0, columnspan=4, sticky="w", pady=(MD, 0))
         self._widgets.append(diameter_button)
 
+        self._manual_block = ManualValueBlock(
+            wall_form, self._manual_boxes, self._translate, self._manual_changed,
+            frame_style="PipeInputCardContent.TFrame", label_style="PipeField.TLabel", unit_style="PipeUnit.TLabel")
+        self._manual_block.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(MD, 0))
         action_row = ttk.Frame(wall_form, style="PipeInputCardContent.TFrame")
         self._wall_action_row = action_row
-        action_row.grid(row=4, column=0, columnspan=3, sticky="w", pady=(MD, 0))
+        action_row.grid(row=5, column=0, columnspan=3, sticky="w", pady=(MD, 0))
         self._wall_button = calculation_button(
             action_row,
             text=self._translate("calculation.calculate_wall_thickness"),
@@ -843,7 +854,7 @@ class PipeDesignPage(ttk.Frame):
             padding=(10, 8),
         )
         wall_result = self._wall_result_card
-        self._wall_result_card.grid(row=5, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
+        self._wall_result_card.grid(row=6, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0))
         self._wall_result_card.bind("<Configure>", self._wrap_wall_result, add="+")
         wall_metrics = wall_result.content
         wall_metrics.columnconfigure(0, weight=0)
@@ -1073,13 +1084,16 @@ class PipeDesignPage(ttk.Frame):
             allowances.grid_configure(row=4, column=0, sticky="nw", padx=0, pady=(SM, 0))
             next_row = 5
         self._wall_advanced.refresh()  # grid_configure above shows the groups again; keep them folded
+        self._manual_block.grid_configure(
+            row=next_row, column=0, columnspan=_WALL_COLUMNS, sticky="ew", pady=(MD, 0)
+        )
         self._wall_action_row.grid_configure(
-            row=next_row, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(MD, 0)
+            row=next_row + 1, column=0, columnspan=_WALL_COLUMNS, sticky="w", pady=(MD, 0)
         )
         self._wall_result_card.grid_configure(
-            row=next_row + 1, column=0, columnspan=_WALL_COLUMNS, sticky="ew", padx=0, pady=(MD, 0)
+            row=next_row + 2, column=0, columnspan=_WALL_COLUMNS, sticky="ew", padx=0, pady=(MD, 0)
         )
-        self._wall_choices.move_panel(next_row + 2, MD)
+        self._wall_choices.move_panel(next_row + 3, MD)
 
     def _wall_advanced_summary(self) -> str:
         """One line with the folded wall inputs, so a hidden value is never a surprise."""
@@ -1112,6 +1126,7 @@ class PipeDesignPage(ttk.Frame):
     def refresh_texts(self) -> None:
         """Refresh Pipe Design labels without recreating inputs or result state."""
         self._batch_diameter.refresh_texts()
+        self._manual_block.refresh_texts()
         localize_guidance(self, 'pipe', self._translate)
         self._table_89_button.configure(text=self._translate("pipe.source_notes"))
         self._header.set_content(self._translate("page.pipe.title"), self._translate("page.pipe.description"))
@@ -1552,7 +1567,7 @@ class PipeDesignPage(ttk.Frame):
             family=getattr(self,'_wall_project_family',lambda:None)()
             if family is not None:options['system_family']=family
             strength=self._number('rp') if self._fields['rp'].get().strip() else None
-            result=self._service.calculate(wall=WallThicknessInput(self._number("da"),self._number("pc"),strength,self._number("sf"),self._number("wf"),self._number("c"),self._bend.get(),self._number("r") if self._bend.get() else None),material_id=material_id,**options)
+            result=self._service.calculate(wall=WallThicknessInput(self._number("da"),self._number("pc"),strength,self._number("sf"),self._number("wf"),self._number("c"),self._bend.get(),self._number("r") if self._bend.get() else None),material_id=material_id,manual=self._manual_boxes.manual_values(),**options)
             if result.errors:
                 self._message.set(self._t("validation.unexpected_error"))
                 self._center_error_text = self._message.get()
@@ -1708,8 +1723,27 @@ class PipeDesignPage(ttk.Frame):
         if self._formula_panel.expanded:
             self._formula_panel.refresh()
 
+    def _manual_changed(self, _key: str | None = None) -> None:
+        """The minimum wall thickness was typed over (or restored): the shown wall result is no longer current."""
+        self._on_part2_change()
+
+    def _show_manual_wall(self) -> None:
+        """Show the calculated s in its box, or empty the box when no wall result is current (a typed value stays)."""
+        if not hasattr(self, "_manual_block"):
+            return
+        result = self._wall_result
+        if result:
+            reason = result.get("manual_reason")
+            applied = () if reason is None else (ManualApplied(
+                MINIMUM_WALL, result["final_wall_thickness_mm"], result.get("calculated_wall_thickness_mm"), reason),)
+            self._manual_boxes.show_result({MINIMUM_WALL: result["final_wall_thickness_mm"]}, applied)
+        else:
+            self._manual_boxes.clear_result()
+        self._manual_block.refresh()
+
     def _update_wall_summary(self) -> None:
         """Render wall details from the stored authoritative wall result only."""
+        self._show_manual_wall()
         set_result_state(getattr(self,"_wall_result_card",None),bool(getattr(self,"_wall_result",None)))
         if hasattr(self,"_wall_steps_button"):self._wall_steps_button.configure(state="normal" if self._wall_result else "disabled")
         if hasattr(self,'_wall_empty_result'):

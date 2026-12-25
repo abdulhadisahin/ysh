@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from core.material import Material
 from core.pipe_standard import PipeStandard
 from engineering.pipe_design.calculator import PipeDesignCalculator
+from engineering.manual_values import MINIMUM_WALL, NO_MANUAL_VALUES, ManualValues
 from engineering.pipe_design.models import PipeDesignCalculationResult, PipeDiameterInput, WallThicknessInput
 from services.engineering_constant_service import EngineeringConstantService
 from services.material_service import MaterialService
@@ -72,7 +73,7 @@ class PipeDesignService:
     def get_active_corrosion_allowance_circuits(self) -> Sequence[CorrosionAllowanceCircuit]:
         """Return circuit defaults for the Pipe Design current calculation."""
         return () if self._circuits is None else self._circuits.get_active_circuits()
-    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None) -> PipeDesignCalculationResult:
+    def calculate(self, diameter: PipeDiameterInput|None=None, wall: WallThicknessInput|None=None, material_id: UUID|None=None, manual_input: bool=True, standard_code: str | None = None, *, system_family: str | None = None, manual: ManualValues = NO_MANUAL_VALUES) -> PipeDesignCalculationResult:
         """Calculate provided sections while retaining errors and traceability."""
         result=PipeDesignCalculationResult(trace={"module_identifier":"pipe_design","module_version":"1","manual_input":manual_input,"constants":self.get_current_constants()})
         material = None
@@ -113,6 +114,11 @@ class PipeDesignService:
                         direct_stress['value_mpa'],wall.weld_factor,wall.corrosion_allowance_mm,
                         wall.bend_allowance_enabled,wall.bend_radius_mm)
                     result.trace['allowable_stress_rule']=direct_stress
+                typed,applied=manual.pick(MINIMUM_WALL,result.wall_thickness.final_wall_thickness_mm)
+                if applied is not None:  # the minimum wall thickness was typed by hand: what follows (standard walls, selection) continues from it
+                    result.wall_thickness.calculated_wall_thickness_mm=applied.calculated
+                    result.wall_thickness.final_wall_thickness_mm=typed
+                    result.wall_thickness.manual_reason=applied.reason
                 if material is not None:
                     from engineering.pipe_design.wall_standards import recommend_wall, verified_nominal_walls
                     result.trace['wall_standard']=recommend_wall(result.wall_thickness.final_wall_thickness_mm,

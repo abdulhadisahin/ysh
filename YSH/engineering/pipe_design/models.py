@@ -61,9 +61,19 @@ class WallThicknessResult:
     corrosion_allowance_mm: float
     final_wall_thickness_mm: float
     selected_standard_wall_thickness_mm: float | None = None
-    def to_dict(self)->dict[str,object]: """Serialize this result.""";return asdict(self)
+    #: set only when the minimum wall thickness was typed by hand: what s0 + c + b gave, and why it was replaced
+    calculated_wall_thickness_mm: float | None = None
+    manual_reason: str | None = None
+    def to_dict(self)->dict[str,object]:
+        """Serialize this result; the hand-entered fields are written only when a value was typed."""
+        data=asdict(self)
+        if self.manual_reason is None:data.pop("calculated_wall_thickness_mm");data.pop("manual_reason")
+        return data
     @classmethod
-    def from_dict(cls,data:dict[str,object])->"WallThicknessResult": """Deserialize this result.""";return cls(**{key:None if key=="selected_standard_wall_thickness_mm" and value is None else float(value) for key,value in data.items()})
+    def from_dict(cls,data:dict[str,object])->"WallThicknessResult":
+        """Deserialize this result."""
+        values={key:None if key in {"selected_standard_wall_thickness_mm","calculated_wall_thickness_mm"} and value is None else str(value) if key=="manual_reason" and value is not None else float(value) for key,value in data.items() if not(key=="manual_reason" and value is None)}
+        return cls(**values)
 @dataclass(slots=True)
 class PipeDesignCalculationResult:
     """Combined pipe-design result with trace metadata and messages."""

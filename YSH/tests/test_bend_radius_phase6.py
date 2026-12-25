@@ -14,6 +14,8 @@ from core.bend_radius import (
 )
 from ui.formatting import format_user_number
 from ui.pages.pipe_design_page import PipeDesignPage
+from engineering.manual_values import WALL_STEPS
+from ui.manual_entry import ManualEntrySet
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +59,7 @@ def _automatic_page() -> PipeDesignPage:
     page._fields = {"r": _Value(""), "da": _Value("88,90")}
     page._number = lambda key: 88.90
     page._suppress_dirty = False
+    page._manual_boxes = ManualEntrySet(WALL_STEPS)
     return page
 
 

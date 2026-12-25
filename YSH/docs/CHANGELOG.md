@@ -2,6 +2,13 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Pipe design: the minimum wall thickness s (= s0 + c + b) can be typed over by hand. The box "Minimum et kalınlığı s" sits above the
+  "Et Kalınlığı Hesapla" button (calculated value shown in it, chip Hesaplanan/Manuel, one Gerekçe when typed); the typed s replaces the
+  calculated one before the Türk Loydu minimum, the standard-wall list, the wall selection and the transfer to Basma/Emme, so all of them continue
+  from it; σ, s0, b and c stay calculated. A typed s may be below the calculated one (no rule check; the Türk Loydu minimum still applies to the
+  standard walls). Formül window, the Word table "Elle Değiştirilen Değerler" and the project file carry it like the Basma/Emme values.
+  `WallThicknessResult` gained `calculated_wall_thickness_mm` and `manual_reason` (written only when typed; the golden file got the two fields as
+  null). Tests: `test_manual_wall.py` and the real-Tk checks in `test_manual_value_block_realtk.py`.
 - Intermediate results can be typed over by hand (Basma and Emme pages): V, Re, k/Di, f, hf, hL and, in the ENPY stage, PE/(ρg) and
   Pb/(ρg) are boxes; typing in one makes it *Manuel* from the first key (chip, grey note "hesaplanan …", banner "N değer elle değiştirildi",
   "↺ Hesaplanan"), later steps continue from the typed value and earlier ones stay calculated. One **Gerekçe** is required for hand-entered

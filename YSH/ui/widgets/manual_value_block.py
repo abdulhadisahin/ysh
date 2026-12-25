@@ -4,6 +4,7 @@ from __future__ import annotations
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
+from typing import NamedTuple
 
 from engineering.manual_values import STEPS
 from ui.manual_entry import ManualEntrySet
@@ -16,24 +17,32 @@ REASON_SUGGESTIONS = (
 )
 
 
+class _Look(NamedTuple):
+    """The ttk styles of the card the block sits in (a result card and an input card use different surfaces)."""
+
+    frame: str = "TFrame"
+    label: str = "ResultMetricLabel.TLabel"
+    unit: str = "ResultMetricLabel.TLabel"
+
+
 class _Row:
     """The widgets of one step."""
 
-    def __init__(self, parent: ttk.Frame, line: int, key: str) -> None:
+    def __init__(self, parent: ttk.Frame, line: int, key: str, look: "_Look") -> None:
         self.key = key
-        self.frame = ttk.Frame(parent)
+        self.frame = ttk.Frame(parent, style=look.frame)
         self.frame.grid(row=line, column=0, sticky="ew", pady=(3, 0))
         self.frame.columnconfigure(0, weight=1)
         self.text = tk.StringVar()
-        self.label = ttk.Label(self.frame, style="ResultMetricLabel.TLabel")
+        self.label = ttk.Label(self.frame, style=look.label)
         self.entry = numeric_entry(self.frame, textvariable=self.text, justify="right")
-        self.unit = ttk.Label(self.frame, text=STEPS[key][1] or " ", style="ResultMetricLabel.TLabel", width=5)
+        self.unit = ttk.Label(self.frame, text=STEPS[key][1] or " ", style=look.unit, width=5)
         self.chip = ttk.Label(self.frame, width=11)
         self.label.grid(row=0, column=0, sticky="w")
         self.entry.grid(row=0, column=1, padx=(8, 0))
         self.unit.grid(row=0, column=2, sticky="w", padx=(6, 0))
         self.chip.grid(row=0, column=3, padx=(8, 0))
-        self.note_line = ttk.Frame(self.frame)
+        self.note_line = ttk.Frame(self.frame, style=look.frame)
         self.note_line.grid(row=1, column=0, columnspan=4, sticky="e", pady=(2, 0))
         self.note = ttk.Label(self.note_line, style="ManualNote.TLabel")
         self.restore = ttk.Button(self.note_line)
@@ -50,8 +59,10 @@ class ManualValueBlock(ttk.Frame):
     """
 
     def __init__(self, parent: tk.Misc, boxes: ManualEntrySet, translate: Callable[..., str],
-                 on_change: Callable[[str | None], None]) -> None:
-        super().__init__(parent)
+                 on_change: Callable[[str | None], None], *, frame_style: str = "TFrame",
+                 label_style: str = "ResultMetricLabel.TLabel", unit_style: str | None = None) -> None:
+        look = _Look(frame_style, label_style, unit_style or label_style)
+        super().__init__(parent, style=frame_style)
         self._boxes = boxes
         self._translate = translate
         self._on_change = on_change
@@ -59,12 +70,12 @@ class ManualValueBlock(ttk.Frame):
         self.columnconfigure(0, weight=1)
         self._banner = ttk.Label(self, style="ManualChipBanner.TLabel")
         self._banner.grid(row=0, column=0, sticky="e")
-        self._rows = {key: _Row(self, 1 + index, key) for index, key in enumerate(boxes.entries)}
+        self._rows = {key: _Row(self, 1 + index, key, look) for index, key in enumerate(boxes.entries)}
         reason_line = 1 + len(self._rows)
-        self._reason_frame = ttk.Frame(self)
+        self._reason_frame = ttk.Frame(self, style=frame_style)
         self._reason_frame.grid(row=reason_line, column=0, sticky="ew", pady=(8, 0))
         self._reason_frame.columnconfigure(1, weight=1)
-        self._reason_label = ttk.Label(self._reason_frame, style="ResultMetricLabel.TLabel")
+        self._reason_label = ttk.Label(self._reason_frame, style=label_style)
         self._reason = tk.StringVar()
         self._reason_box = ttk.Combobox(self._reason_frame, textvariable=self._reason, width=30)
         self._reason_help = ttk.Label(self._reason_frame, style="ManualNote.TLabel", wraplength=300, justify="left")

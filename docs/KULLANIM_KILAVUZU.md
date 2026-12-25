@@ -318,6 +318,18 @@ açılır.
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
 **s = s₀ + c + b**.
 
+**Minimum et kalınlığını elle değiştirme.** *Et Kalınlığı Hesapla* düğmesinin üstündeki **Minimum et kalınlığı s**
+kutusu hesaplanan s değerini gösterir. Bu kutuya sayı yazarsanız (örneğin proje belgenizdeki değeri) etiket
+**Hesaplanan**dan **Manuel**e döner ve bir **Gerekçe** yazmanız gerekir; **Et Kalınlığı Hesapla**'ya basınca s
+yazdığınız değer olur ve gri not programın hesapladığı değeri gösterir. Sonraki adımlar (Türk Loydu asgari
+karşılaştırması, standart et kalınlığı listesi, **Et Kalınlığı Seçimi**, Basma ve Emme'ye aktarım) yazdığınız
+değerden devam eder; σ, s₀, b ve c hesaplanmış kalır. Yazdığınız değer hesaplananın altında da olabilir,
+program kural kontrolü yapmaz; Türk Loydu asgari et kalınlığı ise standart et listesinde yine uygulanır.
+Kutuyu boş bırakırsanız ya da **↺ Hesaplanan**a basarsanız hesaplanan değere dönülür. Formül penceresi ve Word
+raporu (**Elle Değiştirilen Değerler** tablosu) değeri, hesaplananı ve gerekçeyi birlikte gösterir; yazdığınız
+değer proje dosyasında saklanır. Elle bir **Manuel et kalınlığı** seçmek (aşağıdaki **Et Kalınlığı Seçimi** kartı)
+ayrı bir işlemdir: o, hesaplanan minimumdan *az olmamak* şartıyla standart bir et kalınlığı seçer.
+
 **Emniyet katsayısı tablosu.** *Gelişmiş ▸* altındaki **Emniyet katsayısı tablosu** düğmesi, Türk Loydu
 Askeri Gemi Kuralları (Ocak 2022) Cilt E, Kısım 107, Bölüm 8, Tablo 8.9'u (s. 8-18) açar. İzin verilen
 gerilme, çekme dayanımına uygulanan A (Rm / A) ve akma dayanımına uygulanan B (Rp0,2 / B) ile bulunan

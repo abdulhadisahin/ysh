@@ -83,7 +83,8 @@ def test_wall_calculation_opens_the_fold_when_a_folded_input_is_wrong() -> None:
 def reflow_page(widths, advanced=None):
     groups = tuple(SimpleNamespace(winfo_reqwidth=lambda w=w: w, grid_configure=MagicMock()) for w in widths)
     return SimpleNamespace(_wall_groups=groups, _wall_form=MagicMock(), _wall_action_row=MagicMock(),
-        _wall_result_card=MagicMock(), _wall_choices=MagicMock(), _wall_advanced=advanced or MagicMock())
+        _wall_result_card=MagicMock(), _wall_choices=MagicMock(), _wall_advanced=advanced or MagicMock(),
+        _manual_block=MagicMock())
 
 
 def test_folded_groups_sit_side_by_side_below_the_bar_when_they_fit() -> None:
@@ -94,7 +95,8 @@ def test_folded_groups_sit_side_by_side_below_the_bar_when_they_fit() -> None:
     assert material.grid_configure.call_args.kwargs['row'] == 0
     assert design.grid_configure.call_args.kwargs['row'] == allowances.grid_configure.call_args.kwargs['row'] == 3
     assert design.grid_configure.call_args.kwargs['column'] == 0 and allowances.grid_configure.call_args.kwargs['column'] == 1
-    assert page._wall_action_row.grid_configure.call_args.kwargs['row'] == 4
+    assert page._manual_block.grid_configure.call_args.kwargs['row'] == 4  # the box for s sits above the button
+    assert page._wall_action_row.grid_configure.call_args.kwargs['row'] == 5
 
 
 def test_folded_groups_stack_on_a_narrow_card() -> None:
@@ -103,7 +105,8 @@ def test_folded_groups_stack_on_a_narrow_card() -> None:
     _, design, allowances = page._wall_groups
     assert page._wall_layout_mode == 'wall-stacked'
     assert (design.grid_configure.call_args.kwargs['row'], allowances.grid_configure.call_args.kwargs['row']) == (3, 4)
-    assert page._wall_action_row.grid_configure.call_args.kwargs['row'] == 5
+    assert page._manual_block.grid_configure.call_args.kwargs['row'] == 5
+    assert page._wall_action_row.grid_configure.call_args.kwargs['row'] == 6
 
 
 def test_reflow_keeps_the_fold_closed_after_regridding() -> None:

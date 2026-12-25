@@ -236,3 +236,73 @@ def test_the_suction_project_file_keeps_what_was_typed_and_clearing_forgets_it(s
     assert not page._manual_boxes.count and block._rows["Pb"].text.get() == ""
     page.load_state(state)
     assert block._rows["Pb"].chip.cget("text") == "Manuel" and block._reason.get() == REASON
+
+
+# --- Boru Tasarımı: the minimum wall thickness s -------------------------------------------------
+
+def filled_pipe(window):
+    page = window._pages["pipe_design"]
+    page._source.set(page._t("message.manual_source"))
+    page._set_source_mode()
+    for name, value in (("da", "273,05"), ("pc", "16"), ("rp", "190"), ("sf", "1,8"), ("wf", "1"), ("c", "1")):
+        page._fields[name].set(value)
+    page._calculate_wall()
+    assert page._wall_result, page._message.get()
+    return page
+
+
+def test_the_pipe_page_shows_the_calculated_minimum_wall_in_its_box(shell) -> None:
+    page = filled_pipe(shell)
+    row = page._manual_block._rows["s"]
+    assert row.text.get() == page._manual_boxes.entries["s"].text != ""
+    assert row.chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
+
+
+def test_typing_the_minimum_wall_makes_it_manual_and_the_box_stays_while_the_result_goes(shell) -> None:
+    page = filled_pipe(shell)
+    block = page._manual_block
+    block._rows["s"].text.set("9,5")
+    assert block._rows["s"].chip.cget("text") == "Manuel" and block._banner.cget("text") == "1 değer elle değiştirildi"
+    assert not page._wall_result  # the shown wall result is no longer current …
+    assert block.winfo_manager() == "grid" and block._rows["s"].entry.winfo_manager() == "grid"  # … but the box being typed in stays
+
+
+def test_a_typed_minimum_needs_a_reason_and_then_feeds_the_standard_wall_list(shell) -> None:
+    page = filled_pipe(shell)
+    calculated = page._wall_result["final_wall_thickness_mm"]
+    block = page._manual_block
+    block._rows["s"].text.set("9,5")
+    page._calculate_wall()
+    assert not page._wall_result and "gerekçe" in page._message.get().casefold()
+    block._reason.set(REASON)
+    page._calculate_wall()
+    assert page._wall_result["final_wall_thickness_mm"] == 9.5
+    assert page._wall_result["calculated_wall_thickness_mm"] == calculated and page._wall_result["manual_reason"] == REASON
+    assert str(round(calculated, 2)).replace(".", ",") in block._rows["s"].note.cget("text")
+
+
+def test_the_pipe_project_file_keeps_the_typed_minimum_and_clearing_forgets_it(shell) -> None:
+    page = filled_pipe(shell)
+    block = page._manual_block
+    block._rows["s"].text.set("9,5")
+    block._reason.set(REASON)
+    page._calculate_wall()
+    state = page.export_state()
+    assert state["manual"] == {"reason": REASON, "values": {"s": "9,5"}}
+    page.clear_state()
+    assert not page._manual_boxes.count and block._rows["s"].text.get() == ""
+    page.load_state(state)
+    assert block._rows["s"].chip.cget("text") == "Manuel" and block._reason.get() == REASON
+    assert page._wall_result["final_wall_thickness_mm"] == 9.5
+
+
+def test_restoring_the_minimum_wall_goes_back_to_the_calculated_value(shell) -> None:
+    page = filled_pipe(shell)
+    calculated = page._wall_result["final_wall_thickness_mm"]
+    block = page._manual_block
+    block._rows["s"].text.set("9,5")
+    block._reason.set(REASON)
+    block._rows["s"].restore.invoke()
+    assert block._rows["s"].chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
+    page._calculate_wall()
+    assert page._wall_result["final_wall_thickness_mm"] == calculated and "manual_reason" not in page._wall_result

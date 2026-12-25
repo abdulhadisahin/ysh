@@ -1,5 +1,6 @@
 """Adapters for active legacy and configured V2 pipe results."""
-from engineering.formula.common import step, used, variable
+from engineering.formula.common import manual_used, step, used, variable
+from engineering.manual_values import MINIMUM_WALL, ManualApplied
 from engineering.formula.models import CheckStatus, FormulaCheck, FormulaStep
 from engineering.pipe_design.models import PipeDesignCalculationResult
 from engineering.pipe_design.rules import StressMode
@@ -47,7 +48,10 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
             step("pipe.wall", "s", wall.final_wall_thickness_mm, "mm", "s = s0 + c + b",
                  (base, variable("c", wall.corrosion_allowance_mm, "mm"),
                   variable("b", wall.bend_allowance_mm, "mm")), 7,
-                 used_values=(used("c", wall.corrosion_allowance_mm, "mm"),) if raw else ()),
+                 used_values=((used("c", wall.corrosion_allowance_mm, "mm"),) if raw else ())
+                 + ((manual_used(ManualApplied(MINIMUM_WALL, wall.final_wall_thickness_mm,
+                                               wall.calculated_wall_thickness_mm, wall.manual_reason)),)
+                    if wall.manual_reason is not None else ())),
         ))
     return tuple(steps)
 

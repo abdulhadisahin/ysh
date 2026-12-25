@@ -103,7 +103,7 @@ def test_regrouped_wall_summary_copies_results_without_calculating() -> None:
              '_wall_allowable', '_wall_base', '_wall_bend', '_wall_corrosion')}
     result = dict(final_wall_thickness_mm=1.95, allowable_stress_mpa=108.3333333333,
                   base_wall_thickness_mm=.947368421, bend_allowance_mm=0, corrosion_allowance_mm=1)
-    page = SimpleNamespace(**values, _wall_result=result, _t=Translator('tr').translate)
+    page = SimpleNamespace(**values, _wall_result=result, _t=Translator('tr').translate, _show_manual_wall=lambda: None)
     before = dict(result)
     PipeDesignPage._update_wall_summary(page)
     assert result == before and values['_wall_bend'].get() == '0,00 mm'

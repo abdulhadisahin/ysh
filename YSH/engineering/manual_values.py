@@ -24,11 +24,15 @@ PIPE_LOSS = "hf"
 LOCAL_LOSS = "hL"
 SUCTION_PRESSURE_HEAD = "PE"
 VAPOUR_PRESSURE_HEAD = "Pb"
+# Pipe design: the minimum wall thickness s = s0 + c + b
+MINIMUM_WALL = "s"
 
 #: the steps of the hydraulic stage, in the order a page shows them (discharge and suction share them)
 HYDRAULIC_STEPS = (VELOCITY, REYNOLDS, RELATIVE_ROUGHNESS, FRICTION_FACTOR, PIPE_LOSS, LOCAL_LOSS)
 #: the two heads of the ENPY stage
 ENPY_STEPS = (SUCTION_PRESSURE_HEAD, VAPOUR_PRESSURE_HEAD)
+#: the one step of the pipe wall-thickness calculation that can be typed over
+WALL_STEPS = (MINIMUM_WALL,)
 
 #: key -> (symbol shown in formulas, unit, field key used in validation messages, zero allowed)
 STEPS: Mapping[str, tuple[str, str, str, bool]] = {
@@ -40,6 +44,7 @@ STEPS: Mapping[str, tuple[str, str, str, bool]] = {
     LOCAL_LOSS: ("hL", "m", "result.local_loss", True),
     SUCTION_PRESSURE_HEAD: ("PE/(ρg)", "m", "result.suction_pressure_head", True),
     VAPOUR_PRESSURE_HEAD: ("Pb/(ρg)", "m", "result.vapour_pressure_head", True),
+    MINIMUM_WALL: ("s", "mm", "result.minimum_wall_thickness", False),
 }
 
 REASON_FIELD = "field.manual_reason"
