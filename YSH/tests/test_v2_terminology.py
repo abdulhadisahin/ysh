@@ -88,8 +88,10 @@ def test_representative_engineering_values_match_pre_phase_snapshot():
     from core.pump_reference import PumpReference
     p=PipeDesignCalculator()
     w=p.calculate_wall_thickness(WallThicknessInput(100,16,195,1.8,.85,1,True,300))
-    d=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(100,20,2e-6,20,.015,7,[LocalLossItem('X',1,3)]))
-    s=SuctionNPSHCalculator().calculate(SuctionNPSHInput(100,20,2e-6,20,.015,[LocalLossItem('X',1,3)],120000,3000,850,2))
+    from engineering.assumptions import LOSS_EXCEL,CalculationAssumptions
+    workbook=CalculationAssumptions(9.80665,LOSS_EXCEL)  # the method behind these frozen values
+    d=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(100,20,2e-6,20,.015,7,[LocalLossItem('X',1,3)]),assumptions=workbook)
+    s=SuctionNPSHCalculator().calculate(SuctionNPSHInput(100,20,2e-6,20,.015,[LocalLossItem('X',1,3)],120000,3000,850,2),assumptions=workbook)
     t=TransferPumpCalculator().calculate(TransferPumpInput(250,[PumpReference('A',100,20),PumpReference('B',200,30),PumpReference('C',300,40)]))
     values = {
         "diameter": p.calculate_diameter(PipeDiameterInput(100, 2)).diameter_mm,

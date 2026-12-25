@@ -823,8 +823,8 @@ class SuctionNPSHPage(ttk.Frame):
         loss = getattr(self, "_last_loss", None)
         enpy = getattr(self, "_last_enpy", None)
         sections = [
-            FormulaSection("FORMULA", f"V = 4Q / (πDi²)\nRe = VDi / ν\nk/Di = k / Di\nf = {self._translate('formula.approved_ysh_moody_result')}\nKtotal = Σ(quantity × K)\nhL = 6400 × Ktotal × Q² / Di⁴\nhf = 6.4 × 10⁶ × f × L × Q² / Di⁵\nhe = hf + hL", "1. SUCTION HYDRAULICS", "formula"),
-            FormulaSection("VARIABLES", f"Di | {self._translate('field.pipe_inside_diameter')} | mm\nQ | {self._translate('field.flow_rate')} | m³/h\nν | {self._translate('field.kinematic_viscosity')} | m²/s\nL | {self._translate('field.pipe_length')} | m\nk | {self._translate('field.roughness')} | mm\nKtotal | {self._translate('formula.total_local_loss_coefficient')} | −\nhe | {self._translate('result.suction_head_loss')} | m", "1. SUCTION HYDRAULICS", "variables"),
+            FormulaSection("FORMULA", f"V = 4Q / (πDi²)\nRe = VDi / ν\nk/Di = k / Di\nf = {self._translate('formula.approved_ysh_moody_result')}\nKtotal = Σ(quantity × K)\nhL = Cl × Ktotal × Q² / Di⁴\nhf = Cf × f × L × Q² / Di⁵\nhe = hf + hL", "1. SUCTION HYDRAULICS", "formula"),
+            FormulaSection("VARIABLES", f"Di | {self._translate('field.pipe_inside_diameter')} | mm\nQ | {self._translate('field.flow_rate')} | m³/h\nν | {self._translate('field.kinematic_viscosity')} | m²/s\nL | {self._translate('field.pipe_length')} | m\nk | {self._translate('field.roughness')} | mm\nKtotal | {self._translate('formula.total_local_loss_coefficient')} | −\nCl | {self._translate('engineering.Cl')} | −\nCf | {self._translate('engineering.Cf')} | −\nhe | {self._translate('result.suction_head_loss')} | m", "1. SUCTION HYDRAULICS", "variables"),
             FormulaSection("CURRENT SUBSTITUTION", self._translate("message.available_after_suction_calculation"), "1. SUCTION HYDRAULICS", "substitution"),
             FormulaSection("RESULT", self._translate("message.available_after_suction_calculation"), "1. SUCTION HYDRAULICS", "result"),
             FormulaSection("FORMULA", f"ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he\nΔENPY = ENPYm − NPSHr", "2. ENPY / NPSH AVAILABLE", "formula"),
@@ -834,7 +834,7 @@ class SuctionNPSHPage(ttk.Frame):
             FormulaSection("RESULT", self._translate("message.available_after_enpy_calculation"), "2. ENPY / NPSH AVAILABLE", "result"),
         ]
         if loss is not None:
-            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"ν = {format_scientific(loss.metadata['viscosity_m2s'])} m²/s\nRe = {format_user_number(loss.reynolds_number)}\nf = {format_small_number(loss.friction_factor)}\nhL = {format_user_number(loss.local_loss_m)} m\nhf = {format_user_number(loss.pipe_friction_loss_m)} m", "1. SUCTION HYDRAULICS", "substitution")
+            sections[2] = FormulaSection("CURRENT SUBSTITUTION", f"ν = {format_scientific(loss.metadata['viscosity_m2s'])} m²/s\nCl = {format_user_number(loss.metadata['local_loss_coefficient'])}\nCf = {format_user_number(loss.metadata['pipe_loss_coefficient'])}\nRe = {format_user_number(loss.reynolds_number)}\nf = {format_small_number(loss.friction_factor)}\nhL = {format_user_number(loss.local_loss_m)} m\nhf = {format_user_number(loss.pipe_friction_loss_m)} m", "1. SUCTION HYDRAULICS", "substitution")
             sections[3] = FormulaSection("RESULT", f"{self._translate('result.suction_head_loss')} he = {format_user_number(loss.total_hydraulic_loss_m)} m", "1. SUCTION HYDRAULICS", "result")
         if enpy is not None:
             sections[7] = FormulaSection("CURRENT SUBSTITUTION", f"PE = {format_user_number(enpy.metadata['suction_pressure_pa'])} Pa\nPb = {format_user_number(enpy.metadata['vapour_pressure_pa'])} Pa\nHEgeo = {self._fields['height'].get()} m\nhe = {format_user_number(enpy.suction_loss_m)} m\nENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he", "2. ENPY / NPSH AVAILABLE", "substitution")

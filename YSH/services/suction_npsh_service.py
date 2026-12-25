@@ -11,30 +11,31 @@ from engineering.suction_npsh.models import ENPYInput,SuctionNPSHInput,SuctionNP
 from engineering.units import convert_pressure, convert_kinematic_viscosity
 from engineering.head_loss.calculator import DischargeHeadLossCalculator
 from engineering.head_loss.models import DischargeHeadLossInput,DischargeHeadLossResult
+from engineering.assumptions import DEFAULT_ASSUMPTIONS,CalculationAssumptions
 from engineering.manual_values import NO_MANUAL_VALUES,ManualValues
 from engineering.validation import ValidationError, ValidationIssue
 class SuctionNPSHService:
     """Converts user units and delegates to the pure suction calculator."""
     def __init__(self,materials:object,local_loss_components:object|None=None)->None:self._materials=materials;self._calculator=SuctionNPSHCalculator();self.local_loss_components=local_loss_components
-    def calculate_suction_loss(self,d:float,q:float,viscosity:float,viscosity_unit:str,length:float,roughness:float|None,items:list[LocalLossItem],material_id:UUID|None=None,manual:ManualValues=NO_MANUAL_VALUES)->DischargeHeadLossResult:
+    def calculate_suction_loss(self,d:float,q:float,viscosity:float,viscosity_unit:str,length:float,roughness:float|None,items:list[LocalLossItem],material_id:UUID|None=None,manual:ManualValues=NO_MANUAL_VALUES,assumptions:CalculationAssumptions=DEFAULT_ASSUMPTIONS)->DischargeHeadLossResult:
         """Calculate only suction-line hydraulics without ENPY inputs."""
         if material_id is not None:
             roughness=self._materials.get_material(material_id).roughness_mm
             if roughness is None:raise ValidationError(ValidationIssue("material_roughness_missing"))
         if roughness is None:raise ValidationError(ValidationIssue("required","field.roughness"))
         nu=self._viscosity_m2s(viscosity,viscosity_unit)
-        result=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(d,q,nu,length,roughness,0,items),manual)
+        result=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(d,q,nu,length,roughness,0,items),manual,assumptions)
         result.metadata["viscosity_m2s"]=nu
         return result
-    def calculate_enpy(self,suction_loss_m:float,pe:float,pe_unit:str,pb:float,pb_unit:str,density:float,height:float,required:float|None=None,manual:ManualValues=NO_MANUAL_VALUES)->SuctionNPSHResult:
+    def calculate_enpy(self,suction_loss_m:float,pe:float,pe_unit:str,pb:float,pb_unit:str,density:float,height:float,required:float|None=None,manual:ManualValues=NO_MANUAL_VALUES,assumptions:CalculationAssumptions=DEFAULT_ASSUMPTIONS)->SuctionNPSHResult:
         """Calculate ENPY from an already-valid suction-line loss result."""
         self._validate_pressure_units(pe_unit,pb_unit)
         self._validate_enpy_values(pe,pb,density,height,required)
         pe_pa,pb_pa=self._pressures_pa(pe,pe_unit,pb,pb_unit)
-        result=self._calculator.calculate_enpy(ENPYInput(suction_loss_m,pe_pa,pb_pa,density,height,required),manual)
+        result=self._calculator.calculate_enpy(ENPYInput(suction_loss_m,pe_pa,pb_pa,density,height,required),manual,assumptions)
         result.metadata.update({"suction_pressure_pa":pe_pa,"vapour_pressure_pa":pb_pa})
         return result
-    def calculate(self,d:float,q:float,viscosity:float,viscosity_unit:str,length:float,roughness:float|None,items:list[LocalLossItem],pe:float,pe_unit:str,pb:float,pb_unit:str,density:float,height:float,required:float|None=None,material_id:UUID|None=None,manual:ManualValues=NO_MANUAL_VALUES)->SuctionNPSHResult:
+    def calculate(self,d:float,q:float,viscosity:float,viscosity_unit:str,length:float,roughness:float|None,items:list[LocalLossItem],pe:float,pe_unit:str,pb:float,pb_unit:str,density:float,height:float,required:float|None=None,material_id:UUID|None=None,manual:ManualValues=NO_MANUAL_VALUES,assumptions:CalculationAssumptions=DEFAULT_ASSUMPTIONS)->SuctionNPSHResult:
         """Convert cSt/pressure values once and calculate ENPY."""
         if material_id is not None:
             material=self._materials.get_material(material_id);roughness=material.roughness_mm
@@ -42,7 +43,7 @@ class SuctionNPSHService:
         if roughness is None:raise ValidationError(ValidationIssue("required","field.roughness"))
         nu=self._viscosity_m2s(viscosity,viscosity_unit)
         pe_pa,pb_pa=self._pressures_pa(pe,pe_unit,pb,pb_unit)
-        result=self._calculator.calculate(SuctionNPSHInput(d,q,nu,length,roughness,items,pe_pa,pb_pa,density,height,required),manual);result.metadata.update({"viscosity_m2s":nu,"suction_pressure_pa":pe_pa,"vapour_pressure_pa":pb_pa});return result
+        result=self._calculator.calculate(SuctionNPSHInput(d,q,nu,length,roughness,items,pe_pa,pb_pa,density,height,required),manual,assumptions);result.metadata.update({"viscosity_m2s":nu,"suction_pressure_pa":pe_pa,"vapour_pressure_pa":pb_pa});return result
 
     @staticmethod
     def _viscosity_m2s(viscosity:float,unit:str)->float:
@@ -80,11 +81,12 @@ class SuctionNPSHService:
         self, pipe_input: PipeInputState, *, viscosity: float, viscosity_unit: str,
         length: float, roughness: float | None, items: list[LocalLossItem],
         material_id: UUID | None = None, manual: ManualValues = NO_MANUAL_VALUES,
+        assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS,
     ) -> DischargeHeadLossResult:
         """Calculate suction hydraulics from applied values without reading a source."""
         diameter, flow = pipe_input.used_values.hydraulic_values()
         result = self.calculate_suction_loss(diameter, flow, viscosity, viscosity_unit,
-                                            length, roughness, items, material_id, manual)
+                                            length, roughness, items, material_id, manual, assumptions)
         result.metadata["pipe_transfer"] = pipe_input.trace()
         return result
 
@@ -94,11 +96,12 @@ class SuctionNPSHService:
         pe: float, pe_unit: str, pb: float, pb_unit: str, density: float,
         height: float, required: float | None = None, material_id: UUID | None = None,
         manual: ManualValues = NO_MANUAL_VALUES,
+        assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS,
     ) -> SuctionNPSHResult:
         """Consume the applied snapshot while retaining existing ENPY mathematics."""
         diameter, flow = pipe_input.used_values.hydraulic_values()
         result = self.calculate(diameter, flow, viscosity, viscosity_unit, length,
-            roughness, items, pe, pe_unit, pb, pb_unit, density, height, required, material_id, manual)
+            roughness, items, pe, pe_unit, pb, pb_unit, density, height, required, material_id, manual, assumptions)
         result.metadata["pipe_transfer"] = pipe_input.trace()
         return result
 
@@ -119,6 +122,7 @@ class SuctionNPSHService:
             value.pipe_input, viscosity=value.viscosity, viscosity_unit=value.viscosity_unit,
             length=value.pipe_length_m, roughness=roughness,
             items=[item.to_item() for item in value.local_losses], manual=value.manual,
+            assumptions=value.assumptions,
         )
         result.metadata["roughness_source"] = "material" if value.material_id else "manual"
         if used_material is not None:
@@ -137,7 +141,7 @@ class SuctionNPSHService:
         result = self.calculate_enpy(
             loss.total_hydraulic_loss_m, value.suction_pressure, value.suction_pressure_unit,
             value.vapour_pressure, value.vapour_pressure_unit, value.density_kg_m3,
-            value.static_suction_height_m, value.npsh_required_m, value.manual,
+            value.static_suction_height_m, value.npsh_required_m, value.manual, value.assumptions,
         )
         result.metadata["head_loss"] = loss
         result.metadata["pipe_transfer"] = loss.input.pipe_input.trace()

@@ -498,6 +498,11 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
   sildiğiniz fabrika elemanlarını geri getirir, kendi elemanlarınıza dokunmaz. Aynı liste Tulumba Emme
   sekmesinde de kullanılır. Hiç eleman eklenmezse lokal kayıp sıfır alınır, ekranda bu belirtilir.
 - **Hesap:** Darcy–Weisbach; sürtünme faktörü **Colebrook–White** ile bulunur.
+  Yük kaybı katsayıları tam SI değerleridir: **hL = Cl × ΣK × Q² / Di⁴** ve **hf = Cf × f × L × Q² / Di⁵**
+  (Q m³/h, Di mm, L m); varsayılan **g = 9,80665 m/s²** ile Cl = 6377,7 ve Cf = 6,3777 × 10⁶ olur. Excel
+  çalışma kitabı bu katsayıları 6400 ve 6,4 × 10⁶ diye yuvarlar, bu yüzden yük kayıpları Excel'dekinden
+  yaklaşık %0,35 düşük çıkar. Basınç eşdeğeri (bar) ve Emme'nin ENPY hesabı da aynı g'yi kullanır
+  (Excel'de 9,81). Formül penceresi ve Word raporu Cl ve Cf değerlerini girdi olarak gösterir.
   Sonuçta Reynolds sayısı, sürtünme faktörü, boru sürtünme kaybı hf, lokal kayıp
   hL, toplam hat kaybı ve **Hs = Hgeo + toplam kayıp** gösterilir.
 - **Akış hızı uyarısı.** Hesaplanan akış hızı, seçili akışkan ve hat (basma ya da emme) için
@@ -848,7 +853,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
 | Tüm Hesaplar (Word) raporunda bir hesap eksik | O sekmedeki hesap yapılmamış ya da girdi değiştiği için eskimiş; hesabı yeniden yapıp raporu tekrar alın (Kapsam tablosu eksik hesabı gösterir). |
 | Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
-| Hesap sonucum Excel'den biraz farklı | Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
+| Hesap sonucum Excel'den biraz farklı | Yük kaybı katsayıları tam SI değerleridir (Cl = 6377,7; Excel 6400) ve g = 9,80665'tir (Excel 9,81): kayıplar yaklaşık %0,35 düşük, basınç (bar) yaklaşık %0,03 düşük çıkar. Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. |
 | Proje yükseltmesi sonrası veri eksik | Programı kapatın ve `backups` klasöründeki proje yedeğini geri yükleyin (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). |
 
 ---

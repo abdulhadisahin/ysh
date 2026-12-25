@@ -22,14 +22,13 @@ STEP_ASSET_KEYS = {
 QUARANTINED_ASSETS = {
     "base_wall_thickness": "20σ(v+pc) in PNG differs from 20σv+pc",
     "local_loss": "PNG denominator D^5 differs from accepted D^4",
+    "pipe_friction_loss": "PNG fixes the coefficient at 6.4 x 10^6; the accepted equation takes Cf from the project assumptions",
 }
 
 _EXPECTED_TEXT = {
     "pipe.D": "D = √((4 × Qm³/s) / (π × V))",
     "pipe.stress": "σallow = Rp0.2 / B",
     "pipe.b": "b = 0.4 × (da / R) × s0",
-    "discharge.hf": "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵",
-    "suction.hf": "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵",
     "suction.ENPYm": "ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he",
 }
 

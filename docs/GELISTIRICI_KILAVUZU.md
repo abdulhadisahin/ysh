@@ -190,9 +190,11 @@ durum: bilinen 5 tkinter kaynaklı başarısızlık (Yangın faz 2 ve faz 3 form
   çalıştırın). Referansları programın kendi aritmetiğinden almaz: ayrı bir Colebrook
   çözücüsü (ikiye bölme), tam SI Darcy-Weisbach ve Hagen-Poiseuille, `statistics`
   regresyonu, kapalı biçimli cebir, Moody çizelgesi değerleri ve elle yazılmış sayılar
-  (türetimi yanındaki yorumda). Basma/Emme hesabının 6,4×10⁶ ve 6400 katsayıları tam SI
-  sabitinden %0,35 yüksektir (Excel yöntemi); bu oran testte bilerek sabitlenmiştir,
-  değişirse kayıtlı bütün projelerin sonuçları değişir. Hesap formülüne yeni bir
+  (türetimi yanındaki yorumda). Basma/Emme katsayıları proje kabullerinden gelir
+  (`engineering/assumptions.py`): varsayılan tam SI'dır ve test bunu bağımsız denklemlerle
+  1e-12'ye kadar doğrular; Excel'in 6,4×10⁶ ve 6400 katsayıları (`EXCEL_ASSUMPTIONS`) tam SI
+  sabitinden %0,35 yüksektir, bu oran testte bilerek sabitlenmiştir, değişirse Excel yöntemini
+  seçen projelerin sonuçları değişir. Hesap formülüne yeni bir
   dal eklerseniz referansını da bu dosyaya, programın koduna bakmadan yazın.
 - Rapor içeriğini doğrulayan testler üretilen `.docx` dosyasını okur:
   `tests/report_text.py` içindeki `docx_text(bytes)` (paragraflar ve tablo hücreleri
@@ -521,6 +523,20 @@ step("pipe.actual_velocity", "V", value, "m/s", "V = 4Q / (πDi²)",
   olur ve arayüz yalnızca bunları çağırır.
 
 ---
+
+### 7.00 Hesap kabulleri (`engineering/assumptions.py`)
+
+`CalculationAssumptions(gravity_m_s2=9,80665, loss_method="SI"|"EXCEL")` projeye aittir; kütüphaneden okunmaz,
+böylece bir proje her zaman aynı sayıları üretir. `local_loss_coefficient` (Cl) ve `pipe_loss_coefficient` (Cf)
+özellikleri katsayıları verir: SI'da `8·10¹² / (π² g 3600²)` ve bunun 1000 katı, EXCEL'de 6400 ve 6,4·10⁶ (g
+katsayıya girmez). `assumptions=` parametresi `manual=` ile aynı yolu izler: `DischargeV2Input`/`SuctionV2Input`/
+`ENPYV2Input` → servis → `DischargeHeadLossCalculator.calculate` / `SuctionNPSHCalculator.calculate_enpy`;
+`pressure_equivalent_bar(density, head, assumptions)` aynı g'yi kullanır. Sonuç `metadata`sı `gravity_m_s2`,
+`loss_method`, `local_loss_coefficient`, `pipe_loss_coefficient` taşır; formül adımları (`hL = Cl × Ktotal × Q² / Di⁴`,
+`hf = Cf × f × L × Q² / Di⁵`) Cl ve Cf'yi değişken olarak bağlar, Word raporu girdi olarak yazar. Anlık görüntü
+serileştirmesi `engineering.assumptions` modülünü kabul eder. `hf` formül resmi sabit 6,4×10⁶ gösterdiği için
+`QUARANTINED_ASSETS`e alındı. Testler: `tests/test_assumptions.py`; eski sayıları sabitleyen testler
+`EXCEL_ASSUMPTIONS` (g = 9,81) ya da testin kendi `WORKBOOK` kabulünü (g = 9,80665, Excel katsayıları) verir.
 
 ### 7.0 Elle girilen ara değerler
 

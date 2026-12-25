@@ -639,6 +639,8 @@ MESSAGES.update(
  'formula2.source_type.REFERENCE_VESSEL_DATA': 'Reference vessel data',
  'engineering.L': 'Pipe length',
  'engineering.Ktotal': 'Total local loss coefficient',
+ 'engineering.Cl': 'Head-loss coefficient, local (Cl)',
+ 'engineering.Cf': 'Head-loss coefficient, pipe (Cf)',
  'engineering.g': 'Gravitational acceleration',
  'engineering.Rp0.2': 'Yield strength',
  'engineering.B': 'Safety factor',
@@ -1175,7 +1177,7 @@ MESSAGES.update({
     'discharge.pressure.density': 'Density used for pressure calculation',
     'discharge.pressure.missing': 'No verified density at the selected fluid conditions; enter a manual density.',
     'discharge.pressure.recalculate': 'Run the discharge calculation for a current Hs.',
-    'discharge.pressure.used': 'Used ρ: {density} kg/m³ · g: 9.81 m/s²',
+    'discharge.pressure.used': 'Used ρ: {density} kg/m³ · g: {gravity} m/s²',
 })
 
 # Independent constant-flow 115 percent scenario.

@@ -215,8 +215,8 @@ def test_discharge_formula_documents_the_complete_ysh_chain() -> None:
         "Re = VDi / ν",
         "k/Di = k / Di",
         "Ktotal = Σ(quantity × K)",
-        "hL = 6400 × Ktotal × Q² / Di⁴",
-        "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵",
+        "hL = Cl × Ktotal × Q² / Di⁴",
+        "hf = Cf × f × L × Q² / Di⁵",
         "Hs = Hgeo + hhat",
     ):
         assert text in source

@@ -5,9 +5,11 @@ Colebrook solver (bisection), the exact SI Darcy-Weisbach / Hagen-Poiseuille equ
 ``statistics`` regression, closed-form algebra, published chart values, or numbers worked out by hand (the
 derivation is in the comment next to each literal).
 
-The straight-pipe and local-loss coefficients of YSH (6.4e6 and 6400, from the validated Excel workbook) are
-about 0.35 % above the exact SI constants (6.3777e6 and 6377.7). That ratio is pinned here on purpose: if it
-ever changes, the project results of every saved calculation change with it.
+The project assumptions choose the straight-pipe and local-loss coefficients. The default (exact SI, 6.3777e6 and
+6377.7, derived from g) is checked against the independent equations below to 1e-12. The workbook's rounded
+coefficients (6.4e6 and 6400, ``EXCEL_ASSUMPTIONS``) are about 0.35 % above the exact SI ones; every case here is
+also run with them and that ratio is pinned on purpose: if it ever changes, the results of every project that
+uses the workbook method change with it.
 """
 from __future__ import annotations
 
@@ -24,6 +26,7 @@ from core.pump_reference import PumpReference
 from engineering.fire.calculators import calculate_foam_system, calculate_hazen_williams
 from engineering.fire.enums import FoamMixtureBasis, HWApplicability
 from engineering.fire.models import FoamSystemInput, HazenWilliamsInput
+from engineering.assumptions import EXCEL_ASSUMPTIONS, LOSS_EXCEL, CalculationAssumptions
 from engineering.head_loss.calculator import DischargeHeadLossCalculator
 from engineering.head_loss.friction_factor import turbulent_friction_factor
 from engineering.head_loss.models import DischargeHeadLossInput
@@ -53,6 +56,8 @@ G = 9.80665
 SI_PIPE_COEFFICIENT = 8 / (math.pi ** 2 * G * 3600 ** 2) * 1e15
 SI_LOCAL_COEFFICIENT = 8 / (math.pi ** 2 * G * 3600 ** 2) * 1e12
 YSH_OVER_SI = 6.4e6 / SI_PIPE_COEFFICIENT  # 1.0034955
+# The workbook's rounded coefficients with the standard g: what the program used before the project assumptions existed.
+WORKBOOK = CalculationAssumptions(gravity_m_s2=G, loss_method=LOSS_EXCEL)
 
 
 def colebrook_reference(reynolds: float, relative_roughness: float) -> float:
@@ -71,9 +76,10 @@ def si_velocity(flow_m3h: float, diameter_mm: float) -> float:
     return flow_m3h / 3600 / (math.pi * (diameter_mm / 1000) ** 2 / 4)
 
 
-def hydraulic(diameter=100.0, flow=36.0, nu=1e-6, length=50.0, roughness=0.045, head=0.0, items=()):
+def hydraulic(diameter=100.0, flow=36.0, nu=1e-6, length=50.0, roughness=0.045, head=0.0, items=(), assumptions=WORKBOOK):
+    """The workbook method by default (the 0.35 % ratio below is its signature); pass ``DEFAULT_ASSUMPTIONS`` for exact SI."""
     return DischargeHeadLossCalculator().calculate(
-        DischargeHeadLossInput(diameter, flow, nu, length, roughness, head, list(items)))
+        DischargeHeadLossInput(diameter, flow, nu, length, roughness, head, list(items)), assumptions=assumptions)
 
 
 def for_reynolds(reynolds: float, relative_roughness: float = 0.0, diameter=100.0, flow=36.0):
@@ -275,9 +281,11 @@ def test_zero_roughness_and_zero_length_are_valid() -> None:
 # --------------------------------------------------------------------------------------------- pressure equivalent
 
 def test_pressure_equivalent_of_the_head_is_rho_g_h() -> None:
-    # 850 kg/m³ fuel, Hs = 75.601928914965 m  ->  850 x 9.81 x 75.6019289 / 100 000 = 6.3040668 bar (workbook g = 9.81)
-    assert pressure_equivalent_bar(850, 75.601928914965) == approx(6.304066842574, rel=1e-12)
-    assert pressure_equivalent_bar(1000, 10.0) == approx(0.981, rel=1e-12)
+    # 850 kg/m³ fuel, Hs = 75.601928914965 m  ->  850 x 9.81 x 75.6019289 / 100 000 = 6.3040668 bar (workbook g = 9.81);
+    # the project default is g = 9.80665
+    assert pressure_equivalent_bar(850, 75.601928914965, EXCEL_ASSUMPTIONS) == approx(6.304066842574, rel=1e-12)
+    assert pressure_equivalent_bar(1000, 10.0, EXCEL_ASSUMPTIONS) == approx(0.981, rel=1e-12)
+    assert pressure_equivalent_bar(1000, 10.0) == approx(G * 10.0 * 1000 / 100_000, rel=1e-14)  # the default g
     assert pressure_equivalent_bar(850, 0.0) == 0
     for density, head in ((0, 10), (-5, 10), (float("nan"), 10), (850, float("inf"))):
         with pytest.raises(ValidationError):
@@ -334,7 +342,7 @@ def test_the_warning_panel_requires_available_npsh_strictly_above_required() -> 
 def test_combined_suction_calculation_equals_loss_plus_enpy_arithmetic() -> None:
     items = [LocalLossItem("strainer", 1, 3.0)]
     combined = SuctionNPSHCalculator().calculate(SuctionNPSHInput(
-        100, 36, 1e-6, 12, 0.045, items, 101325.0, 2339.0, 998.2, 2.0, 4.0))
+        100, 36, 1e-6, 12, 0.045, items, 101325.0, 2339.0, 998.2, 2.0, 4.0), assumptions=WORKBOOK)
     loss = hydraulic(length=12, items=items).total_hydraulic_loss_m
     assert combined.suction_line_loss_m == approx(loss, rel=1e-12)
     assert combined.enpym_available_m == approx((101325 - 2339) / (998.2 * G) - 2 - loss, rel=1e-12)
@@ -650,3 +658,14 @@ def test_water_and_seawater_correlations_stay_on_the_published_values() -> None:
     assert sw.density_kg_m3(20, 35) > sw.density_kg_m3(20, 0)
     assert sw.dynamic_viscosity_pa_s(20, 35) > sw.dynamic_viscosity_pa_s(20, 0)
     assert sw.dynamic_viscosity_pa_s(30, 35) < sw.dynamic_viscosity_pa_s(10, 35)
+
+
+# ------------------------------------------------------------------------------------------ the default is exact SI
+
+@pytest.mark.parametrize("diameter,flow,nu,length,roughness,items", CASES)
+def test_the_default_assumptions_give_exactly_the_si_darcy_weisbach_losses(diameter, flow, nu, length, roughness, items) -> None:
+    from engineering.assumptions import DEFAULT_ASSUMPTIONS
+    result = hydraulic(diameter, flow, nu, length, roughness, 0.0, items, DEFAULT_ASSUMPTIONS)
+    velocity = si_velocity(flow, diameter)
+    assert result.pipe_friction_loss_m == approx(result.friction_factor * (length / (diameter / 1000)) * velocity ** 2 / (2 * G), rel=1e-12)
+    assert result.local_loss_m == approx(sum(i.quantity * i.k_coefficient for i in items) * velocity ** 2 / (2 * G), rel=1e-12)

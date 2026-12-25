@@ -2,6 +2,14 @@
 
 ## Unreleased (after D243 V4.5.0)
 
+- Calculation assumptions (Hesap Kabulleri), calculation layer: the head-loss coefficients and g are now the project's assumptions
+  (`engineering/assumptions.py`). Default: exact SI, g = 9.80665, Cl = 6377.7 and Cf = 6.3777 x 10^6 (derived from g and pi), which
+  lowers every discharge and suction head loss by about 0.35 % against the Excel workbook (6400 and 6.4 x 10^6); the method "EXCEL"
+  keeps the workbook values. The pressure equivalent (bar) now uses the same g (9.80665 instead of 9.81, about 0.03 % lower).
+  Formula steps, the page formula panels and the Word report name the coefficients (Cl, Cf) and show their values instead of the fixed
+  numbers; the `hf` formula picture (fixed 6.4 x 10^6) is no longer shown. `assumptions=` travels the same way as `manual=`. The window
+  that edits the assumptions and the per-project storage follow in the next step. Tests: `test_assumptions.py`; the golden file moved
+  by the 0.35 % (and gained the four new metadata keys); tests that pin the old numbers now say which method they pin.
 - Pipe design: the minimum wall thickness s (= s0 + c + b) can be typed over by hand. The box "Minimum et kalınlığı s" sits above the
   "Et Kalınlığı Hesapla" button (calculated value shown in it, chip Hesaplanan/Manuel, one Gerekçe when typed); the typed s replaces the
   calculated one before the Türk Loydu minimum, the standard-wall list, the wall selection and the transfer to Basma/Emme, so all of them continue

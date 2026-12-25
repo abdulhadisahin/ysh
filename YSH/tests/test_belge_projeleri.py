@@ -6,6 +6,7 @@ import sys
 import pytest
 
 from tools import belge_projeleri as belge
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, EXCEL_ASSUMPTIONS
 from tools.belge_projeleri import PROJECTS, backup_projects, compare, engine_values, loss_selection, number, total_k, write_report
 
 PURIFIER, TRANSFER = PROJECTS
@@ -30,12 +31,15 @@ def test_projects_are_named_in_turkish_and_differ() -> None:
 
 
 def test_the_local_loss_of_the_transfer_suction_line_is_the_documents_to_the_fourth_digit() -> None:
-    values = engine_values(TRANSFER)["Emme"]
+    # the documents were worked with the workbook method (6400, g = 9,81); the program default (exact SI) is 0,35 % lower
+    values = engine_values(TRANSFER, EXCEL_ASSUMPTIONS)["Emme"]
     assert values["hl"] == pytest.approx(17.4289, abs=5e-5)  # document: 17,428
+    default = engine_values(TRANSFER)["Emme"]
+    assert default["hl"] == pytest.approx(17.4289 * DEFAULT_ASSUMPTIONS.local_loss_coefficient / 6400, abs=5e-5)
 
 
 def test_the_small_flow_tables_are_reproduced_by_the_engine() -> None:
-    purifier = engine_values(PURIFIER)
+    purifier = engine_values(PURIFIER, EXCEL_ASSUMPTIONS)
     assert purifier["Emme"]["h"] == pytest.approx(0.67, abs=0.005)
     assert purifier["Basma"]["h"] == pytest.approx(0.29, abs=0.005)
     assert purifier["Basma"]["Hs"] == pytest.approx(35.29, abs=0.005)
@@ -43,17 +47,17 @@ def test_the_small_flow_tables_are_reproduced_by_the_engine() -> None:
 
 
 def test_the_transfer_tables_are_close_and_below_the_documents_because_of_the_friction_factor() -> None:
-    transfer = engine_values(TRANSFER)
+    transfer = engine_values(TRANSFER, EXCEL_ASSUMPTIONS)
     assert transfer["Basma"]["f"] == pytest.approx(0.01554, abs=5e-5)  # exact Colebrook-White; the document reads 0,017 / 0,02 off the Moody chart
     assert transfer["Basma"]["h"] == pytest.approx(58.72, abs=0.01)
     assert transfer["Basma"]["Hs"] == pytest.approx(75.72, abs=0.01)
     assert transfer["Basma"]["P"] == pytest.approx(6.165, abs=0.002)
     assert transfer["Emme"]["h"] == pytest.approx(18.76, abs=0.01)
-    assert transfer["Emme"]["ENPYM"] == pytest.approx(-10.327, abs=0.002)
+    assert transfer["Emme"]["ENPYM"] == pytest.approx(-10.331, abs=0.002)  # g = 9,81 as in the workbook
     for project in PROJECTS:  # "similar": every value the document prints for a line is within 4 %
         for line in (project.suction, project.discharge):
             for key, printed in line.printed.items():
-                assert engine_values(project)[line.label][key] == pytest.approx(printed, rel=0.04), (project.name, line.label, key)
+                assert engine_values(project, EXCEL_ASSUMPTIONS)[line.label][key] == pytest.approx(printed, rel=0.04), (project.name, line.label, key)
 
 
 def test_a_page_that_shows_something_else_than_the_engine_is_reported() -> None:

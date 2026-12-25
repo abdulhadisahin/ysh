@@ -34,6 +34,9 @@ def hydraulic_steps(result: DischargeV2Result | SuctionV2LossResult) -> tuple[Fo
     k = variable("k", inp.roughness_mm, "mm", source=k_source,
                  reason=SelectionReason.MATERIAL_LIBRARY if inp.material_id else SelectionReason.USER_INPUT)
     kt = variable("Ktotal", result.local_loss_coefficient_total)
+    criterion = SourceReference(source_type=SourceType.PROJECT_CRITERION)
+    cl = variable("Cl", result.metadata["local_loss_coefficient"], source=criterion)
+    cf = variable("Cf", result.metadata["pipe_loss_coefficient"], source=criterion)
     hf = variable("hf", result.pipe_friction_loss_m, "m")
     hl = variable("hL", result.local_loss_m, "m")
     suction = isinstance(result, SuctionV2LossResult)
@@ -51,9 +54,9 @@ def hydraulic_steps(result: DischargeV2Result | SuctionV2LossResult) -> tuple[Fo
              used_values=manual_for(result, "Re")),
         step(f"{prefix}.f", "f", result.friction_factor, "", friction_formula, (re, k, di), 2,
              used_values=(used("k", inp.roughness_mm, "mm", source=k_source), *manual_for(result, "k_Di", "f"))),
-        step(f"{prefix}.hf", "hf", result.pipe_friction_loss_m, "m", "hf = 6.4 × 10⁶ × f × L × Q² / Di⁵", (f, length, q, di), 3,
+        step(f"{prefix}.hf", "hf", result.pipe_friction_loss_m, "m", "hf = Cf × f × L × Q² / Di⁵", (cf, f, length, q, di), 3,
              used_values=manual_for(result, "hf")),
-        step(f"{prefix}.hL", "hL", result.local_loss_m, "m", "hL = 6400 × Ktotal × Q² / Di⁴", (kt, q, di), 4,
+        step(f"{prefix}.hL", "hL", result.local_loss_m, "m", "hL = Cl × Ktotal × Q² / Di⁴", (cl, kt, q, di), 4,
              used_values=(used("Ktotal", result.local_loss_coefficient_total,
                                source=SourceReference(source_type=SourceType.CALCULATED)), *manual_for(result, "hL"))),
         step(f"{prefix}.{total_symbol}", total_symbol, result.total_hydraulic_loss_m, "m",

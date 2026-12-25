@@ -6,6 +6,7 @@ import ast
 import pytest
 
 from core.local_loss_item import LocalLossItem
+from engineering.assumptions import LOSS_EXCEL, CalculationAssumptions
 from engineering.head_loss.calculator import DischargeHeadLossCalculator
 from engineering.head_loss.friction_factor import turbulent_friction_factor
 from engineering.head_loss.models import DischargeHeadLossInput
@@ -15,6 +16,9 @@ from engineering.units import convert_pressure, convert_kinematic_viscosity
 from engineering.validation import ValidationError, ValidationIssue
 from services.discharge_head_loss_service import DischargeHeadLossService
 from services.suction_npsh_service import SuctionNPSHService
+
+# What the program calculated before the project assumptions existed: the workbook's rounded coefficients, g = 9,80665.
+WORKBOOK = CalculationAssumptions(gravity_m_s2=9.80665, loss_method=LOSS_EXCEL)
 
 HYDRAULIC_FIELDS = (
     "flow_velocity_m_s", "reynolds_number", "relative_roughness", "flow_regime",
@@ -57,7 +61,7 @@ def test_all_paths_call_the_same_velocity_reynolds_friction_and_loss_implementat
 @pytest.mark.parametrize("diameter", [50, 100, 200, 254])
 def test_practical_pipe_d5_and_local_d4_coefficients_are_explicitly_frozen(diameter):
     value = _hydraulics(diameter=diameter)
-    result = DischargeHeadLossCalculator().calculate(value)
+    result = DischargeHeadLossCalculator().calculate(value, assumptions=WORKBOOK)
     assert result.local_loss_coefficient_total == 3.0
     assert result.local_loss_m == 6400 * 3.0 * 20**2 / diameter**4
     assert result.local_loss_m != pytest.approx(6400 * 3.0 * 20**2 / diameter**5)
@@ -293,10 +297,10 @@ FROZEN_RESULTS = {0.0001: {'discharge': {'flow_velocity_m_s': 0.7073553026306459
 @pytest.mark.parametrize("nu", tuple(FROZEN_RESULTS))
 def test_hydraulic_and_enpy_values_match_pre_phase_snapshot_exactly(nu):
     expected = FROZEN_RESULTS[nu]
-    discharge = DischargeHeadLossService(object()).calculate(100, 20, nu, 20, .015, 7, _items())
+    discharge = DischargeHeadLossService(object()).calculate(100, 20, nu, 20, .015, 7, _items(), assumptions=WORKBOOK)
     service = SuctionNPSHService(object())
-    loss = service.calculate_suction_loss(100, 20, nu * 1e6, "cSt", 20, .015, _items())
-    result = service.calculate(100, 20, nu * 1e6, "cSt", 20, .015, _items(), 1.2, "bar", .03, "bar", 850, 2, 15)
+    loss = service.calculate_suction_loss(100, 20, nu * 1e6, "cSt", 20, .015, _items(), assumptions=WORKBOOK)
+    result = service.calculate(100, 20, nu * 1e6, "cSt", 20, .015, _items(), 1.2, "bar", .03, "bar", 850, 2, 15, assumptions=WORKBOOK)
     for name, number in expected["discharge"].items():
         assert getattr(discharge, name) == number
     for name, number in expected["enpy"].items():

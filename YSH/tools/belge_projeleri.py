@@ -104,8 +104,14 @@ def total_k(counts: tuple[int, int, int, int]) -> float:
     return sum(quantity * coefficients[key] for key, quantity in loss_selection(counts))
 
 
-def engine_values(project: DocumentProject) -> dict[str, dict[str, float]]:
-    """What the calculation engines give for the typed values, without any window (the page wiring is checked against this)."""
+def engine_values(project: DocumentProject, assumptions=None) -> dict[str, dict[str, float]]:
+    """What the calculation engines give for the typed values, without any window (the page wiring is checked against this).
+
+    ``assumptions`` are the project's calculation assumptions (the program default when omitted); the documents themselves
+    were worked with the workbook method, ``EXCEL_ASSUMPTIONS``.
+    """
+    from engineering.assumptions import DEFAULT_ASSUMPTIONS
+    assumptions = assumptions or DEFAULT_ASSUMPTIONS
     from core.factory_defaults import FACTORY_LOSS_COMPONENTS
     from core.local_loss_item import LocalLossItem
     from engineering.head_loss.calculator import DischargeHeadLossCalculator
@@ -120,16 +126,16 @@ def engine_values(project: DocumentProject) -> dict[str, dict[str, float]]:
     for line in (project.suction, project.discharge):
         items = [LocalLossItem(components[key].name, quantity, components[key].k_coefficient) for key, quantity in loss_selection(line.counts)]
         result = DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(
-            number(line.diameter), number(line.flow), viscosity, number(line.length), DOCUMENT_ROUGHNESS_MM, number(line.height), items))
+            number(line.diameter), number(line.flow), viscosity, number(line.length), DOCUMENT_ROUGHNESS_MM, number(line.height), items), assumptions=assumptions)
         values = {"v": result.flow_velocity_m_s, "Re": result.reynolds_number, "f": result.friction_factor,
                   "hl": result.local_loss_m, "hbs": result.pipe_friction_loss_m, "h": result.total_hydraulic_loss_m}
         if line is project.discharge:
             values["Hs"] = result.system_head_m
-            values["P"] = pressure_equivalent_bar(number(project.density), result.system_head_m)
+            values["P"] = pressure_equivalent_bar(number(project.density), result.system_head_m, assumptions)
         else:
             enpy = SuctionNPSHCalculator().calculate_enpy(ENPYInput(
                 suction_line_loss_m=result.total_hydraulic_loss_m, suction_pressure_pa=PRESSURE_PA, vapour_pressure_pa=VAPOUR_PRESSURE_PA,
-                density_kg_m3=number(project.density), static_suction_height_m=number(line.height), npsh_required_m=None))
+                density_kg_m3=number(project.density), static_suction_height_m=number(line.height), npsh_required_m=None), assumptions=assumptions)
             values["ENPYM"] = enpy.enpym_available_m
         found[line.label] = values
     return found

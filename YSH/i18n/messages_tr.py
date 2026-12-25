@@ -653,6 +653,8 @@ MESSAGES.update(
  'formula2.source_type.REFERENCE_VESSEL_DATA': 'Referans gemi verisi',
  'engineering.L': 'Boru uzunluğu',
  'engineering.Ktotal': 'Toplam lokal kayıp katsayısı',
+ 'engineering.Cl': 'Yük kaybı katsayısı, yerel (Cl)',
+ 'engineering.Cf': 'Yük kaybı katsayısı, boru (Cf)',
  'engineering.g': 'Yerçekimi ivmesi',
  'engineering.Rp0.2': 'Akma dayanımı',
  'engineering.B': 'Emniyet katsayısı',
@@ -1186,7 +1188,7 @@ MESSAGES.update({
     'discharge.pressure.density': 'Basınç hesabında kullanılan yoğunluk',
     'discharge.pressure.missing': 'Seçili akışkan koşullarında doğrulanmış yoğunluk yok; Manuel yoğunluk girin.',
     'discharge.pressure.recalculate': 'Güncel Hs için Basma hesabını çalıştırın.',
-    'discharge.pressure.used': 'Kullanılan ρ: {density} kg/m³ · g: 9,81 m/s²',
+    'discharge.pressure.used': 'Kullanılan ρ: {density} kg/m³ · g: {gravity} m/s²',
 })
 
 # Independent constant-flow 115 percent scenario.

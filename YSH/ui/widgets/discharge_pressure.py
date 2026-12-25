@@ -2,17 +2,18 @@
 import tkinter as tk
 from tkinter import ttk
 from types import SimpleNamespace
+from engineering.assumptions import DEFAULT_ASSUMPTIONS
 from engineering.head_loss.pressure import pressure_equivalent_bar
 from engineering.input_parsing import parse_engineering_float
 from engineering.validation import ValidationError
 from i18n.validation import render_validation_issue
-from ui.formatting import format_user_number
+from ui.formatting import format_input_number, format_user_number
 
 
 class DischargePressurePanel(ttk.Frame):
-    def __init__(self,parent,translate,density_text):
+    def __init__(self,parent,translate,density_text,assumptions=lambda:DEFAULT_ASSUMPTIONS):
         super().__init__(parent)
-        self.tr=translate;self.density_text=density_text
+        self.tr=translate;self.density_text=density_text;self.assumptions=assumptions
         self.head=None;self.fluid_identity=None
         self.value=tk.StringVar(self,value='—');self.reason=tk.StringVar(self)
         self.used_density=None;self.pressure_bar=None
@@ -42,9 +43,9 @@ class DischargePressurePanel(ttk.Frame):
             self.reason.set(self.tr('discharge.pressure.recalculate'));return
         try:
             density=parse_engineering_float(self.density_text(),field_name='Density',field_key='hydro.fluid.density_reference')
-            value=pressure_equivalent_bar(density,self.head)
+            assumed=self.assumptions();value=pressure_equivalent_bar(density,self.head,assumed)
         except ValidationError as error:
             self.reason.set(render_validation_issue(error.issue,SimpleNamespace(translate=self.tr)));return
         self.used_density=density;self.pressure_bar=value
         self.value.set(format_user_number(value)+' bar')
-        self.reason.set(self.tr('discharge.pressure.used',density=format_user_number(density)))
+        self.reason.set(self.tr('discharge.pressure.used',density=format_user_number(density),gravity=format_input_number(assumed.gravity_m_s2)))

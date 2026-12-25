@@ -1,6 +1,7 @@
 """Authoritative ENPY arithmetic composed with the shared head-loss engine."""
 from __future__ import annotations
 
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.head_loss.calculator import DischargeHeadLossCalculator
 from engineering.head_loss.models import DischargeHeadLossInput
 from engineering.manual_values import NO_MANUAL_VALUES, SUCTION_PRESSURE_HEAD, VAPOUR_PRESSURE_HEAD, ManualValues
@@ -11,24 +12,26 @@ from engineering.validation import ValidationError, ValidationIssue
 class SuctionNPSHCalculator:
     """Reuse shared hydraulics and evaluate ENPY with one implementation."""
 
-    def calculate(self, value: SuctionNPSHInput, manual: ManualValues = NO_MANUAL_VALUES) -> SuctionNPSHResult:
+    def calculate(self, value: SuctionNPSHInput, manual: ManualValues = NO_MANUAL_VALUES,
+                  assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS) -> SuctionNPSHResult:
         """Keep the combined API and its ENPY-before-hydraulics validation order."""
         self._validate_input(value)
         loss = DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(
             value.inside_diameter_mm, value.flow_rate_m3h,
             value.kinematic_viscosity_m2s, value.pipe_length_m,
             value.roughness_mm, 0, value.local_loss_items,
-        ), manual)
+        ), manual, assumptions)
         result = self.calculate_enpy(ENPYInput(
             loss.total_hydraulic_loss_m, value.suction_pressure_pa,
             value.vapour_pressure_pa, value.density_kg_m3,
             value.static_suction_height_m, value.npsh_required_m,
-        ), manual)
+        ), manual, assumptions)
         result.warnings[:0] = loss.warnings
         result.metadata["head_loss"] = loss
         return result
 
-    def calculate_enpy(self, value: ENPYInput, manual: ManualValues = NO_MANUAL_VALUES) -> SuctionNPSHResult:
+    def calculate_enpy(self, value: ENPYInput, manual: ManualValues = NO_MANUAL_VALUES,
+                       assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS) -> SuctionNPSHResult:
         """Calculate available ENPY from existing loss, without recomputing it.
 
         PE/Pb are absolute pressures in Pa; positive HEgeo subtracts head.
@@ -37,7 +40,7 @@ class SuctionNPSHCalculator:
         method: combined calculate() validates Pa values; the staged service
         validates raw pressure values before conversion, preserving its contract.
         """
-        g = 9.80665
+        g = assumptions.gravity_m_s2
         pe, pe_manual = manual.pick(SUCTION_PRESSURE_HEAD, value.suction_pressure_pa / (value.density_kg_m3 * g))
         pb, pb_manual = manual.pick(VAPOUR_PRESSURE_HEAD, value.vapour_pressure_pa / (value.density_kg_m3 * g))
         enpy = pe - pb - value.static_suction_height_m - value.suction_line_loss_m

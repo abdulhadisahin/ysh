@@ -103,7 +103,8 @@ def test_friction_factor_replaces_the_step_and_everything_after_it() -> None:
     plain = DischargeHeadLossCalculator().calculate(BASE)
     result = DischargeHeadLossCalculator().calculate(BASE, manual(f=0.017))
     assert result.friction_factor == 0.017
-    expected_pipe = 6.4e6 * 0.017 * 343.0 * 532.0 ** 2 / 254.0 ** 5
+    from engineering.assumptions import DEFAULT_ASSUMPTIONS
+    expected_pipe = DEFAULT_ASSUMPTIONS.pipe_loss_coefficient * 0.017 * 343.0 * 532.0 ** 2 / 254.0 ** 5
     assert result.pipe_friction_loss_m == expected_pipe
     assert result.local_loss_m == plain.local_loss_m
     assert result.total_hydraulic_loss_m == expected_pipe + plain.local_loss_m

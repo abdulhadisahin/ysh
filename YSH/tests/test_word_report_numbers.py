@@ -57,8 +57,11 @@ def test_discharge_report_numbers_follow_from_the_reports_own_inputs(reports) ->
     velocity = flow / 3600 / (math.pi * (diameter / 1000) ** 2 / 4)
     reynolds = velocity * diameter / 1000 / nu
     friction = colebrook_reference(reynolds, k / diameter)
-    pipe = 6.4e6 * friction * length * flow ** 2 / diameter ** 5         # the documented YSH coefficient form
-    local = 6400 * k_total * flow ** 2 / diameter ** 4
+    # the coefficients are report inputs now; they must be the exact SI ones for g = 9,80665 (the project default)
+    cl, cf = given["Cl"], given["Cf"]
+    assert cl == pytest.approx(8e12 / (3600 ** 2 * math.pi ** 2 * 9.80665), rel=1e-12) and cf == pytest.approx(1000 * cl, rel=1e-12)
+    pipe = cf * friction * length * flow ** 2 / diameter ** 5
+    local = cl * k_total * flow ** 2 / diameter ** 4
     expected = {"V": velocity, "Re": reynolds, "f": friction, "hf": pipe, "hL": local, "hhat": pipe + local, "Hs": head + pipe + local}
     for symbol, value in expected.items():
         assert shown[symbol] == pytest.approx(value, rel=1e-7), symbol
@@ -71,7 +74,9 @@ def test_suction_report_numbers_follow_from_the_reports_own_inputs(reports) -> N
     pressure, vapour, density, g, height, required = (given[s] for s in ("PE", "Pb", "ρ", "g", "HEgeo", "NPSHr"))
     velocity = flow / 3600 / (math.pi * (diameter / 1000) ** 2 / 4)
     friction = colebrook_reference(velocity * diameter / 1000 / nu, k / diameter)
-    loss = 6.4e6 * friction * length * flow ** 2 / diameter ** 5 + 6400 * k_total * flow ** 2 / diameter ** 4
+    cl, cf = given["Cl"], given["Cf"]
+    assert cl == pytest.approx(8e12 / (3600 ** 2 * math.pi ** 2 * g), rel=1e-12) and cf == pytest.approx(1000 * cl, rel=1e-12)
+    loss = cf * friction * length * flow ** 2 / diameter ** 5 + cl * k_total * flow ** 2 / diameter ** 4
     enpy = pressure / (density * g) - vapour / (density * g) - height - loss
     assert shown["he"] == pytest.approx(loss, rel=1e-7)
     assert shown["ENPYm"] == pytest.approx(enpy, rel=1e-9)

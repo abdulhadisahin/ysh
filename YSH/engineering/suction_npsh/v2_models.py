@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from uuid import UUID
 
+from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.head_loss.models import DischargeHeadLossResult
 from engineering.head_loss.v2_models import DischargeLocalLoss
 from engineering.manual_values import NO_MANUAL_VALUES, ManualValues
@@ -23,6 +24,7 @@ class SuctionV2Input:
     local_losses: tuple[DischargeLocalLoss, ...] = ()
     material_id: UUID | None = None
     manual: ManualValues = NO_MANUAL_VALUES
+    assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS
 
     def __post_init__(self) -> None:
         if not isinstance(self.pipe_input, PipeInputState):
@@ -45,6 +47,7 @@ class ENPYV2Input:
     static_suction_height_m: float
     npsh_required_m: float | None = None
     manual: ManualValues = NO_MANUAL_VALUES
+    assumptions: CalculationAssumptions = DEFAULT_ASSUMPTIONS
 
 
 @dataclass(slots=True, kw_only=True)

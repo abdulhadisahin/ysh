@@ -22,7 +22,7 @@ _FACT_MODULES = {
     'engineering.suction_npsh.models','engineering.suction_npsh.v2_models',
     'engineering.transfer_pump.models','engineering.transfer_pump.v2_models',
     'engineering.transfer_pump.capacity_basis','engineering.warning_rules',
-    'engineering.validation','core.local_loss_item','engineering.manual_values',
+    'engineering.validation','core.local_loss_item','engineering.manual_values','engineering.assumptions',
 }
 _TYPED = {FormulaStep,FormulaVariable,FormulaCheck,EngineeringValue,SourceReference,SystemContext,ContextReference}
 

@@ -4,24 +4,28 @@
   "flow_velocity_m_s": 2.4867959858108644,
   "friction_factor": 0.021770129769537374,
   "local_loss_coefficient_total": 5.5,
-  "local_loss_m": 1.740234375,
+  "local_loss_m": 1.7341726539005506,
   "messages": [],
   "metadata": {
    "audit": {
-    "coefficient_d4_local_m": 1.740234375,
-    "coefficient_pipe_m": 10.332307683589027,
-    "derived_d4_local_m": 1.7341726492309573,
+    "coefficient_d4_local_m": 1.7341726539005506,
+    "coefficient_pipe_m": 10.296317377690364,
+    "derived_d4_local_m": 1.7341726539005506,
     "recorded_d5_local_m": 0.0217529296875,
     "si_dynamic_pipe_m": 10.296317377690363
    },
    "formula": "YSH coefficient forms",
+   "gravity_m_s2": 9.80665,
+   "local_loss_coefficient": 6377.707017173203,
+   "loss_method": "SI",
+   "pipe_loss_coefficient": 6377707.017173203,
    "roughness_source": "manual"
   },
-  "pipe_friction_loss_m": 10.332307683589027,
+  "pipe_friction_loss_m": 10.296317377690364,
   "relative_roughness": 0.0005625,
   "reynolds_number": 66314.55962162305,
-  "system_head_m": 30.07254205858903,
-  "total_hydraulic_loss_m": 12.072542058589027,
+  "system_head_m": 30.030490031590915,
+  "total_hydraulic_loss_m": 12.030490031590915,
   "warnings": [
    {
     "code": "excel_local_loss_unresolved",
@@ -35,24 +39,28 @@
   "flow_velocity_m_s": 3.4581814795276022,
   "friction_factor": 0.019571172797120322,
   "local_loss_coefficient_total": 5.5,
-  "local_loss_m": 3.3652938271604937,
+  "local_loss_m": 3.353571571301742,
   "messages": [],
   "metadata": {
    "audit": {
-    "coefficient_d4_local_m": 3.3652938271604937,
-    "coefficient_pipe_m": 31.93345309306201,
-    "derived_d4_local_m": 3.353571562271605,
+    "coefficient_d4_local_m": 3.353571571301742,
+    "coefficient_pipe_m": 31.822219980342638,
+    "derived_d4_local_m": 3.353571571301742,
     "recorded_d5_local_m": 0.02243529218106996,
     "si_dynamic_pipe_m": 31.822219980342638
    },
    "formula": "YSH coefficient forms",
+   "gravity_m_s2": 9.80665,
+   "local_loss_coefficient": 6377.707017173203,
+   "loss_method": "SI",
+   "pipe_loss_coefficient": 6377707.017173203,
    "roughness_source": "manual"
   },
-  "pipe_friction_loss_m": 31.93345309306201,
+  "pipe_friction_loss_m": 31.822219980342638,
   "relative_roughness": 0.0006666666666666668,
   "reynolds_number": 207490.88877165611,
-  "system_head_m": 70.2987469202225,
-  "total_hydraulic_loss_m": 35.298746920222506,
+  "system_head_m": 70.17579155164438,
+  "total_hydraulic_loss_m": 35.17579155164438,
   "warnings": [
    {
     "code": "excel_local_loss_unresolved",
@@ -71,19 +79,23 @@
   "metadata": {
    "audit": {
     "coefficient_d4_local_m": 0.0,
-    "coefficient_pipe_m": 0.027794801179664194,
+    "coefficient_pipe_m": 0.027697984144449742,
     "derived_d4_local_m": 0.0,
     "recorded_d5_local_m": 0.0,
     "si_dynamic_pipe_m": 0.027697984144449742
    },
    "formula": "YSH coefficient forms",
+   "gravity_m_s2": 9.80665,
+   "local_loss_coefficient": 6377.707017173203,
+   "loss_method": "SI",
+   "pipe_loss_coefficient": 6377707.017173203,
    "roughness_source": "manual"
   },
-  "pipe_friction_loss_m": 0.027794801179664194,
+  "pipe_friction_loss_m": 0.027697984144449742,
   "relative_roughness": 0.0008999999999999999,
   "reynolds_number": 1414.7106052612917,
-  "system_head_m": 5.027794801179664,
-  "total_hydraulic_loss_m": 0.027794801179664194,
+  "system_head_m": 5.027697984144449,
+  "total_hydraulic_loss_m": 0.027697984144449742,
   "warnings": [
    {
     "code": "excel_local_loss_unresolved",
@@ -483,7 +495,7 @@
   "warnings": []
  },
  "suction_full": {
-  "enpym_available_m": 9.549936630753928,
+  "enpym_available_m": 9.558596608578608,
   "messages": [],
   "metadata": {
    "formula": "ENPYm = PE/(rho*g) - Pb/(rho*g) - HEgeo - he",
@@ -493,23 +505,27 @@
     "flow_velocity_m_s": 2.1220659078919377,
     "friction_factor": 0.0211624500755907,
     "local_loss_coefficient_total": 5.5,
-    "local_loss_m": 1.2672,
+    "local_loss_m": 1.2627859894002942,
     "messages": [],
     "metadata": {
      "audit": {
-      "coefficient_d4_local_m": 1.2672,
-      "coefficient_pipe_m": 1.2189571243540243,
-      "derived_d4_local_m": 1.2627859860000001,
+      "coefficient_d4_local_m": 1.2627859894002942,
+      "coefficient_pipe_m": 1.2147111571290512,
+      "derived_d4_local_m": 1.2627859894002942,
       "recorded_d5_local_m": 0.012672,
       "si_dynamic_pipe_m": 1.2147111571290512
      },
-     "formula": "YSH coefficient forms"
+     "formula": "YSH coefficient forms",
+     "gravity_m_s2": 9.80665,
+     "local_loss_coefficient": 6377.707017173203,
+     "loss_method": "SI",
+     "pipe_loss_coefficient": 6377707.017173203
     },
-    "pipe_friction_loss_m": 1.2189571243540243,
+    "pipe_friction_loss_m": 1.2147111571290512,
     "relative_roughness": 0.00044999999999999993,
     "reynolds_number": 70735.53026306459,
-    "system_head_m": 2.4861571243540244,
-    "total_hydraulic_loss_m": 2.4861571243540244,
+    "system_head_m": 2.4774971465293456,
+    "total_hydraulic_loss_m": 2.4774971465293456,
     "warnings": [
      {
       "code": "excel_local_loss_unresolved",
@@ -522,8 +538,8 @@
    "vapour_pressure_pa": 3000.0,
    "viscosity_m2s": 3e-06
   },
-  "npsh_margin_m": 5.549936630753928,
-  "suction_line_loss_m": 2.4861571243540244,
+  "npsh_margin_m": 5.558596608578608,
+  "suction_line_loss_m": 2.4774971465293456,
   "suction_pressure_head_m": 14.395993594982516,
   "vapour_pressure_head_m": 0.3598998398745629,
   "warnings": [
@@ -539,24 +555,28 @@
   "flow_velocity_m_s": 2.1220659078919377,
   "friction_factor": 0.0211624500755907,
   "local_loss_coefficient_total": 5.5,
-  "local_loss_m": 1.2672,
+  "local_loss_m": 1.2627859894002942,
   "messages": [],
   "metadata": {
    "audit": {
-    "coefficient_d4_local_m": 1.2672,
-    "coefficient_pipe_m": 1.2189571243540243,
-    "derived_d4_local_m": 1.2627859860000001,
+    "coefficient_d4_local_m": 1.2627859894002942,
+    "coefficient_pipe_m": 1.2147111571290512,
+    "derived_d4_local_m": 1.2627859894002942,
     "recorded_d5_local_m": 0.012672,
     "si_dynamic_pipe_m": 1.2147111571290512
    },
    "formula": "YSH coefficient forms",
+   "gravity_m_s2": 9.80665,
+   "local_loss_coefficient": 6377.707017173203,
+   "loss_method": "SI",
+   "pipe_loss_coefficient": 6377707.017173203,
    "viscosity_m2s": 3e-06
   },
-  "pipe_friction_loss_m": 1.2189571243540243,
+  "pipe_friction_loss_m": 1.2147111571290512,
   "relative_roughness": 0.00044999999999999993,
   "reynolds_number": 70735.53026306459,
-  "system_head_m": 2.4861571243540244,
-  "total_hydraulic_loss_m": 2.4861571243540244,
+  "system_head_m": 2.4774971465293456,
+  "total_hydraulic_loss_m": 2.4774971465293456,
   "warnings": [
    {
     "code": "excel_local_loss_unresolved",

@@ -32,8 +32,6 @@ def test_formula_inventory_real_double_extension_and_frozen_path(tmp_path, key):
     ('pipe.stress', 'σallow = Rp0.2 / B', 'allowable_stress'),
     ('pipe.b', 'b = 0.4 × (da / R) × s0', 'bend_allowance'),
     ('pipe.wall', 's = s0 + c + b', 'required_wall_thickness'),
-    ('discharge.hf', 'hf = 6.4 × 10⁶ × f × L × Q² / Di⁵', 'pipe_friction_loss'),
-    ('suction.hf', 'hf = 6.4 × 10⁶ × f × L × Q² / Di⁵', 'pipe_friction_loss'),
     ('suction.ENPYm', 'ENPYm = PE/(ρg) − Pb/(ρg) − HEgeo − he', 'available_enpy'),
 ])
 def test_current_and_frozen_steps_use_same_verified_display_mapping(identity, text, expected):
@@ -47,6 +45,7 @@ def test_current_and_frozen_steps_use_same_verified_display_mapping(identity, te
     ('pipe.b', 'formula2.no_bend'), ('pipe.b', 'formula2.precomputed'),
     ('pipe.stress', 'formula2.configured_stress'), ('transfer.Q', 'Q = V/t'),
     ('pipe.s0', 's0'), ('discharge.hL', 'hL'), ('suction.hL', 'hL'),
+    ('discharge.hf', 'hf = Cf × f × L × Q² / Di⁵'), ('suction.hf', 'hf = Cf × f × L × Q² / Di⁵'),
 ])
 def test_no_bend_configured_rules_and_bad_artwork_never_get_misleading_png(identity, text):
     assert step_asset_names(step(identity, 'x', 0, '', text, (), 0)) == ()
@@ -56,7 +55,7 @@ def test_configured_wall_is_not_replaced_by_simple_sum_picture():
     current = step('pipe.wall', 's', 3, 'mm', 'formula2.required_wall', (), 0)
     assert step_asset_names(current) == ('required_wall_thickness',)
     assert step_asset_names(replace(current, variables=(variable('minimum', 3, 'mm'),))) == ()
-    assert set(QUARANTINED_ASSETS) == {'base_wall_thickness', 'local_loss'}
+    assert set(QUARANTINED_ASSETS) == {'base_wall_thickness', 'local_loss', 'pipe_friction_loss'}
     assert set(STEP_ASSET_KEYS.values()) == set(FORMULA_ASSET_FILENAMES)
 
 

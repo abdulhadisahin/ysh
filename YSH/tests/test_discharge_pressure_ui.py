@@ -45,7 +45,7 @@ def test_upper_density_is_the_only_input_and_943m_gives_077bar(shell):
     page._calculate()
     assert page._last_result and panel.pressure_bar is None
     page._fields['fluid_density'].set('1000')
-    assert panel.pressure_bar==1000*9.81*page._last_result.system_head_m/100000
+    assert panel.pressure_bar==1000*9.80665*page._last_result.system_head_m/100000
     page._clear()
     assert panel.pressure_bar is None and panel.value.get()=='—'
 
@@ -59,7 +59,7 @@ def test_catalog_and_manual_values_use_the_same_field_and_fluid_changes_clear(sh
     page._calculate()
     assert parse_engineering_float(page._fields['fluid_density'].get(),field_name='rho')==1024.9
     assert panel.used_density==1024.9
-    assert panel.pressure_bar==1024.9*9.81*page._last_result.system_head_m/100000
+    assert panel.pressure_bar==1024.9*9.80665*page._last_result.system_head_m/100000
     context=w._system_context
     result=page._last_result
     page._fields['fluid_density'].set('830')

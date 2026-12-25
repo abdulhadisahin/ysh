@@ -200,8 +200,10 @@ def test_existing_engineering_results_match_phase2_baseline():
     from core.pump_reference import PumpReference
     p=PipeDesignCalculator()
     w=p.calculate_wall_thickness(WallThicknessInput(100,16,195,1.8,.85,1,True,300))
-    d=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(100,20,2e-6,20,.015,7,[LocalLossItem('X',1,3)]))
-    s=SuctionNPSHCalculator().calculate(SuctionNPSHInput(100,20,2e-6,20,.015,[LocalLossItem('X',1,3)],120000,3000,850,2))
+    from engineering.assumptions import LOSS_EXCEL,CalculationAssumptions
+    workbook=CalculationAssumptions(9.80665,LOSS_EXCEL)  # the method behind this frozen baseline
+    d=DischargeHeadLossCalculator().calculate(DischargeHeadLossInput(100,20,2e-6,20,.015,7,[LocalLossItem('X',1,3)]),assumptions=workbook)
+    s=SuctionNPSHCalculator().calculate(SuctionNPSHInput(100,20,2e-6,20,.015,[LocalLossItem('X',1,3)],120000,3000,850,2),assumptions=workbook)
     t=TransferPumpCalculator().calculate(TransferPumpInput(250,[PumpReference('A',100,20),PumpReference('B',200,30),PumpReference('C',300,40)]))
     values=dict(velocity=d.flow_velocity_m_s,reynolds=d.reynolds_number,friction=d.friction_factor,diameter=p.calculate_diameter(PipeDiameterInput(100,2)).diameter_mm,stress=w.allowable_stress_mpa,base=w.base_wall_thickness_mm,bend=w.bend_allowance_mm,wall=w.final_wall_thickness_mm,discharge_pipe=d.pipe_friction_loss_m,discharge_local=d.local_loss_m,suction=s.suction_line_loss_m,enpy=s.enpym_available_m,slope=t.regression_model.slope,intercept=t.regression_model.intercept,r_squared=t.regression_model.r_squared,time=t.estimated_emptying_time_hours)
     assert values == {
