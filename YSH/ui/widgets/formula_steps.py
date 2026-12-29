@@ -4,6 +4,8 @@ from collections.abc import Callable
 from tkinter import ttk
 
 from engineering.formula.common import reason_for
+from i18n.catalog_text import catalog_text
+from ui.fluid_labels import is_internal_code
 from engineering.formula.models import FormulaStep
 from engineering.provenance import SourceReference
 from engineering.source_verification import source_label_key
@@ -50,6 +52,12 @@ def source_rows(source: SourceReference, translate: Callable[[str], str]) -> tup
     return tuple(rows)
 
 
+def _catalog_name(translate: Callable[[str], str], text: str) -> str:
+    """A stored catalogue text (fluid, surface profile, surface condition) in the program's language."""
+    shown = catalog_text(translate, text)
+    return text.replace("_", " ").title() if shown == text and is_internal_code(text) else shown
+
+
 def step_sections(step: FormulaStep, translate: Callable[[str], str]) -> tuple[StepSection, ...]:
     """Present raw step data; symbol bindings explain substitution without evaluation."""
     tr = translate
@@ -65,7 +73,8 @@ def step_sections(step: FormulaStep, translate: Callable[[str], str]) -> tuple[S
     if step.engineering_basis_json:
         import json
         from engineering.basis import basis_rows
-        sections.append(StepSection('engineering_basis',rows=basis_rows(json.loads(step.engineering_basis_json),tr),details=True))
+        sections.append(StepSection('engineering_basis',
+            rows=tuple(tuple(_catalog_name(tr,text) for text in row) for row in basis_rows(json.loads(step.engineering_basis_json),tr)),details=True))
     if step.used_values:
         rows = [(tr("formula2.symbol"), tr("formula2.used"), tr("formula2.unit"), tr("formula2.source_type"), tr("formula2.override"))]
         rows.extend((v.symbol or tr(v.terminology_key or "formula2.value"), number(v.used_value), v.unit,
@@ -100,8 +109,6 @@ def step_sections(step: FormulaStep, translate: Callable[[str], str]) -> tuple[S
         if value.recommended_value is not None:
             reasons.append(f"{tr('formula2.recommended')}: {number(value.recommended_value)} {value.unit}; "
                            f"{tr('formula2.used')}: {number(value.used_value)} {value.unit}")
-        if value.override_reason:
-            reasons.append(f"{tr('formula2.override_reason')}: {value.override_reason}")
     if reasons:
         sections.append(StepSection("reason", "\n".join(dict.fromkeys(reasons))))
     sources = list(step.sources) + [v.source for v in step.variables if v.source] + [v.source for v in step.used_values]

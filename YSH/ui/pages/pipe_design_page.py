@@ -14,7 +14,7 @@ from ui.widgets.numeric_input import numeric_entry, numeric_pair
 from engineering.assumptions import CUNI_STRESS_DEFAULT_MPA, DEFAULT_ASSUMPTIONS, CalculationAssumptions
 from engineering.pipe_design.models import PipeDiameterInput, WallThicknessInput
 from engineering.input_parsing import parse_engineering_float
-from engineering.manual_values import MINIMUM_WALL, WALL_STEPS, ManualApplied
+from engineering.manual_values import BASE_WALL, WALL_STEPS, ManualApplied
 from ui.manual_entry import ManualEntrySet
 from ui.widgets.manual_value_block import ManualValueBlock
 from engineering.pipe_material_family import family_of
@@ -1586,6 +1586,9 @@ class PipeDesignPage(ttk.Frame):
             self._update_wall_summary()
             self._wall_choice_event("render")
             self._message.set(self._t("pipe.wall_calculated", value=format_user_number(result.wall_thickness.final_wall_thickness_mm)))
+            issue=getattr(self,"_handover_issue",None)
+            if issue is not None:  # say what is missing instead of leaving the other tabs empty without a word
+                self._message.set(self._message.get()+" · "+self._t("pipe.handover_missing",reason=render_validation_issue(issue,self._translator_proxy())))
             self._refresh_formula_panel()
             from services.snapshot_events import notify_success
             notify_success(self,"wall",result,selection=getattr(self,"_formula_selection",None))
@@ -1728,8 +1731,8 @@ class PipeDesignPage(ttk.Frame):
         if self._formula_panel.expanded:
             self._formula_panel.refresh()
 
-    def _manual_changed(self, _key: str | None = None) -> None:
-        """The minimum wall thickness was typed over (or restored): the shown wall result is no longer current."""
+    def _manual_changed(self, _key: str) -> None:
+        """The base wall thickness s0 was typed over (or restored): the shown wall result is no longer current."""
         self._on_part2_change()
 
     def set_assumptions(self, assumptions: CalculationAssumptions) -> None:
@@ -1744,15 +1747,14 @@ class PipeDesignPage(ttk.Frame):
             self._on_part2_change()
 
     def _show_manual_wall(self) -> None:
-        """Show the calculated s in its box, or empty the box when no wall result is current (a typed value stays)."""
+        """Show the calculated s0 in its box, or empty the box when no wall result is current (a typed value stays)."""
         if not hasattr(self, "_manual_block"):
             return
         result = self._wall_result
         if result:
-            reason = result.get("manual_reason")
-            applied = () if reason is None else (ManualApplied(
-                MINIMUM_WALL, result["final_wall_thickness_mm"], result.get("calculated_wall_thickness_mm"), reason),)
-            self._manual_boxes.show_result({MINIMUM_WALL: result["final_wall_thickness_mm"]}, applied)
+            base, calculated = result["base_wall_thickness_mm"], result.get("calculated_base_wall_thickness_mm")
+            applied = () if calculated is None else (ManualApplied(BASE_WALL, base, calculated),)
+            self._manual_boxes.show_result({BASE_WALL: base}, applied)
         else:
             self._manual_boxes.clear_result()
         self._manual_block.refresh()
@@ -1910,6 +1912,7 @@ class PipeDesignPage(ttk.Frame):
 
     def _notify_pipe_selection(self) -> None:
         self.__dict__.pop("_formula_selection", None)
+        self._handover_issue = None
         listener = getattr(self, "_selection_listener", None)
         if not callable(listener):
             return
@@ -1918,9 +1921,9 @@ class PipeDesignPage(ttk.Frame):
                 self.export_state(), not self._using_library_source(),
                 getattr(self, "_source_selection_id", None),
             )
-        except ValidationError:
+        except ValidationError as error:
             # A diameter-only calculation can be valid while wall inputs are incomplete.
             # No source is fabricated and the last completed selection is retained.
-            pass
+            self._handover_issue = error.issue
         except Exception:
             logging.getLogger(__name__).exception("Unable to publish Pipe Design selection")

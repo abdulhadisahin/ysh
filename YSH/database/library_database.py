@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from database.base_database import BaseDatabase
-from database.library_schema import (add_aisi_316, add_d243_seawater_rule, add_factory_lists, add_roughness_table,
+from database.library_schema import (add_aisi_316, add_cuni_pipe_sizes, add_d243_seawater_rule, add_factory_lists, add_roughness_table,
                                      add_vapor_pressure, create_library_schema, update_factory_ships)
 from database.migrations import migrate
 from paths import ApplicationPaths
@@ -19,7 +19,7 @@ from paths import ApplicationPaths
 class LibraryDatabase(BaseDatabase):
     """Creates the per-user editable engineering library from its baseline schema."""
 
-    SCHEMA_VERSION = 22
+    SCHEMA_VERSION = 23
     # The baseline is the first and only step: a library file older than this version is retired.
     BASELINE_VERSION = 16
 
@@ -37,7 +37,7 @@ class LibraryDatabase(BaseDatabase):
         migrate(connection, database="libraries", latest=self.SCHEMA_VERSION,
                 steps={self.BASELINE_VERSION: create_library_schema, 17: add_d243_seawater_rule,
                        18: add_factory_lists, 19: add_aisi_316, 20: add_vapor_pressure, 21: add_roughness_table,
-                       22: update_factory_ships}, initial=self.BASELINE_VERSION - 1)
+                       22: update_factory_ships, 23: add_cuni_pipe_sizes}, initial=self.BASELINE_VERSION - 1)
 
     def _retire_older_library(self) -> Path | None:
         """Move a library file older than the baseline into the backups folder; the next step creates a new one.

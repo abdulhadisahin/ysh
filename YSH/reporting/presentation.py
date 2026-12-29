@@ -7,7 +7,7 @@ from engineering.validation import ValidationIssue
 from reporting.context import snapshot_family
 from reporting.models import ReportField, ReportWarning, format_number, OPERATOR_SIGNS, RULE_ITEMS, RULE_STATUSES, tl_minimum_wall
 
-LABEL_KEYS = {'Tarih / saat': 'date', 'Snapshot kimliği': 'snapshot', 'Hesap türü': 'stage', 'Proje kimliği': 'project_id', 'Sistem': 'system', 'Devre': 'circuit', 'Akışkan': 'fluid', 'Bağlı boru seçimi': 'linked_pipe', 'Kaynak / doğrulama': 'source_verification', 'Kullanılan değer': 'used', 'Önerilen değer': 'recommended', 'Seçim gerekçesi': 'selection_reason', 'Override gerekçesi': 'override_reason', 'Seçim dayanağı': 'basis', 'Bükme durumu': 'bend', 'Bükme yarıçapı': 'bend_radius', 'Anma çapı': 'nominal', 'Boru standardı': 'standard', 'Boru dış çapı': 'outside', 'Tavsiye edilen et kalınlığı': 'selected_wall', 'Manuel et kalınlığı': 'manual_wall', 'Et kalınlığı seçimi': 'wall_choice', 'Seçim notu': 'wall_choice_note', 'Boru girdi modu': 'input_mode', 'Mevcut değerler korundu': 'kept', 'Kaynak boru seçimi UUID': 'source_uuid', 'Kaynak boru revizyonu': 'source_revision', 'Gözlenen revizyon': 'observed_revision', 'Boru seçimi UUID': 'selection_uuid', 'Boru seçimi revizyonu': 'selection_revision', 'Hesap durumu': 'record_status', 'Kural kontrol durumu': 'rule_status', 'Kaynak boru uygunluk durumu': 'upstream_status', 'Malzeme kimliği': 'material_id', 'Malzeme': 'material', 'Malzeme standardı': 'material_standard', 'Malzeme kaynağı': 'material_source', 'Snapshot şeması': 'schema', 'Hesap modeli': 'model', 'Bağlam revizyonu': 'context_revision', 'Doküman': 'document', 'Notlar': 'notes', 'Hesap / kapasite modu': 'capacity_mode', 'Hesap modu': 'calc_mode', 'Kapasite giriş türü': 'capacity_input'}
+LABEL_KEYS = {'Tarih / saat': 'date', 'Snapshot kimliği': 'snapshot', 'Hesap türü': 'stage', 'Proje kimliği': 'project_id', 'Sistem': 'system', 'Devre': 'circuit', 'Akışkan': 'fluid', 'Bağlı boru seçimi': 'linked_pipe', 'Kaynak / doğrulama': 'source_verification', 'Kullanılan değer': 'used', 'Önerilen değer': 'recommended', 'Seçim gerekçesi': 'selection_reason', 'Seçim dayanağı': 'basis', 'Bükme durumu': 'bend', 'Bükme yarıçapı': 'bend_radius', 'Anma çapı': 'nominal', 'Boru standardı': 'standard', 'Boru dış çapı': 'outside', 'Tavsiye edilen et kalınlığı': 'selected_wall', 'Manuel et kalınlığı': 'manual_wall', 'Et kalınlığı seçimi': 'wall_choice', 'Seçim notu': 'wall_choice_note', 'Boru girdi modu': 'input_mode', 'Mevcut değerler korundu': 'kept', 'Kaynak boru seçimi UUID': 'source_uuid', 'Kaynak boru revizyonu': 'source_revision', 'Gözlenen revizyon': 'observed_revision', 'Boru seçimi UUID': 'selection_uuid', 'Boru seçimi revizyonu': 'selection_revision', 'Hesap durumu': 'record_status', 'Kural kontrol durumu': 'rule_status', 'Kaynak boru uygunluk durumu': 'upstream_status', 'Malzeme kimliği': 'material_id', 'Malzeme': 'material', 'Malzeme standardı': 'material_standard', 'Malzeme kaynağı': 'material_source', 'Snapshot şeması': 'schema', 'Hesap modeli': 'model', 'Bağlam revizyonu': 'context_revision', 'Doküman': 'document', 'Notlar': 'notes', 'Hesap / kapasite modu': 'capacity_mode', 'Hesap modu': 'calc_mode', 'Kapasite giriş türü': 'capacity_input'}
 
 def _has_rule_children(node):
     """An overall status is redundant when a nested rule already names the missing item."""
@@ -132,7 +132,7 @@ def finalize_report(snapshot, report, language):
             parts.append(tr('report.source_required'))
         for step in report.formulas:
             for used in step.used_values:
-                if used.symbol == variable.symbol and used.used_value == variable.value and used.override_reason:
+                if used.symbol == variable.symbol and used.used_value == variable.value and used.is_overridden:
                     parts.append(tr('source.state.override'))
         return ' - '.join(dict.fromkeys(parts)) or tr('report.not_recorded')
     origins = {}
@@ -154,7 +154,7 @@ def finalize_report(snapshot, report, language):
                 tr('source.state.linked') if by_symbol.get(row.symbol) == 'inside_diameter_mm' and
                 (fire.get('pipe_selection') or {}).get('mode') == 'LINKED' else tr('source.state.manual')
                 if status == 'USER_PROJECT_ASSUMPTION' else tr('fire.ui.source.'+status))
-            if value.get('override_reason'): source += ' - '+tr('source.state.override')
+            if value.get('recommended_value') is not None and value['recommended_value'] != value.get('used_value'): source += ' - '+tr('source.state.override')
         label = tr('report.field.'+LABEL_KEYS[row.label]) if row.label in LABEL_KEYS else row.label
         value = snapshot.created_at.strftime('%Y-%m-%d %H:%M %z') if row.label=='Tarih / saat' else row.value
         return replace(row, label=label, source=source, value=value)

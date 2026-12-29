@@ -100,7 +100,7 @@ def test_persisted_report_survives_actual_library_and_project_changes(project_da
     project = projects.create_project('Original project')
     src = rows['sources'].reference
     velocity = EngineeringValue(used_value=2, recommended_value=1.5, unit='m/s', source=src,
-        symbol='V', override_policy=OverridePolicy.SUGGESTED, override_reason='Frozen override reason')
+        symbol='V', override_policy=OverridePolicy.SUGGESTED)
     used = request(provenance=PipeProvenance(design_velocity=velocity))
     result = PipeDesignV2Calculator().calculate(used, [candidate(dimension_source=src)])
     context = SystemContext(system=ContextReference(id=UUID(int=1), code='TEST', name_tr='Frozen system'))
@@ -117,7 +117,7 @@ def test_persisted_report_survives_actual_library_and_project_changes(project_da
     assert word_text(adapt_snapshot(historical)) == expected
     text = expected
     words = ReportLanguage('tr')
-    assert 'Frozen override reason' in text and words.number(1.5) in text and words.number(2) in text
+    assert words.number(1.5) in text and words.number(2) in text
     assert words.status('USER_SUPPLIED') in text and 'Changed source' not in text
     assert 'Frozen system' in text and 'Changed live project' not in text
 

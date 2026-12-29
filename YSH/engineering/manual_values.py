@@ -2,8 +2,8 @@
 
 A step of a calculation is *calculated* until the user types a number into its box.
 That number replaces the step's value, the steps after it continue from it, and the
-steps before it stay as calculated. Every hand-entered value carries a reason, and the
-value the calculator would have produced is kept next to it, so a report can show both.
+steps before it stay as calculated. The value the calculator would have produced is kept
+next to the hand-entered one, so a report can show both.
 
 This module is pure domain code: no user interface, no storage, no formulas.
 """
@@ -24,15 +24,15 @@ PIPE_LOSS = "hf"
 LOCAL_LOSS = "hL"
 SUCTION_PRESSURE_HEAD = "PE"
 VAPOUR_PRESSURE_HEAD = "Pb"
-# Pipe design: the minimum wall thickness s = s0 + c + b
-MINIMUM_WALL = "s"
+# Pipe design: the base wall thickness s0; the bend allowance b and the minimum wall s = s0 + c + b follow from it
+BASE_WALL = "s0"
 
 #: the steps of the hydraulic stage, in the order a page shows them (discharge and suction share them)
 HYDRAULIC_STEPS = (VELOCITY, REYNOLDS, RELATIVE_ROUGHNESS, FRICTION_FACTOR, PIPE_LOSS, LOCAL_LOSS)
 #: the two heads of the ENPY stage
 ENPY_STEPS = (SUCTION_PRESSURE_HEAD, VAPOUR_PRESSURE_HEAD)
 #: the one step of the pipe wall-thickness calculation that can be typed over
-WALL_STEPS = (MINIMUM_WALL,)
+WALL_STEPS = (BASE_WALL,)
 
 #: key -> (symbol shown in formulas, unit, field key used in validation messages, zero allowed)
 STEPS: Mapping[str, tuple[str, str, str, bool]] = {
@@ -44,21 +44,19 @@ STEPS: Mapping[str, tuple[str, str, str, bool]] = {
     LOCAL_LOSS: ("hL", "m", "result.local_loss", True),
     SUCTION_PRESSURE_HEAD: ("PE/(ρg)", "m", "result.suction_pressure_head", True),
     VAPOUR_PRESSURE_HEAD: ("Pb/(ρg)", "m", "result.vapour_pressure_head", True),
-    MINIMUM_WALL: ("s", "mm", "result.minimum_wall_thickness", False),
+    BASE_WALL: ("s0", "mm", "result.base_wall_thickness", False),
 }
 
-REASON_FIELD = "field.manual_reason"
 #: i18n key stored as the note of a hand-entered value's source: how the report and the Formula window recognise it.
 MANUAL_SOURCE_NOTE = "manual.source_note"
 
 
 @dataclass(frozen=True, slots=True)
 class ManualValue:
-    """One hand-entered step value and why it was entered."""
+    """One hand-entered step value."""
 
     key: str
     value: float
-    reason: str
 
     def __post_init__(self) -> None:
         if self.key not in STEPS:
@@ -70,10 +68,7 @@ class ManualValue:
         if self.value < 0 or (self.value == 0 and not zero_allowed):
             raise ValidationError(ValidationIssue(
                 "zero_or_greater" if zero_allowed else "greater_than_zero", field_key))
-        if not isinstance(self.reason, str) or not self.reason.strip():
-            raise ValidationError(ValidationIssue("manual_reason_required", REASON_FIELD))
         object.__setattr__(self, "value", float(self.value))
-        object.__setattr__(self, "reason", self.reason.strip())
 
     @property
     def symbol(self) -> str:
@@ -91,7 +86,6 @@ class ManualApplied:
     key: str
     value: float
     calculated: float | None
-    reason: str
 
     @property
     def symbol(self) -> str:
@@ -142,12 +136,12 @@ class ManualValues:
             if calculated is None:
                 raise ValueError(f"Step {key!r} has neither a calculated nor a hand-entered value")
             return calculated, None
-        return item.value, ManualApplied(key, item.value, calculated, item.reason)
+        return item.value, ManualApplied(key, item.value, calculated)
 
     # --- project file ---------------------------------------------------------------
     def to_state(self) -> dict[str, dict[str, object]]:
         """Plain data for the project file."""
-        return {item.key: {"value": item.value, "reason": item.reason} for item in self}
+        return {item.key: {"value": item.value} for item in self}
 
     @classmethod
     def from_state(cls, state: object) -> "ManualValues":
@@ -159,7 +153,7 @@ class ManualValues:
             if key not in STEPS or not isinstance(entry, Mapping):
                 continue
             try:
-                items.append(ManualValue(key, entry.get("value"), entry.get("reason")))  # type: ignore[arg-type]
+                items.append(ManualValue(key, entry.get("value")))  # type: ignore[arg-type]
             except (ValidationError, ValueError, TypeError):
                 continue
         return cls(tuple(items))

@@ -241,7 +241,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         if assumptions==self._assumptions:return
         self._assumptions=assumptions
         self._invalidate_result()
-    def _manual_changed(self,_key:str|None=None)->None:
+    def _manual_changed(self,_key:str)->None:
         """A result box was typed over or restored: the displayed result is no longer current."""
         self._mark_dirty();self._invalidate_result()
     def _invalidate_result(self,*_args:object)->None:

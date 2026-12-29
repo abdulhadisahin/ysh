@@ -313,8 +313,8 @@ def _write_body(doc, report, ui, tr):
             _table(doc,(tr("report.parameter"),tr("report.value")),selection_rows)
     if report.manual_values:
         doc.add_heading(tr("report.manual_values"),1)
-        _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.manual_calculated"),tr("report.manual_used"),tr("report.unit"),tr("manual.reason.label")),
-            [(ui.label(m.label,m.symbol,m.unit),_symbol(m.symbol),ui.number(m.calculated) if m.calculated is not None else "-",ui.number(m.used),ui.text(m.unit),ui.redact(m.reason)) for m in report.manual_values],language=report.language)
+        _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.manual_calculated"),tr("report.manual_used"),tr("report.unit")),
+            [(ui.label(m.label,m.symbol,m.unit),_symbol(m.symbol),ui.number(m.calculated) if m.calculated is not None else "-",ui.number(m.used),ui.text(m.unit)) for m in report.manual_values],language=report.language)
     if report.assumptions:
         doc.add_heading(tr("report.assumptions"),1)
         _table(doc,(tr("report.parameter"),tr("report.value"),tr("report.unit"),tr("report.assumptions.default")),

@@ -103,30 +103,20 @@ def a_set() -> ManualEntrySet:
     return boxes
 
 
-def test_the_set_collects_only_manual_boxes_with_the_one_reason() -> None:
+def test_the_set_collects_only_manual_boxes() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("0,017")
     boxes.entries["hL"].edit("40")
-    boxes.reason = "Moody diyagramından okundu"
     values = boxes.manual_values()
-    assert [(v.key, v.value, v.reason) for v in values] == [
-        ("f", 0.017, "Moody diyagramından okundu"), ("hL", 40.0, "Moody diyagramından okundu")]
+    assert [(v.key, v.value) for v in values] == [("f", 0.017), ("hL", 40.0)]
     assert boxes.count == 2
 
 
-def test_no_manual_box_means_no_values_and_no_reason_is_needed() -> None:
+def test_no_manual_box_means_no_values() -> None:
     assert not a_set().manual_values()
 
 
-def test_a_manual_box_without_a_reason_is_refused_by_name() -> None:
-    boxes = a_set()
-    boxes.entries["f"].edit("0,017")
-    with pytest.raises(ValidationError) as error:
-        boxes.manual_values()
-    assert error.value.issue.code == "manual_reason_required"
-
-
-def test_a_wrong_number_is_reported_before_the_missing_reason() -> None:
+def test_a_wrong_number_is_reported() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("abc")
     with pytest.raises(ValidationError) as error:
@@ -137,7 +127,6 @@ def test_a_wrong_number_is_reported_before_the_missing_reason() -> None:
 def test_a_value_the_step_cannot_take_is_refused() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("0")
-    boxes.reason = "x"
     with pytest.raises(ValidationError) as error:
         boxes.manual_values()
     assert error.value.issue.code == "greater_than_zero"
@@ -146,17 +135,16 @@ def test_a_value_the_step_cannot_take_is_refused() -> None:
 def test_show_result_gives_manual_boxes_their_calculated_note() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("0,017")
-    boxes.show_result({"f": 0.017, "hf": 10.0}, [ManualApplied("f", 0.017, 0.0155, "Moody")])
+    boxes.show_result({"f": 0.017, "hf": 10.0}, [ManualApplied("f", 0.017, 0.0155)])
     assert boxes.entries["f"].text == "0,017" and boxes.entries["f"].note == "0,0155"
     assert boxes.entries["hf"].text == "10,00"
 
 
-def test_project_file_round_trip_keeps_typed_text_and_the_reason_even_when_incomplete() -> None:
+def test_project_file_round_trip_keeps_typed_text_even_when_incomplete() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("0,01")
-    boxes.reason = ""
     state = boxes.to_state()
-    assert state == {"reason": "", "values": {"f": "0,01"}}
+    assert state == {"values": {"f": "0,01"}}
     restored = ManualEntrySet(("V", "Re", "k_Di", "f", "hf", "hL"))
     restored.load_state(state)
     assert restored.entries["f"].manual and restored.entries["f"].text == "0,01" and restored.count == 1
@@ -168,15 +156,14 @@ def test_loading_damaged_state_never_raises_and_resets() -> None:
     boxes.entries["f"].edit("0,01")
     for state in (None, [], "x", {"values": []}, {"values": {"zzz": "1", "f": 3, "hL": " "}, "reason": 5}):
         boxes.load_state(state)
-        assert boxes.count == 0 and boxes.reason == ""
+        assert boxes.count == 0
 
 
 def test_reset_forgets_everything() -> None:
     boxes = a_set()
     boxes.entries["f"].edit("0,01")
-    boxes.reason = "x"
     boxes.reset()
-    assert boxes.count == 0 and boxes.reason == "" and boxes.entries["f"].text == ""
+    assert boxes.count == 0 and boxes.entries["f"].text == ""
     assert isinstance(boxes.manual_values(), ManualValues)
 
 

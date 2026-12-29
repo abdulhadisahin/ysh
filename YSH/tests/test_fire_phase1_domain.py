@@ -38,12 +38,12 @@ def hw(**changes):
 
 
 def evidence(name, used, *, unit="1", status=FireSourceStatus.WORKBOOK_REFERENCE_ONLY,
-             recommended=None, reason=None):
+             recommended=None):
     source = SourceReference(source_type=SourceType.ENGINEERING_REFERENCE,
         document="Synthetic test evidence", verification_status=VerificationStatus.UNVERIFIED)
     value = EngineeringValue(used_value=used, unit=unit, source=source,
         override_policy=OverridePolicy.SUGGESTED if recommended is not None else OverridePolicy.USER_INPUT,
-        recommended_value=recommended, override_reason=reason)
+        recommended_value=recommended)
     return ParameterProvenance(field_name=name, engineering_value=value, source_status=status)
 
 
@@ -137,14 +137,13 @@ def test_unsupported_hw_is_blocked_even_with_zero_length(scope, status):
 
 @pytest.mark.parametrize("status", list(FireSourceStatus))
 def test_provenance_status_and_override_survive_without_upgrade(status):
-    item = evidence("foam_fraction",.03,status=status,recommended=.06,reason="Explicit project choice")
+    item = evidence("foam_fraction",.03,status=status,recommended=.06)
     result = calculate_foam_system(foam(provenance=(item,)))
     captured = result.input.provenance[0]
     assert captured is item
     assert captured.source_status is status
     assert captured.engineering_value.used_value == .03
     assert captured.engineering_value.recommended_value == .06
-    assert captured.engineering_value.override_reason == "Explicit project choice"
     assert captured.engineering_value.source.verification_status is VerificationStatus.UNVERIFIED
 
 
@@ -163,8 +162,6 @@ def test_missing_metadata_is_not_fabricated_and_mutable_metadata_rejected():
     assert calculate_foam_system(foam()).input.provenance == ()
     with pytest.raises(TypeError):
         foam(provenance=[])
-    with pytest.raises(ValueError):
-        evidence("foam_fraction",.03,recommended=.06)
 
 
 @pytest.mark.parametrize("forward,back,value,expected", [

@@ -40,8 +40,7 @@ def context():
 def foam(override=False):
     extra={}
     if override:
-        extra['foam_fraction']=parameter('foam_fraction',.06,'1',recommended=.03,
-            reason='Project-selected approved concentrate')
+        extra['foam_fraction']=parameter('foam_fraction',.06,'1',recommended=.03)
     return foam_calculate(foam_request(context=context(),case_id=UUID(int=76),revision=3,**extra))
 
 
@@ -76,13 +75,11 @@ def test_foam_override_used_recommended_reason_and_sources_survive_report():
     restored=CalculationSnapshot.from_payload(snapshot.to_payload())
     used=restored.formula_steps[1].used_values[0]
     assert used.recommended_value==.03 and used.used_value==.06
-    assert used.override_reason=='Project-selected approved concentrate'
     assert used.source.document=='Explicit test criteria'
     assert restored.formula_steps[-1].result_value==1890
     report=adapt_snapshot(restored)
     assert report.results[-1].value==1890
     text=word_text(report)
-    assert 'Project-selected approved concentrate' in text
     assert '3,00' in text and '6,00' in text and '1890,00' in text
     assert {row.value for row in report.selections if row.symbol=='Cfoam' and row.unit=='%'}>={3,6}
 

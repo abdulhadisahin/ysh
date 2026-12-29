@@ -113,7 +113,7 @@ def test_standard_names_match_the_library_seeds():
     from database.asme_b36_19_pipe_size_seed import STANDARDS
     from database.en_10220_pipe_size_seed import EN_10220_STANDARD, EN_10220_STANDARD_CODE
     seeded = {code: name for code, name, _description, _sizes in STANDARDS} | {EN_10220_STANDARD_CODE: EN_10220_STANDARD}
-    assert seeded == STANDARD_NAMES
+    assert seeded | {'CUNI_EEMUA_234': 'CuNi10Fe · EEMUA 234 (16 bar)'} == STANDARD_NAMES
     assert standard_name('SOME_NEW_CODE') == 'SOME NEW CODE' and standard_name(None) is None
 
 

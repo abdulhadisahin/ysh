@@ -82,11 +82,10 @@ def test_optional_sections_and_override_visibility() -> None:
     s=step('x','Q',2,'m³/h','Q',(),0)
     assert [x.key for x in step_sections(s,TR.__getitem__)]==['formula','result']
     value=EngineeringValue(used_value=3,recommended_value=2,unit='mm',symbol='c',
-        source=SourceReference(source_type=SourceType.D243_CRITERION),override_policy=OverridePolicy.SUGGESTED,
-        override_reason='Explicit project override')
+        source=SourceReference(source_type=SourceType.D243_CRITERION),override_policy=OverridePolicy.SUGGESTED)
     sections=step_sections(replace(s,used_values=(value,)),TR.__getitem__)
     text='\n'.join(section.text for section in sections)
-    assert '2,00' in text and '3,00' in text and value.override_reason in text
+    assert '2,00' in text and '3,00' in text
     assert TR['formula2.reason.D243_CRITERION'] in text
     assert TR['formula2.source_type.TL_RULE'] not in text
 

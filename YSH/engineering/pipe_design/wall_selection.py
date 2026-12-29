@@ -24,11 +24,13 @@ TOLERANCE_MM = 1e-9
 LISTED_TOLERANCE_MM = 1e-6
 RECOMMENDED = 'RECOMMENDED'
 MANUAL = 'MANUAL'
+CALCULATED = 'CALCULATED'  # hand-over only: no standard wall reaches the minimum, so the minimum itself is handed over
 MODES = (RECOMMENDED, MANUAL)
 
 # Fixed texts: report translation matches whole strings, so these must not be formatted per call.
 WALL_NOTES = {
     RECOMMENDED: "Pipe Design recommended nominal wall and entered outside diameter.",
+    CALCULATED: "Pipe Design calculated minimum wall and entered outside diameter.",
     MANUAL: "Pipe Design wall chosen by the user and entered outside diameter.",
 }
 FIELD_KEY = 'field.wall_thickness'

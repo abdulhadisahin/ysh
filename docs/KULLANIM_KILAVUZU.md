@@ -345,17 +345,13 @@ açılır.
 Formüller: **s₀ = da · pc / (20 · σ · v + pc)**, **b = 0,4 · (da / R) · s₀**,
 **s = s₀ + c + b**.
 
-**Minimum et kalınlığını elle değiştirme.** *Et Kalınlığı Hesapla* düğmesinin üstündeki **Minimum et kalınlığı s**
-kutusu hesaplanan s değerini gösterir. Bu kutuya sayı yazarsanız (örneğin proje belgenizdeki değeri) etiket
-**Hesaplanan**dan **Manuel**e döner ve bir **Gerekçe** yazmanız gerekir; **Et Kalınlığı Hesapla**'ya basınca s
-yazdığınız değer olur ve gri not programın hesapladığı değeri gösterir. Sonraki adımlar (Türk Loydu asgari
-karşılaştırması, standart et kalınlığı listesi, **Et Kalınlığı Seçimi**, Basma ve Emme'ye aktarım) yazdığınız
-değerden devam eder; σ, s₀, b ve c hesaplanmış kalır. Yazdığınız değer hesaplananın altında da olabilir,
-program kural kontrolü yapmaz; Türk Loydu asgari et kalınlığı ise standart et listesinde yine uygulanır.
-Kutuyu boş bırakırsanız ya da **↺ Hesaplanan**a basarsanız hesaplanan değere dönülür. Formül penceresi ve Word
-raporu (**Elle Değiştirilen Değerler** tablosu) değeri, hesaplananı ve gerekçeyi birlikte gösterir; yazdığınız
-değer proje dosyasında saklanır. Elle bir **Manuel et kalınlığı** seçmek (aşağıdaki **Et Kalınlığı Seçimi** kartı)
-ayrı bir işlemdir: o, hesaplanan minimumdan *az olmamak* şartıyla standart bir et kalınlığı seçer.
+**Temel et kalınlığını (s₀) elle değiştirme.** *Et Kalınlığı Hesapla* düğmesinin üstündeki **Temel et kalınlığı s0**
+kutusu hesaplanan s₀ değerini gösterir. Bu kutuya sayı yazıp **Et Kalınlığı Hesapla**'ya basarsanız bükme payı b, minimum
+et kalınlığı s ve standart et seçenekleri yazdığınız s₀'dan devam eder. Etiket **Hesaplanan**dan **Manuel**e döner, gri not
+programın hesapladığı değeri gösterir. Kutuyu boş bırakırsanız ya da **↺ Hesaplanan**a basarsanız hesaplanan değere dönülür.
+Formül penceresi ve Word raporu (**Elle Değiştirilen Değerler** tablosu) iki değeri birlikte gösterir; yazdığınız değer proje
+dosyasında saklanır. Program yazılan değere kural kontrolü yapmaz; Türk Loydu asgari et kalınlığı standart et listesinde yine
+uygulanır.
 
 **Emniyet katsayısı tablosu.** *Gelişmiş ▸* altındaki **Emniyet katsayısı tablosu** düğmesi, Türk Loydu
 Askeri Gemi Kuralları (Ocak 2022) Cilt E, Kısım 107, Bölüm 8, Tablo 8.9'u (s. 8-18) açar. İzin verilen
@@ -400,7 +396,7 @@ kararı size bırakır:
 2. Minimumdan az olmayan **en yakın üç standart et kalınlığı** listelenir (azdan çoğa).
    Her satırda et kalınlığı, o et kalınlığıyla **iç çap** ve minimuma göre **fark** vardır;
    ilk satır **Önerilen**dir (en ince uygun değer). Minimuma tam eşit bir standart değer
-   uygundur. Değerler, malzemeye özel doğrulanmış tablodan (CuNi: EEMUA 234/1 16 bar;
+   uygundur. Değerler, malzemeye özel doğrulanmış tablodan (CuNi: EEMUA 234/1 16 bar, yetmezse 20 bar;
    paslanmaz: ISO 4200) ya da tablo yoksa seçili **boru standardının** kütüphane
    satırlarından, girdiğiniz **dış çapa** göre alınır. Hiçbiri uygun değilse kart bunu
    yazar ve **Manuel** değer girmenizi ister.
@@ -543,11 +539,8 @@ sonuçta bu yüksekliğin bar cinsinden basınç karşılığı da gösterilir.
   **Hesaplanan**dan **Manuel**e döner ve gri bir not programın hesapladığı değeri gösterir. Sonraki
   adımlar yazdığınız değerden devam eder, önceki adımlar hesaplanmış kalır. Kutuyu boş bırakır ya da
   hesaplanan değeri yazarsanız (ya da **↺ Hesaplanan** düğmesine basarsanız) kutu yeniden hesaplanana döner.
-  Bir ya da daha fazla değer elle değişmişse kartın altında bir **Gerekçe** kutusu çıkar ve doldurulması
-  zorunludur (hazır öneriler: *Moody diyagramından okundu*, *Proje belgesindeki değer*, *Üretici verisi*;
-  kendi gerekçenizi de yazabilirsiniz). Yazdıkça eski sonuç silinir; **Hesapla**ya basınca yazdığınız değer
-  kullanılır. Formül penceresi ve Word raporu elle girilen değeri, hesaplanan değeri ve gerekçeyi birlikte
-  gösterir (raporda ayrı bir **Elle Değiştirilen Değerler** tablosu), yazdığınız değerler proje dosyasında
+  Yazdıkça eski sonuç silinir; **Hesapla**ya basınca yazdığınız değer kullanılır. Formül penceresi ve Word raporu elle
+  girilen değeri hesaplanan değerle birlikte gösterir (raporda ayrı bir **Elle Değiştirilen Değerler** tablosu), yazdığınız değerler proje dosyasında
   saklanır. Hiçbir şey elle değiştirilmediyse sonuçlar öncekiyle birebir aynıdır. Toplam değerler (Hs, P,
   ENPY, toplam kayıp) hep hesaplanır; elle yalnızca ara adımlar değiştirilir.
 - **Pürüzlülük kutusu.** Standart (malzeme kütüphanesinden) pürüzlülük gösterilirken kutuya doğrudan
@@ -580,7 +573,7 @@ satırına yazarsınız (bkz. 4): fark o paydan küçük kalınca ayrı bir uyar
 ister.
 
 Sonuç kartındaki ara değerler (V, Re, ε/D, f, hf, hL ve ENPY aşamasındaki PE/(ρg) ile Pb/(ρg)) 5.3'teki
-gibi elle değiştirilebilir ve tek bir **Gerekçe** kutusu kullanır. Hidrolik bir değer yazarsanız iki aşama da
+gibi elle değiştirilebilir. Hidrolik bir değer yazarsanız iki aşama da
 yeniden hesap ister, PE/(ρg) ya da Pb/(ρg) yazarsanız yalnızca ENPY aşaması. Pürüzlülük kutusuna yazınca
 kaynak seçimi yine kendiliğinden **Manuel**e döner.
 
@@ -599,8 +592,7 @@ Korunan alan, uygulama yoğunluğu, uygulama süresi ve köpük konsantre oranı
   girdileridir. Örneklerde geçen 5 L/(dk·m²) ve 30 dk, genel bir mevzuat değeri
   değildir.
 - Girdileri kütüphanedeki Yangın kayıtlarından alabilir (**Kütüphane**) ya da
-  elle yazabilirsiniz. Kütüphane önerisinden farklı bir değer kullanırsanız
-  gerekçe yazmanız istenebilir.
+  elle yazabilirsiniz.
 
 ### 5.6 Hazen-Williams (Yangın)
 
@@ -694,7 +686,7 @@ Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühe
 Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
 alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri elle
 değiştirdiyseniz (5.3) **Kullanılan Katsayılar / Seçimler**in ardına **Elle Değiştirilen
-Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer, birim ve gerekçe.
+Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer ve birim.
 Hesap kabullerinden (4) biri varsayılandan farklıysa **Hesap Kabulleri** tablosu da eklenir: yalnızca farklı olan kabul,
 kullanılan değeri ve yerine geçtiği varsayılanla yazılır (ör. g = 9,81 m/s², varsayılan 9,80665). İstenen emniyet payı
 yalnızca Emme / ENPY raporunda, CuNi gerilmesi yalnızca CuNi10Fe ile yapılmış Boru Tasarımı raporunda yer alır. Hepsi varsayılansa bu
@@ -798,7 +790,7 @@ Birçok alanda değerin nereden geldiğini gösteren bir durum etiketi görürs�
 | **Manuel** | Sizin yazdığınız değer. Önerilen bir değer yoksa manuel değer "değiştirme" sayılmaz. |
 | **Kütüphane** | Açıkça seçtiğiniz bir kütüphane kaydından gelen öneri/kaynak. |
 | **Bağlı** | Başka bir sonuçtan (örneğin Boru Tasarımı) alınmış; kimliği ve uygulanmış sürümü saklanır. |
-| **Değiştirildi** | Önerilenden farklı bir değer kullanıyorsunuz; gerekiyorsa gerekçe girilir. |
+| **Değiştirildi** | Önerilenden farklı bir değer kullanıyorsunuz. |
 | **Güncel değil** | Kaynak sonradan değişmiş ya da kaybolmuş; uygulanmış değer henüz yenilenmemiştir. |
 | **Kaynak gerekli** | Değer için doğrulanmış kaynak yok; hesap yapılabilir ama sonucu kaynak olmadan kullanmayın. |
 
@@ -902,10 +894,13 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
   Excel'le karşılaştırmak için **Excel çalışma kitabı değerleri** düğmesi vardır. Varsayılandan farklı bir kabul Word
   raporuna "Hesap Kabulleri" tablosuyla yazılır.
 - **Ara değerler elle değiştirilebilir.** Basma ve Emme sonuç kartındaki V, Re, ε/D, f, hf, hL (ENPY'de PE/(ρg) ve Pb/(ρg)),
-  Boru Tasarımı'nda da asgari et kalınlığı s sonuç kutusuna yazılarak değiştirilir; değişiklik gerekçesiyle raporda "Elle
+  Boru Tasarımı'nda da temel et kalınlığı s₀ kutusuna yazılarak değiştirilir; değişiklik raporda "Elle
   Değiştirilen Değerler" tablosunda görünür (5.3).
 - **Pürüzlülük (ε).** Standart/Manuel seçimi kalktı: standart ε'nun yazılı olduğu kutuya yazmak kaynağı kendiliğinden elle girilmiş yapar.
   f ve ε/D artık ekranda iki ondalığa yuvarlanmaz (f 0,02508 gibi görünür).
+- **CuNi boru ölçüleri.** Boru Standardı listesinde **CuNi10Fe · EEMUA 234 (16 bar)** vardır; çap önerisi CuNi borunun kendi DN'lerinden
+  gelir (DN250 = 267 mm; çelikte 273 mm). Çelik ölçüsü yazılırsa kart CuNi ölçüsünü tek düğmeyle önerir. 16 bar serisi yetmezse 20 bar serisi önerilir.
+- **Boru Tasarımı sonucu her malzemede Basma ve Emme'ye aktarılır.** Standart et bulunamasa bile hesaplanan minimum aktarılır.
 - **CuNi10Fe1Mn** yakıt projelerinde de seçilebilir (68 MPa ve EEMUA serisi için doğrulamayı siz yaparsınız).
 - **Daha anlaşılır uyarılar.** Hız ve kaynak kuralı uyarıları artık "değer referans aralığının üstünde" gibi cümlelerle yazılır;
   sayılar ondalık virgülle, referans "en çok 7 m/s" ya da "1 – 6 m/s" biçimindedir. Word raporunda ham anahtar adı çıkan hız

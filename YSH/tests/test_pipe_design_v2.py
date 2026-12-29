@@ -243,7 +243,7 @@ def test_phase2_overrides_and_independent_source_classes_are_preserved():
     corrosion = EngineeringValue(
         used_value=2.2, recommended_value=1, unit="mm", symbol="c",
         source=SourceReference(source_type=SourceType.TL_RULE, verification_status=VerificationStatus.UNVERIFIED),
-        override_policy=OverridePolicy.SUGGESTED, override_reason="Synthetic user correction",
+        override_policy=OverridePolicy.SUGGESTED,
     )
     velocity = fuel_velocity_criterion()
     assert velocity.used_value == 7 and velocity.source.source_type is SourceType.D243_CRITERION

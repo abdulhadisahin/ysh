@@ -32,7 +32,7 @@ class FireWorkspace:
     def __init__(self):
         self.fields = {kind:dict.fromkeys(spec,'') for kind,spec in (('foam',FOAM_FIELDS),('hw',HW_FIELDS))}
         self.metadata = {kind:{name:{'status':('SOURCE_REQUIRED' if name=='hazen_williams_c' else
-            'USER_PROJECT_ASSUMPTION'),'document':'','recommended':'','reason':''} for name in spec}
+            'USER_PROJECT_ASSUMPTION'),'document':'','recommended':''} for name in spec}
             for kind,spec in (('foam',FOAM_FIELDS),('hw',HW_FIELDS))}
         self.library_inputs=FireLibraryInputs()
         self.active = 'foam'
@@ -112,7 +112,6 @@ class FireWorkspace:
             document=record.source.document if record.source and record.source.document else '',status=record.source_status.value)
         if not update:
             self.fields[kind][name]=repr(displayed)
-            self.metadata[kind][name]['reason']=''
         else:self.fields[kind][name]=used
         self.invalidate(kind)
 
@@ -120,7 +119,7 @@ class FireWorkspace:
         """Detach a field from the library and mark it a project assumption."""
         self.library_inputs.links.pop(name,None);self.library_inputs.stale.pop(name,None)
         self.library_inputs.kept.pop(name,None)
-        self.metadata[kind][name].update(recommended='',reason='',status='USER_PROJECT_ASSUMPTION')
+        self.metadata[kind][name].update(recommended='',status='USER_PROJECT_ASSUMPTION')
         self.invalidate(kind)
 
     def observe_library(self,resolver):
@@ -148,22 +147,17 @@ class FireWorkspace:
                 value=linked.value
             if not linked.applicable(self.library_inputs.contexts[kind],self.library_service(kind)):
                 raise ValidationError(ValidationIssue('fire_library_context',key))
-            if value!=linked.value and not meta['reason'].strip():
-                raise ValidationError(ValidationIssue('fire_override_reason',key))
             evidence=EngineeringValue(used_value=value,unit=linked.unit,source=linked.source,
                 override_policy=OverridePolicy.SUGGESTED,recommended_value=linked.value,
-                override_reason=meta['reason'] if value!=linked.value else None,
                 selection_reason=linked.evidence_reason())
             return ParameterProvenance(field_name=name,engineering_value=evidence,source_status=linked.source_status)
 
         recommended=parse(meta['recommended']) if meta['recommended'].strip() else None
-        if recommended is not None and value!=recommended and not meta['reason'].strip():
-            raise ValidationError(ValidationIssue('fire_override_reason',key))
         evidence=EngineeringValue(used_value=value,unit='1' if name=='foam_fraction' else unit,
             source=SourceReference(source_type=SourceType.PROJECT_CRITERION,
                 document=meta['document'] or None,verification_status=VerificationStatus.USER_SUPPLIED),
             override_policy=OverridePolicy.SUGGESTED if recommended is not None else OverridePolicy.USER_INPUT,
-            recommended_value=recommended,override_reason=meta['reason'] if recommended is not None and value!=recommended else None)
+            recommended_value=recommended)
         status=FireSourceStatus(meta['status'])
         if status in (FireSourceStatus.SOURCE_VERIFIED,FireSourceStatus.SOURCE_VERIFIED_CONTEXT_DEPENDENT,
                       FireSourceStatus.DERIVED_FROM_VERIFIED_RULE):
@@ -205,7 +199,6 @@ class FireWorkspace:
                 'record':self.library_inputs.links[name].to_payload(),
                 'used_value':item.engineering_value.used_value,
                 'recommended_value':item.engineering_value.recommended_value,
-                'override_reason':item.engineering_value.override_reason,
                 'kept_current':self.library_inputs.kept.get(name,False)} for name,item in linked.items()}
             self.snapshots[kind]=replace(self.snapshots[kind],evidence_json=canonical(evidence))
         return result
@@ -229,11 +222,11 @@ class FireWorkspace:
                 text=state['fields'][kind][name]
                 if not isinstance(text,str):raise ValueError('Invalid Fire text')
                 draft.fields[kind][name]=text
-                meta=state['metadata'][kind][name]
+                meta=dict(state['metadata'][kind][name]);meta.pop('reason',None)  # older projects saved a reason
                 if set(meta)!=set(draft.metadata[kind][name]) or not all(isinstance(v,str) for v in meta.values()):
                     raise ValueError('Invalid Fire metadata')
                 FireSourceStatus(meta['status'])
-                draft.metadata[kind][name]=dict(meta)
+                draft.metadata[kind][name]=meta
         draft.active=state['active'];draft.service=HWService(state['service']);draft.mode=PipeInputMode(state['mode'])
         draft.pipe=pipe_input_from_dict(state['pipe'])
         draft.library_inputs=FireLibraryInputs.from_payload(state.get('library_inputs'))

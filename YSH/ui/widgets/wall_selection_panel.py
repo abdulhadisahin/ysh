@@ -35,6 +35,8 @@ class WallPanelView:
     basis_text: str = ''
     rows: tuple[WallRowView, ...] = ()
     empty_text: str = ''
+    suggestion_text: str = ''
+    suggestion_button: str = ''
     mode: str = RECOMMENDED
     manual_text: str = ''
     selected_text: str = ''
@@ -49,7 +51,7 @@ class WallSelectionPanel(SurfaceCard):
 
     def __init__(self, parent: tk.Misc, translate: Callable[..., str], *,
                  on_mode: Callable[[str], None], on_apply: Callable[[str], None],
-                 on_pick: Callable[[float], None]) -> None:
+                 on_pick: Callable[[float], None], on_suggestion: Callable[[], None]) -> None:
         super().__init__(parent, translate('wall.choice.title'), style='PipeInputCard.TFrame',
                          title_style='PipeInputCardTitle.TLabel', content_style='PipeInputCardContent.TFrame',
                          accent_style='PipeResultAccent.TFrame', padding=(10, 8))
@@ -78,8 +80,15 @@ class WallSelectionPanel(SurfaceCard):
         self._empty = ttk.Label(body, text='', style='PipeSourceWarning.TLabel', wraplength=420)
         self._empty.grid(row=3, column=0, columnspan=2, sticky='w', pady=(SM, 0))
 
+        self._suggestion = ttk.Frame(body, style='PipeInputCardContent.TFrame')
+        self._suggestion.grid(row=4, column=0, columnspan=2, sticky='w', pady=(SM, 0))
+        self._suggestion_label = ttk.Label(self._suggestion, style='PipeField.TLabel')
+        self._suggestion_label.grid(row=0, column=0, sticky='w')
+        self._suggestion_button = ttk.Button(self._suggestion, style='PipeSecondary.TButton', command=on_suggestion)
+        self._suggestion_button.grid(row=0, column=1, sticky='w', padx=(MD, 0))
+
         choice = ttk.Frame(body, style='PipeInputCardContent.TFrame')
-        choice.grid(row=4, column=0, columnspan=2, sticky='w', pady=(MD, 0))
+        choice.grid(row=5, column=0, columnspan=2, sticky='w', pady=(MD, 0))
         self._recommended_button = ttk.Radiobutton(choice, text=translate('wall.choice.mode_recommended'),
             value=RECOMMENDED, variable=self.mode, style='PipeChoice.TRadiobutton',
             command=lambda: self._on_mode(RECOMMENDED))
@@ -98,13 +107,13 @@ class WallSelectionPanel(SurfaceCard):
 
         self._selected_key = 'wall.choice.selected'
         self._selected_label = ttk.Label(body, text=translate(self._selected_key), style='PipeField.TLabel')
-        self._selected_label.grid(row=5, column=0, sticky='w', pady=(MD, 0))
+        self._selected_label.grid(row=6, column=0, sticky='w', pady=(MD, 0))
         self._selected_value = ttk.Label(body, textvariable=self._selected, style='PipeInputValue.TLabel')
-        self._selected_value.grid(row=5, column=1, sticky='w', padx=(MD, 0), pady=(MD, 0))
+        self._selected_value.grid(row=6, column=1, sticky='w', padx=(MD, 0), pady=(MD, 0))
         self._detail_label = ttk.Label(body, textvariable=self._detail, style='PipeUnit.TLabel', wraplength=420)
-        self._detail_label.grid(row=6, column=0, columnspan=2, sticky='w')
+        self._detail_label.grid(row=7, column=0, columnspan=2, sticky='w')
         self._message = ttk.Label(body, text='', style='PipeInfo.TLabel', wraplength=420)
-        self._message.grid(row=7, column=0, columnspan=2, sticky='w', pady=(SM, 0))
+        self._message.grid(row=8, column=0, columnspan=2, sticky='w', pady=(SM, 0))
         self.bind('<Configure>', self._wrap, add='+')
 
     def _apply(self) -> None:
@@ -123,7 +132,7 @@ class WallSelectionPanel(SurfaceCard):
     def _sync_states(self) -> None:
         base = 'normal' if self._enabled else 'disabled'
         manual = 'normal' if self._enabled and self._manual_mode else 'disabled'
-        for button in (self._recommended_button, self._manual_button):
+        for button in (self._recommended_button, self._manual_button, self._suggestion_button):
             button.configure(state=base)
         self._entry.configure(state=manual)
         self._apply_button.configure(state=manual)
@@ -162,6 +171,11 @@ class WallSelectionPanel(SurfaceCard):
                     cell.grid(row=index, column=column, sticky='w', padx=(0, MD), pady=1)
                     cell.bind('<Button-1>', lambda _event, wall=row.wall_mm: self._on_pick(wall))
                     self._row_widgets.append(cell)
+        # an emptied frame keeps its old height, so a table without rows is taken out of the card
+        (self._table.grid if view.rows else self._table.grid_remove)()
+        self._suggestion_label.configure(text=view.suggestion_text)
+        self._suggestion_button.configure(text=view.suggestion_button)
+        (self._suggestion.grid if view.suggestion_text else self._suggestion.grid_remove)()
         self._empty.configure(text=view.empty_text)
         (self._empty.grid if view.empty_text else self._empty.grid_remove)()
         self.mode.set(view.mode)

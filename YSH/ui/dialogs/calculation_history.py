@@ -178,10 +178,11 @@ class CalculationHistoryWindow(tk.Toplevel):
         for i,source in enumerate(sources):
             text=' · '.join(tr('formula2.'+name+'.'+source[name]) for name in ('source_type','verification_status') if source.get(name))
             self._text(provenance.body,text or '—',row=i)
-        overrides=[v for step in evidence.get('steps',()) for v in step.get('used_values',()) if v.get('override_reason')]
+        overrides=[v for step in evidence.get('steps',()) for v in step.get('used_values',())
+                   if v.get('recommended_value') is not None and v['recommended_value']!=v.get('used_value')]
         for i,value in enumerate(overrides,len(sources)):
             recommended,used=historical_override_values(module,value)
-            text=f"{tr('formula2.overridden')} · {value.get('symbol') or ''}\n{tr('formula2.recommended')}: {recommended} · {tr('formula2.used')}: {used}\n{value['override_reason']}"
+            text=f"{tr('formula2.overridden')} · {value.get('symbol') or ''}\n{tr('formula2.recommended')}: {recommended} · {tr('formula2.used')}: {used}"
             self._text(provenance.body,text,row=i)
         metadata=DetailDisclosure(self._body,tr('history.visual.diagnostics'),style='History.Body.TFrame',body_style='History.Body.TFrame')
         metadata.grid(row=7,column=0,sticky='ew',pady=(0,SM))

@@ -50,7 +50,7 @@ def test_all_modules_history_and_stale_links_survive_project_reopen(tmp_path, mo
     source = SourceReference(source_type=SourceType.ENGINEERING_REFERENCE,
                              document='ACCEPTANCE FIXTURE ONLY', revision='A')
     velocity = EngineeringValue(used_value=2, recommended_value=1.5, unit='m/s', symbol='V',
-        source=source, override_policy=OverridePolicy.SUGGESTED, override_reason='Synthetic project choice')
+        source=source, override_policy=OverridePolicy.SUGGESTED)
     used = request(bend_allowance_enabled=bend, bend_radius_mm=300 if bend else None,
                    provenance=PipeProvenance(design_velocity=velocity))
     geometry = candidate(od=110, wall=4, inside=101, dimension_source=source)

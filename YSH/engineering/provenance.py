@@ -102,9 +102,8 @@ class EngineeringValue:
 
     LOCKED and SUGGESTED require a recommendation. LOCKED requires equality.
     USER_INPUT has no recommendation: edits are direct input, not overrides.
-    SUGGESTED may differ only with a nonempty override reason. Returning to the
-    recommendation clears the override and its reason. Constructing or replacing
-    the dataclass enforces the same rules as ``with_used_value``.
+    SUGGESTED may differ from its recommendation; both numbers are kept. Constructing
+    or replacing the dataclass enforces the same rules as ``with_used_value``.
     """
 
     used_value: float | int
@@ -115,7 +114,6 @@ class EngineeringValue:
     terminology_key: str | None = None
     selection_reason: str | None = None
     recommended_value: float | int | None = None
-    override_reason: str | None = None
 
     def __post_init__(self) -> None:
         _number("used_value", self.used_value)
@@ -125,7 +123,7 @@ class EngineeringValue:
             raise TypeError("source must be a SourceReference")
         if not isinstance(self.override_policy, OverridePolicy):
             raise TypeError("override_policy must be an OverridePolicy")
-        for name in ("symbol", "terminology_key", "selection_reason", "override_reason"):
+        for name in ("symbol", "terminology_key", "selection_reason"):
             _optional_text(name, getattr(self, name))
         if self.recommended_value is not None:
             _number("recommended_value", self.recommended_value)
@@ -134,13 +132,8 @@ class EngineeringValue:
                 raise ValueError("USER_INPUT has no recommendation; use SUGGESTED instead")
         elif self.recommended_value is None:
             raise ValueError("LOCKED and SUGGESTED require a recommended_value")
-        if self.is_overridden:
-            if not self.override_allowed:
-                raise ValueError("A locked value cannot be overridden")
-            if not self.override_reason or not self.override_reason.strip():
-                raise ValueError("An override requires a nonempty override_reason")
-        elif self.override_reason is not None:
-            raise ValueError("override_reason requires an actual override")
+        if self.is_overridden and not self.override_allowed:
+            raise ValueError("A locked value cannot be overridden")
 
     @property
     def value(self) -> float | int:
@@ -156,8 +149,6 @@ class EngineeringValue:
     def is_overridden(self) -> bool:
         return self.recommended_value is not None and self.used_value != self.recommended_value
 
-    def with_used_value(
-        self, used_value: float | int, *, override_reason: str | None = None
-    ) -> EngineeringValue:
+    def with_used_value(self, used_value: float | int) -> EngineeringValue:
         """Return a validated copy; preserve the original recommendation/source."""
-        return replace(self, used_value=used_value, override_reason=override_reason)
+        return replace(self, used_value=used_value)

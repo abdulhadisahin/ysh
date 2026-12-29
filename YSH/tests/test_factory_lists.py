@@ -232,7 +232,7 @@ def test_step_22_turns_the_users_nine_ships_into_factory_ships_and_drops_the_unc
         assert (ship.fuel_capacity_m3, ship.pump_capacity_m3h, ship.source) == (fuel, pump, SHIP_LIST_SOURCE), name
     assert str(by_name(stored, "TCG DERYA").id) == "00000000-0000-0000-0000-000000000004"  # the user's own row, not a copy
     with closing(sqlite3.connect(path)) as c:
-        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == 22
+        assert c.execute("SELECT version FROM schema_version").fetchone()[0] == LibraryDatabase.SCHEMA_VERSION
     LibraryDatabase(path).initialize()  # a second start changes nothing
     assert len(PumpReferenceService(PumpReferenceRepository(LibraryDatabase(path))).get_all_references()) == 18
 

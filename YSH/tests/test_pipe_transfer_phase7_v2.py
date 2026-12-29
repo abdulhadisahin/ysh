@@ -208,7 +208,7 @@ def test_project_publish_and_remove_never_apply_or_calculate():
 
 def test_full_selection_primitive_json_roundtrip_with_provenance():
     engineering=EngineeringValue(used_value=3,unit='m/s',source=SOURCE,
-        override_policy=OverridePolicy.SUGGESTED,recommended_value=2,override_reason='test override')
+        override_policy=OverridePolicy.SUGGESTED,recommended_value=2)
     result=selection(provenance=PipeProvenance(design_velocity=engineering, material_standard=SOURCE),
         allowable_stress=RuleValue(100,DesignStatus.SUCCESS,SOURCE,'test only'),
         manufacturing_tolerance=RuleValue(None,DesignStatus.SOURCE_REQUIRED),

@@ -48,12 +48,10 @@ def test_source_aware_foam_formula_report_snapshot_history_and_stale(shell,libra
         panel.action('application_density_lpm_m2','use')
         assert page.model.library_inputs.links['application_density_lpm_m2'].id==item.id
         view.variables['application_density_lpm_m2'].set('6')
-        view.meta_vars['application_density_lpm_m2']['reason'].set('TEST_ONLY approved override')
         view.calculate();root.update()
         assert page.model.results['foam'].domain_result.foam_concentrate_volume_l==1134
         snapshot=page.model.snapshots['foam'];before=snapshot.to_json()
         assert view.result_labels[0].winfo_viewable() and 'Vfoam' in view.result_labels[0].cget('text')
-        assert all(widget.grid_info() for widget in panel.reasons['application_density_lpm_m2'])
         view.formula.toggle();root.update()
         assert view.formula._dialog.winfo_exists() and view.formula._steps==snapshot.formula_steps
         view.formula._close_dialog()

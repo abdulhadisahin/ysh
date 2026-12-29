@@ -23,8 +23,7 @@ def test_cuni_allowable_stress_is_direct(material_service,pipe_size_service,engi
     assert result.wall_thickness.base_wall_thickness_mm==diameter*8/(20*68+8)
     rule=result.trace['allowable_stress_rule']
     assert rule['source']=='DPO Standardı' and not rule['tl_temperature_verified']
-    # Only EEMUA 144 ODs have a recorded nominal wall; others (e.g. 20 mm) stay unresolved.
-    assert result.wall_thickness.selected_standard_wall_thickness_mm=={108.:3.,159.:3.,508.:8.5}.get(diameter)
+    assert result.wall_thickness.selected_standard_wall_thickness_mm=={20.:2.,108.:3.,159.:3.,508.:8.5}.get(diameter)
     from engineering.formula.pipe import legacy_pipe_steps
     stress=next(s for s in legacy_pipe_steps(result) if s.step_id=='pipe.stress')
     assert stress.formula_text=='σallow = σCuNi'  # symbolic: the value is a bound variable, so a changed assumption never contradicts the text
@@ -93,29 +92,24 @@ def test_historical_colour_thresholds_unchanged(value,status):
 
 def test_cuni10_nominal_wall_from_eemua_144_for_seawater_and_fuel():
     records=verified_nominal_walls('CuNi10Fe',159,'seawater')
-    assert [r.thickness_mm for r in records]==[3.0]
+    assert [r.thickness_mm for r in records]==[3.0,3.5]
     basis=recommend_wall(1.801754,'CuNi10Fe',159,'seawater',records)
     assert basis['nominal_wall_mm']==3.0 and basis['status']=='MATCH'
     assert basis['nominal_standard'].startswith('EEMUA 234')
     assert basis['nominal_note']=='pipe.nominal_secondary_source' and basis['nominal_publication_date']=='2016'
     assert basis['nominal_wall_mm']>=basis['minimum_wall_mm']==2.5
-    # A wall at or above the table value gives no recommendation, never a guess.
-    assert recommend_wall(3.0,'CuNi10Fe',159,'seawater',records)['nominal_wall_mm'] is None
+    # The 20 bar wall follows the 16 bar one; above both there is no recommendation, never a guess.
+    assert recommend_wall(3.0,'CuNi10Fe',159,'seawater',records)['nominal_wall_mm']==3.5
+    assert recommend_wall(3.5,'CuNi10Fe',159,'seawater',records)['nominal_wall_mm'] is None
     assert not verified_nominal_walls('CuNi10Fe',159,'fire')  # fire-water projects do not offer CuNi
     assert verified_nominal_walls('CuNi10Fe',159,'fuel')[0].thickness_mm==3.0  # a fuel project takes the same EEMUA series
     assert not verified_nominal_walls('CuNi10Fe',160,'seawater')
 
 
-def test_cuni_only_the_16_bar_series_is_offered():
-    from engineering.pipe_design.wall_standards import cuni_series
-    assert cuni_series(None) == 16 and cuni_series(8) == 16 and cuni_series(16) == 16
-    assert cuni_series(16.1) is None and cuni_series(18) is None and cuni_series(21) is None
-
-
 def test_cuni_nominal_walls_16_bar_and_large_sizes():
     walls = lambda od, p=None: [r.thickness_mm for r in verified_nominal_walls('CuNi10Fe', od, 'seawater', p)]
-    assert walls(159) == [3.0] and walls(159, 16) == [3.0] and walls(159, 18) == []
-    assert walls(219.1) == [4.0] and walls(914) == [15.5] and walls(168.3) == []  # EEMUA 144 has no 168.3 mm pipe
+    assert walls(159) == [3.0, 3.5] and walls(159, 16) == [3.0, 3.5] and walls(159, 18) == [3.5] and walls(159, 21) == []
+    assert walls(219.1) == [4.0, 4.5] and walls(914) == [15.5, 19.0] and walls(168.3) == []  # EEMUA 144 has no 168.3 mm pipe
     assert [r.standard for r in verified_nominal_walls('CuNi10Fe', 159, 'seawater', 12)][0].startswith('EEMUA 234/1 (2016), 16 bar')
 
 
@@ -132,7 +126,7 @@ def test_cuni_in_a_fuel_project_takes_the_same_direct_stress_and_nominal_wall(ma
     assert not fuel.errors and fuel.wall_thickness.allowable_stress_mpa==68.
     assert fuel.wall_thickness.base_wall_thickness_mm==diameter*8/(20*68+8)
     assert fuel.trace['allowable_stress_rule']['source']=='DPO Standardı'
-    assert fuel.wall_thickness.selected_standard_wall_thickness_mm=={108.:3.,159.:3.,508.:8.5}.get(diameter)
+    assert fuel.wall_thickness.selected_standard_wall_thickness_mm=={20.:2.,108.:3.,159.:3.,508.:8.5}.get(diameter)
     assert fuel.wall_thickness==results['seawater'].wall_thickness  # one material, one result in either family
 
 

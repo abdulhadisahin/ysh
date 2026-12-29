@@ -137,12 +137,12 @@ class FireCalculatorPage(ttk.Frame):
         self.disclosure=DetailDisclosure(self,'','',style='Fire.TFrame',body_style='Fire.TFrame')
         self.disclosure.grid(row=3,column=0,sticky='ew',pady=6)
         self.disclosure.body.columnconfigure(0,weight=1)
-        self.meta_labels=[];self.meta_groups={};self.meta_reason_controls={}
+        self.meta_labels=[];self.meta_groups={}
         for index,name in enumerate(self.spec):
             group=ttk.LabelFrame(self.disclosure.body,style='Fire.Card.TLabelframe');group.grid(row=index,column=0,sticky='ew',pady=4)
             group.columnconfigure(1,weight=1);self.meta_labels.append((group,self.spec[name][0]))
             self.meta_vars[name]={};self.meta_editors[name]={};self.meta_groups[name]=group
-            for row,field in enumerate(('status','document','recommended','reason')):
+            for row,field in enumerate(('status','document','recommended')):
                 label=ttk.Label(group,style='Fire.TLabel');label.grid(row=row,column=0,sticky='w',padx=(0,8),pady=3)
                 self.meta_labels.append((label,'fire.ui.recommended_percent' if kind=='foam' and name=='foam_fraction' and field=='recommended' else 'fire.ui.'+field))
                 variable=tk.StringVar(self);self.meta_vars[name][field]=variable
@@ -152,7 +152,6 @@ class FireCalculatorPage(ttk.Frame):
                 else:widget=ttk.Entry(group,textvariable=variable,style='Fire.TEntry')
                 widget.grid(row=row,column=1,sticky='ew',pady=3)
                 self.meta_editors[name][field]=widget
-                if field=='reason':self.meta_reason_controls[name]=(label,widget)
                 variable.trace_add('write',lambda *_,n=name,f=field:self._meta(n,f))
         self.library_panel=FireLibraryInputPanel(self.input_card,self)
         self.library_panel.workspace_surface_role="support"

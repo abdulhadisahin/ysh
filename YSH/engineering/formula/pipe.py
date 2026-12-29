@@ -1,6 +1,6 @@
 """Adapters for active legacy and configured V2 pipe results."""
 from engineering.formula.common import manual_used, step, used, variable
-from engineering.manual_values import MINIMUM_WALL, ManualApplied
+from engineering.manual_values import BASE_WALL, ManualApplied
 from engineering.formula.models import CheckStatus, FormulaCheck, FormulaStep
 from engineering.pipe_design.models import PipeDesignCalculationResult
 from engineering.pipe_design.rules import StressMode
@@ -41,17 +41,17 @@ def legacy_pipe_steps(result: PipeDesignCalculationResult) -> tuple[FormulaStep,
             step("pipe.s0", "s0", wall.base_wall_thickness_mm, "mm",
                  "s0 = (da × pc) / ((20 × σallow × v) + pc)",
                  values(("da", "outside_diameter_mm", "mm"), ("pc", "design_pressure_bar", "bar"),
-                        ("v", "weld_factor", "")) + (stress,), 3),
+                        ("v", "weld_factor", "")) + (stress,), 3,
+                 used_values=(manual_used(ManualApplied(BASE_WALL, wall.base_wall_thickness_mm,
+                                                       wall.calculated_base_wall_thickness_mm)),)
+                 if wall.calculated_base_wall_thickness_mm is not None else ()),
             *((step("pipe.b", "b", wall.bend_allowance_mm, "mm", "b = 0.4 × (da / R) × s0",
                     values(("da", "outside_diameter_mm", "mm"), ("R", "bend_radius_mm", "mm")) + (base,), 4),)
               if raw.get("bend_allowance_enabled") else ()),
             step("pipe.wall", "s", wall.final_wall_thickness_mm, "mm", "s = s0 + c + b",
                  (base, variable("c", wall.corrosion_allowance_mm, "mm"),
                   variable("b", wall.bend_allowance_mm, "mm")), 7,
-                 used_values=((used("c", wall.corrosion_allowance_mm, "mm"),) if raw else ())
-                 + ((manual_used(ManualApplied(MINIMUM_WALL, wall.final_wall_thickness_mm,
-                                               wall.calculated_wall_thickness_mm, wall.manual_reason)),)
-                    if wall.manual_reason is not None else ())),
+                 used_values=(used("c", wall.corrosion_allowance_mm, "mm"),) if raw else ()),
         ))
     return tuple(steps)
 

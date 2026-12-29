@@ -24,14 +24,14 @@ from engineering.validation import ValidationError
 from services.fire_foam_service import FoamCalculationService
 
 
-def parameter(name,value,unit,*,status=FireSourceStatus.USER_PROJECT_ASSUMPTION,recommended=None,reason=None):
+def parameter(name,value,unit,*,status=FireSourceStatus.USER_PROJECT_ASSUMPTION,recommended=None):
     return ParameterProvenance(field_name=name,source_status=status,
         engineering_value=EngineeringValue(used_value=value,unit=unit,
             source=SourceReference(source_type=SourceType.USER_INPUT,document="Explicit test criteria",
                 revision="test-revision",verification_date=date(2026,10,21),
                 verification_status=VerificationStatus.USER_SUPPLIED),
             override_policy=OverridePolicy.USER_INPUT if recommended is None else OverridePolicy.SUGGESTED,
-            recommended_value=recommended,override_reason=reason))
+            recommended_value=recommended))
 
 
 def request(area=210,q=5,t=30,c=.03,**changes):
@@ -82,7 +82,6 @@ def test_workbook_flow_and_output_conversions_no_equipment_rounding():
 
 def test_override_uses_six_percent_and_preserves_original_recommendation():
     item=parameter("foam_fraction",.06,"1",recommended=.03,
-        reason="Project-selected approved concentrate",
         status=FireSourceStatus.SOURCE_VERIFIED_CONTEXT_DEPENDENT)
     result=calculate(request(foam_fraction=item))
     assert result.domain_result.foam_concentrate_flow_lpm==63
@@ -92,14 +91,12 @@ def test_override_uses_six_percent_and_preserves_original_recommendation():
     assert captured is item
     assert captured.engineering_value.recommended_value==.03
     assert captured.engineering_value.used_value==.06
-    assert captured.engineering_value.override_reason=="Project-selected approved concentrate"
     used=result.formula_steps[1].used_values[0]
     assert used.recommended_value==.03 and used.used_value==.06
-    assert used.override_reason==item.engineering_value.override_reason
     assert result.formula_steps[2].substitution.startswith("Qwater = (1 - 0.06)")
     raw=result.snapshot_payload["provenance"][3]
     assert raw["source_status"]=="SOURCE_VERIFIED_CONTEXT_DEPENDENT"
-    assert raw["engineering_value"]["override_reason"]==used.override_reason
+    assert raw["engineering_value"]["recommended_value"]==used.recommended_value
 
 
 def test_no_recommendation_is_not_synthesized():

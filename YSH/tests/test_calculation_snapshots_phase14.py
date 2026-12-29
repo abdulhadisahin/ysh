@@ -90,7 +90,7 @@ def test_engineering_value_override_source_and_enum_date_uuid_roundtrip() -> Non
     src=SourceReference(source_type=SourceType.D243_CRITERION,source_organization='Original org',document='Original document',
                         revision='A',effective_date=date(2025,1,2),verification_date=date(2025,2,3),verification_status=VerificationStatus.USER_SUPPLIED)
     value=EngineeringValue(used_value=2,recommended_value=1.23456789012345,unit='m/s',source=src,
-        symbol='V',override_policy=OverridePolicy.SUGGESTED,override_reason='Explicit override',selection_reason='Project choice')
+        symbol='V',override_policy=OverridePolicy.SUGGESTED,selection_reason='Project choice')
     inp=request(provenance=PipeProvenance(design_velocity=value))
     result=PipeDesignV2Calculator().calculate(inp,[candidate(dimension_source=src)])
     snapshot=build_pipe_v2_snapshot(result,inp,context=context())
@@ -101,7 +101,7 @@ def test_engineering_value_override_source_and_enum_date_uuid_roundtrip() -> Non
     assert frozen.source.verification_status is VerificationStatus.USER_SUPPLIED
     assert restored.context.system_id==context().system_id
     source_copy=replace(src,document='Changed',revision='B')
-    value_copy=value.with_used_value(2.1,override_reason='New override')
+    value_copy=value.with_used_value(2.1)
     assert frozen.source.document=='Original document' and frozen.source.revision=='A'
     assert frozen.used_value==2 and frozen.recommended_value==1.23456789012345
 
@@ -275,7 +275,7 @@ def test_live_source_library_context_edit_does_not_change_persisted_history(hist
     service,repo,project=history;lib,records=library
     src=records['sources'].reference
     value=EngineeringValue(used_value=2,recommended_value=1.5,unit='m/s',source=src,
-        symbol='V',override_policy=OverridePolicy.SUGGESTED,override_reason='Original override')
+        symbol='V',override_policy=OverridePolicy.SUGGESTED)
     inp=request(provenance=PipeProvenance(design_velocity=value))
     result=PipeDesignV2Calculator().calculate(inp,[candidate(dimension_source=src)])
     snapshot=build_pipe_v2_snapshot(result,inp,context=context(),project_id=project.id);service.append(snapshot)
@@ -291,7 +291,6 @@ def test_live_source_library_context_edit_does_not_change_persisted_history(hist
     frozen=next(s for s in stored.formula_steps if s.step_id=='pipe.D').used_values[0]
     assert frozen.source.document==src.document and frozen.source.revision==src.revision
     assert frozen.source.source_organization==src.source_organization
-    assert frozen.override_reason=='Original override'
 
 
 def test_actual_roughness_library_record_is_frozen_at_calculation_time(history,library) -> None:

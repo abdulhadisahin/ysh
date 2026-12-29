@@ -20,9 +20,11 @@ def test_hydraulic_pages_use_recommended_wall_and_outside_diameter():
     assert apply_recommended_wall(source, state()).selected_pipe.id == result.selected_pipe.id  # stable
 
 
-def test_without_a_matching_recommended_wall_the_library_selection_is_kept():
+def test_without_a_standard_wall_the_calculated_minimum_is_used_and_without_a_wall_result_the_library_selection():
     source = selection()
-    assert apply_recommended_wall(source, state(wall_standard_basis={'nominal_wall_mm': None})) is source
+    handed = apply_recommended_wall(source, state(wall_standard_basis={'nominal_wall_mm': None}))
+    assert (handed.outside_diameter_mm, handed.selected_wall_thickness_mm) == (159., 2.4)
+    assert 'calculated minimum' in handed.selected_pipe.dimension_source.notes
     assert apply_recommended_wall(source, state(wall_result={})) is source
     assert apply_recommended_wall(source, state(fields={'da': ''})) is source
     assert apply_recommended_wall(source, state(fields={'da': '5'})) is source  # wall would exceed the radius

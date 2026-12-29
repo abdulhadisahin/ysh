@@ -518,8 +518,7 @@ class EngineeringContextController:
                 if default is not None and name=='kinematic_viscosity' and _conversion_equal(default,variable.value):default=variable.value
                 evidence_value=EngineeringValue(used_value=variable.value,unit=variable.unit,source=source,
                     override_policy=OverridePolicy.SUGGESTED if default is not None else OverridePolicy.USER_INPUT,
-                    recommended_value=default,symbol=variable.symbol,terminology_key=variable.terminology_key,
-                    override_reason='Calculation-only manual override' if default is not None and variable.value!=default else None)
+                    recommended_value=default,symbol=variable.symbol,terminology_key=variable.terminology_key)
                 used=[v for v in used if v.symbol!=variable.symbol]+[evidence_value]
             annotated=replace(step,variables=tuple(updates.get(v.symbol,v) for v in step.variables),used_values=tuple(used),
                 engineering_basis_json=annotation if index==0 else step.engineering_basis_json)

@@ -51,15 +51,13 @@ def test_foam_live_normalization_and_frozen_snapshots(area,expected):
     assert snapshot.to_json()==before
 
 
-def test_foam_percent_override_and_reason_requirement():
+def test_foam_percent_override_needs_no_reason():
     draft=FireWorkspace();foam(draft,percent='6,00')
-    meta=draft.metadata['foam']['foam_fraction'];meta.update(recommended='3',reason='Project-selected approved concentrate')
+    meta=draft.metadata['foam']['foam_fraction'];meta.update(recommended='3')
     result=draft.calculate('foam')
     assert result.domain_result.foam_concentrate_volume_l==1890
     item=result.input_provenance[-1].engineering_value
-    assert (item.used_value,item.recommended_value,item.override_reason)==(.06,.03,'Project-selected approved concentrate')
-    meta['reason']=''
-    with pytest.raises(ValidationError):draft.calculate('foam')
+    assert (item.used_value,item.recommended_value)==(.06,.03)
 
 
 @pytest.mark.parametrize('field,value',[('protected_area_m2','0'),('application_density_lpm_m2','-1'),
@@ -115,7 +113,7 @@ def test_linked_missing_manual_linked_equality_stale_update_keep():
 
 def test_project_state_roundtrip_has_no_results_or_widget_objects():
     draft=FireWorkspace();foam(draft);hw(draft);draft.use_pipe(selection());draft.active='hw'
-    draft.metadata['foam']['foam_fraction'].update(recommended='3',reason='saved reason')
+    draft.metadata['foam']['foam_fraction'].update(recommended='3')
     payload=draft.export_state();restored=FireWorkspace.from_state(json.loads(json.dumps(payload)))
     assert restored.export_state()==payload
     assert restored.results=={'foam':None,'hw':None}

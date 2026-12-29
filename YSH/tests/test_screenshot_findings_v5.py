@@ -19,7 +19,7 @@ from ui.widgets.engineering_components import EmptyState
 
 
 def test_the_cuni_wall_source_is_turkish():
-    row, = verified_nominal_walls('CuNi10Fe', 159, 'seawater', 12)
+    row, _thicker = verified_nominal_walls('CuNi10Fe', 159, 'seawater', 12)
     assert row.standard == 'EEMUA 234/1 (2016), 16 bar (KME / Wieland kataloğu)'
 
 

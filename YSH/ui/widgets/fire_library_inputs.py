@@ -18,14 +18,14 @@ from ui.widgets.formula_steps import number
 class FireLibraryInputPanel(ttk.Frame):
     def __init__(self,parent,view):
         super().__init__(parent,style='Fire.TFrame')
-        self.view=view;self.loading=True;self.choices={};self.summaries={};self.controls=[];self.reasons={};self.buttons={}
+        self.view=view;self.loading=True;self.choices={};self.summaries={};self.controls=[];self.buttons={}
         self.names=tuple(name for name in view.spec if name in FIELD_PARAMETERS)
         self.columnconfigure(0,weight=1)
         for row,name in enumerate(self.names):
             label=ttk.Label(self,style='Fire.TLabel',wraplength=500,justify='left')
-            label.grid(row=row*3,column=0,sticky='ew',pady=3);self.summaries[name]=label
+            label.grid(row=row,column=0,sticky='ew',pady=3);self.summaries[name]=label
         self.details=DetailDisclosure(self,'',style='Fire.TFrame',body_style='Fire.TFrame')
-        self.details.grid(row=len(self.names)*3,column=0,sticky='ew')
+        self.details.grid(row=len(self.names),column=0,sticky='ew')
         body=self.details.body;body.columnconfigure(0,weight=1)
         self.context_label=ttk.Label(body,style='Fire.TLabel',wraplength=500)
         self.context_label.grid(row=0,column=0,sticky='w')
@@ -50,10 +50,6 @@ class FireLibraryInputPanel(ttk.Frame):
                 if action in ('update','keep'):
                     self.action_hints[(name,action)]=Tooltip(button,'',wraplength=280)
                 button.grid(row=0,column=column,padx=(0,4));self.controls.append((button,'fire.library.'+action));self.buttons[name][action]=button
-            reason_label=ttk.Label(self,style='Fire.TLabel');reason_label.grid(row=index*3+1,column=0,sticky='w')
-            self.controls.append((reason_label,'fire.ui.reason'))
-            entry=ttk.Entry(self,textvariable=view.meta_vars[name]['reason'],style='Fire.TEntry');entry.grid(row=index*3+2,column=0,sticky='ew')
-            self.reasons[name]=(reason_label,entry)
         self.message=ttk.Label(body,style='Fire.TLabel',wraplength=500,justify='left')
         self.message.grid(row=3+len(self.names)*5,column=0,sticky='ew',pady=4)
         self.bind('<Configure>',self._fit,add='+')
@@ -147,12 +143,9 @@ class FireLibraryInputPanel(ttk.Frame):
             if self.model.library_inputs.kept.get(name):text+=' · '+tr('fire.library.kept')
             label.configure(text=text,style=source_style(label,'Fire.Source.'+fire_source_role(status)+'.TLabel',override=override,stale=stale))
             label.source_override=override;label.source_stale=stale
-            for widget in self.reasons[name]:(widget.grid if record and override else widget.grid_remove)()
             # Linked source fields are already represented by the frozen summary.
             group=self.view.meta_groups[name]
             (group.grid_remove if record else group.grid)()
-            for widget in self.view.meta_reason_controls[name]:
-                (widget.grid if not record and override else widget.grid_remove)()
             stale=bool(record and self.model.library_inputs.stale.get(name))
             candidate=self.choices.get(name,{}).get(self.boxes[name].get())
             preview=tr('selection.none')
@@ -169,11 +162,6 @@ class FireLibraryInputPanel(ttk.Frame):
             for field in ('status','document','recommended'):
                 editor=self.view.meta_editors[name][field]
                 editor.configure(state='disabled' if record else 'readonly' if field=='status' else 'normal')
-
-        for name in self.view.spec.keys()-self.summaries.keys():
-            override=self._is_override(name,self.model.metadata[self.view.kind][name]['recommended'])
-            for widget in self.view.meta_reason_controls[name]:
-                (widget.grid if override else widget.grid_remove)()
 
     def refresh_texts(self):
         tr=self.view.tr

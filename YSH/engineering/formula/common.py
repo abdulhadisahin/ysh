@@ -41,12 +41,11 @@ def manual_used(applied: ManualApplied) -> EngineeringValue:
     """A hand-entered step value: the calculated value is the recommendation, the entry is the override."""
     source = SourceReference(source_type=SourceType.USER_INPUT, notes=MANUAL_SOURCE_NOTE)
     if applied.calculated is None or applied.calculated == applied.value:
-        # Nothing to compare with (or identical): shown as the user's own value, with the reason in the report.
+        # Nothing to compare with (or identical): shown as the user's own value.
         return EngineeringValue(used_value=applied.value, unit=applied.unit, symbol=applied.symbol, source=source,
-                                override_policy=OverridePolicy.USER_INPUT, selection_reason=applied.reason)
+                                override_policy=OverridePolicy.USER_INPUT)
     return EngineeringValue(used_value=applied.value, unit=applied.unit, symbol=applied.symbol, source=source,
-                            override_policy=OverridePolicy.SUGGESTED, recommended_value=applied.calculated,
-                            override_reason=applied.reason)
+                            override_policy=OverridePolicy.SUGGESTED, recommended_value=applied.calculated)
 
 
 def manual_for(result: object, *keys: str) -> tuple[EngineeringValue, ...]:

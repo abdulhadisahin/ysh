@@ -96,7 +96,6 @@ def test_frozen_history_and_report_show_percent_with_canonical_formula_and_overr
     root,page,saved,tr=live;view=page.views['foam']
     fill_view(view,('210','5','30','6'))
     view.meta_vars['foam_fraction']['recommended'].set('3')
-    view.meta_vars['foam_fraction']['reason'].set('Project-selected approved concentrate')
     view.calculate()
     snapshot=CalculationSnapshot.from_payload(saved[-1].to_payload());before=snapshot.to_json()
     evidence=snapshot.evidence;fire=evidence['facts']['fire']
@@ -112,7 +111,6 @@ def test_frozen_history_and_report_show_percent_with_canonical_formula_and_overr
     values=[r for r in report.selections if r.symbol=='Cfoam' and r.unit=='%']
     assert {r.value for r in values}>={3,6}
     assert report.results[-1].value==1890
-    assert 'Project-selected approved concentrate' in report.to_json()
     text=word_text(report)
     assert 'Köpük Konsantrasyonu' in text and '6,00' in text and '%' in text
     assert snapshot.to_json()==before

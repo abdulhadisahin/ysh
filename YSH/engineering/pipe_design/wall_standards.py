@@ -103,27 +103,38 @@ class NominalWall:
 
 
 EEMUA_URL = 'https://www.kme.com/fileadmin/DOWNLOADCENTER/SPECIAL%20DIVISION/2%20Marine%20Applications/2%20Offshore/OSNA10_Offshore_2017.pdf'
-# EEMUA 234/1 (2016) seamless 90-10 Cu-Ni pipe, 16 bar series:
-# outside diameter -> specified wall [mm]. Transcribed from the KME OSNA-10
+# EEMUA 234/1 (2016) 90-10 Cu-Ni pipe, specified walls. Transcribed from the KME OSNA-10
 # offshore catalogue (2017), which cites EEMUA 234 chapter 1; the same values
 # appear in an EEMUA 144 supplier listing. The standard itself was not read.
 # Catalogue note 4: for 159 mm and larger the wall may be up to 12.5 % below
 # the specified value; this is NOT applied here (no thickness tolerance).
 # Cross-checked against a second manufacturer table (Wieland Eucaro offshore
 # brochure, 06/2015, citing EEMUA 144 Section 1/2): the 16 bar column agrees for
-# every size. Sizes above 419 mm and the whole 20 bar column come from that
-# brochure only (its larger rows match the KME values seen in a search excerpt).
+# every size. Sizes above 419 mm come from that brochure only.
 # EEMUA 144 sizes have no 168.3 mm pipe: use 159 or 219.1.
-EEMUA_144_16BAR_CUNI10 = {16.:2., 25.:2., 30.:2.5, 38.:2.5, 44.5:2.5, 57.:2.5,
-    76.1:2.5, 88.9:2.5, 108.:3., 159.:3., 219.1:4., 267.:4.5, 323.9:5.5,
-    368.:6.5, 419.:7., 457.2:8., 508.:8.5, 610.:10.5, 711.:12., 813.:13.5, 914.:15.5}
+# DN, outside diameter, 16 bar wall, 20 bar wall [mm]. The 20 bar column was checked on 29.12.2026 in two supplier tables
+# (Cunimet, Shihang) and, for DN250/DN300, in the KME catalogue; they agree on every size.
+CUNI10_PIPES = (
+    ('DN10', 16., 2., 2.), ('DN15', 20., 2., 2.), ('DN20', 25., 2., 2.), ('DN25', 30., 2.5, 2.5), ('DN32', 38., 2.5, 2.5),
+    ('DN40', 44.5, 2.5, 2.5), ('DN50', 57., 2.5, 2.5), ('DN65', 76.1, 2.5, 2.5), ('DN80', 88.9, 2.5, 2.5),
+    ('DN100', 108., 3., 3.), ('DN125', 133., 3., 3.), ('DN150', 159., 3., 3.5), ('DN175', 193.7, 3., 3.5),
+    ('DN200', 219.1, 4., 4.5), ('DN250', 267., 4.5, 5.5), ('DN300', 323.9, 5.5, 7.), ('DN350', 368., 6.5, 8.),
+    ('DN400', 419., 7., 9.), ('DN450', 457.2, 8., 9.5), ('DN500', 508., 8.5, 11.), ('DN600', 610., 10.5, 13.),
+    ('DN700', 711., 12., 15.), ('DN800', 813., 13.5, 17.), ('DN900', 914., 15.5, 19.),
+)
+# DN15, DN125 and DN175 are in supplier tables only, not in the KME / Wieland catalogues.
+CUNI10_SUPPLIER_ONLY = frozenset({20., 133., 193.7})
 
 
-def cuni_series(design_pressure_bar=None):
-    """EEMUA 234/1 16 bar series up to 16 bar design pressure; none above (the 20 bar series is not offered)."""
-    if design_pressure_bar is None or design_pressure_bar <= 16:
-        return 16
-    return None
+def cuni_pipe(outside_mm, tolerance_mm=0.05):
+    """The CuNi10Fe pipe size with this outside diameter, or None (a steel pipe's 273 mm is not a CuNi size)."""
+    return next((row for row in CUNI10_PIPES if abs(row[1] - outside_mm) <= tolerance_mm), None)
+
+
+def nearest_cuni_pipe(outside_mm, nominal=None):
+    """The CuNi10Fe size to use in place of a steel outside diameter: the same DN when it is known, else the nearest one."""
+    same = next((row for row in CUNI10_PIPES if nominal and row[0] == nominal), None)
+    return same or min(CUNI10_PIPES, key=lambda row: abs(row[1] - outside_mm))
 
 
 def recommend_wall(required_mm, designation, outside_mm, family, records=()):
@@ -156,15 +167,19 @@ def verified_nominal_walls(designation, outside_mm, family, design_pressure_bar=
     """
     if is_cuni10(designation):
         # The families that offer CuNi (``CUNI_FAMILIES``), matching the CuNi allowable-stress scope.
-        series = cuni_series(design_pressure_bar) if family in CUNI_FAMILIES else None
-        table = EEMUA_144_16BAR_CUNI10 if series == 16 else {}
-        wall = table.get(float(outside_mm))
-        if wall is None:
+        pipe = cuni_pipe(outside_mm) if family in CUNI_FAMILIES else None
+        if pipe is None:
             return ()
-        return (NominalWall(designation, outside_mm, family, wall,
-                f'EEMUA 234/1 (2016), {series} bar (KME / Wieland kataloğu)', f'{series} bar',
-                publication_date='2016', url=EEMUA_URL,
-                status_note='pipe.nominal_secondary_source'),)
+        nominal, outside, wall_16, wall_20 = pipe
+        source = 'üretici tabloları' if outside in CUNI10_SUPPLIER_ONLY else 'KME / Wieland kataloğu'
+        # The 16 bar wall first; the thicker 20 bar wall serves a minimum (or a pressure) the 16 bar series does not reach.
+        pressure = 0. if design_pressure_bar is None else design_pressure_bar
+        series = [(16, wall_16)] if pressure <= 16 else []
+        if pressure <= 20 and (not series or wall_20 != wall_16):
+            series.append((20, wall_20))
+        return tuple(NominalWall(designation, outside_mm, family, wall, f'EEMUA 234/1 (2016), {bar} bar ({source})', f'{bar} bar',
+                                 publication_date='2016', url=EEMUA_URL, status_note='pipe.nominal_secondary_source')
+                     for bar, wall in series)
     if family not in {'fuel','fire','seawater'} or material_code(designation) not in STAINLESS_CODES:
         return ()
     rows = {48.3:(1.6,2.,2.6,3.6,5.),60.3:(1.6,2.,2.3,2.9,4.,5.6),

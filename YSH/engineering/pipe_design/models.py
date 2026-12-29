@@ -61,18 +61,20 @@ class WallThicknessResult:
     corrosion_allowance_mm: float
     final_wall_thickness_mm: float
     selected_standard_wall_thickness_mm: float | None = None
-    #: set only when the minimum wall thickness was typed by hand: what s0 + c + b gave, and why it was replaced
-    calculated_wall_thickness_mm: float | None = None
-    manual_reason: str | None = None
+    #: set only when the base wall thickness s0 was typed by hand: the s0 the formula gave
+    calculated_base_wall_thickness_mm: float | None = None
     def to_dict(self)->dict[str,object]:
-        """Serialize this result; the hand-entered fields are written only when a value was typed."""
+        """Serialize this result; the calculated s0 is written only when a value was typed."""
         data=asdict(self)
-        if self.manual_reason is None:data.pop("calculated_wall_thickness_mm");data.pop("manual_reason")
+        if self.calculated_base_wall_thickness_mm is None:data.pop("calculated_base_wall_thickness_mm")
         return data
     @classmethod
     def from_dict(cls,data:dict[str,object])->"WallThicknessResult":
         """Deserialize this result."""
-        values={key:None if key in {"selected_standard_wall_thickness_mm","calculated_wall_thickness_mm"} and value is None else str(value) if key=="manual_reason" and value is not None else float(value) for key,value in data.items() if not(key=="manual_reason" and value is None)}
+        optional={"selected_standard_wall_thickness_mm","calculated_base_wall_thickness_mm"}
+        # older projects also saved a typed minimum wall and its reason; neither exists any more
+        values={key:None if key in optional and value is None else float(value)
+                for key,value in data.items() if key in cls.__dataclass_fields__}
         return cls(**values)
 @dataclass(slots=True)
 class PipeDesignCalculationResult:

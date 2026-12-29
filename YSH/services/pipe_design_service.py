@@ -7,7 +7,7 @@ from core.material import Material
 from core.pipe_standard import PipeStandard
 from engineering.pipe_design.calculator import PipeDesignCalculator
 from engineering.assumptions import DEFAULT_ASSUMPTIONS, CalculationAssumptions
-from engineering.manual_values import MINIMUM_WALL, NO_MANUAL_VALUES, ManualValues
+from engineering.manual_values import BASE_WALL, NO_MANUAL_VALUES, ManualValues
 from engineering.pipe_design.models import PipeDesignCalculationResult, PipeDiameterInput, WallThicknessInput
 from services.engineering_constant_service import EngineeringConstantService
 from services.material_service import MaterialService
@@ -63,6 +63,10 @@ class PipeDesignService:
         """Return active pipe standards for the current calculation selection."""
         return self._pipe_sizes.get_available_standards()
 
+    def pipe_sizes_for(self, standard_code: str | None):
+        """The library rows of one pipe standard."""
+        return self._pipe_sizes.get_pipe_sizes_for_standard(standard_code or PipeSizeService.DEFAULT_STANDARD_CODE)
+
     def calculate_batch_diameter(self, diameter: PipeDiameterInput, standard_code: str):
         """Reuse single sizing/catalog selection, checking the actual speed strictly."""
         result=self._calculator.calculate_diameter(diameter)
@@ -116,11 +120,10 @@ class PipeDesignService:
                         direct_stress['value_mpa'],wall.weld_factor,wall.corrosion_allowance_mm,
                         wall.bend_allowance_enabled,wall.bend_radius_mm)
                     result.trace['allowable_stress_rule']=direct_stress
-                typed,applied=manual.pick(MINIMUM_WALL,result.wall_thickness.final_wall_thickness_mm)
-                if applied is not None:  # the minimum wall thickness was typed by hand: what follows (standard walls, selection) continues from it
-                    result.wall_thickness.calculated_wall_thickness_mm=applied.calculated
-                    result.wall_thickness.final_wall_thickness_mm=typed
-                    result.wall_thickness.manual_reason=applied.reason
+                typed,applied=manual.pick(BASE_WALL,result.wall_thickness.base_wall_thickness_mm)
+                if applied is not None:  # s0 was typed by hand: b, s and the standard walls continue from it
+                    from engineering.pipe_design.calculator import with_typed_base_wall
+                    result.wall_thickness=with_typed_base_wall(result.wall_thickness,typed,wall)
                 if material is not None:
                     from engineering.pipe_design.wall_standards import recommend_wall, verified_nominal_walls
                     result.trace['wall_standard']=recommend_wall(result.wall_thickness.final_wall_thickness_mm,
@@ -139,7 +142,7 @@ class PipeDesignService:
                      design_pressure_bar: float | None = None):
         """The nearest adequate standard walls above the governing minimum for one outside diameter.
 
-        Source order: a material-specific verified table (CuNi: EEMUA 234/1 16 bar series only; 316L/304L:
+        Source order: a material-specific verified table (CuNi: EEMUA 234 16 and 20 bar series; 316L/304L:
         ISO 4200 Table 1) when it covers the diameter; otherwise the selected pipe standard's library rows
         with the same outside diameter. CuNi never falls back to the library, which holds no CuNi data.
         The Turk Loydu minimum (Tables 8.6/8.7) raises the governing minimum when it is known for the material.

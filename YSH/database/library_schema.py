@@ -424,6 +424,25 @@ def _seed_asme_pipe_sizes(connection: sqlite3.Connection) -> None:
              for dn, od, wall, inside in sizes()])
 
 
+def add_cuni_pipe_sizes(connection: sqlite3.Connection) -> None:
+    """Step 23: CuNi10Fe pipe sizes as a pipe standard, so Pipe Design can recommend a CuNi DN (DN250 is 267 mm, not 273). Idempotent."""
+    from engineering.pipe_design.standard_names import STANDARD_NAMES
+    from engineering.pipe_design.wall_standards import CUNI10_PIPES
+    code, now = "CUNI_EEMUA_234", datetime.now(timezone.utc).isoformat()
+    if connection.execute("SELECT 1 FROM pipe_standards WHERE code=?", (code,)).fetchone():
+        return
+    description = "CuNi10Fe (90/10) boru, EEMUA 234/1 (2016), 16 bar serisi; değerler üretici tablolarından."
+    standard_id = str(uuid5(NAMESPACE_URL, f"d243:pipe-standard:{code}"))
+    connection.execute(
+        "INSERT INTO pipe_standards(id,code,display_name,description,source,is_active,created_at,modified_at) "
+        "VALUES(?,?,?,?,?,1,?,?)", (standard_id, code, STANDARD_NAMES[code], description, "EEMUA 234/1", now, now))
+    connection.executemany(
+        "INSERT INTO pipe_sizes(id,standard_id,nominal_diameter,outside_diameter_mm,wall_thickness_mm,"
+        "inside_diameter_mm,description,is_system,created_at,modified_at) VALUES(?,?,?,?,?,?,?,1,?,?)",
+        [(str(uuid5(NAMESPACE_URL, f"d243:pipe-size:{code}:{dn}")), standard_id, dn, od, wall, round(od - 2 * wall, 6), description, now, now)
+         for dn, od, wall, _thicker in CUNI10_PIPES])
+
+
 def update_factory_ships(connection: sqlite3.Connection) -> None:
     """Step 22: the factory reference ships become the 18 ships of the empirical list. Idempotent; the user's data is kept.
 

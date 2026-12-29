@@ -49,13 +49,12 @@ class ReportField:
 
 @dataclass(frozen=True, slots=True)
 class ReportManualValue:
-    """A step value the user entered by hand, with the calculated value it replaced and the reason."""
+    """A step value the user entered by hand, with the calculated value it replaced."""
     label: str
     symbol: str
     calculated: Scalar | None
     used: Scalar
     unit: str
-    reason: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,7 +165,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
         for value in step.used_values:
             if value.source.notes == MANUAL_SOURCE_NOTE:  # printed in its own table, not as selection rows
                 entry = ReportManualValue(tr(manual_labels.get(value.symbol or '', 'manual.chip.manual')), value.symbol or '',
-                    value.recommended_value, value.used_value, value.unit, value.override_reason or value.selection_reason or '')
+                    value.recommended_value, value.used_value, value.unit)
                 if entry not in manual_values:
                     manual_values.append(entry)
                 continue
@@ -176,9 +175,8 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                                           value.symbol or '', value.used_value, value.unit))
             if value.recommended_value is not None:
                 selections.append(ReportField('Önerilen değer', value.symbol or '', value.recommended_value, value.unit))
-            for label, text in (('Seçim gerekçesi', value.selection_reason), ('Override gerekçesi', value.override_reason)):
-                if text:
-                    selections.append(ReportField(label, value.symbol or '', text))
+            if value.selection_reason:
+                selections.append(ReportField('Seçim gerekçesi', value.symbol or '', value.selection_reason))
         if step.selection_reason:
             basis = ReportField('Seçim dayanağı', '', tr('formula2.reason.' + step.selection_reason.value))
             if basis not in selections:  # several steps can share one basis; print it once

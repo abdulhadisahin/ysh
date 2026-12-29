@@ -123,14 +123,11 @@ def test_manual_link_override_uses_actual_value_and_reason(library,name,paramete
     baseline=draft.calculate(kind)
     assert tuple((row.key,row.value,row.unit) for row in baseline.summary)==tuple((row.key,row.value,row.unit) for row in manual.summary)
     draft.set_field(kind,name,used)
-    with pytest.raises(ValidationError):draft.calculate(kind)
-    draft.metadata[kind][name]['reason']='TEST_ONLY approved override'
     result=draft.calculate(kind)
     evidence=next(p for p in result.input_provenance if p.field_name==name)
     expected=.06 if name=='foam_fraction' else float(used)
     assert evidence.engineering_value.used_value==expected
     assert evidence.engineering_value.recommended_value==recommended
-    assert evidence.engineering_value.override_reason=='TEST_ONLY approved override'
     assert evidence.engineering_value.source==r.source
     assert str(r.id) in evidence.engineering_value.selection_reason and 'r1' in evidence.engineering_value.selection_reason
     if name=='application_density_lpm_m2':assert result.domain_result.solution_flow_lpm==1260
@@ -157,7 +154,8 @@ def test_revision_observation_keep_current_and_explicit_update_do_not_replace_us
     draft.link_library('foam','application_density_lpm_m2',updated,update=True)
     assert draft.fields['foam']['application_density_lpm_m2']=='5.0'
     assert draft.library_inputs.links['application_density_lpm_m2'].revision==2
-    with pytest.raises(ValidationError):draft.calculate('foam')
+    kept=next(p for p in draft.calculate('foam').input_provenance if p.field_name=='application_density_lpm_m2').engineering_value
+    assert (kept.used_value,kept.recommended_value)==(5,6)
 
 
 def test_old_project_remains_manual_even_when_matching_record_exists(library):
@@ -180,7 +178,7 @@ def test_manual_status_claim_cannot_create_verified_provenance():
 def test_frozen_project_links_need_no_current_library_and_keep_reason(library):
     r=record(library);draft=FireWorkspace();foam(draft)
     draft.set_library_context('foam','TEST_ONLY');draft.link_library('foam','application_density_lpm_m2',r)
-    draft.set_field('foam','application_density_lpm_m2','6');draft.metadata['foam']['application_density_lpm_m2']['reason']='TEST_ONLY reason'
+    draft.set_field('foam','application_density_lpm_m2','6')
     restored=FireWorkspace.from_state(json.loads(json.dumps(draft.export_state())))
     assert restored.library_inputs.links['application_density_lpm_m2']==r
     assert restored.calculate('foam').domain_result.solution_flow_lpm==1260
@@ -189,7 +187,7 @@ def test_frozen_project_links_need_no_current_library_and_keep_reason(library):
 def test_history_formula_and_report_are_frozen_after_library_edit(library,monkeypatch):
     service,_=library;r=record(library);draft=FireWorkspace();foam(draft)
     draft.set_library_context('foam','TEST_ONLY');draft.link_library('foam','application_density_lpm_m2',r)
-    draft.set_field('foam','application_density_lpm_m2','6');draft.metadata['foam']['application_density_lpm_m2']['reason']='TEST_ONLY override'
+    draft.set_field('foam','application_density_lpm_m2','6')
     draft.calculate('foam');snapshot=CalculationSnapshot.from_payload(draft.snapshots['foam'].to_payload());before=snapshot.to_json()
     frozen=snapshot.evidence['facts']['fire']['library_inputs']['application_density_lpm_m2']
     assert frozen['record']['id']==str(r.id) and frozen['record']['revision']==1
@@ -199,11 +197,11 @@ def test_history_formula_and_report_are_frozen_after_library_edit(library,monkey
     from i18n.translator import Translator
     assert any('6' in row for row in fire_details(snapshot.evidence,Translator('en').translate))
     used=next(v for step in snapshot.formula_steps for v in step.used_values if v.symbol=='q')
-    assert used.used_value==6 and used.recommended_value==5 and used.override_reason=='TEST_ONLY override'
+    assert used.used_value==6 and used.recommended_value==5
     assert 'r1' in used.selection_reason
     report=adapt_snapshot(snapshot)
     text=word_text(report)
-    assert 'TEST_ONLY Fire reference' in text and 'TEST_ONLY override' in text
+    assert 'TEST_ONLY Fire reference' in text
     assert snapshot.to_json()==before
 
 
@@ -235,7 +233,6 @@ def test_canonical_library_fraction_is_not_rounded_by_display_roundtrip(library)
     evidence=draft._parameter('foam','foam_fraction').engineering_value
     assert evidence.used_value==r.value and not evidence.is_overridden
     draft.set_field('foam','foam_fraction','0,03')
-    draft.metadata['foam']['foam_fraction']['reason']='TEST_ONLY explicit low percent'
     assert draft._parameter('foam','foam_fraction').engineering_value.used_value==.0003
 
 

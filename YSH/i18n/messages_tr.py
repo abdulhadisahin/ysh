@@ -588,7 +588,6 @@ MESSAGES.update(
  'formula2.recommended': 'Önerilen değer',
  'formula2.source_type': 'Kaynak türü',
  'formula2.override': 'Değer politikası',
- 'formula2.override_reason': 'Değiştirme gerekçesi',
  'formula2.technical_details': 'Teknik kaynak ayrıntıları',
  'formula2.details': 'Ayrıntıları aç / kapat',
  'formula2.f_equation': 'Laminer: f = 64/Re; geçiş: mevcut harmanlama; türbülanslı: Colebrook',
@@ -958,11 +957,10 @@ MESSAGES.update({
     'fire.ui.mixture': 'Karışım temeli: konsantre hacmi / çözelti hacmi.',
     'fire.ui.water_scope': 'Yalnız su / düz boru kapsamı. Deniz suyu ve yakıt için bu hesap kullanılamaz.',
     'fire.ui.provenance': 'Kaynak / Seçim Bilgisi',
-    'fire.ui.provenance_hint': 'Kaynak, önerilen değer ve varsa değişiklik gerekçesi',
+    'fire.ui.provenance_hint': 'Kaynak ve önerilen değer',
     'fire.ui.status': 'Kaynak durumu',
     'fire.ui.document': 'Kaynak / belge',
     'fire.ui.recommended': 'Önerilen (girdi birimi)',
-    'fire.ui.reason': 'Değişiklik gerekçesi',
     'fire.ui.calculate': 'Hesapla',
     'fire.ui.clear': 'Temizle',
     'fire.ui.empty': 'Henüz hesap yapılmadı. Gerekli girdileri doldurun.',
@@ -1007,7 +1005,7 @@ MESSAGES.update({'library2.group.fire': 'Yangın Söndürme',
  'library2.field.system_family': 'Sistem ailesi (kategoriden)',
  'library2.field.revision': 'Revizyon',
  'fire.library.canonical_value': 'Kanonik değer (Cfoam için 0–1 kesri)',
- 'fire.library.title': 'Kütüphane önerileri ve gerekçe',
+ 'fire.library.title': 'Kütüphane önerileri',
  'fire.library.context': 'Uygulanabilirlik / Alt sistem (isteğe bağlı)',
  'fire.library.refresh': 'Önerileri yenile',
  'fire.library.use': 'Kullan',
@@ -1132,7 +1130,7 @@ MESSAGES.update({'center.title': 'Mühendislik Uyarıları', 'center.entry': '{c
 
 MESSAGES.update({'pipe.warning.d243_velocity_max': 'Akış hızı {limit} m/s D243 kriterini aşıyor.', 'center.review': 'Mühendislik uyarılarını kontrol edin'})
 
-MESSAGES.update({'report.title': 'Mühendislik Hesap Raporu', 'report.context': 'Proje / Hesap Bağlamı', 'report.project': 'Proje', 'report.family': 'Sistem Ailesi', 'report.module': 'Hesap Modülü', 'report.revision': 'Revizyon', 'report.inputs': 'Girdi Verileri', 'report.selections': 'Kullanılan Katsayılar / Seçimler', 'report.primary': 'Ana Sonuç', 'report.supporting': 'Destekleyici Sonuçlar', 'report.steps': 'Hesap Adımları', 'report.warnings': 'Mühendislik Uyarıları', 'report.provenance': 'Kaynaklar ve Doğrulama', 'report.approval': 'Onay / İmza', 'report.metadata': 'Rapor Meta Bilgisi', 'report.parameter': 'Parametre', 'report.value': 'Değer', 'report.unit': 'Birim', 'report.source': 'Kaynak', 'report.status': 'Durum', 'report.message': 'Mesaj', 'report.empty': 'Bu hesap kaydında ek veri bulunmamaktadır.', 'report.no_warnings': 'Bu hesap için kayıtlı aktif mühendislik uyarısı bulunmuyor.', 'report.not_recorded': 'Kayıtlı değil', 'report.source_required': 'SOURCE_REQUIRED - Kaynak gerekli', 'report.substitution': 'Yerine koyma', 'report.result': 'Sonuç', 'report.prepared': 'Hazırlayan', 'report.checked': 'Kontrol Eden', 'report.approved': 'Onay', 'report.name': 'Ad Soyad', 'report.date': 'Tarih', 'report.signature': 'İmza', 'report.page': 'Sayfa {page} / {total}', 'report.frozen': 'Rapor içeriği saklanan D243 hesap snapshot kaydını yansıtır.', 'report.redacted': '[yerel dosya yolu gizlendi]', 'report.recorded_warning': 'Kayıtlı mühendislik bildirimi', 'report.empirical': 'AMPİRİK / REFERANS GEMİ TAHMİNİ - regresyon modeli', 'report.design': 'DESIGN - hacim ve süre temelli tasarım hesabı', 'report.field.date': 'Tarih / saat', 'report.field.snapshot': 'Snapshot kimliği', 'report.field.stage': 'Hesap türü', 'report.field.project_id': 'Proje kimliği', 'report.field.system': 'Sistem', 'report.field.circuit': 'Devre', 'report.field.fluid': 'Akışkan', 'report.field.linked_pipe': 'Bağlı boru seçimi', 'report.field.source_verification': 'Kaynak / doğrulama', 'report.field.used': 'Kullanılan değer', 'report.field.recommended': 'Önerilen değer', 'report.field.selection_reason': 'Seçim gerekçesi', 'report.field.override_reason': 'Override gerekçesi', 'report.field.basis': 'Seçim dayanağı', 'report.field.bend': 'Bükme durumu', 'report.field.bend_radius': 'Bükme yarıçapı', 'report.field.nominal': 'Anma çapı', 'report.field.standard': 'Boru standardı', 'report.field.outside': 'Boru dış çapı', 'report.field.selected_wall': 'Tavsiye edilen et kalınlığı', 'report.field.input_mode': 'Boru girdi modu', 'report.field.kept': 'Mevcut değerler korundu', 'report.field.source_uuid': 'Kaynak boru seçimi UUID', 'report.field.source_revision': 'Kaynak boru revizyonu', 'report.field.observed_revision': 'Gözlenen revizyon', 'report.field.selection_uuid': 'Boru seçimi UUID', 'report.field.selection_revision': 'Boru seçimi revizyonu', 'report.field.record_status': 'Kayıt durumu', 'report.field.upstream_status': 'Kaynak boru uygunluk durumu', 'report.field.material_id': 'Malzeme kimliği', 'report.field.material': 'Malzeme', 'report.field.material_standard': 'Malzeme standardı', 'report.field.material_source': 'Malzeme kaynağı', 'report.field.schema': 'Snapshot şeması', 'report.field.model': 'Hesap modeli', 'report.field.context_revision': 'Bağlam revizyonu', 'report.field.document': 'Doküman', 'report.field.notes': 'Notlar', 'report.field.capacity_mode': 'Hesap / kapasite modu', 'report.stage.selection': 'Boru seçimi', 'report.stage.hydraulics': 'Hidrolik', 'report.stage.diameter': 'Çap', 'report.stage.wall': 'Et kalınlığı'})
+MESSAGES.update({'report.title': 'Mühendislik Hesap Raporu', 'report.context': 'Proje / Hesap Bağlamı', 'report.project': 'Proje', 'report.family': 'Sistem Ailesi', 'report.module': 'Hesap Modülü', 'report.revision': 'Revizyon', 'report.inputs': 'Girdi Verileri', 'report.selections': 'Kullanılan Katsayılar / Seçimler', 'report.primary': 'Ana Sonuç', 'report.supporting': 'Destekleyici Sonuçlar', 'report.steps': 'Hesap Adımları', 'report.warnings': 'Mühendislik Uyarıları', 'report.provenance': 'Kaynaklar ve Doğrulama', 'report.approval': 'Onay / İmza', 'report.metadata': 'Rapor Meta Bilgisi', 'report.parameter': 'Parametre', 'report.value': 'Değer', 'report.unit': 'Birim', 'report.source': 'Kaynak', 'report.status': 'Durum', 'report.message': 'Mesaj', 'report.empty': 'Bu hesap kaydında ek veri bulunmamaktadır.', 'report.no_warnings': 'Bu hesap için kayıtlı aktif mühendislik uyarısı bulunmuyor.', 'report.not_recorded': 'Kayıtlı değil', 'report.source_required': 'SOURCE_REQUIRED - Kaynak gerekli', 'report.substitution': 'Yerine koyma', 'report.result': 'Sonuç', 'report.prepared': 'Hazırlayan', 'report.checked': 'Kontrol Eden', 'report.approved': 'Onay', 'report.name': 'Ad Soyad', 'report.date': 'Tarih', 'report.signature': 'İmza', 'report.page': 'Sayfa {page} / {total}', 'report.frozen': 'Rapor içeriği saklanan D243 hesap snapshot kaydını yansıtır.', 'report.redacted': '[yerel dosya yolu gizlendi]', 'report.recorded_warning': 'Kayıtlı mühendislik bildirimi', 'report.empirical': 'AMPİRİK / REFERANS GEMİ TAHMİNİ - regresyon modeli', 'report.design': 'DESIGN - hacim ve süre temelli tasarım hesabı', 'report.field.date': 'Tarih / saat', 'report.field.snapshot': 'Snapshot kimliği', 'report.field.stage': 'Hesap türü', 'report.field.project_id': 'Proje kimliği', 'report.field.system': 'Sistem', 'report.field.circuit': 'Devre', 'report.field.fluid': 'Akışkan', 'report.field.linked_pipe': 'Bağlı boru seçimi', 'report.field.source_verification': 'Kaynak / doğrulama', 'report.field.used': 'Kullanılan değer', 'report.field.recommended': 'Önerilen değer', 'report.field.selection_reason': 'Seçim gerekçesi', 'report.field.basis': 'Seçim dayanağı', 'report.field.bend': 'Bükme durumu', 'report.field.bend_radius': 'Bükme yarıçapı', 'report.field.nominal': 'Anma çapı', 'report.field.standard': 'Boru standardı', 'report.field.outside': 'Boru dış çapı', 'report.field.selected_wall': 'Tavsiye edilen et kalınlığı', 'report.field.input_mode': 'Boru girdi modu', 'report.field.kept': 'Mevcut değerler korundu', 'report.field.source_uuid': 'Kaynak boru seçimi UUID', 'report.field.source_revision': 'Kaynak boru revizyonu', 'report.field.observed_revision': 'Gözlenen revizyon', 'report.field.selection_uuid': 'Boru seçimi UUID', 'report.field.selection_revision': 'Boru seçimi revizyonu', 'report.field.record_status': 'Kayıt durumu', 'report.field.upstream_status': 'Kaynak boru uygunluk durumu', 'report.field.material_id': 'Malzeme kimliği', 'report.field.material': 'Malzeme', 'report.field.material_standard': 'Malzeme standardı', 'report.field.material_source': 'Malzeme kaynağı', 'report.field.schema': 'Snapshot şeması', 'report.field.model': 'Hesap modeli', 'report.field.context_revision': 'Bağlam revizyonu', 'report.field.document': 'Doküman', 'report.field.notes': 'Notlar', 'report.field.capacity_mode': 'Hesap / kapasite modu', 'report.stage.selection': 'Boru seçimi', 'report.stage.hydraulics': 'Hidrolik', 'report.stage.diameter': 'Çap', 'report.stage.wall': 'Et kalınlığı'})
 
 MESSAGES.update({'report.no_snapshot': 'Önce başarılı bir hesap kaydı oluşturun.', })
 
@@ -1164,7 +1162,7 @@ MESSAGES.update({'report.source_required':'Kaynak Gerekli','word.status.warning'
 
 MESSAGES["selection.standard"] = 'Standart'
 
-MESSAGES.update({'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisidir; tasarım basıncı 16 bar değerini, akışkan sıcaklığı 38 °C değerini aşmamalıdır.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
+MESSAGES.update({'pipe.standard_wall': 'Önerilen Standart Et Kalınlığı', 'pipe.table': 'Tablo', 'pipe.nominal_unverified': 'Doğrulanmış malzeme / boyut için nominal et eşleşmesi yok.', 'pipe.minimum_basis': 'TL Kısım 107 (Ocak 2022), Tablo {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Uygulanabilir TL minimumu / montaj grubu doğrulaması gerekli.', 'pipe.cuni_direct_user': 'σmüs = 68 MPa doğrudan kullanıcı kriteri (DPO Standardı). TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisindendir, yetmezse 20 bar serisinden; tasarım basıncı seçilen serinin basıncını, akışkan sıcaklığı 38 °C değerini aşmamalıdır.', 'selection.pipe_material': 'Boru Malzemesi', 'selection.absolute_roughness': 'Mutlak Pürüzlülük ε'})
 
 
 # Batch pipe diameter table.
@@ -1271,7 +1269,6 @@ MESSAGES.update({
     'wall.choice.col.note': 'Not / Kaynak',
     'wall.choice.tag_recommended': 'Önerilen',
     'wall.choice.tag_selected': 'Seçili',
-    'wall.choice.none': 'Bu dış çap için minimumu karşılayan standart bir et kalınlığı bulunamadı. Manuel bir değer girin.',
     'wall.choice.mode_recommended': 'Önerileni kullan',
     'wall.choice.mode_manual': 'Manuel',
     'wall.choice.apply': 'Uygula',
@@ -1412,14 +1409,7 @@ MESSAGES.update({
     'manual.restore.calculated': '↺ Hesaplanan',
     'manual.calculated_value': 'hesaplanan {value}',
     'manual.banner': '{count} değer elle değiştirildi',
-    'manual.reason.label': 'Gerekçe',
-    'manual.reason.help': 'Bir ara değeri elle değiştirince gerekçe istenir.',
-    'manual.reason.suggestion.moody': 'Moody diyagramından okundu',
-    'manual.reason.suggestion.document': 'Proje belgesindeki değer',
-    'manual.reason.suggestion.manufacturer': 'Üretici verisi',
     'manual.source_note': 'Kullanıcı tarafından elle girildi.',
-    'field.manual_reason': 'Gerekçe',
-    'validation.manual_reason_required': 'Elle girilen değerin gerekçesi yazılmalıdır.',
     'report.manual_values': 'Elle Değiştirilen Değerler',
     'report.manual_calculated': 'Hesaplanan',
     'report.manual_used': 'Kullanılan',
@@ -1461,12 +1451,11 @@ MESSAGES.update({
     'assumptions.section.pipe': 'Boru tasarımı',
     'assumptions.cuni_stress': 'CuNi10Fe izin verilen gerilme',
     'assumptions.cuni_stress.unit': 'MPa',
-    'assumptions.cuni_series': "CuNi standart et serisi: EEMUA 234/1, 16 bar (38 °C'ye kadar geçerli). Programda tek seri vardır; değiştirilemez.",
     'warning.npsh.margin_below_wanted': "Mevcut ENPY, NPSHr'yi aşıyor ama Hesap Kabulleri'nde istenen emniyet payına ulaşmıyor.",
     'warning.npsh.margin': 'ENPY payı (ENPYm − NPSHr)',
     'warning.npsh.margin_wanted': 'İstenen emniyet payı',
     'message.cuni_direct_stress_assumption': 'CuNi10Fe1Mn: Rp0,2 gerekmez; izin verilen gerilme doğrudan {stress} N/mm² alınır (Hesap Kabulleri).',
-    'pipe.cuni_direct_assumption': 'σmüs, Hesap Kabulleri penceresinde yazılan değerdir (varsayılan 68 MPa, DPO Standardı); standart bir kaynak değeri değildir. TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisidir; tasarım basıncı 16 bar değerini, akışkan sıcaklığı 38 °C değerini aşmamalıdır.',
+    'pipe.cuni_direct_assumption': 'σmüs, Hesap Kabulleri penceresinde yazılan değerdir (varsayılan 68 MPa, DPO Standardı); standart bir kaynak değeri değildir. TL 107 / 8.8 değeri yalnızca 50 ve 75 °C için doğrulandı; tavlanmış durum doğrulanmalı. Önerilen standart et kalınlığı EEMUA 234/1 16 bar serisindendir, yetmezse 20 bar serisinden; tasarım basıncı seçilen serinin basıncını, akışkan sıcaklığı 38 °C değerini aşmamalıdır.',
     'pipe.cuni_stress_source_assumption': 'Hesap kabulü',
 })
 
@@ -1493,4 +1482,13 @@ MESSAGES.update({
     'calculation.model.ENPY_SINGLE_SOURCE_1': 'ENPY (tek kaynaklı hesap)',
     'calculation.model.TRANSFER_VOLUME_TIME_1': 'Transfer: hacim ve süre',
     'calculation.model.TRANSFER_OLS_VESSEL_REFERENCE_1': 'Transfer: tank referansı ile seviye farkı',
+})
+
+MESSAGES.update({
+    'wall.choice.none': 'Bu dış çap için minimumu karşılayan standart bir et kalınlığı bulunamadı. İsterseniz manuel bir değer girin.',
+    'wall.choice.minimum_handed_over': 'Manuel değer girilmezse diğer sekmelere hesaplanan minimum ({value} mm) aktarılır.',
+    'wall.choice.cuni_size': "Girilen dış çap CuNi boru ölçüsü değil. CuNi borunun {dn} dış çapı {value} mm'dir.",
+    'wall.choice.cuni_size_use': '{value} mm kullan',
+    'pipe.handover_missing': 'Sonuç diğer sekmelere aktarılamadı: {reason}',
+    'assumptions.cuni_series': "CuNi standart et serisi: EEMUA 234/1, 16 bar; yetmezse 20 bar (38 °C'ye kadar geçerli). Bu seri değiştirilemez.",
 })

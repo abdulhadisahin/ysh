@@ -24,13 +24,12 @@ from services.suction_npsh_service import SuctionNPSHService
 from .test_discharge_v2_phase8 import inputs as discharge_inputs
 from .test_suction_v2_phase9 import enpy_input, suction_input
 
-REASON = "Moody diyagramından okundu"
 ITEMS = [LocalLossItem("bend", 4, 0.5)]
 BASE = DischargeHeadLossInput(254.0, 532.0, 3e-6, 343.0, 0.015, 17.0, ITEMS)
 
 
 def manual(**values: float) -> ManualValues:
-    return ManualValues(tuple(ManualValue(key, value, REASON) for key, value in values.items()))
+    return ManualValues(tuple(ManualValue(key, value) for key, value in values.items()))
 
 
 def used_numbers(result: object) -> dict[str, float]:
@@ -40,14 +39,6 @@ def used_numbers(result: object) -> dict[str, float]:
 
 # --- the model --------------------------------------------------------------------------------
 
-def test_a_reason_is_required_and_trimmed() -> None:
-    assert ManualValue(FRICTION_FACTOR, 0.017, "  Moody  ").reason == "Moody"
-    for reason in ("", "   ", None):
-        with pytest.raises(ValidationError) as error:
-            ManualValue(FRICTION_FACTOR, 0.017, reason)  # type: ignore[arg-type]
-        assert error.value.issue.code == "manual_reason_required"
-
-
 @pytest.mark.parametrize("key,bad,code", [
     (FRICTION_FACTOR, 0, "greater_than_zero"), (FRICTION_FACTOR, -0.01, "greater_than_zero"),
     (REYNOLDS, 0, "greater_than_zero"), (VELOCITY, float("nan"), "valid_number"),
@@ -56,24 +47,24 @@ def test_a_reason_is_required_and_trimmed() -> None:
 ])
 def test_values_are_validated_by_the_step(key: str, bad: object, code: str) -> None:
     with pytest.raises(ValidationError) as error:
-        ManualValue(key, bad, REASON)  # type: ignore[arg-type]
+        ManualValue(key, bad)  # type: ignore[arg-type]
     assert error.value.issue.code == code
 
 
 def test_zero_is_allowed_where_a_loss_can_be_zero() -> None:
-    assert ManualValue(PIPE_LOSS, 0, REASON).value == 0.0
-    assert ManualValue(RELATIVE_ROUGHNESS, 0, REASON).value == 0.0
-    assert ManualValue(SUCTION_PRESSURE_HEAD, 0, REASON).value == 0.0
+    assert ManualValue(PIPE_LOSS, 0).value == 0.0
+    assert ManualValue(RELATIVE_ROUGHNESS, 0).value == 0.0
+    assert ManualValue(SUCTION_PRESSURE_HEAD, 0).value == 0.0
 
 
 def test_unknown_step_is_rejected() -> None:
     with pytest.raises(ValueError):
-        ManualValue("hhat", 1.0, REASON)
+        ManualValue("hhat", 1.0)
 
 
 def test_set_is_immutable_and_replaces_by_step() -> None:
     first = manual(f=0.017)
-    second = first.with_value(ManualValue(FRICTION_FACTOR, 0.02, REASON))
+    second = first.with_value(ManualValue(FRICTION_FACTOR, 0.02))
     assert first.get("f").value == 0.017 and second.get("f").value == 0.02 and len(second) == 1
     assert not second.without("f") and not NO_MANUAL_VALUES
     with pytest.raises(AttributeError):
@@ -85,8 +76,7 @@ def test_project_data_round_trips_and_drops_damaged_entries() -> None:
     original = manual(f=0.017, hL=12.5)
     state = json.loads(json.dumps(original.to_state()))
     assert ManualValues.from_state(state) == original
-    damaged = {"f": {"value": 0.017, "reason": REASON}, "hf": {"value": "x", "reason": REASON},
-               "hL": {"value": 3, "reason": ""}, "zzz": {"value": 1, "reason": REASON}, "Re": 5}
+    damaged = {"f": {"value": 0.017, "reason": "eski"}, "hf": {"value": "x"}, "hL": {}, "zzz": {"value": 1}, "Re": 5}
     assert ManualValues.from_state(damaged) == manual(f=0.017)
     assert not ManualValues.from_state(None) and not ManualValues.from_state([1, 2])
 
@@ -113,8 +103,8 @@ def test_friction_factor_replaces_the_step_and_everything_after_it() -> None:
     assert (result.flow_velocity_m_s, result.reynolds_number, result.relative_roughness) == (
         plain.flow_velocity_m_s, plain.reynolds_number, plain.relative_roughness)
     (applied,) = result.metadata["manual"]
-    assert (applied.key, applied.value, applied.calculated, applied.reason) == (
-        "f", 0.017, plain.friction_factor, REASON)
+    assert (applied.key, applied.value, applied.calculated) == (
+        "f", 0.017, plain.friction_factor)
 
 
 def test_each_step_feeds_only_the_steps_after_it() -> None:
@@ -240,9 +230,8 @@ def test_formula_steps_show_the_entered_value_with_the_calculated_one_and_the_re
     (f_value,) = [v for v in step_of(steps, "discharge.f").used_values if v.symbol == "f"]
     assert f_value.used_value == 0.03 and f_value.recommended_value == plain.friction_factor
     assert f_value.override_policy is OverridePolicy.SUGGESTED and f_value.is_overridden
-    assert f_value.override_reason == REASON
     (hl_value,) = [v for v in step_of(steps, "discharge.hL").used_values if v.symbol == "hL"]
-    assert hl_value.used_value == 4.0 and hl_value.override_reason == REASON
+    assert hl_value.used_value == 4.0
     assert step_of(steps, "discharge.f").result_value == 0.03
     assert not [v for v in step_of(steps, "discharge.V").used_values]
 
@@ -250,7 +239,7 @@ def test_formula_steps_show_the_entered_value_with_the_calculated_one_and_the_re
 def test_formula_steps_without_values_are_unchanged() -> None:
     service = DischargeHeadLossService(object())
     steps = hydraulic_steps(service.calculate_v2(discharge_inputs()))
-    assert [s.step_id for s in steps if any(v.override_reason for v in s.used_values)] == []
+    assert [s.step_id for s in steps if any(v.is_overridden for v in s.used_values)] == []
     assert [v.symbol for v in step_of(steps, "discharge.f").used_values] == ["k"]
 
 
@@ -259,7 +248,7 @@ def test_a_value_equal_to_the_calculated_one_is_shown_as_the_users_own() -> None
     plain = service.calculate_v2(discharge_inputs())
     same = service.calculate_v2(discharge_inputs(manual=manual(f=plain.friction_factor)))
     (value,) = [v for v in step_of(hydraulic_steps(same), "discharge.f").used_values if v.symbol == "f"]
-    assert value.override_policy is OverridePolicy.USER_INPUT and value.selection_reason == REASON
+    assert value.override_policy is OverridePolicy.USER_INPUT and value.selection_reason is None
 
 
 def test_enpy_step_carries_the_entered_heads() -> None:
@@ -276,7 +265,7 @@ def test_snapshot_serialization_keeps_the_entered_value_and_its_reason() -> None
     restored = tuple(decode(FormulaStep, json.loads(canonical(step))) for step in steps)
     assert restored == steps
     (value,) = [v for v in step_of(restored, "discharge.f").used_values if v.symbol == "f"]
-    assert value.used_value == 0.03 and value.override_reason == REASON
+    assert value.used_value == 0.03
 
 
 # --- the report -------------------------------------------------------------------------------
@@ -303,13 +292,13 @@ def test_the_report_lists_hand_entered_values_in_their_own_table() -> None:
     plain = service.calculate_v2(discharge_inputs())
     result = service.calculate_v2(discharge_inputs(manual=manual(f=0.03, hL=4.0)))
     report, document = _word_text(_snapshot(result))
-    assert [(m.symbol, m.used, m.reason) for m in report.manual_values] == [
-        ("f", 0.03, REASON), ("hL", 4.0, REASON)]
+    assert [(m.symbol, m.used) for m in report.manual_values] == [
+        ("f", 0.03), ("hL", 4.0)]
     assert report.manual_values[0].calculated == plain.friction_factor
     tables = [[[cell.text for cell in row.cells] for row in table.rows] for table in document.tables]
-    manual_table = next(rows for rows in tables if rows[0][-1] == "Gerekçe" and rows[0][2] == "Hesaplanan")
+    manual_table = next(rows for rows in tables if len(rows[0]) > 2 and rows[0][2] == "Hesaplanan")
     assert rows_symbols(manual_table) == ["f", "hL"]
-    assert all(REASON in row[-1] for row in manual_table[1:])
+    assert "Gerekçe" not in manual_table[0]
     heading_texts = [p.text for p in document.paragraphs]
     assert "Elle Değiştirilen Değerler" in heading_texts
 
@@ -343,4 +332,4 @@ def test_the_translations_exist_in_both_languages() -> None:
     from i18n.messages_en import MESSAGES as EN
     from i18n.messages_tr import MESSAGES as TR
     keys = [k for k in TR if k.startswith(("manual.", "report.manual", "field.manual", "validation.manual"))]
-    assert len(keys) >= 16 and set(TR) == set(EN)
+    assert len(keys) >= 9 and set(TR) == set(EN)

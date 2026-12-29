@@ -100,7 +100,6 @@ class ReportLanguage:
         for symbol,key in LABELS.items():
             label=clean_label(self.tr(key))
             text=re.sub(r'(?<!\w)'+re.escape(symbol)+r'(?!\w)',lambda match,label=label:label,text)
-        text=text.replace('Calculation-only manual override',self.tr('word.manual_override'))
         # SourceReference rows previously printed code + translated text. Keep one human label.
         text=' · '.join(catalog_text(self.tr,part) for part in text.split(' · '))
         for separator in (' · ',' - '):

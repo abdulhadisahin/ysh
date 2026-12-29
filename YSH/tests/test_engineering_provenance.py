@@ -83,34 +83,27 @@ def test_unknown_source_fields_stay_unset_even_when_a_document_exists():
     assert replace(reference, document="Example").verification_status is None
 
 
-def test_override_preserves_recommendation_source_and_reason():
+def test_override_preserves_recommendation_and_source():
     original = suggestion()
-    changed = original.with_used_value(0.9, override_reason="Certificate correction")
+    changed = original.with_used_value(0.9)
     assert changed.recommended_value == original.recommended_value == 1.0
     assert changed.used_value == changed.value == 0.9
     assert changed.source is original.source
     assert changed.selection_reason == original.selection_reason
     assert changed.is_overridden and changed.override_allowed
-    assert changed.override_reason == "Certificate correction"
     assert not original.is_overridden
     restored = changed.with_used_value(1.0)
-    assert not restored.is_overridden and restored.override_reason is None
-
-
-@pytest.mark.parametrize("reason", [None, "", "   "])
-def test_override_requires_an_explicit_reason(reason):
-    with pytest.raises(ValueError):
-        suggestion(used_value=0.9, override_reason=reason)
+    assert not restored.is_overridden
 
 
 def test_locked_override_is_rejected_by_constructor_helper_and_replace():
     locked = suggestion(override_policy=OverridePolicy.LOCKED)
     with pytest.raises(ValueError):
-        locked.with_used_value(0.9, override_reason="Attempt")
+        locked.with_used_value(0.9)
     with pytest.raises(ValueError):
-        replace(locked, used_value=0.9, override_reason="Attempt")
+        replace(locked, used_value=0.9)
     with pytest.raises(ValueError):
-        suggestion(override_policy=OverridePolicy.LOCKED, used_value=0.9, override_reason="Attempt")
+        suggestion(override_policy=OverridePolicy.LOCKED, used_value=0.9)
 
 
 @pytest.mark.parametrize("policy", [OverridePolicy.LOCKED, OverridePolicy.SUGGESTED])
@@ -122,11 +115,6 @@ def test_recommendation_is_required_for_rule_based_policies(policy):
 def test_user_input_does_not_allow_ambiguous_recommendation():
     with pytest.raises(ValueError):
         suggestion(override_policy=OverridePolicy.USER_INPUT)
-
-
-def test_override_reason_cannot_describe_a_nonexistent_override():
-    with pytest.raises(ValueError):
-        suggestion(override_reason="Not actually changed")
 
 
 @pytest.mark.parametrize("unit", ["mm", "m", "bar", "MPa", "m³/h", "m/s", "kg/m³", "-"])

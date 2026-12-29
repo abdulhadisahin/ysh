@@ -24,7 +24,7 @@ def example():
         result_symbol='s', result_value=1.23456789, result_unit='mm', display_order=0,
         variables=(variable('c', 1, 'mm'),),
         used_values=(EngineeringValue(used_value=1, recommended_value=.5, unit='mm', source=source, symbol='c',
-            override_policy=OverridePolicy.SUGGESTED, override_reason='Kullanıcı tercihi'),),
+            override_policy=OverridePolicy.SUGGESTED),),
         sources=(source,), selection_reason=SelectionReason.USER_INPUT,
         substitution='s = 0,23456789 + 1', check=FormulaCheck(status=CheckStatus.NOT_CONFIGURED))
 

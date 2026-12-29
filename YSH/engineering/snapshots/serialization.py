@@ -94,7 +94,8 @@ def decode(target: object, value: object) -> object:
     if target in _TYPED:
         if not isinstance(value,dict): raise ValueError('Expected snapshot object')
         hints=_type_hints(target)
-        if set(value)-_field_names(target): raise ValueError('Unknown versioned snapshot field')
+        # records saved before 29.12.2026 carry a reason for a changed value; the program no longer has one
+        if set(value)-_field_names(target)-{'override_reason'}: raise ValueError('Unknown versioned snapshot field')
         return target(**{f.name:decode(hints[f.name],value[f.name]) for f in fields(target) if f.name in value})
     if target is float and type(value) in (float,int) and math.isfinite(value): return value
     if type(value) is target: return value

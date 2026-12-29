@@ -42,24 +42,18 @@ def visible(widget):
 
 
 @pytest.mark.parametrize('kind,name,parameter,value,changed', PARAMETERS)
-def test_linked_reason_changes_dynamically_only_for_actual_override(live, library, kind, name, parameter, value, changed):
+def test_linked_summary_marks_only_an_actual_override(live, library, kind, name, parameter, value, changed):
     _, page, _, _ = live
     view, panel, item = linked_view(page, library, kind, name, parameter, value)
     original = view.variables[name].get()
-    assert all(not visible(widget) for widget in panel.reasons[name])
-    assert not visible(view.meta_groups[name])  # no duplicate source / reason editor
+    assert not visible(view.meta_groups[name])  # no duplicate source editor
     assert view.tr('fire.library.mode.linked') in panel.summaries[name]['text']
     view.variables[name].set(changed)
-    assert all(visible(widget) for widget in panel.reasons[name])
-    assert all(widget.master is panel for widget in panel.reasons[name])
-    assert not panel.details.expanded  # required reason is outside collapsed Library administration
+    assert not panel.details.expanded
     text = panel.summaries[name]['text']
     assert view.tr('fire.library.mode.override') in text
     assert view.tr('fire.library.recommended') in text and changed in text
-    view.meta_vars[name]['reason'].set('TEST_ONLY retained draft reason')
     view.variables[name].set(original)
-    assert all(not visible(widget) for widget in panel.reasons[name])
-    assert view.meta_vars[name]['reason'].get() == 'TEST_ONLY retained draft reason'
     assert page.model.library_inputs.links[name] == item
 
 
@@ -69,8 +63,6 @@ def test_manual_without_recommendation_has_no_override_or_stale_controls(live, l
     view = page.views[kind]
     panel = view.library_panel
     view.variables[name].set(changed)
-    assert all(not visible(widget) for widget in panel.reasons[name])
-    assert all(not visible(widget) for widget in view.meta_reason_controls[name])
     assert view.tr('fire.library.mode.manual') in panel.summaries[name]['text']
     assert view.tr('fire.library.mode.override') not in panel.summaries[name]['text']
     assert '—' in panel.summaries[name]['text']
@@ -87,7 +79,6 @@ def test_stale_controls_update_and_keep_preserve_used_value(live, library, kind,
     assert not visible(panel.buttons[name]['update'])
     assert not visible(panel.buttons[name]['keep'])
     view.variables[name].set(changed)
-    view.meta_vars[name]['reason'].set('TEST_ONLY override')
     category = {FireParameter.APPLICATION_RATE: 'fire_foam_rate', FireParameter.DURATION: 'fire_foam_duration',
                 FireParameter.CONCENTRATION: 'fire_foam_concentration', FireParameter.HW_COEFFICIENT: 'fire_hw'}[parameter]
     values = service.form_values(category, item)
@@ -108,7 +99,6 @@ def test_stale_controls_update_and_keep_preserve_used_value(live, library, kind,
     assert not visible(panel.buttons[name]['update']) and not visible(panel.buttons[name]['keep'])
     panel.action(name, 'manual')
     assert view.variables[name].get() == changed
-    assert all(not visible(widget) for widget in panel.reasons[name])
 
 
 @pytest.mark.parametrize('name', ['protected_area_m2', 'application_density_lpm_m2', 'application_duration_min', 'foam_fraction'])
@@ -117,15 +107,12 @@ def test_manual_recommendation_reason_and_summary_follow_accepted_metadata(live,
     view = page.views['foam']
     view.variables[name].set('3,0')
     view.meta_vars[name]['recommended'].set('3')
-    assert all(not visible(widget) for widget in view.meta_reason_controls[name])
     view.variables[name].set('6')
-    assert all(visible(widget) for widget in view.meta_reason_controls[name])
     if name in view.library_panel.summaries:
         text = view.library_panel.summaries[name]['text']
         assert view.tr('fire.library.mode.override') in text
         assert view.tr('fire.library.recommended') + ': 3' in text
     view.meta_vars[name]['recommended'].set('')
-    assert all(not visible(widget) for widget in view.meta_reason_controls[name])
 
 
 @pytest.mark.parametrize('status', ['SOURCE_VERIFIED', 'SOURCE_VERIFIED_CONTEXT_DEPENDENT', 'DERIVED_FROM_VERIFIED_RULE'])
@@ -245,7 +232,6 @@ def test_linked_override_stale_controls_and_results_fit(live, library, language,
     view, panel, item = linked_view(page, library, *PARAMETERS[0][:4])
     view.tr = Translator(language).translate
     fill_view(view, ('210','6','30','3'))
-    view.meta_vars['application_density_lpm_m2']['reason'].set('TEST_ONLY override')
     view.calculate()
     result = page.model.results['foam']; snapshot = page.model.snapshots['foam']
     values = service.form_values('fire_foam_rate', item); values['value'] = 7
@@ -256,7 +242,7 @@ def test_linked_override_stale_controls_and_results_fit(live, library, language,
     canvas = page.host._page_keys['foam'].canvas
     edge = canvas.winfo_rootx()+canvas.winfo_width()
     widgets = [*panel.summaries.values(), *panel.buttons['application_density_lpm_m2'].values(),
-               *panel.reasons['application_density_lpm_m2'], *view.result_labels,
+               *view.result_labels,
                view.calculate_button, view.clear_button, view.word_button]
     for widget in widgets:
         assert widget.winfo_rootx()+widget.winfo_width() <= edge+2

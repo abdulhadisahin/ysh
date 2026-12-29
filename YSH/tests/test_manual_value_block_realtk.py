@@ -1,7 +1,7 @@
 """Real-window check of the boxes that can be typed over: runs only where Tk and the production shell exist (the user's PC).
 
 Typing in a result box makes it manual from the first key, the next calculation uses the typed number, a hand-entered
-value without a reason is refused, and the project file keeps what was typed. Nothing here touches the person's data:
+value is used at once, and the project file keeps what was typed. Nothing here touches the person's data:
 the fixture uses its own data folder.
 """
 from __future__ import annotations
@@ -17,7 +17,6 @@ pytestmark = pytest.mark.skipif(not REAL_TK, reason="needs real Tk and the produ
 
 from .test_fire_phase5cd_navigation import application, shell  # noqa: E402,F401  (fixtures)
 
-REASON = "Moody diyagramından okundu"
 
 
 @pytest.fixture(autouse=True)
@@ -64,22 +63,18 @@ def test_typing_makes_the_box_manual_at_once_and_the_banner_counts_it(shell) -> 
     assert getattr(page, "_last_result", None) is None  # the shown result is no longer current
 
 
-def test_a_hand_entered_value_needs_a_reason_and_is_then_used(shell) -> None:
+def test_a_hand_entered_value_is_used_by_the_next_calculation(shell) -> None:
     page = filled_page(shell)
     calculated = page._last_result.friction_factor
     block = page._manual_block
     block._rows["f"].text.set("0,017")
-    page._calculate()
-    assert getattr(page, "_last_result", None) is None
-    assert "gerekçe" in page._message.get().casefold()
-    block._reason.set(REASON)
     page._calculate()
     result = page._last_result
     assert result.friction_factor == 0.017 and result.pipe_friction_loss_m != 0
     assert block._rows["f"].chip.cget("text") == "Manuel"
     assert str(round(calculated, 4)).replace(".", ",")[:5] in block._rows["f"].note.cget("text")
     (applied,) = result.metadata["manual"]
-    assert (applied.key, applied.reason) == ("f", REASON)
+    assert (applied.key, applied.value) == ("f", 0.017)
 
 
 def test_restoring_goes_back_to_calculated_and_the_next_calculation_is_the_old_one(shell) -> None:
@@ -87,7 +82,6 @@ def test_restoring_goes_back_to_calculated_and_the_next_calculation_is_the_old_o
     calculated = page._last_result.friction_factor
     block = page._manual_block
     block._rows["f"].text.set("0,017")
-    block._reason.set(REASON)
     page._calculate()
     block._rows["f"].restore.invoke()
     assert block._rows["f"].chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
@@ -95,27 +89,24 @@ def test_restoring_goes_back_to_calculated_and_the_next_calculation_is_the_old_o
     assert page._last_result.friction_factor == calculated and "manual" not in page._last_result.metadata
 
 
-def test_the_project_file_keeps_the_typed_value_and_the_reason(shell) -> None:
+def test_the_project_file_keeps_the_typed_value(shell) -> None:
     page = filled_page(shell)
     block = page._manual_block
     block._rows["hL"].text.set("40")
-    block._reason.set(REASON)
     state = page.export_state()
-    assert state["manual"] == {"reason": REASON, "values": {"hL": "40"}}
+    assert state["manual"] == {"values": {"hL": "40"}}
     page.clear_state()
     assert not page._manual_boxes.count and block._rows["hL"].text.get() == ""
     page.load_state(state)
     assert block._rows["hL"].chip.cget("text") == "Manuel" and block._rows["hL"].text.get() == "40"
-    assert block._reason.get() == REASON
 
 
 def test_clearing_the_page_forgets_what_was_typed(shell) -> None:
     page = filled_page(shell)
     block = page._manual_block
     block._rows["f"].text.set("0,017")
-    block._reason.set(REASON)
     page._clear()
-    assert not page._manual_boxes.count and block._reason.get() == "" and block._rows["f"].text.get() == ""
+    assert not page._manual_boxes.count and block._rows["f"].text.get() == ""
 
 
 # --- typing in a box that shows a standard value ------------------------------------------------
@@ -215,9 +206,6 @@ def test_hand_entered_suction_values_are_used_by_their_stage_and_noted(shell) ->
     block._rows["f"].text.set("0,017")
     block._rows["PE"].text.set("12")
     page._calculate_all()
-    assert getattr(page, "_last_enpy", None) is None and "gerekçe" in page._message.get().casefold()
-    block._reason.set(REASON)
-    page._calculate_all()
     assert page._last_loss.friction_factor == 0.017
     assert page._last_enpy.suction_pressure_head_m == 12 and page._last_enpy.enpym_available_m != plain
     assert [a.key for a in page._last_loss.metadata["manual"]] == ["f"]
@@ -229,13 +217,12 @@ def test_the_suction_project_file_keeps_what_was_typed_and_clearing_forgets_it(s
     page = filled_suction(shell)
     block = page._manual_block
     block._rows["Pb"].text.set("0,3")
-    block._reason.set(REASON)
     state = page.export_state()
-    assert state["manual"] == {"reason": REASON, "values": {"Pb": "0,3"}}
+    assert state["manual"] == {"values": {"Pb": "0,3"}}
     page.clear_state()
     assert not page._manual_boxes.count and block._rows["Pb"].text.get() == ""
     page.load_state(state)
-    assert block._rows["Pb"].chip.cget("text") == "Manuel" and block._reason.get() == REASON
+    assert block._rows["Pb"].chip.cget("text") == "Manuel"
 
 
 # --- Boru Tasarımı: the minimum wall thickness s -------------------------------------------------
@@ -251,58 +238,53 @@ def filled_pipe(window):
     return page
 
 
-def test_the_pipe_page_shows_the_calculated_minimum_wall_in_its_box(shell) -> None:
+def test_the_pipe_page_shows_the_calculated_s0_in_its_box(shell) -> None:
     page = filled_pipe(shell)
-    row = page._manual_block._rows["s"]
-    assert row.text.get() == page._manual_boxes.entries["s"].text != ""
+    row = page._manual_block._rows["s0"]
+    assert row.text.get() == page._manual_boxes.entries["s0"].text != ""
     assert row.chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
 
 
-def test_typing_the_minimum_wall_makes_it_manual_and_the_box_stays_while_the_result_goes(shell) -> None:
+def test_typing_s0_makes_it_manual_and_the_box_stays_while_the_result_goes(shell) -> None:
     page = filled_pipe(shell)
     block = page._manual_block
-    block._rows["s"].text.set("9,5")
-    assert block._rows["s"].chip.cget("text") == "Manuel" and block._banner.cget("text") == "1 değer elle değiştirildi"
+    block._rows["s0"].text.set("9,5")
+    assert block._rows["s0"].chip.cget("text") == "Manuel" and block._banner.cget("text") == "1 değer elle değiştirildi"
     assert not page._wall_result  # the shown wall result is no longer current …
-    assert block.winfo_manager() == "grid" and block._rows["s"].entry.winfo_manager() == "grid"  # … but the box being typed in stays
+    assert block.winfo_manager() == "grid" and block._rows["s0"].entry.winfo_manager() == "grid"  # … but the box being typed in stays
 
 
-def test_a_typed_minimum_needs_a_reason_and_then_feeds_the_standard_wall_list(shell) -> None:
+def test_a_typed_s0_changes_s_and_feeds_the_standard_wall_list(shell) -> None:
     page = filled_pipe(shell)
-    calculated = page._wall_result["final_wall_thickness_mm"]
+    calculated = page._wall_result["base_wall_thickness_mm"]
     block = page._manual_block
-    block._rows["s"].text.set("9,5")
+    block._rows["s0"].text.set("9,5")
     page._calculate_wall()
-    assert not page._wall_result and "gerekçe" in page._message.get().casefold()
-    block._reason.set(REASON)
-    page._calculate_wall()
-    assert page._wall_result["final_wall_thickness_mm"] == 9.5
-    assert page._wall_result["calculated_wall_thickness_mm"] == calculated and page._wall_result["manual_reason"] == REASON
-    assert str(round(calculated, 2)).replace(".", ",") in block._rows["s"].note.cget("text")
+    assert page._wall_result["base_wall_thickness_mm"] == 9.5 and page._wall_result["final_wall_thickness_mm"] == 10.5  # c = 1
+    assert page._wall_result["calculated_base_wall_thickness_mm"] == calculated
+    assert str(round(calculated, 2)).replace(".", ",") in block._rows["s0"].note.cget("text")
 
 
-def test_the_pipe_project_file_keeps_the_typed_minimum_and_clearing_forgets_it(shell) -> None:
+def test_the_pipe_project_file_keeps_the_typed_s0_and_clearing_forgets_it(shell) -> None:
     page = filled_pipe(shell)
     block = page._manual_block
-    block._rows["s"].text.set("9,5")
-    block._reason.set(REASON)
+    block._rows["s0"].text.set("9,5")
     page._calculate_wall()
     state = page.export_state()
-    assert state["manual"] == {"reason": REASON, "values": {"s": "9,5"}}
+    assert state["manual"] == {"values": {"s0": "9,5"}}
     page.clear_state()
-    assert not page._manual_boxes.count and block._rows["s"].text.get() == ""
+    assert not page._manual_boxes.count and block._rows["s0"].text.get() == ""
     page.load_state(state)
-    assert block._rows["s"].chip.cget("text") == "Manuel" and block._reason.get() == REASON
-    assert page._wall_result["final_wall_thickness_mm"] == 9.5
+    assert block._rows["s0"].chip.cget("text") == "Manuel"
+    assert page._wall_result["base_wall_thickness_mm"] == 9.5
 
 
-def test_restoring_the_minimum_wall_goes_back_to_the_calculated_value(shell) -> None:
+def test_restoring_s0_goes_back_to_the_calculated_value(shell) -> None:
     page = filled_pipe(shell)
-    calculated = page._wall_result["final_wall_thickness_mm"]
+    calculated = page._wall_result["base_wall_thickness_mm"]
     block = page._manual_block
-    block._rows["s"].text.set("9,5")
-    block._reason.set(REASON)
-    block._rows["s"].restore.invoke()
-    assert block._rows["s"].chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
+    block._rows["s0"].text.set("9,5")
+    block._rows["s0"].restore.invoke()
+    assert block._rows["s0"].chip.cget("text") == "Hesaplanan" and not page._manual_boxes.count
     page._calculate_wall()
-    assert page._wall_result["final_wall_thickness_mm"] == calculated and "manual_reason" not in page._wall_result
+    assert page._wall_result["base_wall_thickness_mm"] == calculated and "calculated_base_wall_thickness_mm" not in page._wall_result

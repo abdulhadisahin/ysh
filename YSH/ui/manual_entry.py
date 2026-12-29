@@ -104,11 +104,10 @@ class ManualEntry:
 
 
 class ManualEntrySet:
-    """The boxes of one page and the one reason that goes with every hand-entered value of it."""
+    """The boxes of one page."""
 
     def __init__(self, keys: Iterable[str]) -> None:
         self.entries: dict[str, ManualEntry] = {key: ManualEntry(key) for key in keys}
-        self.reason = ""
 
     @property
     def count(self) -> int:
@@ -116,8 +115,8 @@ class ManualEntrySet:
         return sum(entry.manual for entry in self.entries.values())
 
     def manual_values(self) -> ManualValues:
-        """What the next calculation uses. Raises ValidationError for a wrong number or a missing reason."""
-        items = [ManualValue(entry.key, entry.parsed(), self.reason)
+        """What the next calculation uses. Raises ValidationError for a wrong number."""
+        items = [ManualValue(entry.key, entry.parsed())
                  for entry in self.entries.values() if entry.manual]
         return ManualValues(tuple(items))
 
@@ -139,21 +138,17 @@ class ManualEntrySet:
             entry.manual = False
             entry.text = ""
             entry.calculated = None
-        self.reason = ""
 
     # --- project file ---------------------------------------------------------------
     def to_state(self) -> dict[str, object]:
-        """What the project file keeps: the typed text of manual boxes and the reason, even when incomplete."""
-        return {"reason": self.reason,
-                "values": {key: entry.text for key, entry in self.entries.items() if entry.manual}}
+        """What the project file keeps: the typed text of manual boxes, even when incomplete."""
+        return {"values": {key: entry.text for key, entry in self.entries.items() if entry.manual}}
 
     def load_state(self, state: object) -> None:
         """Restore a saved page; unknown or damaged entries are ignored."""
         self.reset()
         if not isinstance(state, Mapping):
             return
-        reason = state.get("reason")
-        self.reason = reason if isinstance(reason, str) else ""
         values = state.get("values")
         if isinstance(values, Mapping):
             for key, text in values.items():

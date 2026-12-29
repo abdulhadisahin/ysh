@@ -261,7 +261,7 @@ Select-String -Path docs\KULLANIM_KILAVUZU.md -Pattern 'ekranlar/[^)]+\.png' -Al
 ## 5. Veritabanı ve şema
 
 İki SQLite dosyası vardır: `projects.db` (şema sürümü 1) ve `libraries.db`
-(şema sürümü **22**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
+(şema sürümü **23**, `LibraryDatabase.SCHEMA_VERSION`; baseline **16**,
 `LibraryDatabase.BASELINE_VERSION`).
 
 - **Kütüphanenin geçiş zinciri yoktur.** `database/library_schema.py` tüm tabloları,
@@ -589,43 +589,43 @@ taranmaz. `tools/word_denetimi.py` artık g, Cl ve Cf'yi muaf saymaz: bu girdile
 Kullanıcı bir hesabın ara adımını (`V, Re, k_Di, f, hf, hL`; ENPY için `PE, Pb`) sonuç kutusuna yazarak
 değiştirebilir. Tasarım kuralları:
 
-- **Motor.** `engineering/manual_values.py` adım anahtarlarını (`STEPS`), `ManualValue` (değer + zorunlu
-  gerekçe; hatalar `ValidationError` kodlarıyla: `valid_number`, `greater_than_zero`, `zero_or_greater`,
-  `manual_reason_required`), `ManualApplied` (kullanılan + hesaplanan + gerekçe) ve değişmez `ManualValues`
+- **Motor.** `engineering/manual_values.py` adım anahtarlarını (`STEPS`), `ManualValue` (değer;
+  hatalar `ValidationError` kodlarıyla: `valid_number`, `greater_than_zero`, `zero_or_greater`), `ManualApplied` (kullanılan + hesaplanan) ve değişmez `ManualValues`
   kümesini tanımlar. `head_loss/calculator.py` ve `suction_npsh/calculator.py` her adımda `pick(anahtar,
   hesaplanan)` ile yazılan değeri alır; **sonraki adımlar yazılan değerden devam eder, önceki adımlar
   hesaplanmış kalır**; hesaplanan değer, yazılan değerlerin yukarı akışındaki *kullanılan* değerlerden bulunur.
   Hiç değer yoksa sonuç, öncekiyle birebir aynıdır (20 000 rastgele girdiyle eski hesaplayıcıya karşı denendi);
   `metadata["manual"]` yalnızca değer uygulandıysa vardır. f elle girildiğinde Colebrook çözülemese de hesap
   sürer ve geçiş bölgesi uyarısı çıkmaz.
-- **Boru Tasarımı, minimum et kalınlığı.** Adım anahtarı `s` (`MINIMUM_WALL`, `WALL_STEPS`). `PipeDesignService.calculate(..., manual=)`
-  `s = s0 + c + b` bulunduktan sonra, standart et önerisinden (`recommend_wall`) **önce** `manual.pick("s", ...)` uygular:
-  `WallThicknessResult.final_wall_thickness_mm` yazılan değer olur, `calculated_wall_thickness_mm` ve `manual_reason` doldurulur
-  (yalnız elle girildiyse `to_dict`e yazılır; eski kayıtlar bu alanlar olmadan yüklenir). Bu yüzden Türk Loydu asgari karşılaştırması,
-  `wall_options`, Basma/Emme aktarımı ve Et Kalınlığı Seçimi yazılan değerden devam eder. `legacy_pipe_steps` `pipe.wall` adımına
-  `manual_used(...)` ekler; rapor ve Formül penceresi genel mekanizmayla okur. Sayfada kutu girdi alanındadır (Hesapla düğmesinin üstü,
-  `_reflow_wall_workspace` satırları +1); sonuç kartında olsaydı yazarken sonuçla birlikte gizlenirdi. Yazmak `_on_part2_change` ile sonucu
-  geçersiz kılar; kutu görünür kalır. Sayfa durumu `"manual"` anahtarıyla saklanır. `tests/test_manual_wall.py`.
+- **Boru Tasarımı, temel et kalınlığı.** Adım anahtarı `s0` (`BASE_WALL`, `WALL_STEPS`). `PipeDesignService.calculate(..., manual=)`
+  s0 bulunduktan sonra `manual.pick("s0", ...)` uygular; `calculator.with_typed_base_wall` b ve `s = s0 + c + b`yi yazılan değerden
+  yeniden kurar ve formülün verdiği s0'ı `calculated_base_wall_thickness_mm`de tutar (yalnız elle girildiyse `to_dict`e yazılır).
+  Standart et önerisi, `wall_options` ve aktarım bu s'den devam eder. `tests/test_manual_wall.py`.
+- **Basma/Emme'ye aktarım.** `services/discharge_source_adapter.py`: `calculate_v2` malzeme yüzünden yapılamıyorsa (CuNi10Fe'nin Rp0,2'si
+  yoktur) ama et hesabı bitmişse seçim sayfanın kendi sonucundan kurulur. Et: kullanıcının seçimi, yoksa standart et, o da yoksa hesaplanan
+  minimum (`CALCULATED`). Aktarılamıyorsa sayfa nedenini yazar (`pipe.handover_missing`). `tests/test_user_findings_29122026.py`.
+- **CuNi ölçüleri.** Tek tablo `wall_standards.CUNI10_PIPES`; kütüphanedeki `CUNI_EEMUA_234` standardı (şema adımı 23,
+  `add_cuni_pipe_sizes`) aynı tablodan üretilir.
 - **Servis ve girdiler.** `DischargeV2Input.manual`, `SuctionV2Input.manual` ve `ENPYV2Input.manual`; servisler
   bunu hesaplayıcıya iletir. Emme sayfasında iki aşama aynı kümeyi alır, her aşama yalnız kendi anahtarlarını
   kullanır ve `metadata["manual"]`a yalnız kullandıklarını yazar.
 - **Kanıt (provenance).** Mevcut çerçeve kullanılır: elle girilen değer `OverridePolicy.SUGGESTED` (hesaplanan
-  değer önerilen, yazılan kullanılan, gerekçe = değiştirme gerekçesi) olarak `FormulaStep.used_values`a girer;
-  hesaplanan boşsa ya da yazılana eşitse `USER_INPUT` + `selection_reason`. Kaynak notu
+  değer önerilen, yazılan kullanılan) olarak `FormulaStep.used_values`a girer;
+  hesaplanan boşsa ya da yazılana eşitse `USER_INPUT`. Kaynak notu
   `manual.source_note`tur (`MANUAL_SOURCE_NOTE`); Formül penceresi ve rapor bu notla elle girilenleri tanır.
   **Formül penceresi yalnızca gösterir** (mimari gereği hesap yapmaz); düzenleme sonuç kutularındadır.
   `engineering.manual_values` modülü `snapshots/serialization.py::_FACT_MODULES` içindedir (anlık görüntüye
   yazılabilmesi için).
 - **Word.** `reporting/models.py::adapt_snapshot` elle girilenleri `EngineeringReport.manual_values`a toplar
   (seçim satırlarında tekrarlanmaz); `word_renderer.py::_write_body` **Elle Değiştirilen Değerler** tablosunu
-  yazar. Serbest metin gerekçe `ui.redact` ile geçer.
+  yazar.
 - **Arayüz.** Davranış Tk'siz `ui/manual_entry.py`dedir (`ManualEntry`, `ManualEntrySet`, `edits_number`;
   ekransız test edilir); gereçler `ui/widgets/manual_value_block.py` (satırlar: etiket, kutu, birim, etiket
-  *Hesaplanan/Manuel*, "↺ Hesaplanan", gri not; tek **Gerekçe** kutusu; afiş "N değer elle değiştirildi").
+  *Hesaplanan/Manuel*, "↺ Hesaplanan", gri not; afiş "N değer elle değiştirildi").
   Yazmanın ilk tuşunda kutu Manuel olur, kutudan çıkarken boş ya da hesaplanana eşit değer Hesaplanan'a döner.
   Yazı yazmak eski sonucu geçersiz kılar (`_manual_changed`: Basma sayfasında sonucu, Emme sayfasında
   hidrolik anahtar için iki aşamayı, PE/Pb için yalnızca ENPY'yi); yeni sonuç **Hesapla** ile gelir. Sayfa
-  durumu `"manual": {"reason": ..., "values": {anahtar: yazılan metin}}` anahtarıyla proje dosyasına yazılır
+  durumu `"manual": {"values": {anahtar: yazılan metin}}` anahtarıyla proje dosyasına yazılır
   (yarım girilmiş metin de saklanır; hesapta `ManualValues` oluşturulurken doğrulanır). Pürüzlülük kutusu
   hep `normal`dir; `<Key>` ile rakam/işaret/BackSpace/Delete (`edits_number`) ya da yapıştır/kes, kaynağı
   `_set_source_mode(reset_value=False)` ile Manuel'e çevirir ve metni korur.

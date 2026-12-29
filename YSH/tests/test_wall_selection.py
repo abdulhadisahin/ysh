@@ -104,7 +104,7 @@ def test_service_without_matching_outside_diameter_offers_nothing(service):
     assert service.wall_options(2.2, 90.0, standard_code='EN_10220').options == ()
 
 
-def test_service_cuni_uses_only_the_eemua_16_bar_series_and_never_the_library(service):
+def test_service_cuni_uses_only_the_eemua_series_and_never_the_library(service):
     result = service.wall_options(1.0, 88.9, designation='CW352H', family='seawater', design_pressure_bar=10.0)
     assert [o.wall_mm for o in result.options] == [2.5]  # EEMUA 234/1 16 bar: 88.9 mm -> 2.5 mm
     assert 'EEMUA' in result.options[0].standard
@@ -112,8 +112,9 @@ def test_service_cuni_uses_only_the_eemua_16_bar_series_and_never_the_library(se
     assert result.minimum_mm == 2.0
     off_table = service.wall_options(1.0, 90.0, designation='CW352H', family='seawater', design_pressure_bar=10.0)
     assert off_table.options == ()  # not in the CuNi table; the steel library is not used for CuNi
-    above_16_bar = service.wall_options(1.0, 88.9, designation='CW352H', family='seawater', design_pressure_bar=18.0)
-    assert above_16_bar.options == ()
+    at_18_bar = service.wall_options(1.0, 88.9, designation='CW352H', family='seawater', design_pressure_bar=18.0)
+    assert ['20 bar' in o.standard for o in at_18_bar.options] == [True]
+    assert service.wall_options(1.0, 88.9, designation='CW352H', family='seawater', design_pressure_bar=21.0).options == ()
 
 
 def test_service_stainless_uses_the_iso_4200_rows(service):
@@ -151,7 +152,7 @@ def test_adapter_prefers_the_users_final_wall_over_the_table_nominal():
     fallback = adapter.apply_recommended_wall(base, _state())
     assert fallback.selected_pipe.wall_thickness_mm == 3.0  # no user choice: the table nominal as before
     skipped = adapter.apply_recommended_wall(base, _state({'mode': 'RECOMMENDED', 'wall_mm': None}, nominal=None))
-    assert skipped.selected_pipe is None  # no wall to apply
+    assert skipped.selected_pipe.wall_thickness_mm == _state()['wall_result']['final_wall_thickness_mm']  # no standard wall: the calculated minimum
 
 
 def _wall_snapshot(choice):

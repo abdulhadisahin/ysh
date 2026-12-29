@@ -145,12 +145,11 @@ def test_readiness_and_override_preserved():
     assert calculate(inp).source_readiness is SourceReadiness.READY
     item=replace(inp.hazen_williams_c,source_status=FireSourceStatus.SOURCE_VERIFIED_CONTEXT_DEPENDENT,
         engineering_value=replace(inp.hazen_williams_c.engineering_value,override_policy=OverridePolicy.SUGGESTED,
-            recommended_value=140,override_reason="Explicit project selection"))
+            recommended_value=140))
     result=calculate(replace(inp,hazen_williams_c=item))
     assert result.source_readiness is SourceReadiness.CONTEXT_REQUIRED
     used=result.formula_steps[0].used_values[1]
     assert used.used_value==120 and used.recommended_value==140
-    assert used.override_reason=="Explicit project selection"
 
 
 @pytest.mark.parametrize("field",list(UNITS))

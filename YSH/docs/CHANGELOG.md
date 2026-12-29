@@ -11,6 +11,13 @@
   printed next to a readable name. Short product codes (F76, DMA, 316L) stay, and two fluids with the same name are still told apart by their key.
 - The history and the Word report name the calculation model in Turkish ("Emme hattı hidroliği", "ENPY (tek kaynaklı hesap)" ...) instead of the internal key
   (SUCTION_HYDRAULICS_1, ENPY_SINGLE_SOURCE_1 ...); the stored value is unchanged. Pipe-size library rows show "ASME B36.19M SCH 10S" instead of ASME_B36_19_SCH10S.
+- Hand check of 29.12.2026. CuNi10Fe results never reached Basma / Emme (the hand-over asked for an Rp0.2 that CuNi does not have, and the error was
+  swallowed): a finished wall calculation is now handed over for every material, with the calculated minimum when no standard wall reaches it, and the page
+  says why when it cannot. CuNi10Fe sizes are a pipe standard (library step 23, DN10-DN900; DN250 is 267 mm), the 20 bar walls are offered when the
+  16 bar series is not enough, and a steel outside diameter gets a one-click CuNi size. In Pipe Design the typed step is s0 (b and s follow), not s.
+  The reason asked for a changed value is removed everywhere (pages, fire inputs, history, Word report, stored data; old records still open). The
+  "Tasarım Kabulleri" rows of the formula window show Turkish catalogue names. The wall card has no empty band when there is no standard wall.
+  No calculated number changed (golden file: only the removed / renamed fields). Tests: `test_user_findings_29122026.py`.
 - Problems seen in the V5 screenshots: the CuNi wall source reads "KME / Wieland kataloğu" (was English); rule sets are listed by name instead of
   ENG_TL_FFS etc.; "Yarıçap R" replaces "R R"; the start panel text, the "CuNi10Fe1Mn (CW352H)" box, the history headings and the library category
   names are no longer cut (the history list takes 62 % of the window, the library navigation the width of its longest name); a code equal to the

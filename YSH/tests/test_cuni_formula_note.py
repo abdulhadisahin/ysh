@@ -55,12 +55,12 @@ def stress_notes(pipe, language):
             if label == tr('formula2.source.notes')]
 
 
-@pytest.mark.parametrize('pressure_bar,standard_wall', [('8', '3,00 mm'), ('18', '—')])
+@pytest.mark.parametrize('pressure_bar,standard_wall', [('8', '3,00 mm'), ('18', '3,50 mm')])
 def test_cuni_note_is_the_stress_step_source_note_in_the_formula_window(shell, pressure_bar, standard_wall):
     w = shell
     seawater_project(w)
     pipe = calculate_cuni(w, pressure_bar)
-    assert pipe._wall_nominal_value.get() == standard_wall  # 18 bar: no 16 bar series wall, no error
+    assert pipe._wall_nominal_value.get() == standard_wall  # 18 bar: the 20 bar series
     assert '16 bar' in TR_NOTE and '38 °C' in TR_NOTE
     assert TR_NOTE in stress_notes(pipe, 'tr')  # the σ step also lists the material standard source
     assert EN_NOTE in stress_notes(pipe, 'en')

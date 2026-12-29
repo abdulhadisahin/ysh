@@ -9,7 +9,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 | Sürüm | D243 5.0.0 (`YSH/product.py`, `pyproject.toml` ×2, `build/version_info.txt`, `build/installer/ysh.iss`) |
 | Git etiketi | `D243-V5.0.0` (açıklamalı etiket; bu kaydı içeren commit'e kullanıcının bilgisayarında konur) |
 | Tarih | 2026-12-25 (son düzeltmeler 2026-12-29) |
-| Kütüphane şeması | 22 (proje şeması 1) |
+| Kütüphane şeması | 23 (proje şeması 1) |
 | Önceki sürüm | `D243-V4.5.0` (commit `f35aa1d`) |
 
 ## Neler var

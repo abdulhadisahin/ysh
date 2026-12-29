@@ -34,7 +34,7 @@ def test_multiple_matches_require_selection_then_override_stale_keep_update(live
     panel.action('application_density_lpm_m2','use');view.calculate()
     assert page.model.results['foam'].domain_result.foam_concentrate_volume_l==945
     view.variables['application_density_lpm_m2'].set('6')
-    view.meta_vars['application_density_lpm_m2']['reason'].set('TEST_ONLY project override');view.calculate()
+    view.calculate()
     result=page.model.results['foam'];snapshot=page.model.snapshots['foam']
     assert result.domain_result.solution_flow_lpm==1260
     values=service.form_values('fire_foam_rate',first);values['value']=8;service.save('fire_foam_rate',values,first.id)
@@ -57,7 +57,7 @@ def test_concentration_library_percent_and_single_low_value_warning(live,library
     fill_view(view,('210','5','30',''));panel.context.set('TEST_ONLY');panel.refresh()
     panel.boxes['foam_fraction'].current(0);panel.action('foam_fraction','use')
     assert parse_engineering_float(view.variables['foam_fraction'].get(),field_name='foam_fraction')==3
-    view.variables['foam_fraction'].set('6');view.meta_vars['foam_fraction']['reason'].set('TEST_ONLY concentrate override');view.calculate()
+    view.variables['foam_fraction'].set('6');view.calculate()
     assert page.model.results['foam'].domain_result.input.foam_fraction==.06
     view.variables['foam_fraction'].set('0,03')
     assert len(view.clarifications)==1 and not view.concentration_help.grid_info()

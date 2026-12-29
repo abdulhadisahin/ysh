@@ -62,5 +62,20 @@ def wall_from_stress(
     validation; operation order exactly matches the pre-V2 implementation.
     """
     s0 = (outside_diameter_mm * design_pressure_bar) / ((20 * allowable_stress_mpa * weld_factor) + design_pressure_bar)
+    return _wall_from_base(s0, outside_diameter_mm, allowable_stress_mpa, corrosion_allowance_mm, bend_enabled, bend_radius_mm)
+
+
+def _wall_from_base(
+    s0: float, outside_diameter_mm: float, allowable_stress_mpa: float, corrosion_allowance_mm: float,
+    bend_enabled: bool, bend_radius_mm: float | None,
+) -> WallThicknessResult:
     bend = 0.0 if not bend_enabled else .4 * (outside_diameter_mm / bend_radius_mm) * s0
     return WallThicknessResult(allowable_stress_mpa, s0, bend, corrosion_allowance_mm, s0 + corrosion_allowance_mm + bend)
+
+
+def with_typed_base_wall(result: WallThicknessResult, s0: float, value: WallThicknessInput) -> WallThicknessResult:
+    """The same calculation continued from a hand-entered s0: b and s follow from it, the calculated s0 is kept."""
+    typed = _wall_from_base(s0, value.outside_diameter_mm, result.allowable_stress_mpa, value.corrosion_allowance_mm,
+                            value.bend_allowance_enabled, value.bend_radius_mm)
+    typed.calculated_base_wall_thickness_mm = result.base_wall_thickness_mm
+    return typed

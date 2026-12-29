@@ -985,7 +985,7 @@ class SuctionNPSHPage(ttk.Frame):
         self._invalidate_hydraulics(force=True)
         self._mark_dirty()
 
-    def _manual_changed(self, key: str | None = None) -> None:
+    def _manual_changed(self, key: str) -> None:
         """A box was typed over (or restored): the stage that uses it, and what follows, is no longer current."""
         if key in ENPY_STEPS:
             self._invalidate_enpy()

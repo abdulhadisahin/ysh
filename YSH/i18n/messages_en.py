@@ -574,7 +574,6 @@ MESSAGES.update(
  'formula2.recommended': 'Recommended value',
  'formula2.source_type': 'Source type',
  'formula2.override': 'Value policy',
- 'formula2.override_reason': 'Override reason',
  'formula2.technical_details': 'Technical source details',
  'formula2.details': 'Show / hide details',
  'formula2.f_equation': 'Laminar: f = 64/Re; transition: existing blend; turbulent: Colebrook',
@@ -947,7 +946,6 @@ MESSAGES.update({
     'fire.ui.status': 'Source status',
     'fire.ui.document': 'Source / document',
     'fire.ui.recommended': 'Recommended (input unit)',
-    'fire.ui.reason': 'Override reason',
     'fire.ui.calculate': 'Calculate',
     'fire.ui.clear': 'Clear',
     'fire.ui.empty': 'No calculation yet. Complete the required inputs.',
@@ -1119,7 +1117,7 @@ MESSAGES.update({'center.title': 'Engineering Warning Center', 'center.entry': '
 
 MESSAGES.update({'pipe.warning.d243_velocity_max': 'Flow velocity exceeds the {limit} m/s D243 criterion.', 'center.review': 'Review engineering warnings'})
 
-MESSAGES.update({'report.title': 'Engineering Calculation Report', 'report.context': 'Project / Calculation Context', 'report.project': 'Project', 'report.family': 'System Family', 'report.module': 'Calculation Module', 'report.revision': 'Revision', 'report.inputs': 'Input Data', 'report.selections': 'Applied Coefficients / Selections', 'report.primary': 'Primary Result', 'report.supporting': 'Supporting Results', 'report.steps': 'Calculation Steps', 'report.warnings': 'Engineering Warnings', 'report.provenance': 'Sources / Provenance', 'report.approval': 'Approval / Signatures', 'report.metadata': 'Report Metadata', 'report.parameter': 'Parameter', 'report.value': 'Value', 'report.unit': 'Unit', 'report.source': 'Source', 'report.status': 'Status', 'report.message': 'Message', 'report.empty': 'No additional data was recorded for this calculation.', 'report.no_warnings': 'No active engineering warnings were recorded for this calculation.', 'report.not_recorded': 'Not recorded', 'report.source_required': 'SOURCE_REQUIRED - Source required', 'report.substitution': 'Substitution', 'report.result': 'Result', 'report.prepared': 'Prepared by', 'report.checked': 'Checked by', 'report.approved': 'Approved by', 'report.name': 'Name', 'report.date': 'Date', 'report.signature': 'Signature', 'report.page': 'Page {page} / {total}', 'report.frozen': 'This report reflects the frozen D243 calculation snapshot.', 'report.redacted': '[local file path redacted]', 'report.recorded_warning': 'Recorded engineering notice', 'report.empirical': 'EMPIRICAL / REFERENCE VESSEL ESTIMATE - regression model', 'report.design': 'DESIGN - volume and time based calculation', 'report.field.date': 'Calculation date', 'report.field.snapshot': 'Snapshot identity', 'report.field.stage': 'Calculation stage', 'report.field.project_id': 'Project identity', 'report.field.system': 'System', 'report.field.circuit': 'Circuit', 'report.field.fluid': 'Fluid', 'report.field.linked_pipe': 'Linked pipe selection', 'report.field.source_verification': 'Source / verification', 'report.field.used': 'Used value', 'report.field.recommended': 'Recommended value', 'report.field.selection_reason': 'Selection reason', 'report.field.override_reason': 'Override reason', 'report.field.basis': 'Selection basis', 'report.field.bend': 'Bending', 'report.field.bend_radius': 'Bend radius', 'report.field.nominal': 'Nominal diameter', 'report.field.standard': 'Pipe standard', 'report.field.outside': 'Outside diameter', 'report.field.selected_wall': 'Recommended wall thickness', 'report.field.input_mode': 'Pipe input mode', 'report.field.kept': 'Current values kept', 'report.field.source_uuid': 'Source selection identity', 'report.field.source_revision': 'Source revision', 'report.field.observed_revision': 'Observed revision', 'report.field.selection_uuid': 'Pipe selection identity', 'report.field.selection_revision': 'Selection revision', 'report.field.record_status': 'Recorded status', 'report.field.upstream_status': 'Upstream applicability status', 'report.field.material_id': 'Material identity', 'report.field.material': 'Material', 'report.field.material_standard': 'Material standard', 'report.field.material_source': 'Material source', 'report.field.schema': 'Snapshot schema', 'report.field.model': 'Calculation model', 'report.field.context_revision': 'Context revision', 'report.field.document': 'Document', 'report.field.notes': 'Notes', 'report.field.capacity_mode': 'Calculation / capacity mode', 'report.stage.selection': 'Pipe selection', 'report.stage.hydraulics': 'Hydraulics', 'report.stage.diameter': 'Diameter', 'report.stage.wall': 'Wall thickness'})
+MESSAGES.update({'report.title': 'Engineering Calculation Report', 'report.context': 'Project / Calculation Context', 'report.project': 'Project', 'report.family': 'System Family', 'report.module': 'Calculation Module', 'report.revision': 'Revision', 'report.inputs': 'Input Data', 'report.selections': 'Applied Coefficients / Selections', 'report.primary': 'Primary Result', 'report.supporting': 'Supporting Results', 'report.steps': 'Calculation Steps', 'report.warnings': 'Engineering Warnings', 'report.provenance': 'Sources / Provenance', 'report.approval': 'Approval / Signatures', 'report.metadata': 'Report Metadata', 'report.parameter': 'Parameter', 'report.value': 'Value', 'report.unit': 'Unit', 'report.source': 'Source', 'report.status': 'Status', 'report.message': 'Message', 'report.empty': 'No additional data was recorded for this calculation.', 'report.no_warnings': 'No active engineering warnings were recorded for this calculation.', 'report.not_recorded': 'Not recorded', 'report.source_required': 'SOURCE_REQUIRED - Source required', 'report.substitution': 'Substitution', 'report.result': 'Result', 'report.prepared': 'Prepared by', 'report.checked': 'Checked by', 'report.approved': 'Approved by', 'report.name': 'Name', 'report.date': 'Date', 'report.signature': 'Signature', 'report.page': 'Page {page} / {total}', 'report.frozen': 'This report reflects the frozen D243 calculation snapshot.', 'report.redacted': '[local file path redacted]', 'report.recorded_warning': 'Recorded engineering notice', 'report.empirical': 'EMPIRICAL / REFERENCE VESSEL ESTIMATE - regression model', 'report.design': 'DESIGN - volume and time based calculation', 'report.field.date': 'Calculation date', 'report.field.snapshot': 'Snapshot identity', 'report.field.stage': 'Calculation stage', 'report.field.project_id': 'Project identity', 'report.field.system': 'System', 'report.field.circuit': 'Circuit', 'report.field.fluid': 'Fluid', 'report.field.linked_pipe': 'Linked pipe selection', 'report.field.source_verification': 'Source / verification', 'report.field.used': 'Used value', 'report.field.recommended': 'Recommended value', 'report.field.selection_reason': 'Selection reason', 'report.field.basis': 'Selection basis', 'report.field.bend': 'Bending', 'report.field.bend_radius': 'Bend radius', 'report.field.nominal': 'Nominal diameter', 'report.field.standard': 'Pipe standard', 'report.field.outside': 'Outside diameter', 'report.field.selected_wall': 'Recommended wall thickness', 'report.field.input_mode': 'Pipe input mode', 'report.field.kept': 'Current values kept', 'report.field.source_uuid': 'Source selection identity', 'report.field.source_revision': 'Source revision', 'report.field.observed_revision': 'Observed revision', 'report.field.selection_uuid': 'Pipe selection identity', 'report.field.selection_revision': 'Selection revision', 'report.field.record_status': 'Recorded status', 'report.field.upstream_status': 'Upstream applicability status', 'report.field.material_id': 'Material identity', 'report.field.material': 'Material', 'report.field.material_standard': 'Material standard', 'report.field.material_source': 'Material source', 'report.field.schema': 'Snapshot schema', 'report.field.model': 'Calculation model', 'report.field.context_revision': 'Context revision', 'report.field.document': 'Document', 'report.field.notes': 'Notes', 'report.field.capacity_mode': 'Calculation / capacity mode', 'report.stage.selection': 'Pipe selection', 'report.stage.hydraulics': 'Hydraulics', 'report.stage.diameter': 'Diameter', 'report.stage.wall': 'Wall thickness'})
 
 MESSAGES.update({'report.no_snapshot': 'Create a successful calculation record first.', })
 
@@ -1153,7 +1151,7 @@ MESSAGES.update({'report.source_required':'Source Required','word.status.warning
 
 MESSAGES["selection.standard"] = 'Standard'
 
-MESSAGES.update({'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is the EEMUA 234/1 16 bar series; design pressure must not exceed 16 bar and fluid temperature must not exceed 38 °C.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
+MESSAGES.update({'pipe.standard_wall': 'Recommended Standard Wall Thickness', 'pipe.table': 'Table', 'pipe.nominal_unverified': 'No verified nominal wall match for this material / size.', 'pipe.minimum_basis': 'TL Chapter 107 (January 2022), Table {table}: minimum {value} mm.', 'pipe.minimum_unverified': 'Applicable TL minimum / installation group requires verification.', 'pipe.cuni_direct_user': 'σallow = 68 MPa direct user criterion (DPO Standard). TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is from the EEMUA 234/1 16 bar series, or the 20 bar series when that is not enough; design pressure must not exceed that of the series and fluid temperature must not exceed 38 °C.', 'selection.pipe_material': 'Pipe Material', 'selection.absolute_roughness': 'Absolute Roughness ε'})
 
 
 # Batch pipe diameter table.
@@ -1259,7 +1257,6 @@ MESSAGES.update({
     'wall.choice.col.note': 'Note / Source',
     'wall.choice.tag_recommended': 'Recommended',
     'wall.choice.tag_selected': 'Selected',
-    'wall.choice.none': 'No standard wall thickness meets the minimum for this outside diameter. Enter a manual value.',
     'wall.choice.mode_recommended': 'Use recommended',
     'wall.choice.mode_manual': 'Manual',
     'wall.choice.apply': 'Apply',
@@ -1400,14 +1397,7 @@ MESSAGES.update({
     'manual.restore.calculated': '↺ Calculated',
     'manual.calculated_value': 'calculated {value}',
     'manual.banner': '{count} value(s) entered by hand',
-    'manual.reason.label': 'Reason',
-    'manual.reason.help': 'A reason is asked for when an intermediate value is entered by hand.',
-    'manual.reason.suggestion.moody': 'Read from the Moody chart',
-    'manual.reason.suggestion.document': 'Value in the project document',
-    'manual.reason.suggestion.manufacturer': 'Manufacturer data',
     'manual.source_note': 'Entered by hand by the user.',
-    'field.manual_reason': 'Reason',
-    'validation.manual_reason_required': 'A reason must be written for a value entered by hand.',
     'report.manual_values': 'Values Entered by Hand',
     'report.manual_calculated': 'Calculated',
     'report.manual_used': 'Used',
@@ -1449,12 +1439,11 @@ MESSAGES.update({
     'assumptions.section.pipe': 'Pipe design',
     'assumptions.cuni_stress': 'CuNi10Fe allowable stress',
     'assumptions.cuni_stress.unit': 'MPa',
-    'assumptions.cuni_series': 'CuNi standard wall series: EEMUA 234/1, 16 bar (valid up to 38 °C). The program has one series; it cannot be changed.',
     'warning.npsh.margin_below_wanted': 'Available ENPY exceeds NPSHr but does not reach the safety margin wanted in the calculation assumptions.',
     'warning.npsh.margin': 'ENPY margin (ENPYm − NPSHr)',
     'warning.npsh.margin_wanted': 'Wanted safety margin',
     'message.cuni_direct_stress_assumption': 'CuNi10Fe1Mn: Rp0.2 is not needed; the allowable stress is taken directly as {stress} N/mm² (calculation assumptions).',
-    'pipe.cuni_direct_assumption': 'σallow is the value typed in the calculation assumptions window (default 68 MPa, DPO Standard); it is not a standard source value. TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is the EEMUA 234/1 16 bar series; design pressure must not exceed 16 bar and fluid temperature must not exceed 38 °C.',
+    'pipe.cuni_direct_assumption': 'σallow is the value typed in the calculation assumptions window (default 68 MPa, DPO Standard); it is not a standard source value. TL 107 / 8.8 verified only at 50 and 75 °C; verify the annealed condition. The recommended standard wall is from the EEMUA 234/1 16 bar series, or the 20 bar series when that is not enough; design pressure must not exceed that of the series and fluid temperature must not exceed 38 °C.',
     'pipe.cuni_stress_source_assumption': 'Calculation assumption',
 })
 
@@ -1481,4 +1470,13 @@ MESSAGES.update({
     'calculation.model.ENPY_SINGLE_SOURCE_1': 'NPSH (single-source calculation)',
     'calculation.model.TRANSFER_VOLUME_TIME_1': 'Transfer: volume and time',
     'calculation.model.TRANSFER_OLS_VESSEL_REFERENCE_1': 'Transfer: vessel reference level difference',
+})
+
+MESSAGES.update({
+    'wall.choice.none': 'No standard wall thickness reaches the minimum for this outside diameter. You can enter a manual value.',
+    'wall.choice.minimum_handed_over': 'Without a manual value the calculated minimum ({value} mm) is passed to the other tabs.',
+    'wall.choice.cuni_size': 'The entered outside diameter is not a CuNi pipe size. The outside diameter of a {dn} CuNi pipe is {value} mm.',
+    'wall.choice.cuni_size_use': 'Use {value} mm',
+    'pipe.handover_missing': 'The result could not be passed to the other tabs: {reason}',
+    'assumptions.cuni_series': 'CuNi standard wall series: EEMUA 234/1, 16 bar; 20 bar when that is not enough (valid up to 38 °C). It cannot be changed.',
 })
