@@ -11,9 +11,12 @@ NAVIGATION_WIDTH = (196, 250)
 DETAIL_WIDTH = (320, 400)
 
 
-def pane_positions(width: int) -> tuple[int, int]:
-    """Sash positions: navigation and details stay readable, the list gets every pixel that is left over."""
+def pane_positions(width: int, navigation_need: int = 0) -> tuple[int, int]:
+    """Sash positions: navigation and details stay readable, the list gets every pixel that is left over.
+
+    ``navigation_need`` is the width of the longest category name; a window with room for it shows it uncut."""
     left = min(NAVIGATION_WIDTH[1], max(NAVIGATION_WIDTH[0], round(width * 0.19)))
+    left = max(left, min(navigation_need, round(width * 0.25)))
     detail = min(DETAIL_WIDTH[1], max(DETAIL_WIDTH[0], round(width * 0.27)))
     second = max(left + 320, width - detail)
     return left, min(second, width - 300)

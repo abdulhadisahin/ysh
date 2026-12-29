@@ -162,7 +162,7 @@ def verified_nominal_walls(designation, outside_mm, family, design_pressure_bar=
         if wall is None:
             return ()
         return (NominalWall(designation, outside_mm, family, wall,
-                f'EEMUA 234/1 (2016), {series} bar, via KME / Wieland catalogues', f'{series} bar',
+                f'EEMUA 234/1 (2016), {series} bar (KME / Wieland kataloğu)', f'{series} bar',
                 publication_date='2016', url=EEMUA_URL,
                 status_note='pipe.nominal_secondary_source'),)
     if family not in {'fuel','fire','seawater'} or material_code(designation) not in STAINLESS_CODES:

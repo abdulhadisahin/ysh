@@ -11,6 +11,10 @@
   printed next to a readable name. Short product codes (F76, DMA, 316L) stay, and two fluids with the same name are still told apart by their key.
 - The history and the Word report name the calculation model in Turkish ("Emme hattı hidroliği", "ENPY (tek kaynaklı hesap)" ...) instead of the internal key
   (SUCTION_HYDRAULICS_1, ENPY_SINGLE_SOURCE_1 ...); the stored value is unchanged. Pipe-size library rows show "ASME B36.19M SCH 10S" instead of ASME_B36_19_SCH10S.
+- Problems seen in the V5 screenshots: the CuNi wall source reads "KME / Wieland kataloğu" (was English); rule sets are listed by name instead of
+  ENG_TL_FFS etc.; "Yarıçap R" replaces "R R"; the start panel text, the "CuNi10Fe1Mn (CW352H)" box, the history headings and the library category
+  names are no longer cut (the history list takes 62 % of the window, the library navigation the width of its longest name); a code equal to the
+  designation is written once. Tests: `test_screenshot_findings_v5.py`.
 - Pipe Design: the identity line ("Yakıt · Devre") names the circuit through the catalog translation and the language, like the circuit picker.
 - Version 5.0.0 (`YSH/product.py`, `pyproject.toml` x2, `build/version_info.txt`, `build/installer/ysh.iss`); release record `docs/SURUM_KAYDI_V5.md`.
   The screenshot tool now also saves the Hesap Kabulleri window (`32_hesap_kabulleri`), which the user manual links. Developer guide: library

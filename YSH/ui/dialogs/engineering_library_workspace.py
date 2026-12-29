@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import fields
 from enum import Enum
 import tkinter as tk
-from tkinter import ttk
+from tkinter import font as tkfont, ttk
 from uuid import UUID
 from collections.abc import Callable
 
@@ -113,11 +113,13 @@ def record_label(record: object, translate: Callable[[str], str] | None = None) 
         label=' · '.join(str(v) for v in (catalog_text(translate,getattr(record,'name_tr',None)),name,f'{format_input_number(record.value)} {record.unit}') if v)
         if getattr(record,'reference_temperature_c',None) is not None: label+=f' · {format_input_number(record.reference_temperature_c)} °C'
         return label
+    if is_internal_code(getattr(record,'code',None)) and getattr(record,'name',None):   # a rule set: ENG_TL_FFS has only this name
+        return str(catalog_text(translate,record.name))
     named=any(getattr(record,key,None) is not None for key in ('name_tr','display_name'))
     # a program key (BLACK_WATER, ASME_B36_19_SCH10S) next to a readable name only repeats it: the list shows the name
     keys=tuple(key for key in ('code','designation','nominal_diameter','name_tr','display_name','ship_name','property_name')
                if getattr(record,key,None) is not None and not (key=='code' and named and is_internal_code(record.code)))
-    return ' · '.join(str(localized_library_value(key,getattr(record,key),translate) if translate else getattr(record,key)) for key in keys) or str(getattr(record,'id',''))
+    return ' · '.join(dict.fromkeys(str(localized_library_value(key,getattr(record,key),translate) if translate else getattr(record,key)) for key in keys)) or str(getattr(record,'id',''))
 
 
 def record_verification(record: object) -> VerificationStatus | None:
@@ -605,12 +607,22 @@ class EngineeringLibraryWorkspace(tk.Toplevel):
                 fit(child)
         fit(self._body)
 
+    def _navigation_need(self) -> int:
+        """Pixels the longest category name takes in the navigation tree, with its indent and the scrollbar."""
+        tree=self._navigation;bold=tkfont.Font(tree,font=typography.BODY_BOLD);body=tkfont.Font(tree,font=typography.BODY)
+        def widest(parent,depth):
+            for item in tree.get_children(parent):
+                font=bold if 'group' in tree.item(item,'tags') else body
+                yield font.measure(tree.item(item,'text'))+26*depth
+                yield from widest(item,depth+1)
+        return max(widest('',1),default=0)+28
+
     def _balance_panes(self, event: tk.Event) -> None:
         """Apply shared proportions on window resize; retain manual sash adjustments."""
         if event.width<800 or getattr(self,'_pane_layout_width',None)==event.width:
             return
         self._pane_layout_width=event.width
-        for index,position in enumerate(pane_positions(event.width)):
+        for index,position in enumerate(pane_positions(event.width,self._navigation_need())):
             self._panes.sashpos(index,position)
 
     def _capture_draft(self) -> None:

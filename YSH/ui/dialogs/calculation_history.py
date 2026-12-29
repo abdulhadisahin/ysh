@@ -11,6 +11,7 @@ from services.snapshot_history_service import SnapshotHistoryService, HistoryErr
 from ui.widgets.formula_view import FormulaReferencePanel
 from ui.widgets.scrollable_frame import ScrollableFrame
 from ui.widgets.detail_disclosure import DetailDisclosure
+from ui.widgets.tree_columns import fit_tree_columns
 from ui.history_presentation import (MODULE_LABELS, scalar, result_text, context_names,
     summary_values, primary_result, stage_label, recorded_checks, recorded_warnings, recorded_state, recorded_sources, frozen_pipe, timestamp, list_timestamp, fire_details, historical_override_values, finding_message)
 from ui.theme.history_visuals import configure_history_visuals, HISTORY_SOFT, HISTORY_MODULE_ACCENTS
@@ -53,8 +54,9 @@ class CalculationHistoryWindow(tk.Toplevel):
         self._tree.grid(row=1,column=0,sticky='nsew')
         scrollbar=ttk.Scrollbar(frame,orient='vertical',command=self._tree.yview);scrollbar.grid(row=1,column=1,sticky='ns');self._tree.configure(yscrollcommand=scrollbar.set)
         horizontal=ttk.Scrollbar(frame,orient='horizontal',command=self._tree.xview);horizontal.grid(row=2,column=0,sticky='ew');self._tree.configure(xscrollcommand=horizontal.set)
-        # Every column shrinks with the list pane (down to its minimum), so no recorded value sits behind a horizontal scroll at the default size.
-        for key,width,minimum in zip(self._columns,(150,210,80,80,150,150),(135,150,60,60,100,110)): self._tree.column(key,width=width,minwidth=minimum,stretch=True)
+        # Headings are never cut; the columns share the pane by what they hold, and the detail pane shows a cut cell in full.
+        self._column_bases=dict(zip(self._columns,(135,150,60,60,100,110)))
+        for key,width in self._column_bases.items(): self._tree.column(key,width=width,minwidth=width,stretch=False)
         self._tree.tag_configure('even',background=colors.WHITE);self._tree.tag_configure('odd',background=colors.RESULT_SURFACE)
         for key,accent in HISTORY_MODULE_ACCENTS.items():self._tree.tag_configure(key,foreground=accent)
         self._empty=ttk.Label(self._tree,style='History.Badge.TLabel',wraplength=320,justify='center')
@@ -112,6 +114,7 @@ class CalculationHistoryWindow(tk.Toplevel):
             if query and query not in ' '.join(str(v) for v in values).casefold():continue
             self._tree.insert('','end',iid=key,tags=('even' if len(visible)%2==0 else 'odd',snapshot.module_code.value),values=values);visible.append(key)
         self._count.set(f"{len(visible)} {self._translate('history.visual.records')}")
+        fit_tree_columns(self._tree,getattr(self,'_column_bases',{}))
         if visible:self._empty.place_forget()
         else:
             self._empty.configure(text=self._translate('history.visual.no_results' if query or module else 'history.visual.empty'));self._empty.place(relx=.5,rely=.5,anchor='center')
@@ -214,7 +217,7 @@ class CalculationHistoryWindow(tk.Toplevel):
 
     def _balance_panes(self,event):
         if event.width<800 or getattr(self,'_pane_width',None)==event.width:return
-        self._pane_width=event.width;self._panes.sashpos(0,round(event.width*.55))
+        self._pane_width=event.width;self._panes.sashpos(0,round(event.width*.62))
 
     def _close(self)->None:
         self._owner.unregister_localizable(self);self.destroy()

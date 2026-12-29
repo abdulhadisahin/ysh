@@ -263,7 +263,7 @@ MESSAGES = {
     "field.system_fluid": "System / Fluid",
     "field.circuit_code": "Code",
     "field.default_corrosion_allowance": "Default Corrosion Allowance",
-    "field.bend_radius_value": "R",
+    "field.bend_radius_value": "Radius",
     "field.bend_type": "Bend type",
     "field.fuel_capacity": "Fuel Capacity",
     "field.fuel_capacity_mass": "Fuel Mass [tonne]",

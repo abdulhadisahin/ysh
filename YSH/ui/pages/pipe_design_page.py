@@ -759,7 +759,7 @@ class PipeDesignPage(ttk.Frame):
             style="PipeField.TLabel",
         )
         self._material_label.grid(row=1, column=0, sticky="w", pady=3)
-        self._material_box = ttk.Combobox(strength_group, textvariable=self._material, state="readonly", width=20, style="Pipe.TCombobox")
+        self._material_box = ttk.Combobox(strength_group, textvariable=self._material, state="readonly", width=24, style="Pipe.TCombobox")
         self._material_box.grid(row=1, column=1, sticky="w", padx=(SM, 0), pady=3)
         self._material_box.bind("<<ComboboxSelected>>", lambda _: self._load_selected_material())
 

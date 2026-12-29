@@ -262,7 +262,7 @@ MESSAGES = {
     "field.system_fluid": "Sistem / Akışkan",
     "field.circuit_code": "Kod",
     "field.default_corrosion_allowance": "Varsayılan Korozyon Artımı",
-    "field.bend_radius_value": "R",
+    "field.bend_radius_value": "Yarıçap",
     "field.bend_type": "Bükme tipi",
     "field.fuel_capacity": "Yakıt Kapasitesi",
     "field.fuel_capacity_mass": "Yakıt Kütlesi [ton]",

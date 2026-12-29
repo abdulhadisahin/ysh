@@ -34,9 +34,12 @@ class EmptyState(ttk.Frame):
         body: str,
         helper_text: str = "",
         image_size: int = 180,
+        text_margin: int = 40,
         **kwargs: object,
     ) -> None:
+        """``text_margin``: container width the text may not use (this frame's padding plus the container's own)."""
         super().__init__(parent, style="EmptyState.TFrame", padding=12, **kwargs)
+        self._text_margin = text_margin
         self.columnconfigure(0, weight=1)
         self._image_asset, self._image_size = image_asset, image_size
         self._image: LoadedImage | None = AssetImageLoader.load(
@@ -68,7 +71,7 @@ class EmptyState(ttk.Frame):
 
     def _fit_text(self, event: tk.Event) -> None:
         """Wrap body text to the container width so narrow panels never clip it."""
-        width = max(120, min(360, event.width - 40))
+        width = max(120, min(360, event.width - self._text_margin))
         self._body.configure(wraplength=width)
         self._helper.configure(wraplength=width)
 

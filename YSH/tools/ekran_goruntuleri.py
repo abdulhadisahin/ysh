@@ -82,6 +82,7 @@ messagebox.askyesnocancel = lambda *a, **k: False
 from YSH.app import YSHApplication  # noqa: E402
 from YSH.ui.workspace_navigation import FAMILIES, MODULES  # noqa: E402
 
+FAMILY_TITLES = {"fuel": "Yakıt", "seawater": "Deniz Suyu", "fire": "Yangın"}  # shown in the project list
 FAMILY_NAMES = {"fuel": "yakit", "seawater": "deniz_suyu", "fire": "yangin"}
 _failures = 0
 
@@ -402,7 +403,7 @@ def run_tour(app: YSHApplication) -> None:
     shot(root, "00_acilis")
     for number, family in enumerate(FAMILIES, start=1):
         try:
-            window._create_project(f"Deneme {family}", "", "", family)
+            window._create_project(f"Deneme {FAMILY_TITLES[family]}", "", "", family)
             window._show_family(family)
             root.update()
         except Exception:

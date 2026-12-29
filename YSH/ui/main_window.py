@@ -296,7 +296,7 @@ class MainWindow:
         if hasattr(navigation, "tk"):
             self._project_empty_state = EmptyState(
                 navigation, "project", self._translate("project.empty.title"), self._translate("project.empty.body"),
-                self._translate("project.empty.helper"), image_size=145,
+                self._translate("project.empty.helper"), image_size=145, text_margin=56,
             )
             self._project_empty_state.set_action(self._translate("menu.file.open_example"), self._open_example_project)
             self._project_empty_state.grid(row=3, column=0, sticky="nsew")
