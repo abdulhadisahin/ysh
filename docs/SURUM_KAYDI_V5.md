@@ -8,7 +8,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 |---|---|
 | Sürüm | D243 5.0.0 (`YSH/product.py`, `pyproject.toml` ×2, `build/version_info.txt`, `build/installer/ysh.iss`) |
 | Git etiketi | `D243-V5.0.0` (açıklamalı etiket; bu kaydı içeren commit'e kullanıcının bilgisayarında konur) |
-| Tarih | 2026-12-25 |
+| Tarih | 2026-12-25 (son düzeltmeler 2026-12-29) |
 | Kütüphane şeması | 22 (proje şeması 1) |
 | Önceki sürüm | `D243-V4.5.0` (commit `f35aa1d`) |
 
@@ -23,11 +23,19 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 
 ## Doğrulama durumu
 
-- Sandbox (Tk yok): tam paket temel çizgiye göre yeni hata vermez; Tk gerektiren arayüz testleri yalnızca Windows'ta koşar.
-- Windows'ta son turlar (kodu değiştirmeden önceki `182e5df`): `test_assumptions_realtk.py` 14/14, dar liste 549 test, Word denetimi G=0/N=0,
-  git temiz. Kural uyarısı metni, devre adı ve sürüm numarası değişiklikleri sonrasındaki Windows turu bu kaydın altına eklenir.
-- **Tam test paketi (Windows'ta 25–30 dk) bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
-- Gerçek `libraries.db`/`projects.db` ve üç yedek dosyası bütün turlarda değişmedi (kopya veriyle çalışıldı).
+| Kontrol (29.12.2026) | Nerede | Sonuç |
+|---|---|---|
+| Tam test paketi, `a6321fb` kodu | Linux, gerçek Tk 9 (sanal ekran) | 3594 geçti, 26 düştü; aynı 26 test `d8aacc8`'de de düşüyor |
+| Sol panel testleri, `19a92c4` | Linux ve Windows | 38 geçti (yukarıdaki 26'nın 20'si; eski panel ölçüsünü bekliyorlardı) |
+| Kalan 6 test | Windows | geçti (yalnızca Linux'ta düşüyorlar) |
+| Dar listeler, `d8aacc8` ve `a6321fb` | Windows | 278 geçti; 204 geçti + yukarıdaki 20 sol panel testi |
+| Türkçe denetimi | Windows | çıkış 0, kod görünümlü metin 0 |
+| Word denetimi | Windows | çıkış 0, G=0, N=0, 14 belge |
+| Kılavuz ekran görüntüleri, `c60c638` | Windows | 20/20, hepsi gözle kontrol edildi |
+
+- **Tam test paketi Windows'ta bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
+- Gerçek `libraries.db`/`projects.db` ve üç yedek dosyası bütün turlarda değişmedi.
+- Kullanıcının elle kontrolü: bekliyor. Etiket bu kontrolden sonra konur.
 
 ## Bilinenler
 
