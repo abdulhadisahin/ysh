@@ -1144,7 +1144,7 @@ MESSAGES['project.description_optional'] = 'Description (Optional)'
 MESSAGES['engineering.module_line'] = 'Line function (from module): {line}'
 MESSAGES['engineering.scope_unrecorded'] = 'Applicability not recorded'
 
-MESSAGES.update({'word.export_title': 'Create Word Report', 'word.export_success': 'Word report created:\n{path}', 'word.export_error': 'Could not save the Word report. Check the folder, permissions and available space.', 'action.word_current_result': 'Word Report', 'history.visual.word': 'Word Report', 'word.manual_override': 'Manual Override', 'word.unknown_status': 'Recorded status description unavailable', 'word.transfer.design': 'Volume and time based design calculation', 'word.transfer.empirical': 'Empirical reference vessel estimate', 'word.volume_mode': 'Volume input', 'word.mass_mode': 'Mass input', 'word.graph.title': 'Reference Vessel Data and Pump Capacity Relationship', 'word.graph.x': 'Fuel Capacity (m³)', 'word.graph.y': 'Pump Capacity (m³/h)', 'word.graph.references': 'Reference Vessels', 'word.graph.line': 'Regression Line', 'word.graph.project': 'Calculated Project Point', 'word.reference_vessel': 'Reference Vessel', 'word.transfer.equation': 'Regression Equation', 'word.transfer.r2': 'Coefficient of Determination (R²)', 'word.transfer.predicted': 'Predicted Pump Capacity', 'word.transfer.average': 'Required Average Capacity', 'word.transfer.time': 'Estimated Transfer Time', 'word.transfer.no_graph': 'This record lacks the frozen reference facts required for a regression graph. No current Library data was added.', 'word.transfer.design_note': 'This design calculation uses volume and target time; reference-vessel regression is not applied.', 'word.symbol': 'Symbol', 'word.intro': 'This report contains the recorded inputs, results and engineering basis for {module}. Review the primary result together with its warnings and source conditions.', 'word.color.yellow': 'YELLOW', 'word.color.red': 'RED', 'word.color.black': 'BLACK', 'word.explain.range': 'The recorded reference {property} range for {name} is {low}–{high} {unit} {temperature}.', 'word.explain.temperature': 'at {value} °C', 'word.explain.midpoint': 'No separate source nominal is recorded; D243 derived its default of {default} {unit} from the midpoint of the range.', 'word.explain.default': 'The recorded default for this reference is {default} {unit}.', 'word.explain.used': 'The value used in this calculation is recorded as {used} {unit}.', 'word.explain.override': 'The user used {used} {unit} in this calculation; this manual override does not change the project default.', 'word.graph.note': 'The graph uses reference points and regression coefficients frozen at calculation time. No current Library data is read.', 'word.filename_project': 'Project', 'word.frozen': 'This editable document was generated from recorded calculation data. Later document edits do not alter the calculation record.'})
+MESSAGES.update({'word.export_title': 'Create Word Report', 'word.export_success': 'Word report created:\n{path}', 'word.export_error': 'Could not save the Word report. Check the folder, permissions and available space.', 'action.word_current_result': 'Word Report', 'history.visual.word': 'Word Report', 'word.manual_override': 'Manual Override', 'word.unknown_status': 'Recorded status description unavailable', 'word.transfer.design': 'Volume and time based design calculation', 'word.transfer.empirical': 'Empirical reference vessel estimate', 'word.volume_mode': 'Volume input', 'word.mass_mode': 'Mass input', 'word.graph.title': 'Reference Vessel Data and Pump Capacity Relationship', 'word.graph.x': 'Fuel Capacity (m³)', 'word.graph.y': 'Pump Capacity (m³/h)', 'word.graph.references': 'Reference Vessels', 'word.graph.line': 'Regression Line', 'word.graph.project': 'Calculated Project Point', 'word.reference_vessel': 'Reference Vessel', 'word.transfer.equation': 'Regression Equation', 'word.transfer.average': 'Required Average Capacity', 'word.transfer.no_graph': 'This record lacks the frozen reference facts required for a regression graph. No current Library data was added.', 'word.transfer.design_note': 'This design calculation uses volume and target time; reference-vessel regression is not applied.', 'word.symbol': 'Symbol', 'word.intro': 'This report contains the recorded inputs, results and engineering basis for {module}. Review the primary result together with its warnings and source conditions.', 'word.color.yellow': 'YELLOW', 'word.color.red': 'RED', 'word.color.black': 'BLACK', 'word.explain.range': 'The recorded reference {property} range for {name} is {low}–{high} {unit} {temperature}.', 'word.explain.temperature': 'at {value} °C', 'word.explain.midpoint': 'No separate source nominal is recorded; D243 derived its default of {default} {unit} from the midpoint of the range.', 'word.explain.default': 'The recorded default for this reference is {default} {unit}.', 'word.explain.used': 'The value used in this calculation is recorded as {used} {unit}.', 'word.explain.override': 'The user used {used} {unit} in this calculation; this manual override does not change the project default.', 'word.graph.note': 'The graph uses reference points and regression coefficients frozen at calculation time. No current Library data is read.', 'word.filename_project': 'Project', 'word.frozen': 'This editable document was generated from recorded calculation data. Later document edits do not alter the calculation record.'})
 
 MESSAGES.update({'word.source_required':'Source Required','word.page':'Page','word.family.fuel':'Fuel System','word.family.fire':'Fire Suppression System'})
 MESSAGES.update({'report.source_required':'Source Required','word.status.warning':'Warning','word.status.error':'Error','word.status.blocked':'Blocked','word.status.critical':'Critical Deviation','word.status.out_of_range':'Outside Reference Range','word.transfer.source_capacity':'Capacity Input','word.transfer.resolved_volume':'Fuel Volume Used in Calculation'})
@@ -1284,9 +1284,9 @@ MESSAGES.update({
     'report.rule.not_configured': '{item} rule is not configured.',
     'report.rule.source_required': '{item} requires a verified source.',
     'report.rule.detail.TOLERANCE_RULE_NOT_CONFIGURED': 'Manufacturing tolerance rule is not configured; no tolerance allowance was applied.',
-    'report.rule.detail.TOLERANCE_SOURCE_REQUIRED': 'Manufacturing tolerance rule requires a verified source; no tolerance allowance was applied.',
+    'report.rule.detail.TOLERANCE_SOURCE_REQUIRED': 'No manufacturing tolerance allowance was applied.',
     'report.rule.detail.MINIMUM_WALL_NOT_CONFIGURED': 'Minimum wall thickness rule is not configured; no minimum limit was applied to the result.',
-    'report.rule.detail.MINIMUM_WALL_SOURCE_REQUIRED': 'Minimum wall thickness rule requires a verified source; no minimum limit was applied.',
+    'report.rule.detail.MINIMUM_WALL_SOURCE_REQUIRED': 'The minimum wall thickness rule was not applied.',
     'report.rule.detail.STRENGTH_RULE_SOURCE_REQUIRED': 'Allowable stress rule requires a verified source.',
     'report.rule.detail.STRENGTH_TERMS_NOT_CONFIGURED': 'Strength terms for the allowable stress are not configured.',
     'report.rule.detail.STRESS_TABLE_NOT_CONFIGURED': 'Allowable stress table is not configured.',
@@ -1295,7 +1295,7 @@ MESSAGES.update({
     'report.rule.detail.TABLE_TEMPERATURE_NOT_CONFIGURED': 'The stress table has no row for the design temperature.',
     'report.rule.detail.USER_STRESS_REQUIRED': 'No user-defined allowable stress value was entered.',
     'report.rule.detail.LEGACY_MATERIAL_DATA_REQUIRED': 'Yield strength and safety factor were not entered; the allowable stress could not be calculated.',
-    'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'Standard wall thickness requires a verified source; no suitable nominal wall was found in the stored list for this diameter and material.',
+    'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'No suitable standard wall was found in the stored list for this diameter and material.',
 })
 MESSAGES['report.rule.match'] = 'Found in the standard list'
 
@@ -1315,13 +1315,6 @@ MESSAGES.update({
     'validation.duplicate_component': 'A component with this name already exists.',
     'word.combined.title': 'Combined Calculation Report',
     'word.combined.intro': 'This report collects the current calculation results of the four calculation tabs (Pipe Design, Fuel Transfer Pump, Pump Discharge Head Loss, Pump Suction Head Loss and NPSH) in one document. Each section is built from the saved inputs and results of that calculation at the time of export; the document performs no calculation.',
-    'word.combined.contents': 'Scope',
-    'word.combined.count': 'Calculations included',
-    'word.combined.tab': 'Tab',
-    'word.combined.stage': 'Calculation',
-    'word.combined.status': 'Status',
-    'word.combined.included': 'Included',
-    'word.combined.missing': 'Not calculated or out of date',
     'word.combined.stage_info': 'Calculation Details',
     'word.combined.button': 'All Calculations (Word)',
     'word.combined.menu': 'Word Report for All Calculations…',
@@ -1480,3 +1473,10 @@ MESSAGES.update({
     'pipe.handover_missing': 'The result could not be passed to the other tabs: {reason}',
     'assumptions.cuni_series': 'CuNi standard wall series: EEMUA 234/1, 16 bar; 20 bar when that is not enough (valid up to 38 °C). It cannot be changed.',
 })
+
+MESSAGES.update({
+    'word.vessel.fuel': 'Fuel Capacity',
+    'word.vessel.pump': 'Pump Capacity',
+})
+
+MESSAGES.update({'word.combined.left_out': '\n\nLeft out (not calculated, or an input changed afterwards): {names}', 'word.transfer.time': 'Estimated Transfer Time'})

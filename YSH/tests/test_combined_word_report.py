@@ -73,17 +73,14 @@ def test_every_included_stage_has_its_own_section_in_tab_order(language) -> None
     assert titles[1:] == [f'{entry.tab} — {entry.stage}' for entry in included]
     assert len(titles) == 1 + len(included)
     text = text_of(data)
-    assert 'Proje A' in text and '2026-12-11 15:30' in text and '6 / 7' in text
+    assert 'Proje A' in text and '2026-12-11 15:30' in text
+    assert 'Kapsam' not in text and 'Hesaplanmadı' not in text
 
 
-def test_a_stage_without_a_current_report_is_a_gap_in_the_contents_table_only() -> None:
+def test_a_stage_without_a_current_report_is_left_out() -> None:
     entries = stage_entries('tr', skip={('transfer_pump', 'empirical'), ('suction_npsh', 'hydraulics')})
     data = render_combined_word(entries, 'tr')
     document = document_of(data)
-    contents = document.tables[1]
-    status = {(row.cells[0].text, row.cells[1].text): row.cells[2].text for row in contents.rows[1:]}
-    assert status[(TR['page.transfer.tab'], TR['history.stage.empirical'])] == TR['word.combined.missing']
-    assert status[(TR['page.pipe.tab'], TR['history.stage.wall'])] == TR['word.combined.included']
     titles = [p.text for p in document.paragraphs if p.style.name == 'Title']
     assert f"{TR['page.transfer.tab']} — {TR['history.stage.empirical']}" not in titles
     assert len(titles) == 1 + 4
@@ -115,12 +112,6 @@ def test_single_report_output_is_unchanged_by_the_shared_renderer_split() -> Non
     assert TR['word.combined.stage_info'] not in body and TR['word.combined.title'] not in body
 
 
-def test_nothing_included_still_renders_the_gap_table() -> None:
-    entries = tuple(CombinedStage('Tab', 'Stage', None) for _ in range(3))
-    text = text_of(render_combined_word(entries, 'tr'))
-    assert text.count(TR['word.combined.missing']) == 3 and '0 / 3' in text
-
-
 def test_export_never_overwrites_an_existing_file(tmp_path) -> None:
     entries = stage_entries('tr')
     name = default_combined_filename('A/B: proje', datetime(2026, 12, 11), 'Birlesik')
@@ -133,7 +124,7 @@ def test_export_never_overwrites_an_existing_file(tmp_path) -> None:
 
 def test_combined_word_texts_exist_in_both_languages() -> None:
     keys = [key for key in TR if key.startswith('word.combined.')]
-    assert len(keys) >= 12 and set(keys) == {key for key in EN if key.startswith('word.combined.')}
+    assert len(keys) >= 6 and set(keys) == {key for key in EN if key.startswith('word.combined.')}
 
 
 class Page(SimpleNamespace):

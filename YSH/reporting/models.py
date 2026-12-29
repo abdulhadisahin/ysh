@@ -155,7 +155,7 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
         if reference:
             identification.append(ReportField(label, '', (reference.name_en or reference.name_tr) if language == 'en' else fluid_display_name(getattr(reference,'code',None), reference.name_tr)))
     for step in steps:
-        for variable in step.variables + step.reference_variables:
+        for variable in step.variables:  # reference ships are printed once, as a table in their step
             row = ReportField((variable.context + ' · ' if variable.context else '') + tr(variable.terminology_key), variable.symbol, variable.value, variable.unit)
             if row not in inputs:
                 inputs.append(row)

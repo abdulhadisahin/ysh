@@ -71,7 +71,7 @@ def test_wall_standard_source_required_names_the_missing_nominal_wall():
     warnings = [w for w in wall_report('tr').warning_items if w.severity == 'SOURCE_REQUIRED']
     assert len(warnings) == 1
     assert warnings[0].context == 'Boru Tasarımı · Standart et kalınlığı'
-    assert 'anma et kalınlığı' in warnings[0].message and warnings[0].message not in GENERIC
+    assert 'standart et kalınlığı' in warnings[0].message and warnings[0].message not in GENERIC
 
 
 @pytest.mark.parametrize('stored', [

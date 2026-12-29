@@ -1157,7 +1157,7 @@ MESSAGES['project.description_optional'] = 'Açıklama (İsteğe Bağlı)'
 MESSAGES['engineering.module_line'] = 'Hat görevi (modülden): {line}'
 MESSAGES['engineering.scope_unrecorded'] = 'Uygulanabilirlik kaydedilmemiş'
 
-MESSAGES.update({'word.export_title': 'Word Raporu Oluştur', 'word.export_success': 'Word raporu oluşturuldu:\n{path}', 'word.export_error': 'Word raporu kaydedilemedi. Klasörü, yazma iznini ve disk alanını kontrol edin.', 'action.word_current_result': 'Word Raporu', 'history.visual.word': 'Word Raporu', 'word.manual_override': 'Manuel Değişiklik', 'word.unknown_status': 'Kayıtlı durumun açıklaması mevcut değil', 'word.source_required': 'Kaynak Gerekli', 'word.page': 'Sayfa', 'word.family.fuel': 'Yakıt Sistemi', 'word.family.fire': 'Yangın Söndürme Sistemi', 'word.transfer.design': 'Hacim ve süre temelli tasarım hesabı', 'word.transfer.empirical': 'Ampirik referans gemi tahmini', 'word.volume_mode': 'Hacim girişi', 'word.mass_mode': 'Kütle girişi', 'word.graph.title': 'Referans Gemi Verileri ve Tulumba Kapasitesi İlişkisi', 'word.graph.x': 'Yakıt Kapasitesi (m³)', 'word.graph.y': 'Tulumba Kapasitesi (m³/h)', 'word.graph.references': 'Referans Gemiler', 'word.graph.line': 'Regresyon Doğrusu', 'word.graph.project': 'Hesaplanan Proje Noktası', 'word.reference_vessel': 'Referans Gemi', 'word.transfer.equation': 'Regresyon Denklemi', 'word.transfer.r2': 'Belirlilik Katsayısı (R²)', 'word.transfer.predicted': 'Tahmini Tulumba Kapasitesi', 'word.transfer.average': 'Gerekli Ortalama Kapasite', 'word.transfer.time': 'Tahmini Transfer Süresi', 'word.transfer.no_graph': 'Bu hesap kaydında regresyon grafiği için gerekli donmuş referans verileri bulunmuyor. Güncel kütüphaneden veri eklenmedi.', 'word.transfer.design_note': 'Bu tasarım hesabı hacim ve hedef süreyi kullanır; referans gemi regresyonu uygulanmaz.', 'word.symbol': 'Sembol', 'word.intro': 'Bu rapor {module} hesabının kaydedilmiş girişlerini, sonuçlarını ve mühendislik dayanağını içerir. Ana sonuç aşağıda verilmiştir; uyarı ve kaynak koşullarıyla birlikte değerlendirilmelidir.', 'word.color.yellow': 'SARI', 'word.color.red': 'KIRMIZI', 'word.color.black': 'SİYAH', 'word.explain.range': '{name} için referans {property} aralığı {temperature}{low}–{high} {unit} olarak kaydedilmiştir.', 'word.explain.temperature': '{value} °C sıcaklıkta ', 'word.explain.midpoint': 'Kaynakta ayrı bir nominal değer kaydedilmediğinden D243 varsayılanı, aralığın orta değeri olan {default} {unit} olarak türetilmiştir.', 'word.explain.default': 'Bu referans için kaydedilmiş varsayılan {default} {unit} değeridir.', 'word.explain.used': 'Bu hesapta kullanılan değer {used} {unit} olarak kaydedilmiştir.', 'word.explain.override': 'Bu hesapta kullanıcı tarafından {used} {unit} kullanılmıştır; bu manuel değişiklik proje varsayılanını değiştirmez.', 'word.graph.note': 'Grafik, hesap anında kaydedilmiş referans noktalarını ve regresyon katsayılarını kullanır. Güncel kütüphaneden veri okunmaz.', 'word.filename_project': 'Proje', 'word.frozen': 'Bu belge, hesap anında kaydedilmiş verilerden üretilmiştir. Sonradan yapılan belge düzenlemeleri hesap kaydını değiştirmez.'})
+MESSAGES.update({'word.export_title': 'Word Raporu Oluştur', 'word.export_success': 'Word raporu oluşturuldu:\n{path}', 'word.export_error': 'Word raporu kaydedilemedi. Klasörü, yazma iznini ve disk alanını kontrol edin.', 'action.word_current_result': 'Word Raporu', 'history.visual.word': 'Word Raporu', 'word.manual_override': 'Manuel Değişiklik', 'word.unknown_status': 'Kayıtlı durumun açıklaması mevcut değil', 'word.source_required': 'Kaynak Gerekli', 'word.page': 'Sayfa', 'word.family.fuel': 'Yakıt Sistemi', 'word.family.fire': 'Yangın Söndürme Sistemi', 'word.transfer.design': 'Hacim ve süre temelli tasarım hesabı', 'word.transfer.empirical': 'Ampirik referans gemi tahmini', 'word.volume_mode': 'Hacim girişi', 'word.mass_mode': 'Kütle girişi', 'word.graph.title': 'Referans Gemi Verileri ve Tulumba Kapasitesi İlişkisi', 'word.graph.x': 'Yakıt Kapasitesi (m³)', 'word.graph.y': 'Tulumba Kapasitesi (m³/h)', 'word.graph.references': 'Referans Gemiler', 'word.graph.line': 'Regresyon Doğrusu', 'word.graph.project': 'Hesaplanan Proje Noktası', 'word.reference_vessel': 'Referans Gemi', 'word.transfer.equation': 'Regresyon Denklemi', 'word.transfer.average': 'Gerekli Ortalama Kapasite', 'word.transfer.no_graph': 'Bu hesap kaydında regresyon grafiği için gerekli donmuş referans verileri bulunmuyor. Güncel kütüphaneden veri eklenmedi.', 'word.transfer.design_note': 'Bu tasarım hesabı hacim ve hedef süreyi kullanır; referans gemi regresyonu uygulanmaz.', 'word.symbol': 'Sembol', 'word.intro': 'Bu rapor {module} hesabının kaydedilmiş girişlerini, sonuçlarını ve mühendislik dayanağını içerir. Ana sonuç aşağıda verilmiştir; uyarı ve kaynak koşullarıyla birlikte değerlendirilmelidir.', 'word.color.yellow': 'SARI', 'word.color.red': 'KIRMIZI', 'word.color.black': 'SİYAH', 'word.explain.range': '{name} için referans {property} aralığı {temperature}{low}–{high} {unit} olarak kaydedilmiştir.', 'word.explain.temperature': '{value} °C sıcaklıkta ', 'word.explain.midpoint': 'Kaynakta ayrı bir nominal değer kaydedilmediğinden D243 varsayılanı, aralığın orta değeri olan {default} {unit} olarak türetilmiştir.', 'word.explain.default': 'Bu referans için kaydedilmiş varsayılan {default} {unit} değeridir.', 'word.explain.used': 'Bu hesapta kullanılan değer {used} {unit} olarak kaydedilmiştir.', 'word.explain.override': 'Bu hesapta kullanıcı tarafından {used} {unit} kullanılmıştır; bu manuel değişiklik proje varsayılanını değiştirmez.', 'word.graph.note': 'Grafik, hesap anında kaydedilmiş referans noktalarını ve regresyon katsayılarını kullanır. Güncel kütüphaneden veri okunmaz.', 'word.filename_project': 'Proje', 'word.frozen': 'Bu belge, hesap anında kaydedilmiş verilerden üretilmiştir. Sonradan yapılan belge düzenlemeleri hesap kaydını değiştirmez.'})
 MESSAGES.update({'report.source_required':'Kaynak Gerekli','word.status.warning':'Uyarı','word.status.error':'Hata','word.status.blocked':'Bloke','word.status.critical':'Kritik Sapma','word.status.out_of_range':'Referans Aralığı Dışında','word.transfer.source_capacity':'Kapasite Girişi','word.transfer.resolved_volume':'Hesapta Kullanılan Yakıt Hacmi'})
 
 MESSAGES["selection.standard"] = 'Standart'
@@ -1296,9 +1296,9 @@ MESSAGES.update({
     'report.rule.not_configured': '{item} kuralı tanımlı değil.',
     'report.rule.source_required': '{item} için doğrulanmış kaynak gerekli.',
     'report.rule.detail.TOLERANCE_RULE_NOT_CONFIGURED': 'Üretim toleransı kuralı tanımlı değil; tolerans payı hesaba katılmadı.',
-    'report.rule.detail.TOLERANCE_SOURCE_REQUIRED': 'Üretim toleransı kuralı için doğrulanmış kaynak gerekli; tolerans payı hesaba katılmadı.',
+    'report.rule.detail.TOLERANCE_SOURCE_REQUIRED': 'Üretim toleransı payı hesaba katılmadı.',
     'report.rule.detail.MINIMUM_WALL_NOT_CONFIGURED': 'Asgari et kalınlığı kuralı tanımlı değil; hesap sonucuna asgari sınır uygulanmadı.',
-    'report.rule.detail.MINIMUM_WALL_SOURCE_REQUIRED': 'Asgari et kalınlığı kuralı için doğrulanmış kaynak gerekli; asgari sınır uygulanmadı.',
+    'report.rule.detail.MINIMUM_WALL_SOURCE_REQUIRED': 'Asgari et kalınlığı kuralı hesaba uygulanmadı.',
     'report.rule.detail.STRENGTH_RULE_SOURCE_REQUIRED': 'Müsaade edilen gerilme kuralı için doğrulanmış kaynak gerekli.',
     'report.rule.detail.STRENGTH_TERMS_NOT_CONFIGURED': 'Müsaade edilen gerilme için dayanım terimleri tanımlı değil.',
     'report.rule.detail.STRESS_TABLE_NOT_CONFIGURED': 'Müsaade edilen gerilme tablosu tanımlı değil.',
@@ -1307,7 +1307,7 @@ MESSAGES.update({
     'report.rule.detail.TABLE_TEMPERATURE_NOT_CONFIGURED': 'Gerilme tablosunda tasarım sıcaklığına karşılık gelen satır yok.',
     'report.rule.detail.USER_STRESS_REQUIRED': 'Kullanıcı tanımlı müsaade edilen gerilme değeri girilmedi.',
     'report.rule.detail.LEGACY_MATERIAL_DATA_REQUIRED': 'Akma dayanımı ve emniyet katsayısı girilmedi; müsaade edilen gerilme hesaplanamadı.',
-    'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'Standart et kalınlığı için doğrulanmış kaynak gerekli; kayıtlı listede bu çap ve malzeme için uygun anma et kalınlığı bulunamadı.',
+    'report.rule.detail.NOMINAL_WALL_SOURCE_REQUIRED': 'Kayıtlı listede bu çap ve malzeme için uygun standart et kalınlığı bulunamadı.',
 })
 MESSAGES['report.rule.match'] = 'Standart listede bulundu'
 
@@ -1327,13 +1327,6 @@ MESSAGES.update({
     'validation.duplicate_component': 'Bu adla bir eleman zaten var.',
     'word.combined.title': 'Birleşik Hesap Raporu',
     'word.combined.intro': 'Bu rapor, dört hesap sekmesinin (Boru Tasarımı, Yakıt Transfer Tulumbası, Tulumba Basma Yük Kaybı, Tulumba Emme Yük Kaybı ve ENPY) güncel hesap sonuçlarını tek belgede toplar. Her bölüm, ilgili hesabın o andaki kayıtlı girdilerinden ve sonuçlarından oluşturulmuştur; belge hesap yapmaz.',
-    'word.combined.contents': 'Kapsam',
-    'word.combined.count': 'Rapora eklenen hesap',
-    'word.combined.tab': 'Sekme',
-    'word.combined.stage': 'Hesap',
-    'word.combined.status': 'Durum',
-    'word.combined.included': 'Rapora eklendi',
-    'word.combined.missing': 'Hesaplanmadı veya güncel değil',
     'word.combined.stage_info': 'Hesap Bilgileri',
     'word.combined.button': 'Tüm Hesaplar (Word)',
     'word.combined.menu': 'Tüm Hesaplar için Word Raporu…',
@@ -1492,3 +1485,10 @@ MESSAGES.update({
     'pipe.handover_missing': 'Sonuç diğer sekmelere aktarılamadı: {reason}',
     'assumptions.cuni_series': "CuNi standart et serisi: EEMUA 234/1, 16 bar; yetmezse 20 bar (38 °C'ye kadar geçerli). Bu seri değiştirilemez.",
 })
+
+MESSAGES.update({
+    'word.vessel.fuel': 'Yakıt Kapasitesi',
+    'word.vessel.pump': 'Tulumba Kapasitesi',
+})
+
+MESSAGES.update({'word.combined.left_out': '\n\nEklenmeyen (hesaplanmadı ya da girdisi sonradan değişti): {names}', 'word.transfer.time': 'Tahmini Transfer Süresi'})

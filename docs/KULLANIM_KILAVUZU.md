@@ -696,12 +696,12 @@ tablo yoktur. Tablo, hesabın yapıldığı andaki kabulleri gösterir; sonradan
 Basma Yük Kaybı ve Tulumba Emme Yük Kaybı ve ENPY sekmelerinin hesap sonrası düğme
 satırındaki **Tüm Hesaplar (Word)** düğmesi (ya da **Proje** menüsündeki **Tüm
 Hesaplar için Word Raporu…**) dört sekmenin güncel sonuçlarını tek `.docx` dosyasına
-toplar. İlk sayfada proje bilgisi ve **Kapsam** tablosu bulunur; her hesap (boru çapı,
+toplar. İlk sayfada proje bilgisi bulunur; her hesap (boru çapı,
 et kalınlığı, transfer tasarımı, ampirik referans tahmini, basma hidroliği, emme
 hidroliği, emme + ENPY) kendi sayfasında tek hesap raporuyla aynı bölümlerle yazılır
 ve **Onay / İmza** alanı dosyanın sonunda bir kez yer alır. Henüz hesaplanmamış ya da
-girdisi değiştiği için eskimiş bir hesap rapora yazılmaz; Kapsam tablosunda
-"Hesaplanmadı veya güncel değil" olarak görünür. Hiçbir hesap yoksa dosya oluşturulmaz.
+girdisi değiştiği için eskimiş bir hesap rapora yazılmaz;
+kayıttan sonra çıkan pencere eklenmeyen hesapları sayar. Hiçbir hesap yoksa dosya oluşturulmaz.
 Proje değiştirildiğinde önceki projenin hesapları rapora girmez.
 
 Bir kural eksikse ya da kaynağı doğrulanmamışsa, **Mühendislik Uyarıları** ve **Kontroller ve
@@ -877,7 +877,7 @@ yerelde kalır; program hiçbir şeyi internete göndermez.
 | Yeni sürümden sonra eklediğim malzeme/akışkan kayboldu | 4.0.0 eski kütüphaneyi yenisiyle değiştirir; eski dosya `backups` klasöründedir (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). Değerleri kütüphanede yeniden girin. |
 | "Kaynak gerekli" etiketi çıkıyor | Değerin doğrulanmış kaynağı yok; kendi kaynağınızı belgeleyerek girin ya da sonucu bu belirsizlikle değerlendirin. |
 | Word Raporu düğmesi etkin değil | Güncel bir sonuç yok; hesabı yeniden yapın ya da eski kaydın raporunu Hesap Geçmişi'nden alın. |
-| Tüm Hesaplar (Word) raporunda bir hesap eksik | O sekmedeki hesap yapılmamış ya da girdi değiştiği için eskimiş; hesabı yeniden yapıp raporu tekrar alın (Kapsam tablosu eksik hesabı gösterir). |
+| Tüm Hesaplar (Word) raporunda bir hesap eksik | O sekmedeki hesap yapılmamış ya da girdi değiştiği için eskimiş; hesabı yeniden yapıp raporu tekrar alın (kayıttan sonra çıkan pencere eklenmeyenleri yazar). |
 | Word raporu kaydedilemedi | Klasörü, yazma iznini ve disk alanını kontrol edin; aynı adlı dosya Word'de açıksa kapatın. |
 | Hesap sonucum Excel'den biraz farklı | Yük kaybı katsayıları tam SI değerleridir (Cl = 6377,7; Excel 6400) ve g = 9,80665'tir (Excel 9,81): kayıplar yaklaşık %0,35 düşük, basınç (bar) yaklaşık %0,03 düşük çıkar. Sürtünme faktörü Colebrook–White yinelemesiyle bulunur; yineleme toleransı farklı bir tabloda küçük sapma verebilir. Girdilerin (özellikle birimlerin) aynı olduğunu kontrol edin. Excel'le birebir karşılaştırmak için **Proje → Hesap kabulleri…** penceresinde **Excel çalışma kitabı değerleri** düğmesini kullanın. |
 | Proje yükseltmesi sonrası veri eksik | Programı kapatın ve `backups` klasöründeki proje yedeğini geri yükleyin (bkz. [10](#10-verileriniz-yedekler-ve-günlük)). |

@@ -35,7 +35,8 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 
 - **Tam test paketi Windows'ta bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
 - Gerçek `libraries.db`/`projects.db` ve üç yedek dosyası bütün turlarda değişmedi.
-- Kullanıcının elle kontrolü: bekliyor. Etiket bu kontrolden sonra konur.
+- Tablodaki Windows sonuçları elle kontrol düzeltmelerinden öncedir; ilgili testler ve iki denetim etiketten önce Windows'ta yinelenir.
+- Kullanıcının elle kontrolü: sürüyor. Etiket bu kontrolden sonra konur.
 
 ## Bilinenler
 

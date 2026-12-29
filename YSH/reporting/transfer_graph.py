@@ -8,7 +8,6 @@ class ReferencePoint:
     fuel_capacity_m3:float
     pump_capacity_m3_h:float
     source:str=''
-    verification:str='SOURCE_REQUIRED'
 
 @dataclass(frozen=True,slots=True)
 class TransferGraph:
@@ -30,10 +29,8 @@ def frozen_transfer_graph(snapshot):
     references=[]
     for row in record.get('references',()):
         source=row.get('source') or {}
-        status=source.get('verification_status')
-        verification=status if status in ('VERIFIED','PARTIALLY_VERIFIED') else 'SOURCE_REQUIRED'
         references.append(ReferencePoint(row['ship_name'],row['fuel_capacity_m3'],row['pump_capacity_m3_h'],
-            ' · '.join(source[n] for n in ('source_organization','document','revision','notes') if source.get(n)),verification))
+            ' · '.join(source[n] for n in ('source_organization','document','revision','notes') if source.get(n))))
     if not references:return None  # Legacy missing facts remain missing; never read current Library.
     resolution=record.get('resolution') or {}
     return TransferGraph(tuple(references),model['slope'],model['intercept'],model.get('r_squared'),

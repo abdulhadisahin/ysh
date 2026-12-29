@@ -85,7 +85,7 @@ REFERENCES = (
     Reference(('pipe_design',), ('fuel',), 'TS EN 10216-1:2014 (EN 10216-1:2013)', 'P235TR2 (1.0255), P235TR1 (1.0254)',
         'Yakıt borusu malzeme standardı (Rm = 360 N/mm²)', 'Fuel pipe material standard (Rm = 360 N/mm²)', 'secondary'),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10025-2 (S235JR, 1.0038)', 'Malzeme tanımı',
-        'P235TR2 bulunamazsa alternatif yapı çeliği (proje dokümanındaki atıf; dokümandaki 2006 baskısı güncel değil, EN 10025-2:2019)',
+        'P235TR2 bulunamazsa alternatif yapı çeliği (proje dokümanındaki atıf; dokümanda 2006 baskısı, yürürlükteki EN 10025-2:2019)',
         'Alternative structural steel when P235TR2 is unavailable (project document citation; the cited 2006 edition is superseded, EN 10025-2:2019)', 'secondary'),
     Reference(('pipe_design', 'discharge_head_loss'), ('seawater',), 'Proje yardımcı deniz suyu sistemi hesap dokümanı', 'Tablo 4',
         'Deniz suyu azami akış hızı 3 m/s (D243 ölçütü; CDA 3,5 ve Wärtsilä 4,5 m/s değerlerinden küçük olduğu için belge değeri esas alınır)',

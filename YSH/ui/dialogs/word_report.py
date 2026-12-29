@@ -44,4 +44,7 @@ def save_combined_word(parent, stages, *, project_name=None, system_family=None,
     except Exception:
         logging.getLogger(__name__).exception('Combined Word report export failed')
         messagebox.showerror(tr('word.export_title'),tr('word.export_error'),parent=parent);return
-    messagebox.showinfo(tr('word.export_title'),tr('word.combined.success',path=path,included=included,total=len(stages)),parent=parent)
+    message=tr('word.combined.success',path=path,included=included,total=len(stages))
+    left_out=', '.join(f'{entry.tab} / {entry.stage}' for entry in stages if entry.report is None)
+    if left_out:message+=tr('word.combined.left_out',names=left_out)
+    messagebox.showinfo(tr('word.export_title'),message,parent=parent)

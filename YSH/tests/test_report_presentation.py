@@ -89,7 +89,7 @@ def test_frozen_warning_taxonomy_and_source_required_without_live_center(report_
     detached = frozen.evidence;detached['findings'].clear();detached['facts'].clear()
     assert text_of(adapt_snapshot(CalculationSnapshot.from_payload(frozen.to_payload()),'en')) == expected
     from reporting.word_presentation import ReportLanguage
-    assert ReportLanguage('en').status('SOURCE_REQUIRED') in text_of(fire)
+    assert ReportLanguage('en').status('SOURCE_REQUIRED') not in text_of(fire)  # the screen shows it, the report does not
 
 
 def test_long_report_keeps_all_inputs_sources_and_blank_approval(report_snapshots):

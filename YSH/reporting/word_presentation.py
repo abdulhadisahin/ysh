@@ -127,9 +127,15 @@ class ReportLanguage:
         text=self.text(value) if value not in (None,'') else ''
         own={self.tr(key).casefold() for key in USER_SOURCE_KEYS}
         parts=[part.strip() for part in text.split(' · ') if part.strip()]
-        missing=self.tr('word.source_required').casefold()
+        missing=self.tr('word.source_required').casefold();stale=self.tr('source.state.stale').casefold()
+        parts=[' - '.join(piece for piece in part.split(' - ') if piece.strip().casefold()!=stale) for part in parts]
+        parts=[part for part in parts if part];text=' · '.join(parts)
         pieces=[piece.strip().casefold() for part in parts for piece in part.split(' - ')]
         return '-' if not parts or missing in pieces or all(part.casefold() in own for part in parts) else text
+    def unwanted(self,text):
+        """A line that only says a source is missing or a result is out of date: the screen shows it, the report does not."""
+        shown=str(text).casefold()
+        return any(note in shown for note in ('kaynak gerekli','kaynak doğrulaması gerekli','güncel değil','source required','verified source','source verification is required','stale'))
     def plain(self,value):
         """User-entered or catalog names: never rewritten as status codes."""
         return self.redact(value)

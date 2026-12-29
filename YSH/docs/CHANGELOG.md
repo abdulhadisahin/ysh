@@ -11,6 +11,9 @@
   printed next to a readable name. Short product codes (F76, DMA, 316L) stay, and two fluids with the same name are still told apart by their key.
 - The history and the Word report name the calculation model in Turkish ("Emme hattı hidroliği", "ENPY (tek kaynaklı hesap)" ...) instead of the internal key
   (SUCTION_HYDRAULICS_1, ENPY_SINGLE_SOURCE_1 ...); the stored value is unchanged. Pipe-size library rows show "ASME B36.19M SCH 10S" instead of ASME_B36_19_SCH10S.
+- Word report (29.12.2026): the reference ships of the empirical transfer estimate are one row each (ship, fuel capacity, pump capacity, with units) and
+  are printed once instead of three times. The scope table of the combined report and every "source required" / "out of date" line are gone; rules that
+  were not applied are still named. The export message lists the calculations left out. Tests: `test_word_report_trim.py`.
 - Hand check of 29.12.2026. CuNi10Fe results never reached Basma / Emme (the hand-over asked for an Rp0.2 that CuNi does not have, and the error was
   swallowed): a finished wall calculation is now handed over for every material, with the calculated minimum when no standard wall reaches it, and the page
   says why when it cannot. CuNi10Fe sizes are a pipe standard (library step 23, DN10-DN900; DN250 is 267 mm), the 20 bar walls are offered when the

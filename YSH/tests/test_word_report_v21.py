@@ -48,7 +48,7 @@ def test_word_outputs_are_valid_editable_for_all_fuel_report_modes():
     text=_all_text(document)
     assert 'Kapasite Girişi' in text and '250,00' in text
     assert report.transfer_graph and 'Referans Gemiler' in text
-    assert 'Regresyon Denklemi' in text and 'Belirlilik Katsayısı' in text
+    assert 'Regresyon Denklemi' in text and 'Belirlilik katsayısı' in text
     assert 'SOURCE_REQUIRED' not in text and 'Vfuel' not in text and 'Qpump' not in text
     with ZipFile(BytesIO(data)) as package:
         assert any(name.startswith('word/media/') for name in package.namelist())
@@ -61,10 +61,10 @@ def test_fire_word_outputs_and_turkish_statuses_are_localized():
         assert report.module_code.startswith('fire_') and document.tables
         text=_all_text(document)
         assert 'SOURCE_REQUIRED' not in text and 'DERIVED_MIDPOINT' not in text
-        if snapshot.module_code.value=='fire_hazen_williams':assert 'Kaynak Gerekli' in text
+        assert 'aynak gerekli' not in text.casefold()
     _report,english,_data=_document(build_fire_snapshot(source_required),'en')
     english_text=_all_text(english)
-    assert 'Source Required' in english_text and 'SOURCE_REQUIRED' not in english_text
+    assert 'source required' not in english_text.casefold() and 'SOURCE_REQUIRED' not in english_text
 
 
 def test_transfer_graph_reads_only_frozen_snapshot_facts():

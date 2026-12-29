@@ -296,6 +296,17 @@ def _write_head(doc, report, ui, tr):
     _table(doc,(tr("report.parameter"),tr("report.value")),identity)
 
 
+def _write_vessels(doc, step, graph, ui, tr, language):
+    """The reference ships of the regression, one row per ship: name, fuel capacity, pump capacity (with units)."""
+    ships={}
+    for item in step.reference_variables: ships.setdefault(item.context,[]).append(f"{ui.number(item.value)} {ui.text(item.unit)}")
+    paragraph=doc.add_paragraph(style="Heading 3"); paragraph.add_run(tr("word.graph.references"))
+    _table(doc,(tr("word.reference_vessel"),tr("word.vessel.fuel"),tr("word.vessel.pump")),
+        [(ui.plain(name),*values) for name,values in ships.items()],widths=(8.0,4.5,4.5),language=language)
+    sources=dict.fromkeys(ui.text(point.source) for point in graph.references if point.source) if graph else ()
+    if sources: doc.add_paragraph(tr("report.source")+": "+", ".join(sources))
+
+
 def _write_body(doc, report, ui, tr):
     """Inputs, selections, results, formula steps, graph, warnings, sources and references of one report."""
     input_rows=list(report.inputs)+list(report.transfer_details)
@@ -307,7 +318,7 @@ def _write_body(doc, report, ui, tr):
         safe_selections=[f for f in report.selections if not any(token in f.label.casefold() for token in ("uuid","kimliği","identity","revision","schema","model"))
                          and not (isinstance(f.value,str) and _INTERNAL_ID.search(f.value))]  # "Bağlı boru seçimi | 03e96ad1-… · Revizyon 1"
         selection_rows=[(ui.label(f.label,f.symbol,f.unit),ui.source(f.value) if f.label==SOURCE_LABEL else ui.text(ui.number(f.value))) for f in safe_selections]
-        selection_rows=[row for row in selection_rows if not (row[0]==SOURCE_LABEL and row[1]=='-')]
+        selection_rows=[row for row in selection_rows if not (row[0]==SOURCE_LABEL and row[1]=='-') and not ui.unwanted(row[1])]
         if selection_rows:
             doc.add_heading(tr("report.selections"),1)
             _table(doc,(tr("report.parameter"),tr("report.value")),selection_rows)
@@ -323,7 +334,8 @@ def _write_body(doc, report, ui, tr):
         import json
         try: explanations=basis_explanations(json.loads(report.engineering_basis_json),report.language)
         except (ValueError,TypeError,KeyError): explanations=()
-        for explanation in explanations: doc.add_paragraph(ui.text(explanation))
+        for explanation in map(ui.text,explanations):
+            if not ui.unwanted(explanation): doc.add_paragraph(explanation)
 
     if report.primary_result or report.results:
         doc.add_heading(tr("report.primary"),1)
@@ -345,8 +357,9 @@ def _write_body(doc, report, ui, tr):
             title=ui.text(tr(step.title_key))
             doc.add_heading(f"{index}. {title}",2)
             _formula_block(doc,step,line,title,report.language)
-            vars_rows=[(ui.label(tr(item.terminology_key),item.symbol,item.unit),_symbol(item.symbol),ui.number(item.value),ui.text(item.unit)) for item in step.variables+step.reference_variables]
+            vars_rows=[(ui.label(tr(item.terminology_key),item.symbol,item.unit),_symbol(item.symbol),ui.number(item.value),ui.text(item.unit)) for item in step.variables]
             if vars_rows: _table(doc,(tr("report.parameter"),tr("word.symbol"),tr("report.value"),tr("report.unit")),vars_rows,language=report.language)
+            if step.reference_variables: _write_vessels(doc,step,report.transfer_graph,ui,tr,report.language)
             if step.substitution:
                 paragraph=doc.add_paragraph(); paragraph.paragraph_format.space_before=Pt(4)
                 _write_runs(paragraph,re.sub(r"\d+\.\d+",lambda m:ui.number(float(m.group())),ui.text(step.substitution)),report.language)
@@ -360,23 +373,18 @@ def _write_body(doc, report, ui, tr):
         from reporting.transfer_graph import render_transfer_graph
         image=render_transfer_graph(graph,tr); doc.add_picture(BytesIO(image),width=Cm(15.5))
         doc.add_paragraph(tr("word.graph.note"))
-        doc.add_heading(tr("word.graph.references"),2)
-        _table(doc,(tr("word.reference_vessel"),tr("word.graph.x"),tr("word.graph.y"),tr("report.source"),tr("report.status")),
-            [(ui.text(p.name),ui.number(p.fuel_capacity_m3),ui.number(p.pump_capacity_m3_h),ui.text(p.source) or "-",ui.status(p.verification)) for p in graph.references])
         stats=[(tr("word.transfer.equation"),f"Q = {ui.number(graph.slope)} V + {ui.number(graph.intercept)}"),
-            (tr("word.transfer.r2"),ui.number(graph.r_squared) if graph.r_squared is not None else "—"),
-            (tr("word.transfer.predicted"),ui.number(graph.predicted_capacity_m3_h) if graph.predicted_capacity_m3_h is not None else "—"),
-            (tr("word.transfer.average"),ui.number(graph.required_average_m3_h) if graph.required_average_m3_h is not None else "—"),
-            (tr("word.transfer.time"),ui.number(graph.transfer_time_h) if graph.transfer_time_h is not None else "—")]
+            (tr("word.transfer.average"),ui.number(graph.required_average_m3_h)+" m³/h" if graph.required_average_m3_h is not None else "—")]
         _table(doc,(tr("report.parameter"),tr("report.value")),stats)
     elif report.module_code=="transfer_pump" and report.stage=="empirical": doc.add_paragraph(tr("word.transfer.no_graph"))
     elif report.module_code=="transfer_pump": doc.add_paragraph(tr("word.transfer.design_note"))
 
     warning_rows=[]
-    for item in report.warning_items:
-        warning_rows.append((ui.severity(item.severity),ui.text(item.message),ui.text(item.context)))
-    notes=[row for item,row in zip(report.warning_items,warning_rows) if item.severity=='INFO']
-    warning_rows=[row for item,row in zip(report.warning_items,warning_rows) if item.severity!='INFO']
+    warning_items=[item for item in report.warning_items if item.severity!='STALE' and not ui.unwanted(ui.text(item.message))]
+    for item in warning_items:
+        warning_rows.append((ui.severity('INFO' if item.severity=='SOURCE_REQUIRED' else item.severity),ui.text(item.message),ui.text(item.context)))
+    notes=[row for item,row in zip(warning_items,warning_rows) if item.severity in ('INFO','SOURCE_REQUIRED')]
+    warning_rows=[row for item,row in zip(warning_items,warning_rows) if item.severity not in ('INFO','SOURCE_REQUIRED')]
     if warning_rows:
         doc.add_heading(tr("report.warnings"),1); _table(doc,(tr("report.status"),tr("report.message"),tr("report.context")),warning_rows)
     if notes:
@@ -457,7 +465,7 @@ def _write_stage_head(doc, entry, ui, tr):
 def render_combined_word(stages, language, *, project_name=None, system_family=None, created_at=None) -> bytes:
     """One editable A4 DOCX holding every included stage report of the four calculation tabs.
 
-    Stages without a current report appear only in the contents table; the engineering text of each
+    Stages without a current report are left out; the engineering text of each
     included stage comes from the same frozen report model as the single-stage Word report."""
     stages = tuple(stages)
     doc, ui, tr = _new_document(language)
@@ -469,12 +477,7 @@ def render_combined_word(stages, language, *, project_name=None, system_family=N
     if project_name: identity.append((tr("report.project"), ui.plain(project_name)))
     if system_family: identity.append((tr("report.family"), tr("word.family." + system_family)))
     identity.append((tr("report.field.date"), (created_at or datetime.now()).strftime("%Y-%m-%d %H:%M")))
-    identity.append((tr("word.combined.count"), f"{len(included)} / {len(stages)}"))
     _table(doc, (tr("report.parameter"), tr("report.value")), identity)
-    doc.add_heading(tr("word.combined.contents"), 1)
-    _table(doc, (tr("word.combined.tab"), tr("word.combined.stage"), tr("word.combined.status")),
-        [(entry.tab, entry.stage, tr("word.combined.included" if entry.report is not None else "word.combined.missing")) for entry in stages],
-        widths=(6.5, 5.5, 5.0))
     for entry in included:
         doc.add_page_break()
         _write_stage_head(doc, entry, ui, tr)
