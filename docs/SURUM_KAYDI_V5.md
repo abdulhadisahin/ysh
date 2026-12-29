@@ -16,27 +16,29 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 
 - Hesap kabulleri penceresi: g, yük kaybı yöntemi, istenen ENPY emniyet payı, CuNi10Fe izin verilen gerilmesi; projeyle saklanır,
   Word raporuna varsayılandan farklıysa yazılır.
-- Elle girilen ara değerler (Basma, Emme, asgari et kalınlığı), Standart/Manuel seçimsiz pürüzlülük, yuvarlanmayan f ve ε/D.
+- Elle girilen ara değerler (Basma, Emme, temel et kalınlığı s₀; gerekçe sorulmaz), Standart/Manuel seçimsiz pürüzlülük, yuvarlanmayan f ve ε/D.
 - CuNi10Fe1Mn yakıt projelerinde; Basma ve Emme'de tek satırlık boru kartı; iki satırlı proje kartları; hız ve Word iyileştirmeleri.
 - Anlaşılır kural uyarıları (cümle, ondalık virgül, tek ifadeli referans aralığı); Pipe Design kimlik satırında devre adı çevirisi.
+- CuNi10Fe boru ölçüleri (EEMUA 234; 16 bar, yetmezse 20 bar) ve her malzemede Basma / Emme'ye aktarım.
+- Sadeleşen Word raporu: referans gemiler tek satırda ve bir kez.
 - Denetim araçları: Türkçe denetimi, Word denetimi, kaydet/aç denetimi, yerleşim ve performans ölçümleri, belge projeleri aracı.
 
 ## Doğrulama durumu
 
-| Kontrol (29.12.2026) | Nerede | Sonuç |
+Son program kodu `d7ef79a`; sonrasında yalnızca görüntüler (`9216ee5`) ve belgeler değişti. Kontrol tarihi 29.12.2026.
+
+| Kontrol | Nerede | Sonuç |
 |---|---|---|
-| Tam test paketi, `a6321fb` kodu | Linux, gerçek Tk 9 (sanal ekran) | 3594 geçti, 26 düştü; aynı 26 test `d8aacc8`'de de düşüyor |
-| Sol panel testleri, `19a92c4` | Linux ve Windows | 38 geçti (yukarıdaki 26'nın 20'si; eski panel ölçüsünü bekliyorlardı) |
-| Kalan 6 test | Windows | geçti (yalnızca Linux'ta düşüyorlar) |
-| Dar listeler, `d8aacc8` ve `a6321fb` | Windows | 278 geçti; 204 geçti + yukarıdaki 20 sol panel testi |
-| Türkçe denetimi | Windows | çıkış 0, kod görünümlü metin 0 |
+| İlgili testler (31 dosya + `regression`) | Windows | 537 geçti, düşen ve atlanan 0 |
+| Türkçe denetimi | Windows | çıkış 0, F=0, G=0 |
 | Word denetimi | Windows | çıkış 0, G=0, N=0, 14 belge |
-| Kılavuz ekran görüntüleri, `c60c638` | Windows | 20/20, hepsi gözle kontrol edildi |
+| Kılavuz görüntüleri | Windows | 20/20, hepsi gözle kontrol edildi |
+| Tam test paketi | Linux, gerçek Tk 9 (sanal ekran) | 3621 geçti, 6 düştü; bu 6 test önceki kodda da yalnızca orada düşüyor, Windows'ta geçti (3 dosyanın ikisi `a6321fb` kodunda) |
+| Elle kontrol | Kullanıcı | tamam; bulguları düzeltildi |
 
 - **Tam test paketi Windows'ta bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
-- Gerçek `libraries.db`/`projects.db` ve üç yedek dosyası bütün turlarda değişmedi.
-- Tablodaki Windows sonuçları elle kontrol düzeltmelerinden öncedir; ilgili testler ve iki denetim etiketten önce Windows'ta yinelenir.
-- Kullanıcının elle kontrolü: sürüyor. Etiket bu kontrolden sonra konur.
+- Testler, denetimler ve görüntü alımı gerçek `.db` dosyalarını değiştirmedi (7 dosya). `libraries.db`, programın kendisi açılınca şema 23'e geçti; yedeği alındı.
+- **Etiketten önce kalan:** kullanıcının hesap onayı ve son testler. Etiket ve exe bundan sonra.
 
 ## Bilinenler
 
@@ -48,4 +50,5 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 - Kural kaydındaki `service` alanı kullanılmıyor görünür; proje dosyalarında ve veritabanında saklandığı için kaldırılmadı (göç gerektirir).
 - Viskozite ve yoğunluk kütüphaneden doldurulmaz, yalnızca gri bilgi satırı gösterilir (bilinçli karar).
 - `EN_10220_ISO_4200.pdf` lisanslı olduğu için git dışındadır; exe'yi başka bilgisayarda derleyen kişi `YSH/resources/standards/` içine elle koyar.
+- CuNi10Fe ölçüleri üretici tablolarından alındı; EEMUA 234 standardının kendisi görülmedi.
 - Exe imzasızdır (SmartScreen uyarısı verebilir); bu sürümde exe üretilmemiştir.

@@ -318,9 +318,9 @@ beklenen dosya yolunu yazar.
   satır için hesaplanan iç çap, önerilen DN ve o DN'in standart **et kalınlığı** (en ince
   et satırı) yazılır. Sayılar hücrelerde ortalanır. Bu et kalınlığı kataloğun değeridir;
   basınca göre gerekli et kalınlığını Bölüm 2'de hesaplarsınız.
-- Mevcut boru standartları: **EN 10220 / ISO 4200**, **ASME B36.19M SCH 10S** ve
-  **ASME B36.19M SCH 5S**. Standart seçimi sonucu etkiler: örneğin DN125 dış
-  çapı EN 10220'de 139,7 mm, ASME B36.19M'de 141,3 mm'dir.
+- Mevcut boru standartları: **EN 10220 / ISO 4200**, **ASME B36.19M SCH 10S**,
+  **ASME B36.19M SCH 5S** ve CuNi borular için **CuNi10Fe · EEMUA 234 (16 bar)**. Standart seçimi sonucu etkiler: örneğin DN125 dış
+  çapı EN 10220'de 139,7 mm, ASME B36.19M'de 141,3 mm'dir; DN250 çelikte 273 mm, CuNi'de 267 mm'dir.
 
 ![Boru Tasarımı sayfası (alt bölüm)](ekranlar/01_yakit_pipe_design_alt.png)
 
