@@ -4,6 +4,7 @@ from tkinter import ttk
 import pytest
 
 from i18n.translator import Translator
+from ui.main_window import SIDEBAR_LOGO_TARGET_SIZE
 from ui.theme import colors
 from .test_fire_phase5cd_navigation import application, shell
 from ._tk_geometry import settle_geometry
@@ -22,7 +23,7 @@ def test_logo_selector_actions_and_header_fit(shell,language,size):
         assert 'D243' in root.title()
         logo=w._sidebar_logo
         assert logo.master is w._sidebar_brand
-        assert 0<w._sidebar_logo_image.width()<=176 and 0<w._sidebar_logo_image.height()<=176
+        assert 0<w._sidebar_logo_image.width()<=SIDEBAR_LOGO_TARGET_SIZE and 0<w._sidebar_logo_image.height()<=SIDEBAR_LOGO_TARGET_SIZE
         assert logo.winfo_rooty()+logo.winfo_height()<=w._sidebar_title.winfo_rooty()
         assert w._project_tree_container.master.grid_bbox(0,3)[3]>=120
         assert logo.winfo_width()<=w._sidebar_brand.winfo_width()
