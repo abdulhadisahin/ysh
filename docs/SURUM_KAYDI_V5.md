@@ -38,7 +38,10 @@ Son program kodu `d7ef79a`; sonrasında yalnızca görüntüler (`9216ee5`) ve b
 
 - **Tam test paketi Windows'ta bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
 - Testler, denetimler ve görüntü alımı gerçek `.db` dosyalarını değiştirmedi (7 dosya). `libraries.db`, programın kendisi açılınca şema 23'e geçti; yedeği alındı.
-- **Etiketten önce kalan:** kullanıcının hesap onayı ve son testler. Etiket ve exe bundan sonra.
+- **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
+  Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
+  `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
+- **Etiketten önce kalan:** sonuçların ekranda belirginleştirilmesi (örnek görüntü onayda) ve son testler. Etiket ve exe bundan sonra.
 
 ## Bilinenler
 
