@@ -1,15 +1,17 @@
-# D243 V5.0.0 — Sürüm kaydı (kaynak sürümü)
+# D243 V5.0.0 — Sürüm kaydı
 
 V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle girilen ara değerler, Türkçe ve Word denetimleri, sakin sayfalar).
-**Exe derlenmedi**; ZIP, boyut ve SHA-256 yoktur. Exe, kullanıcının onayıyla `build\build_exe.ps1 -SkipTests` ile üretilir
-(önce bu kayıttaki doğrulama durumuna bakın).
+Exe 30.12.2026'da kullanıcının onayıyla, kullanıcının bilgisayarında `17444eb` commit'inden üretildi; sürüm kapandı.
 
 | Alan | Değer |
 |---|---|
 | Sürüm | D243 5.0.0 (`YSH/product.py`, `pyproject.toml` ×2, `build/version_info.txt`, `build/installer/ysh.iss`) |
-| Git etiketi | `D243-V5.0.0` (açıklamalı etiket; bu kaydı içeren commit'e kullanıcının bilgisayarında konur) |
+| Git etiketi | `D243-V5.0.0` (açıklamalı etiket, commit `17444eb`; bu satırlar etiketten sonra yazıldı) |
 | Tarih | 2026-12-25 (son düzeltmeler 2026-12-30) |
 | Kütüphane şeması | 23 (proje şeması 1) |
+| Paket | `D243_V5_Windows_x64.zip`, 62,6 MB (açılmış 111 MB, 651 dosya); `D243.exe` dosya sürümü 5.0.0 |
+| SHA-256 (ZIP) | `D56979683DF22206333F8F4121681DC94EB7D32928E1E89983528E015A5B7B6E` |
+| Derleme | `build_exe.ps1 -SkipTests -ProbeOptional -TclLibrary C:\BuildResources\tcl9.0 -TkLibrary C:\BuildResources\tk9.0` |
 | Önceki sürüm | `D243-V4.5.0` (commit `f35aa1d`) |
 
 ## Neler var
@@ -43,6 +45,8 @@ Son program kodu bu kaydı içeren sürümdür (hız ve paket temizliği `619b06
 | Yerleşim denetimi | Windows | çıkış 0, sorunlu senaryo 0 |
 | Kılavuz görüntüleri | Windows | 20/20, değişen 11 görüntü gözle kontrol edildi |
 | Tam test paketi | Linux, gerçek Tk 9 (`f8448cc`) | 3643 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
+| Paket denetimi (exe) | Windows | bütün satırlar PASS |
+| Exe denemesi | Kullanıcı | "her şey düzgün çalışıyor" (30.12.2026) |
 | Elle kontrol | Kullanıcı | tamam (30.12.2026, `619b06d`; hız düzeltmelerinden sonra yeniden, `f8448cc`) |
 
 - **`1509099`'dan sonra değişen (30.12.2026):** Word raporunda malzeme adı, referans seçimi ve yerel saat; "Sistem Ailesi" yerine "Sistem Türü". Hesap formülleri aynı. Linux'ta tam paket
@@ -53,7 +57,7 @@ Son program kodu bu kaydı içeren sürümdür (hız ve paket temizliği `619b06
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
   `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
 - **Hız ve paket temizliğinden sonra** Windows'ta tam paket yinelenmedi (kullanıcının isteği); ilgili dar testler çalıştırıldı. Hesap formülleri değişmedi.
-- **Kalan:** exe ve etiket `D243-V5.0.0` (kullanıcı onayladı, 30.12.2026).
+- **Kalan:** yok. Tam Windows test paketi en son `1509099` kodunda çalıştırıldı; `17444eb` üzerinde yinelenmesi isteğe bağlıdır.
 
 ## Bilinenler
 
