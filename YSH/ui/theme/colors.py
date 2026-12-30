@@ -14,6 +14,11 @@ GOLD = "#F2B705"
 GOLD_DARK = "#7B5A17"
 GOLD_SOFT = "#FFF8DC"
 GOLD_BORDER = "#F0D77A"
+# The results the user looks for first (the yellow cells of the workbook); red when the value is not acceptable.
+KEY_RESULT_SURFACE = "#FFE45C"
+KEY_RESULT_BORDER = "#D9A900"
+KEY_ERROR_SURFACE = "#FFD9D9"
+KEY_ERROR = "#B71C1C"
 
 # Identity accents taken from the D243 patch: sea blue for flow/selection, sunset orange for
 # decorative rules only (never a state colour; WARNING stays amber and always carries a word).

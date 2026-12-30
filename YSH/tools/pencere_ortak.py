@@ -107,6 +107,12 @@ def in_search_box(widget) -> bool:
     return "!tabletoolbar" in str(widget)
 
 
+def in_calculated_values(widget) -> bool:
+    """The step boxes (V, Re, f, hf ...) show results until a person types over them; opening a project clears results by design.
+    A typed-over value is part of the saved state, which the save/open audit compares separately."""
+    return "!manualvalueblock" in str(widget)
+
+
 def press_calculate(window) -> int:
     pressed = 0
     for page in page_roots(window):

@@ -71,7 +71,7 @@ class TransferPumpDesignPanel(ttk.Frame):
         self._empty_result=ttk.Label(self._results,wraplength=540)
         self._empty_result.grid(row=0,column=0,sticky='w',pady=8)
         self._flow_metric = ResultMetric(self._results, '', self._flow, 'm³/h', normal_style_prefix='TransferResultMetric')
-        self._flow_metric.grid(row=0,column=0,sticky='ew')
+        self._flow_metric.grid(row=0,column=0,sticky='w')
         self._time_metric = ResultMetric(self._results, '', self._time, 'h', normal_style_prefix='TransferSecondaryMetric')
         self._time_metric.grid(row=1,column=0,sticky='ew',pady=6)
         self._status_label=ttk.Label(self._results,textvariable=self._status,wraplength=720)

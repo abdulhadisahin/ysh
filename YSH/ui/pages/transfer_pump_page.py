@@ -193,15 +193,15 @@ class TransferPumpPage(ttk.LabelFrame):
             "m³/h",
             normal_style_prefix="TransferResultMetric",
         )
-        self._pump_result_metric.grid(row=0, column=0, sticky="ew")
+        self._pump_result_metric.grid(row=0, column=0, sticky="w")
         self._required_12h_metric = ResultMetric(
             results,
             self._translate("result.required_capacity_12h"),
             self._required_capacity_12h_summary,
             "m³/h",
-            normal_style_prefix="TransferSecondaryMetric",
+            normal_style_prefix="TransferResultMetric",
         )
-        self._required_12h_metric.grid(row=1, column=0, sticky="ew", pady=(4, 0))
+        self._required_12h_metric.grid(row=1, column=0, sticky="w", pady=(8, 4))
         self._emptying_result_metric = ResultMetric(
             results,
             self._translate("result.full_tank_discharge_time"),

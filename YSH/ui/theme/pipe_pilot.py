@@ -22,6 +22,17 @@ PIPE_LIGHT_BLUE = '#EFF6FF'
 PIPE_HOVER = '#1A6FCB'
 
 
+def configure_key_metric(style: ttk.Style, name: str, surface: str = colors.KEY_RESULT_SURFACE,
+                         border: str = colors.KEY_RESULT_BORDER, text: str = colors.NAVY) -> None:
+    """A main result: a strong box with one large number (yellow like the workbook's result cells; red for a bad value)."""
+    style.configure(name+'.TFrame', background=surface, bordercolor=border, lightcolor=surface, darkcolor=surface,
+                    borderwidth=1, relief='solid')
+    style.configure(name+'Accent.TFrame', background=text, width=5)
+    style.configure(name+'Label.TLabel', background=surface, foreground=text, font=typography.METRIC_LABEL)
+    style.configure(name+'Value.TLabel', background=surface, foreground=text, font=typography.KEY_RESULT)
+    style.configure(name+'Unit.TLabel', background=surface, foreground=text, font=typography.KEY_RESULT_UNIT)
+
+
 def configure_pipe_pilot(style: ttk.Style) -> None:
     """Register only Pipe-prefixed surfaces, controls and actions in the shared theme."""
     style.configure('PipePage.TFrame', background=PIPE_WORKSPACE)
@@ -64,11 +75,9 @@ def configure_pipe_pilot(style: ttk.Style) -> None:
     style.configure('PipeResultCardTitle.TLabel', background=PIPE_SOFT, foreground=PIPE_DARK,
                     font=typography.SECTION_TITLE)
     style.configure('PipeResultCardContent.TFrame', background=PIPE_SOFT)
-    for name in ('PipeMetricLabel', 'PipeMetricUnit'):
-        style.configure(name+'.TLabel', background=PIPE_SOFT, foreground=colors.TEXT_SECONDARY,
-                        font=typography.METRIC_LABEL)
-    style.configure('PipeMetricValue.TLabel', background=PIPE_SOFT, foreground=PIPE_DARK,
-                    font=(typography.FONT_FAMILY, 30, 'bold'))
+    style.configure('PipeMetricLabel.TLabel', background=PIPE_SOFT, foreground=colors.TEXT_SECONDARY,
+                    font=typography.METRIC_LABEL)
+    configure_key_metric(style, 'PipeResultMetric')
     style.configure('PipeSupportingValue.TLabel', background=PIPE_SOFT, foreground=colors.NAVY,
                     font=typography.RESULT_TECHNICAL)
     style.configure('PipeSecondaryMetric.TLabel', background=PIPE_SOFT, foreground=PIPE_DARK,

@@ -549,7 +549,7 @@ MESSAGES.update({
     'page.transfer.description': 'Design capacity calculation and separate empirical capacity estimation',
     'section.new_vessel': 'EMPIRICAL ESTIMATE / VESSEL INPUT',
     'section.estimate_results': 'EMPIRICAL ESTIMATE RESULTS',
-    'result.required_capacity_12h': '12-hour comparison capacity Q12',
+    'result.required_capacity_12h': 'Flow needed to empty the tank in 12 hours (Q12)',
     'transfer.q12_note': 'Q12 is only a mathematical 12-hour comparison; not a regression estimate, required target time or classification requirement.',
     'formula.regression_model_note': 'The model is an empirical estimate derived from saved reference-vessel data, not a Türk Loydu formula or required design capacity.',
 })
@@ -1171,7 +1171,7 @@ MESSAGES.update({
 
 # Pressure equivalent of total discharge head.
 MESSAGES.update({
-    'discharge.pressure.title': 'Pressure Equivalent of Total Discharge Head (bar)',
+    'discharge.pressure.title': 'Pressure',
     'discharge.pressure.density': 'Density used for pressure calculation',
     'discharge.pressure.missing': 'No verified density at the selected fluid conditions; enter a manual density.',
     'discharge.pressure.recalculate': 'Run the discharge calculation for a current Hs.',

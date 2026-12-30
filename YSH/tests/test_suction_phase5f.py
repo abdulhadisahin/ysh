@@ -37,7 +37,7 @@ def test_suction_visuals_preserve_uuid_local_losses_and_authoritative_handlers()
     assert "self._calculate_suction_loss" in source
     assert "self._calculate_enpy" in source
     assert 'normal_style_prefix="SuctionResultMetric"' in source
-    assert 'normal_style_prefix="SuctionLossMetric"' in source
+    assert 'error_style_prefix="KeyErrorResultMetric"' in source
 
 
 def test_suction_phase5f_labels_are_localized() -> None:
@@ -103,4 +103,4 @@ def test_suction_action_row_reflows_and_metrics_keep_native_result_components() 
     assert "def _on_actions_configure" in source
     assert "button.grid_configure(row=row, column=0" in source
     assert 'normal_style_prefix="SuctionResultMetric"' in source
-    assert 'normal_style_prefix="SuctionLossMetric"' in source
+    assert 'error_style_prefix="KeyErrorResultMetric"' in source

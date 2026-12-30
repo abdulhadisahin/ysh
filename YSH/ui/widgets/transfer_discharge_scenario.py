@@ -40,7 +40,7 @@ class TransferDischargeScenario(InputCard):
         self.clear_button=calculation_button(actions,'',self.clear,style='RoundedNeutral.TButton',palette=NEUTRAL_BUTTON_PALETTE,icon_name='clear')
         self.clear_button.grid(row=0,column=1,sticky='w',padx=8)
         self.result_card=ResultCard(self,'');self.result_card.grid(row=0,column=1,rowspan=2,sticky='nw')
-        self.flow_metric=ResultMetric(self.result_card,'',self.flow,'',normal_style_prefix='TransferResultMetric')
+        self.flow_metric=ResultMetric(self.result_card,'',self.flow,'',normal_style_prefix='TransferSecondaryMetric')
         self.flow_metric.grid(row=0,column=0,sticky='w')
         self.time_metric=ResultMetric(self.result_card,'',self.duration,'',normal_style_prefix='TransferSecondaryMetric')
         self.time_metric.grid(row=1,column=0,sticky='w',pady=(4,0))

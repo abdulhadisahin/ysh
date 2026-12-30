@@ -11,7 +11,7 @@ Word (.docx) raporu olarak alınır.
 - [Kullanım Kılavuzu](docs/KULLANIM_KILAVUZU.md) — kurulum, modüller, kütüphane, yedekler, sorun giderme
 - [Geliştirici Kılavuzu](docs/GELISTIRICI_KILAVUZU.md) — mimari, test, geçişler, paketleme ve yayın
 
-Windows dağıtımı `D243_V4_Windows_x64.zip` dosyasındadır. ZIP'in tamamını çıkarın ve `D243`
+Windows dağıtımı `D243_V5_Windows_x64.zip` dosyasındadır. ZIP'in tamamını çıkarın ve `D243`
 klasöründeki `D243.exe` dosyasını açın; EXE'yi `_internal` klasöründen ayırmayın.
 
 ## Diğer belgeler

@@ -6,7 +6,7 @@ and the Pipe implementation remain unchanged.
 from types import MappingProxyType
 from tkinter import ttk
 from ui.theme import colors, typography
-from ui.theme.pipe_pilot import MODULE_ACCENTS, PIPE_WORKSPACE, PIPE_INPUT_BORDER
+from ui.theme.pipe_pilot import MODULE_ACCENTS, PIPE_WORKSPACE, PIPE_INPUT_BORDER, configure_key_metric
 from ui.theme.spacing import XS, SM, MD
 
 TRANSFER_ACCENT = MODULE_ACCENTS['transfer_pump']
@@ -57,10 +57,11 @@ def configure_module_visuals(style: ttk.Style) -> None:
                   foreground=[('disabled', colors.TEXT_MUTED)])
         # The same button as high as an entry (the pipe source line keeps one height with or without its actions).
         style.configure('Compact.'+prefix+'Secondary.TButton', padding=(SM, XS))
-        for metric, size in ((prefix+'ResultMetric', 30), (supporting, 16)):
-            style.configure(metric+'.TFrame', background=soft)
-            style.configure(metric+'Accent.TFrame', background=accent)
-            style.configure(metric+'Label.TLabel', background=soft,
-                            foreground=colors.TEXT_SECONDARY, font=typography.METRIC_LABEL)
-            style.configure(metric+'Value.TLabel', background=soft, foreground=dark,
-                            font=(typography.FONT_FAMILY, size, 'bold'))
+        style.configure(supporting+'.TFrame', background=soft)
+        style.configure(supporting+'Accent.TFrame', background=accent)
+        style.configure(supporting+'Label.TLabel', background=soft,
+                        foreground=colors.TEXT_SECONDARY, font=typography.METRIC_LABEL)
+        style.configure(supporting+'Value.TLabel', background=soft, foreground=dark,
+                        font=(typography.FONT_FAMILY, 16, 'bold'))
+        configure_key_metric(style, prefix+'ResultMetric')
+    configure_key_metric(style, 'KeyErrorResultMetric', colors.KEY_ERROR_SURFACE, colors.KEY_ERROR, colors.KEY_ERROR)

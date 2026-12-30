@@ -141,6 +141,10 @@ class SectionHeader(ttk.Frame):
         self._description.configure(text=description)
 
 
+KEY_METRICS = frozenset({"PipeResultMetric", "TransferResultMetric", "DischargeResultMetric", "SuctionResultMetric",
+                         "KeyErrorResultMetric"})
+
+
 class ResultMetric(ttk.Frame):
     """Display one emphasized engineering output backed by page-owned variables."""
 
@@ -152,12 +156,14 @@ class ResultMetric(ttk.Frame):
         unit: str = "",
         state: Literal["normal", "warning", "error", "critical"] = "normal",
         normal_style_prefix: str = "ResultMetric",
+        error_style_prefix: str = "ErrorResultMetric",
     ) -> None:
         """Create a semantic result metric with a restrained accent rule."""
         self._unit = unit
         self._value_variable = value
         self._state = state
         self._normal_style_prefix = normal_style_prefix
+        self._error_style_prefix = error_style_prefix
         super().__init__(parent, style=f"{normal_style_prefix}.TFrame", padding=(10, 7))
         self._accent = ttk.Frame(
             self,
@@ -191,7 +197,9 @@ class ResultMetric(ttk.Frame):
 
     def _fit_metric(self, event) -> None:
         self._value_width=max(80,event.width-48-self._unit_label.winfo_reqwidth())
-        self._label.configure(wraplength=max(100,event.width-40))
+        # A box as wide as its text must not wrap the text to its own width (it would shrink step by step).
+        stretched='e' in str(self.grid_info().get('sticky',''))
+        self._label.configure(wraplength=max(100 if stretched else 320,event.width-40))
         self._fit_value()
 
     def _fit_value(self) -> None:
@@ -214,7 +222,7 @@ class ResultMetric(ttk.Frame):
         style_prefix = {
             "normal": self._normal_style_prefix,
             "warning": "WarningResultMetric",
-            "error": "ErrorResultMetric",
+            "error": self._error_style_prefix,
             "critical": "CriticalResultMetric",
         }[self._state]
         if self._state == "normal" and not self._value_variable.get().strip(" —"):
@@ -223,4 +231,6 @@ class ResultMetric(ttk.Frame):
         self._accent.configure(style=f"{style_prefix}Accent.TFrame")
         self._label.configure(style=f"{style_prefix}Label.TLabel")
         self._value.configure(style=f"{style_prefix}Value.TLabel")
-        self._unit_label.configure(style=f"{style_prefix}Label.TLabel")
+        # Only the main results have a unit style of their own; elsewhere the unit looks like the label.
+        key = style_prefix in KEY_METRICS
+        self._unit_label.configure(style=f"{style_prefix}{'Unit' if key else 'Label'}.TLabel")

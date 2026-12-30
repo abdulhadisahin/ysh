@@ -122,7 +122,7 @@ class DischargeHeadLossPage(ttk.LabelFrame):
         from ui.widgets.discharge_pressure import DischargePressurePanel
         self._pressure_panel=DischargePressurePanel(self._head_pair,self._translate,lambda:self._fields['fluid_density'].get() if 'fluid_density' in self._fields else '',lambda:self._assumptions);self._pressure_panel.grid(row=0,column=1,sticky='nw',padx=(10,0))
         self._system_metric=ResultMetric(self._head_pair,self._translate("result.pump_discharge_head"),self._system_head_summary,"m",normal_style_prefix="DischargeResultMetric");self._system_metric.grid(row=0,column=0,sticky="nw")
-        self._total_loss_metric=ResultMetric(results,self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeLossMetric");self._total_loss_metric.grid(row=2,column=0,columnspan=2,sticky="ew",pady=(6,0))
+        self._total_loss_metric=ResultMetric(results,self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeResultMetric");self._total_loss_metric.grid(row=2,column=0,columnspan=2,sticky="w",pady=(8,0))
         self._system_relation_summary=tk.StringVar(value="—")
         self._system_relation=ttk.Label(results,textvariable=self._system_relation_summary,style="TechnicalReference.TLabel")
         self._system_relation.grid(row=3,column=0,columnspan=2,sticky="w",pady=(6,0))

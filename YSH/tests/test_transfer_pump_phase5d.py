@@ -49,7 +49,7 @@ def test_transfer_dashboard_separates_prediction_q12_time_and_model_quality() ->
     assert 'normal_style_prefix="TransferResultMetric"' in source
     assert 'normal_style_prefix="TransferSecondaryMetric"' in source
     assert 'style="TransferRoundedPrimary.TButton"' in source
-    assert 'self._required_12h_metric.grid(row=1, column=0, sticky="ew", pady=(4, 0))' in source
+    assert 'self._required_12h_metric.grid(row=1, column=0, sticky="w", pady=(8, 4))' in source
     assert 'self._emptying_result_metric.grid(row=2, column=0, sticky="ew", pady=(4, 0))' in source
     assert 'self._r_squared_metric.grid(row=3, column=0, sticky="ew", pady=(4, 0))' in source
     assert 'estimate.grid(row=0, column=0, sticky="new"' in source

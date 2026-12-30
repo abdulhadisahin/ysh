@@ -49,7 +49,7 @@ No build-time download is performed by the spec or build script.
 
 The wrapper runs the full pytest suite, builds `dist/D243/D243.exe`, copies the
 payload into a disposable validation directory, runs a build-only frozen probe,
-and creates `dist/D243_V4_Windows_x64.zip` only if the probe succeeds. It prints
+and creates `dist/D243_V5_Windows_x64.zip` only if the probe succeeds. It prints
 the ZIP SHA-256. `run_build_via_python.py` forwards its current interpreter and
 arguments to this wrapper. Prior validation directories are retained.
 

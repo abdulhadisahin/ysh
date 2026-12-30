@@ -8,6 +8,7 @@ from engineering.input_parsing import parse_engineering_float
 from engineering.validation import ValidationError
 from i18n.validation import render_validation_issue
 from ui.formatting import format_input_number, format_user_number
+from ui.widgets.cards import ResultMetric
 
 
 class DischargePressurePanel(ttk.Frame):
@@ -17,14 +18,13 @@ class DischargePressurePanel(ttk.Frame):
         self.head=None;self.fluid_identity=None
         self.value=tk.StringVar(self,value='—');self.reason=tk.StringVar(self)
         self.used_density=None;self.pressure_bar=None
-        self.title=ttk.Label(self,style='ResultMetricLabel.TLabel',wraplength=240)
-        self.title.grid(row=0,column=0,sticky='w')
-        ttk.Label(self,textvariable=self.value,style='ResultMetricValue.TLabel').grid(row=1,column=0,sticky='w')
-        ttk.Label(self,textvariable=self.reason,style='Info.TLabel',wraplength=240).grid(row=2,column=0,sticky='w')
+        self.metric=ResultMetric(self,'',self.value,'bar',normal_style_prefix='DischargeResultMetric')
+        self.metric.grid(row=0,column=0,sticky='w')
+        ttk.Label(self,textvariable=self.reason,style='Info.TLabel',wraplength=240).grid(row=1,column=0,sticky='w',pady=(4,0))
         self.refresh_texts()
 
     def refresh_texts(self):
-        self.title.configure(text=self.tr('discharge.pressure.title'));self.render()
+        self.metric.set_label(self.tr('discharge.pressure.title'));self.render()
 
     def observe_fluid(self,identity):
         if identity!=self.fluid_identity:self.clear()
@@ -47,5 +47,5 @@ class DischargePressurePanel(ttk.Frame):
         except ValidationError as error:
             self.reason.set(render_validation_issue(error.issue,SimpleNamespace(translate=self.tr)));return
         self.used_density=density;self.pressure_bar=value
-        self.value.set(format_user_number(value)+' bar')
+        self.value.set(format_user_number(value))
         self.reason.set(self.tr('discharge.pressure.used',density=format_user_number(density),gravity=format_input_number(assumed.gravity_m_s2)))

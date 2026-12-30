@@ -237,4 +237,4 @@ def test_pipe_result_units_remain_in_compact_metric_containers() -> None:
 
     assert "diameter_metrics.columnconfigure(0, weight=0)" in source
     assert "wall_metrics.columnconfigure(0, weight=0)" in source
-    assert 'text="mm", style="PipeMetricUnit.TLabel"' in source
+    assert 'text="mm", style="PipeResultMetricUnit.TLabel"' in source

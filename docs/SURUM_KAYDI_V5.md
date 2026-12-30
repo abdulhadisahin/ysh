@@ -8,7 +8,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 |---|---|
 | Sürüm | D243 5.0.0 (`YSH/product.py`, `pyproject.toml` ×2, `build/version_info.txt`, `build/installer/ysh.iss`) |
 | Git etiketi | `D243-V5.0.0` (açıklamalı etiket; bu kaydı içeren commit'e kullanıcının bilgisayarında konur) |
-| Tarih | 2026-12-25 (son düzeltmeler 2026-12-29) |
+| Tarih | 2026-12-25 (son düzeltmeler 2026-12-30) |
 | Kütüphane şeması | 23 (proje şeması 1) |
 | Önceki sürüm | `D243-V4.5.0` (commit `f35aa1d`) |
 
@@ -20,6 +20,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 - CuNi10Fe1Mn yakıt projelerinde; Basma ve Emme'de tek satırlık boru kartı; iki satırlı proje kartları; hız ve Word iyileştirmeleri.
 - Anlaşılır kural uyarıları (cümle, ondalık virgül, tek ifadeli referans aralığı); Pipe Design kimlik satırında devre adı çevirisi.
 - CuNi10Fe boru ölçüleri (EEMUA 234; 16 bar, yetmezse 20 bar) ve her malzemede Basma / Emme'ye aktarım.
+- Ana sonuçlar ekranda koyu sarı kutuda ve büyük yazıyla; eksi ya da yetersiz ENPY kırmızı.
 - Sadeleşen Word raporu: referans gemiler tek satırda ve bir kez.
 - Denetim araçları: Türkçe denetimi, Word denetimi, kaydet/aç denetimi, yerleşim ve performans ölçümleri, belge projeleri aracı.
 
@@ -41,7 +42,9 @@ Son program kodu `d7ef79a`; sonrasında yalnızca görüntüler (`9216ee5`) ve b
 - **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
   `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
-- **Etiketten önce kalan:** sonuçların ekranda belirginleştirilmesi (örnek görüntü onayda) ve son testler. Etiket ve exe bundan sonra.
+- **Sonuç kutuları (30.12.2026), Linux, gerçek Tk 9:** tam paket 3631 geçti, 6 düştü. Doğru boyutlanan yazı tipiyle bu 6 testin 5'i geçti; kalan biri
+  pencere yöneticisi ister. Türkçe, Word, kaydet/aç ve yerleşim denetimleri çıkış 0. Hesap kodu değişmedi.
+- **Etiketten önce kalan:** aynı kodda Windows tam testi, denetimleri ve kılavuz görüntüleri. Etiket ve exe bundan sonra.
 
 ## Bilinenler
 

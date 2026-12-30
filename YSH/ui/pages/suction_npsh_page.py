@@ -284,10 +284,10 @@ class SuctionNPSHPage(ttk.Frame):
         results.grid(row=3, column=0, columnspan=3, sticky="nsew", pady=(12, 0))
         results.columnconfigure(0, weight=1)
         results.columnconfigure(1, weight=2)
-        self._enpy_metric = ResultMetric(results, self._translate("result.available_npsh"), self._enpy_summary, "m", normal_style_prefix="SuctionResultMetric")
-        self._enpy_metric.grid(row=0, column=0, sticky="ew")
-        self._suction_metric = ResultMetric(results, self._translate("result.suction_head_loss"), self._suction_loss_summary, "m", normal_style_prefix="SuctionLossMetric")
-        self._suction_metric.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        self._enpy_metric = ResultMetric(results, self._translate("result.available_npsh"), self._enpy_summary, "m", normal_style_prefix="SuctionResultMetric", error_style_prefix="KeyErrorResultMetric")
+        self._enpy_metric.grid(row=0, column=0, sticky="w")
+        self._suction_metric = ResultMetric(results, self._translate("result.suction_head_loss"), self._suction_loss_summary, "m", normal_style_prefix="SuctionResultMetric")
+        self._suction_metric.grid(row=1, column=0, sticky="w", pady=(8, 0))
         self._result_empty_state = EmptyState(results, "result", self._translate("guidance.empty.title"), self._translate("guidance.empty.suction"), image_size=145)
         self._result_empty_state.grid(row=0, column=0, columnspan=2, sticky="nsew")
         self._details_card = ttk.Frame(results, style="EngineeringDetails.TFrame", padding=(10, 8))
@@ -957,6 +957,9 @@ class SuctionNPSHPage(ttk.Frame):
         has_result = getattr(self, "_last_loss", None) is not None
         set_result_state(getattr(self,"_results_card",None),has_result or getattr(self,"_last_enpy",None) is not None)
         has_message = bool(self._loss_status_messages or self._enpy_status_messages)
+        enpy = getattr(self, "_last_enpy", None)
+        # Red when the pump cannot suck: ENPY is negative or below the required value (margin included).
+        self._enpy_metric.set_state("error" if enpy is not None and enpy.warnings else "normal")
         for metric in (self._enpy_metric, self._suction_metric):
             (metric.grid if has_result or has_message else metric.grid_remove)()
         (self._result_empty_state.grid_remove if has_result or has_message else self._result_empty_state.grid)()

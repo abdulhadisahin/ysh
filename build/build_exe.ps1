@@ -45,14 +45,14 @@ try {
     $probe = Join-Path $repositoryRoot "build\pyinstaller\ysh\D243-package-probe.exe"
     Copy-Item -LiteralPath $probe -Destination $isolated
     $profile = Join-Path $checkRoot "profile"
-    $zipName = "D243_V4_Windows_x64.zip"
+    $zipName = "D243_V5_Windows_x64.zip"
     Push-Location $isolated
     try {
         & (Join-Path $isolated "D243-package-probe.exe") $profile
         if ($LASTEXITCODE -ne 0) {
             if (-not $ProbeOptional) { throw "Frozen package probe failed; ZIP not created. See $profile" }
             Write-Warning "Package probe FAILED (see $profile). Creating an UNVERIFIED ZIP for manual testing only."
-            $zipName = "D243_V4_Windows_x64_UNVERIFIED.zip"
+            $zipName = "D243_V5_Windows_x64_UNVERIFIED.zip"
         }
     } finally { Pop-Location }
     # Both Word manuals travel inside the ZIP (user manual + developer guide).

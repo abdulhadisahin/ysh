@@ -35,12 +35,12 @@ def test_discharge_page_uses_the_approved_three_area_workspace() -> None:
 
 
 def test_discharge_results_keep_system_head_primary_and_hydraulic_values_secondary() -> None:
-    """System head leads while line losses and technical values stay secondary."""
+    """The main results (head, total loss, pressure) are the yellow boxes; the two loss parts stay secondary."""
     source = _page_source()
 
     assert 'self._translate("result.pump_discharge_head")' in source
     assert 'self._translate("result.pump_discharge_head"),self._system_head_summary,"m",normal_style_prefix="DischargeResultMetric"' in source
-    assert 'self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeLossMetric"' in source
+    assert 'self._translate("result.total_hydraulic_loss"),self._total_loss_summary,"m",normal_style_prefix="DischargeResultMetric"' in source
     assert 'normal_style_prefix="DischargeResultMetric"' in source
     assert 'normal_style_prefix="DischargeLossMetric"' in source
     assert "self._manual_block=ManualValueBlock(" in source  # V, Re, k/Di, f, hf and hL are boxes that can be typed over

@@ -34,7 +34,7 @@ def test_result_hierarchy_preserves_primary_secondary_and_technical_levels() -> 
     assert "RESULT_TECHNICAL =" in typography
     assert "typography.RESULT_SECONDARY" in styles
     assert "typography.RESULT_TECHNICAL" in styles
-    assert "typography.DOMINANT_RESULT" in styles
+    assert "typography.KEY_RESULT" in _source("ui/theme/pipe_pilot.py")
 
 
 def test_module_accents_and_existing_result_workflows_remain_intact() -> None:

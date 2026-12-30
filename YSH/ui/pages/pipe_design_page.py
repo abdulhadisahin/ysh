@@ -505,22 +505,24 @@ class PipeDesignPage(ttk.Frame):
         diameter_metrics = diameter_result.content
         diameter_metrics.columnconfigure(0, weight=0)
         diameter_metrics.columnconfigure(1, weight=0)
+        self._diameter_key = self._key_box(diameter_metrics)
+        self._diameter_key.grid(row=0, column=0, columnspan=2, sticky="w")
         self._diameter_metric_label = ttk.Label(
-            diameter_metrics,
+            self._diameter_key,
             text=self._translate("result.calculated_diameter"),
-            style="PipeMetricLabel.TLabel",
+            style="PipeResultMetricLabel.TLabel",
         )
-        self._diameter_metric_label.grid(row=0, column=0, sticky="w")
+        self._diameter_metric_label.grid(row=0, column=0, columnspan=2, sticky="w")
         self._diameter_metric_value = ttk.Label(
-            diameter_metrics,
+            self._diameter_key,
             textvariable=self._diameter_value,
-            style="PipeMetricValue.TLabel",
+            style="PipeResultMetricValue.TLabel",
         )
         self._diameter_metric_value.grid(row=1, column=0, sticky="w")
         self._diameter_unit_label = ttk.Label(
-            diameter_metrics,
+            self._diameter_key,
             text="mm",
-            style="PipeMetricUnit.TLabel",
+            style="PipeResultMetricUnit.TLabel",
         )
         self._diameter_unit_label.grid(row=1, column=1, sticky="sw", padx=(SM, 0))
         self._diameter_standard_label = ttk.Label(
@@ -581,7 +583,7 @@ class PipeDesignPage(ttk.Frame):
         )
         self._diameter_steps_button.grid(row=9, column=0, sticky="w", pady=(SM, 0))
         self._bind_step_link("pipe.D", self._diameter_metric_label, self._diameter_metric_value, self._diameter_unit_label)
-        self._pipe_result_metrics=(self._diameter_metric_label,self._diameter_metric_value,self._diameter_unit_label,self._diameter_standard_label,self._diameter_standard_value,self._diameter_dn_label,self._diameter_dn_value,self._recommended_outside_label,self._recommended_outside_value,self._use_recommended_pipe_button,self._diameter_steps_button)
+        self._pipe_result_metrics=(self._diameter_key,self._diameter_standard_label,self._diameter_standard_value,self._diameter_dn_label,self._diameter_dn_value,self._recommended_outside_label,self._recommended_outside_value,self._use_recommended_pipe_button,self._diameter_steps_button)
         self._pipe_result_empty_state=EmptyState(diameter_metrics,"result",self._translate("guidance.empty.title"),self._translate("guidance.empty.pipe"),image_size=140);self._pipe_result_empty_state.grid(row=0,column=0,columnspan=2,sticky="nsew")
 
         self._wall_inputs = SurfaceCard(
@@ -862,12 +864,14 @@ class PipeDesignPage(ttk.Frame):
         wall_metrics.columnconfigure(0, weight=0)
         wall_metrics.columnconfigure(1, weight=0)
         wall_metrics.columnconfigure(2, weight=1)  # a wide card or long note widens column 2, never the value column
-        self._wall_metric_label = ttk.Label(wall_metrics, text=self._translate("result.minimum_wall_thickness"), style="PipeMetricLabel.TLabel")
-        self._wall_metric_label.grid(row=0, column=0, sticky="w")
-        self._wall_metric_value = ttk.Label(wall_metrics, textvariable=self._wall_value, style="PipeMetricValue.TLabel")
+        self._wall_key = self._key_box(wall_metrics)
+        self._wall_key.grid(row=0, column=0, rowspan=2, columnspan=2, sticky="nw")
+        self._wall_metric_label = ttk.Label(self._wall_key, text=self._translate("result.minimum_wall_thickness"), style="PipeResultMetricLabel.TLabel")
+        self._wall_metric_label.grid(row=0, column=0, columnspan=2, sticky="w")
+        self._wall_metric_value = ttk.Label(self._wall_key, textvariable=self._wall_value, style="PipeResultMetricValue.TLabel")
         self._wall_metric_value.grid(row=1, column=0, sticky="w")
-        self._wall_unit_label = ttk.Label(wall_metrics, text="mm", style="PipeMetricUnit.TLabel")
-        self._wall_unit_label.grid(row=1, column=1, sticky="sw", padx=(SM, 0))
+        self._wall_unit_label = ttk.Label(self._wall_key, text="mm", style="PipeResultMetricUnit.TLabel")
+        self._wall_unit_label.grid(row=1, column=1, sticky="sw", padx=(SM, 0), pady=(0, 6))
         self._wall_supporting_labels: list[ttk.Label] = []
         for row, key, value, step_id in (
             (2, "result.allowable_stress", self._wall_allowable, "pipe.stress"),
@@ -883,11 +887,12 @@ class PipeDesignPage(ttk.Frame):
             self._wall_supporting_labels.append(label)
         self._bind_step_link("pipe.wall", self._wall_metric_label, self._wall_metric_value, self._wall_unit_label)
 
-        self._standard_wall_label=ttk.Label(wall_metrics,text=self._t('pipe.standard_wall'),style='PipeMetricLabel.TLabel',wraplength=250)
-        self._standard_wall_label.configure(wraplength=190)
-        self._standard_wall_label.grid(row=0,column=2,sticky='w',padx=(MD,0))
-        self._standard_wall_value=ttk.Label(wall_metrics,textvariable=self._wall_nominal_value,style='PipeMetricValue.TLabel')
-        self._standard_wall_value.grid(row=1,column=2,sticky='w',padx=(MD,0))
+        self._standard_wall_key = self._key_box(wall_metrics)
+        self._standard_wall_key.grid(row=0, column=2, rowspan=2, sticky="nw", padx=(MD, 0))
+        self._standard_wall_label = ttk.Label(self._standard_wall_key, text=self._t('pipe.standard_wall'), style='PipeResultMetricLabel.TLabel', wraplength=250)
+        self._standard_wall_label.grid(row=0, column=0, sticky='w')
+        self._standard_wall_value = ttk.Label(self._standard_wall_key, textvariable=self._wall_nominal_value, style='PipeResultMetricValue.TLabel')
+        self._standard_wall_value.grid(row=1, column=0, sticky='w')
         self._standard_wall_details=ttk.Label(wall_metrics,textvariable=self._wall_standard_text,style='PipeSupportingValue.TLabel',wraplength=380)
         self._standard_wall_details.grid(row=6,column=0,columnspan=3,sticky='w',pady=(SM,0))
         self._wall_steps_button=calculation_button(wall_metrics,text=self._translate("action.step_by_step"),
@@ -938,6 +943,11 @@ class PipeDesignPage(ttk.Frame):
             "wf": FieldRule("field.weld_factor"), "c": FieldRule("field.corrosion_allowance", NON_NEGATIVE),
             "r": FieldRule("field.bend_radius", active=lambda: self._selected_bend_mode_code() == "MANUAL"),
         }
+
+    @staticmethod
+    def _key_box(parent: tk.Misc) -> ttk.Frame:
+        """The box of a main result, the same as on the other calculation tabs."""
+        return ttk.Frame(parent, style="PipeResultMetric.TFrame", padding=(10, 7))
 
     @staticmethod
     def _create_formula_toggle(

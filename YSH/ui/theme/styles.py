@@ -148,8 +148,6 @@ def apply_theme(root: tk.Misc) -> None:
     style.configure("PipeGroupTitle.TLabel", background=colors.CARD_SURFACE, foreground=colors.NAVY, font=typography.BODY_BOLD)
     style.configure("PipeField.TLabel", background=colors.CARD_SURFACE, foreground=colors.TEXT_PRIMARY, font=typography.BODY)
     style.configure("PipeMetricLabel.TLabel", background=colors.RESULT_SURFACE, foreground=colors.TEXT_SECONDARY, font=typography.METRIC_LABEL)
-    style.configure("PipeMetricValue.TLabel", background=colors.RESULT_SURFACE, foreground=colors.NAVY, font=typography.DOMINANT_RESULT)
-    style.configure("PipeMetricUnit.TLabel", background=colors.RESULT_SURFACE, foreground=colors.TEXT_MUTED, font=typography.BODY)
     style.configure("PipeSupportingValue.TLabel", background=colors.RESULT_SURFACE, foreground=colors.NAVY, font=typography.RESULT_TECHNICAL)
     style.configure("PipeSecondaryMetric.TLabel", background=colors.RESULT_SURFACE, foreground=colors.GOLD_DARK, font=typography.RESULT_SECONDARY)
     style.configure("PipeReference.TLabel", background=colors.CARD_SURFACE, foreground=colors.TEXT_MUTED, font=typography.MUTED)

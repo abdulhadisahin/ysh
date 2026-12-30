@@ -34,7 +34,7 @@ ne yapılacağını anlatır. Programı geliştirecek kişiler için ayrı bir
 
 ## 1. Kurulum ve ilk açılış
 
-1. Size verilen `D243_V4_Windows_x64.zip` dosyasını bilgisayarınızda bir klasöre
+1. Size verilen `D243_V5_Windows_x64.zip` dosyasını bilgisayarınızda bir klasöre
    **tamamen çıkarın**. Klasörde bu kılavuzun Word sürümü (`Kullanim_Kilavuzu.docx`) de bulunur.
 2. Çıkan `D243` klasöründeki **`D243.exe`** dosyasını çift tıklayın.
 3. `D243.exe` dosyasını `_internal` klasöründen **ayırmayın**; kısayol
@@ -292,6 +292,10 @@ göre yenilenir. Proje değişmiş sayılır ve kaydedilmelidir.
   (**ΣK**, **ENPYg**, **ENPY marjı**, **Rp0,2**) etiketi üzerine gelince (imleç soru işaretine döner) kısa bir açıklama
   çıkar; adı zaten yazılı olanlara (ör. "Boru sürtünme kaybı hf") ipucu konmamıştır.
 - Boş sonuç alanındaki kısa mesaj bir sonraki adımı söyler.
+- **Ana sonuçlar koyu sarı kutuda, büyük yazıyla** durur: Boru Tasarımı'nda iç çap ve et kalınlıkları, Transfer'de öngörülen
+  kapasite ve 12 saatte boşaltma debisi, Basma'da toplam kayıp, toplam basma yüksekliği ve basınç, Emme'de hat kaybı ve ENPY.
+  ENPY eksi çıkarsa ya da gerekli değere yetmezse kutusu **kırmızı** olur.
+- Kayıtlı bir proje açılınca girdiler gelir; sonuçları görmek için **Hesapla**'ya basın.
 - Bir girdiyi değiştirirseniz önceki sonuç geçersiz olabilir; yeniden hesaplayın.
 - Sayfa pencereye sığmazsa dikey kaydırma çubuğuyla aşağı inin; sonuç kartları
   girdilerin altında yer alır.

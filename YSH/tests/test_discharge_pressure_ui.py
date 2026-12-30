@@ -33,7 +33,7 @@ def test_upper_density_is_the_only_input_and_943m_gives_077bar(shell):
     assert page._last_result is result
     assert panel.used_density==830
     assert panel.pressure_bar==pytest.approx(830*9.80665*9.43/100000)  # g = 9,80665, the project default; 0,7676 bar
-    assert panel.value.get()=='0,77 bar'
+    assert panel.value.get()=='0,77' and panel.metric._unit_label.cget('text')=='bar'
     assert not any(isinstance(w,(ttk.Entry,ttk.Combobox)) for w in descendants(panel))
     entries=[w for w in descendants(page) if isinstance(w,ttk.Entry) and str(w.cget('textvariable'))==str(page._fields['fluid_density'])]
     assert len(entries)==1
@@ -89,7 +89,7 @@ def test_old_project_keeps_upper_density_and_ignores_lower_legacy_value(shell,si
     assert page._fields['fluid_density'].get()=='830,0'
     assert panel.pressure_bar is None
     page._calculate()
-    assert panel.used_density==830 and panel.value.get()=='0,77 bar'
+    assert panel.used_density==830 and panel.value.get()=='0,77'
     if old_mode:assert page.export_state()['pressure']=={'mode':old_mode,'manual_density':'999'}
     w._root.deiconify();w._root.geometry(size)
     w._page_host.select(w._page_host._page_keys['discharge_head_loss'])

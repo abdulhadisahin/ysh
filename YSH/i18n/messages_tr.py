@@ -563,7 +563,7 @@ MESSAGES.update({
     'page.transfer.description': 'Tasarım kapasitesi hesabı ve ayrı ampirik kapasite tahmini',
     'section.new_vessel': 'AMPİRİK TAHMİN / GEMİ GİRDİSİ',
     'section.estimate_results': 'AMPİRİK TAHMİN SONUÇLARI',
-    'result.required_capacity_12h': '12 saatlik karşılaştırma kapasitesi Q12',
+    'result.required_capacity_12h': '12 saatte boşaltmak için gereken debi (Q12)',
     'transfer.q12_note': 'Q12 yalnızca 12 saatlik matematiksel karşılaştırmadır; regresyon tahmini değildir ve zorunlu hedef süre veya klas şartı oluşturmaz.',
     'formula.regression_model_note': 'Model, kayıtlı referans gemi verilerinden türetilen ampirik tahmindir; Türk Loydu formülü veya zorunlu tasarım kapasitesi değildir.',
 })
@@ -1182,7 +1182,7 @@ MESSAGES.update({
 
 # Pressure equivalent of total discharge head.
 MESSAGES.update({
-    'discharge.pressure.title': 'Toplam Basma Yüksekliğinin Basınç Karşılığı (bar)',
+    'discharge.pressure.title': 'Basınç',
     'discharge.pressure.density': 'Basınç hesabında kullanılan yoğunluk',
     'discharge.pressure.missing': 'Seçili akışkan koşullarında doğrulanmış yoğunluk yok; Manuel yoğunluk girin.',
     'discharge.pressure.recalculate': 'Güncel Hs için Basma hesabını çalıştırın.',

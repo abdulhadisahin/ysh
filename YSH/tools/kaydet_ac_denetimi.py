@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 from tools.kaydet_ac_karsilastirma import diff, diff_texts, normalize  # noqa: E402
 from tools.pencere_ortak import (  # noqa: E402,F401  (is_calculate_button is re-exported for the tests)
-    INPUT_CLASSES, fill_generic, in_search_box, install_guards, is_calculate_button, page_roots, press_calculate, settle, walk)
+    INPUT_CLASSES, fill_generic, in_calculated_values, in_search_box, install_guards, is_calculate_button, page_roots, press_calculate, settle, walk)
 
 SECONDS = 420
 
@@ -146,7 +146,7 @@ def run_phase(phase: str, data: str, out: Path) -> None:
             for widget in walk(page):
                 try:
                     cls = widget.winfo_class()
-                    if in_search_box(widget):
+                    if in_search_box(widget) or in_calculated_values(widget):
                         continue
                     if cls in INPUT_CLASSES or cls == "TCombobox":
                         values[f"{widget}|{cls}"] = widget.get()
