@@ -42,8 +42,8 @@ Son program kodu bu kaydı içeren sürümdür (hız ve paket temizliği `619b06
 | Kaydet/aç denetimi | Windows | çıkış 0, bütün başlıklar 0 |
 | Yerleşim denetimi | Windows | çıkış 0, sorunlu senaryo 0 |
 | Kılavuz görüntüleri | Windows | 20/20, değişen 11 görüntü gözle kontrol edildi |
-| Tam test paketi | Linux, gerçek Tk 9 | 3631 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
-| Elle kontrol | Kullanıcı | tamam (30.12.2026, `619b06d`) |
+| Tam test paketi | Linux, gerçek Tk 9 (`f8448cc`) | 3643 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
+| Elle kontrol | Kullanıcı | tamam (30.12.2026, `619b06d`; hız düzeltmelerinden sonra yeniden, `f8448cc`) |
 
 - **`1509099`'dan sonra değişen (30.12.2026):** Word raporunda malzeme adı, referans seçimi ve yerel saat; "Sistem Ailesi" yerine "Sistem Türü". Hesap formülleri aynı. Linux'ta tam paket
   Türkiye saatiyle çalıştırıldı (yalnızca bilinen 6 yazı tipi / pencere testi düştü), Word ve Türkçe denetimleri çıkış 0. Windows'ta otomatik test
@@ -52,7 +52,8 @@ Son program kodu bu kaydı içeren sürümdür (hız ve paket temizliği `619b06
 - **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
   `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
-- **Kalan:** etiket `D243-V5.0.0` ve exe.
+- **Hız ve paket temizliğinden sonra** Windows'ta tam paket yinelenmedi (kullanıcının isteği); ilgili dar testler çalıştırıldı. Hesap formülleri değişmedi.
+- **Kalan:** exe ve etiket `D243-V5.0.0` (kullanıcı onayladı, 30.12.2026).
 
 ## Bilinenler
 
