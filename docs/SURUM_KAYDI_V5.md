@@ -27,7 +27,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 
 ## Doğrulama durumu
 
-Son program kodu `1509099`; sonrasında yalnızca görüntüler (`28a4f01`) ve belgeler değişti. Kontrol tarihi 30.12.2026.
+Son program kodu `619b06d`. Tablodaki Windows sonuçları `1509099` kodundadır; sonraki değişiklik yalnızca Word raporu ve yazılardır (tablonun altına bakın). Kontrol tarihi 30.12.2026.
 
 | Kontrol | Nerede | Sonuç |
 |---|---|---|
@@ -38,15 +38,16 @@ Son program kodu `1509099`; sonrasında yalnızca görüntüler (`28a4f01`) ve b
 | Yerleşim denetimi | Windows | çıkış 0, sorunlu senaryo 0 |
 | Kılavuz görüntüleri | Windows | 20/20, değişen 11 görüntü gözle kontrol edildi |
 | Tam test paketi | Linux, gerçek Tk 9 | 3631 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
-| Elle kontrol | Kullanıcı | tamam (29.12.2026); sonuç kutuları sonradan eklendi |
+| Elle kontrol | Kullanıcı | tamam (30.12.2026, `619b06d`) |
 
-- **`1509099`'dan sonra değişen (30.12.2026):** Word raporunda malzeme adı, referans seçimi ve yerel saat. Hesap kodu aynı. Linux'ta tam paket
-  Türkiye saatiyle çalıştırıldı (yalnızca bilinen 6 yazı tipi / pencere testi düştü), Word ve Türkçe denetimleri çıkış 0. Windows'ta ilgili testler etiketten önce çalıştırılır.
+- **`1509099`'dan sonra değişen (30.12.2026):** Word raporunda malzeme adı, referans seçimi ve yerel saat; "Sistem Ailesi" yerine "Sistem Türü". Hesap formülleri aynı. Linux'ta tam paket
+  Türkiye saatiyle çalıştırıldı (yalnızca bilinen 6 yazı tipi / pencere testi düştü), Word ve Türkçe denetimleri çıkış 0. Windows'ta otomatik test
+  kullanıcının isteğiyle yinelenmedi; program ve rapor elle denendi.
 - Testler, denetimler ve görüntü alımı gerçek `.db` dosyalarını değiştirmedi (7 dosya). `libraries.db`, programın kendisi açılınca şema 23'e geçti; yedeği alındı.
 - **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
   `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
-- **Kalan:** kullanıcının onayıyla etiket `D243-V5.0.0` ve exe.
+- **Kalan:** etiket `D243-V5.0.0` ve exe.
 
 ## Bilinenler
 
