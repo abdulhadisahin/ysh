@@ -23,6 +23,8 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 - Ana sonuçlar ekranda koyu sarı kutuda ve büyük yazıyla; eksi ya da yetersiz ENPY kırmızı.
 - Hız (ölçülerek): formül çizim kütüphanesi açılıştan sonra, kullanıcı boştayken parça parça yüklenir (`ui/formula_preload.py`); proje açarken bağlam
   satırları tekrar tekrar yenilenmez; hesap geçmişi kayıtları bir kez çözülür; metin ölçüleri saklanır. Sonuçlar değişmez.
+- Windows'ta boyutlandırma: Tk'nin "boyut değişince her şeyi yeniden boya" bayrağı kapatılır (`ui/windows_redraw.py`). Matplotlib yalnızca kendi
+  yazı tiplerini listeler; liste programın veri klasöründe saklanır (exe her açılışta bütün yazı tiplerini taramaz).
 - Paket temizliği: geliştirici araçları, test kütüphaneleri, AVIF / WebP çözücüler, Matplotlib örnekleri ve PDF yazı tipleri exe paketine girmez.
 - Word raporu boru malzemesini adıyla yazar (eski kayıtlarda da); P235 / S235 kaynakları yalnızca o çelikte listelenir; tarih yerel saattir.
 - Sadeleşen Word raporu: referans gemiler tek satırda ve bir kez.

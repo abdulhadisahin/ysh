@@ -336,6 +336,8 @@ class Diagnosis:
             target.geometry(f"{width + delta}x{height}")
             _settle(self.root)
             times.append((time.perf_counter() - started) * 1000)
+        target.geometry(f"{width}x{height}")  # else the window grows from call to call until the screen stops it
+        _settle(self.root)
         return times
 
     def baseline(self, widgets: int) -> None:

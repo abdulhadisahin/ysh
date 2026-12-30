@@ -2,6 +2,14 @@
 
 ## D243 V5.0.0 — calculation assumptions, hand-typed intermediate values, audits, calmer pages (2026-12-25)
 
+- Window resize on Windows, root cause (the figures below did not carry over: the user's PC still took 0,34 s per step): Tk registers its window
+  classes with CS_HREDRAW / CS_VREDRAW, so every size change repaints every widget. `ui/windows_redraw.py` clears the two flags. Tried with the
+  Windows Python under Wine: 970-1300 -> 135-245 ms per step, 270-440 -> 26-29 repaints, screens pixel-identical to a forced full repaint
+  (four pages, material, pipe size and history windows). To be confirmed on the user's PC.
+- First formula: Matplotlib read every font of the computer, in the exe at every start (PyInstaller gives it an empty settings folder each time).
+  `use_bundled_fonts` limits it to its own fonts and keeps the list in the program's data folder; the drawings are byte-identical. Loading
+  0,86 -> 0,35 s here, longest piece 0,52 -> 0,07 s, so the idle-time loading no longer holds up a click.
+- `performans_olc.py --teshis` let the window grow until the screen stopped it, so its hide-and-time figures were wrong; fixed.
 - Speed before the V5 build, old and new code measured under equal conditions with `performans_olc.py` (Linux, real Tk 9; text measuring is dear
   there, so Windows may gain less): window resize 44 -> 14 ms per step (tab titles measured once), opening a project 130-240 -> 60-90 ms (`edited`
   no longer refreshes the labels while a project loads), calculation history 700 -> 170 ms (records decoded once, repeated words measured once),

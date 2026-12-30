@@ -167,6 +167,8 @@ class YSHApplication:
             self._main_window.restore_project_session(UserSettings(self._paths.settings_file_path))
         if hasattr(self._root, "winfo_pointerxy"):  # not a stand-in window of the tests
             from ui.formula_preload import FormulaPreload
+            from ui.windows_redraw import keep_picture_on_resize
+            keep_picture_on_resize(self._root)
             FormulaPreload(self._root)
         self._root.mainloop()
 
@@ -215,5 +217,7 @@ class YSHApplication:
     def _initialize_application(self) -> None:
         """Create only per-user runtime data, then initialize local databases."""
         self._paths.ensure_directories()
+        from ui.formula_preload import use_bundled_fonts
+        use_bundled_fonts(self._paths.user_root / "matplotlib")
         self._project_database.initialize()
         self._library_database.initialize()

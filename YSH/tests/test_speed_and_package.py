@@ -102,3 +102,35 @@ def test_developer_files_stay_out_of_the_package() -> None:
     for path in program:
         text = path.read_text(encoding="utf-8")
         assert "from tools" not in text and "import tools" not in text, path
+
+
+def test_matplotlib_lists_only_its_own_fonts_in_the_program_folder(tmp_path, monkeypatch) -> None:
+    for name in ("MPL_IGNORE_SYSTEM_FONTS", "MPLCONFIGDIR"):
+        monkeypatch.setenv(name, "")
+    formula_preload.use_bundled_fonts(tmp_path)
+    font_manager = pytest.importorskip("matplotlib.font_manager")
+    own = str(Path(font_manager.__file__).parent)
+    assert all(str(path).startswith(own) for path in font_manager.findSystemFonts([own + "/mpl-data/fonts/ttf"]))
+    assert font_manager.findSystemFonts() == []
+    assert "use_bundled_fonts(self._paths.user_root" in (ROOT / "YSH" / "app.py").read_text(encoding="utf-8")
+
+
+def test_windows_keeps_the_picture_when_a_window_changes_size() -> None:
+    import sys
+
+    from ui import windows_redraw
+
+    if sys.platform != "win32":
+        assert windows_redraw.keep_picture_on_resize(SimpleNamespace(tk=SimpleNamespace(call=lambda *_: "x11"))) is False
+        return
+    import ctypes
+    import tkinter as tk
+
+    root = tk.Tk()
+    try:
+        assert windows_redraw.keep_picture_on_resize(root)
+        for handle in (int(root.wm_frame(), 16), root.winfo_id()):
+            style = ctypes.windll.user32.GetClassLongW(ctypes.c_void_p(handle), windows_redraw.GCL_STYLE)
+            assert not style & (windows_redraw.CS_HREDRAW | windows_redraw.CS_VREDRAW)
+    finally:
+        root.destroy()

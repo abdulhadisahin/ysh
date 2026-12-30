@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import importlib
 import logging
+import os
 import tkinter as tk
+from pathlib import Path
 
 MODULES = (
     "numpy.linalg", "numpy.ma", "packaging.version", "pyparsing", "dateutil.rrule", "kiwisolver", "matplotlib",
@@ -17,6 +19,16 @@ MODULES = (
 )
 TICK_MS = 250
 IDLE_TICKS = 4  # one second without mouse or keyboard before each run of pieces
+
+
+def use_bundled_fonts(folder: Path) -> None:
+    """Let Matplotlib list only its own fonts, once, in ``folder``; call before Matplotlib is imported.
+
+    Formulas and charts use Matplotlib's own fonts. Without this it reads every font of the computer, and in the exe at every
+    start, because PyInstaller gives it a new empty settings folder each time.
+    """
+    os.environ["MPL_IGNORE_SYSTEM_FONTS"] = "1"
+    os.environ["MPLCONFIGDIR"] = str(folder)
 
 
 class FormulaPreload:
