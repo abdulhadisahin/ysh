@@ -36,8 +36,16 @@ branding_resources = [(str(application_root / "resources"), "resources")]
 legacy_module_imports = [
     ".".join(module_path.relative_to(application_root).with_suffix("").parts)
     for module_path in application_root.rglob("*.py")
-    if "tests" not in module_path.parts and module_path.name != "__init__.py"
+    if not {"tests", "tools"} & set(module_path.relative_to(application_root).parts) and module_path.name != "__init__.py"
 ]
+# What the program never uses stays out of the package: developer tools, test libraries and the AVIF / WebP decoders.
+unused_modules = ["pytest", "_pytest", "pandas", "scipy", "IPython", "setuptools", "pip", "PyInstaller",
+                  "tools", "YSH.tools", "tests", "YSH.tests", "PIL._avif", "PIL._webp"]
+# Data of the same kind: Matplotlib's samples and PDF / PostScript fonts, Tk's demos, the time-zone table of Tcl's own clock,
+# and a picture no screen shows.
+unused_data = ("matplotlib/mpl-data/sample_data/", "matplotlib/mpl-data/fonts/afm/", "matplotlib/mpl-data/fonts/pdfcorefonts/",
+               "_tk_data/demos/", "_tcl_data/tzdata/",
+               "resources/empty_states/denizcilik_muhendisligi_hesaplama_alani", "resources/standards/README.txt")
 
 analysis = Analysis(
     [str(main_entry)],
@@ -58,9 +66,10 @@ analysis = Analysis(
     runtime_hooks=[
         str(repository_root / "build" / "hooks" / "rthooks" / "pyi_rth_ysh_legacy_packages.py")
     ],
-    excludes=["pytest", "pandas"],
+    excludes=unused_modules,
     noarchive=False,
 )
+analysis.datas = [entry for entry in analysis.datas if not entry[0].replace("\\", "/").startswith(unused_data)]
 pyz = PYZ(analysis.pure)
 executable = EXE(
     pyz,

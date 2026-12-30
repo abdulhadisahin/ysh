@@ -829,8 +829,8 @@ Word dosyalarını sürümden hemen önce, ekran görüntüleri güncellendikten
 üretip `docs\` altına commit edin (pandoc ile):
 
 ```powershell
-pandoc docs/KULLANIM_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/KULLANIM_KILAVUZU.docx
-pandoc docs/GELISTIRICI_KILAVUZU.md -f gfm -t docx --resource-path=docs -o docs/GELISTIRICI_KILAVUZU.docx
+pandoc docs/KULLANIM_KILAVUZU.md -f gfm -t docx --resource-path=docs --lua-filter=docs/tablo_genislikleri.lua -o docs/KULLANIM_KILAVUZU.docx
+pandoc docs/GELISTIRICI_KILAVUZU.md -f gfm -t docx --resource-path=docs --lua-filter=docs/tablo_genislikleri.lua -o docs/GELISTIRICI_KILAVUZU.docx
 ```
 
 `-ProbeOptional` eklenirse sonda başarısız olsa bile ZIP üretilir, adı

@@ -2,6 +2,12 @@
 
 ## D243 V5.0.0 — calculation assumptions, hand-typed intermediate values, audits, calmer pages (2026-12-25)
 
+- Speed before the V5 build, old and new code measured under equal conditions with `performans_olc.py` (Linux, real Tk 9; text measuring is dear
+  there, so Windows may gain less): window resize 44 -> 14 ms per step (tab titles measured once), opening a project 130-240 -> 60-90 ms (`edited`
+  no longer refreshes the labels while a project loads), calculation history 700 -> 170 ms (records decoded once, repeated words measured once),
+  library 260 -> 170 ms. First formula window: 0,8 -> 0,6-0,75 s, and 3,6 s on a cold disk, which `ui/formula_preload.py` now spends in pieces
+  while mouse and keyboard rest (a thread was tried and dropped: it slowed every Tk call).
+- Package: `build/ysh.spec` leaves out `tools/`, test libraries, the AVIF / WebP decoders, Matplotlib samples and PDF fonts, one unused picture.
 - Rule warnings (velocity limits and other source rules) read as a sentence: "...: değer referans aralığının üstünde." (or "biraz üstünde",
   "çok üstünde", "altında") instead of a status with a colour word ("Aralık Dışı / Kırmızı"; the colour stays in the badge). Numbers use the
   decimal comma and no trailing zeros ("7,1 m/s", not "7.1"); the reference is one phrase ("1 – 6 m/s", "en çok 7 m/s", "en az 1 m/s") instead of

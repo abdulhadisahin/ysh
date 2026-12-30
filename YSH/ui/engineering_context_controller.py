@@ -114,7 +114,8 @@ class EngineeringContextController:
             if value is not None:page._fields[FIELD_MAP[module][name]].set(format_input_number(value))
         finally:self.suppress=False
     def edited(self,module,name):
-        if self.suppress or name not in self.links.get(module,{}):return
+        # While a project is loading, the fields change under the links of the project being left; `load` replaces those links.
+        if self.suppress or getattr(self.window,'_session_loading',False) or name not in self.links.get(module,{}):return
         try:value=self.read(module,name)
         except ValueError:return
         self.links[module][name]=self.links[module][name].edit(value)

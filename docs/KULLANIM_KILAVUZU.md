@@ -153,13 +153,13 @@ süzülür. Bir projeyi **çift tıklayarak** ya da seçip **Enter**'a basarak a
 Bir proje oluşturulurken bir **sistem türü** seçilir ve sonradan değiştirilemez.
 Sistem türü hangi hesap sekmelerinin görüneceğini belirler:
 
-| Aile | Sekmeler |
+| Sistem türü | Sekmeler |
 | --- | --- |
 | **Yakıt Sistemi** | Boru Tasarımı · Yakıt Transfer Tulumbası · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
 | **Yangın Söndürme Sistemi** | Köpük Sistemi · Hazen-Williams |
 | **Yardımcı Deniz Suyu** | Boru Tasarımı · Tulumba Basma Yük Kaybı · Tulumba Emme Yük Kaybı ve ENPY |
 
-Aile seçimi bir katsayıyı, akışkan özelliğini ya da standardı **kendiliğinden
+Sistem türü seçimi bir katsayıyı, akışkan özelliğini ya da standardı **kendiliğinden
 seçmez**. Bunları siz seçer ya da girersiniz.
 
 ---

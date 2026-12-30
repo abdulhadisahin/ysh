@@ -165,6 +165,9 @@ class YSHApplication:
         if hasattr(self._main_window, "restore_project_session"):
             from core.user_settings import UserSettings
             self._main_window.restore_project_session(UserSettings(self._paths.settings_file_path))
+        if hasattr(self._root, "winfo_pointerxy"):  # not a stand-in window of the tests
+            from ui.formula_preload import FormulaPreload
+            FormulaPreload(self._root)
         self._root.mainloop()
 
     def _report_callback_exception(self, exception_type: type, value: BaseException, trace: object) -> None:

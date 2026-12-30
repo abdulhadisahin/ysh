@@ -7,7 +7,9 @@ instead of hiding a column. The plan is redone whenever the tree is resized.
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from tkinter import font as tkfont
+
 from ui.theme import typography
 
 COLUMN_CAP = 420
@@ -46,11 +48,12 @@ def fit_tree_columns(tree, base_widths: dict[str, int]) -> None:
     body = tkfont.Font(tree, font=typography.BODY)
     bold = tkfont.Font(tree, font=typography.BODY_BOLD)
     items = tree.get_children()
+    width_of = lru_cache(maxsize=None)(body.measure)  # a list repeats the same words in many rows
     desired: dict[str, int] = {}
     floors: dict[str, int] = {}
     for column, base in base_widths.items():
         heading = bold.measure(str(tree.heading(column, "text")))
-        cells = [body.measure(str(tree.set(item, column))) for item in items]
+        cells = [width_of(str(tree.set(item, column))) for item in items]
         desired[column] = fitted_width(base, heading, cells)
         floors[column] = fitted_width(base, heading, [])
     tree._fit_plan = (desired, floors)

@@ -79,7 +79,10 @@ class ScrollablePageHost(ttk.Notebook):
             return
         if getattr(self, "_tab_font", None) is None:
             self._tab_font = tkfont.Font(self, font=typography.BODY_BOLD)
-        pad = tab_padding(self.winfo_width(), [self._tab_font.measure(self.tab(tab, "text")) for tab in tabs])
+        titles = tuple(str(self.tab(tab, "text")) for tab in tabs)
+        if getattr(self, "_measured_titles", (None,))[0] != titles:  # not again for every step of a window resize
+            self._measured_titles = (titles, [self._tab_font.measure(title) for title in titles])
+        pad = tab_padding(self.winfo_width(), self._measured_titles[1])
         if pad != self._tab_pad:
             self._tab_pad = pad
             ttk.Style(self).configure("YSH.TNotebook.Tab", padding=(pad, 11))

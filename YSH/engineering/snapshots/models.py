@@ -48,10 +48,10 @@ class CalculationSnapshot:
             raise ValueError('Incomplete snapshot evidence')
         if not evidence['steps'] or not evidence['facts']:
             raise ValueError('Snapshot requires successful calculation evidence')
-        canonical(evidence)
+        frozen=canonical(evidence)
         decode(SystemContext,evidence['context'])
         for step in evidence['steps']: decode(FormulaStep,step)
-        object.__setattr__(self,'evidence_json',canonical(evidence))
+        object.__setattr__(self,'evidence_json',frozen)
 
     @property
     def evidence(self) -> dict[str, object]:

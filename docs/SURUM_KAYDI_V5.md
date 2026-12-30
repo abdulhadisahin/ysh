@@ -21,13 +21,16 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 - Anlaşılır kural uyarıları (cümle, ondalık virgül, tek ifadeli referans aralığı); Pipe Design kimlik satırında devre adı çevirisi.
 - CuNi10Fe boru ölçüleri (EEMUA 234; 16 bar, yetmezse 20 bar) ve her malzemede Basma / Emme'ye aktarım.
 - Ana sonuçlar ekranda koyu sarı kutuda ve büyük yazıyla; eksi ya da yetersiz ENPY kırmızı.
+- Hız (ölçülerek): formül çizim kütüphanesi açılıştan sonra, kullanıcı boştayken parça parça yüklenir (`ui/formula_preload.py`); proje açarken bağlam
+  satırları tekrar tekrar yenilenmez; hesap geçmişi kayıtları bir kez çözülür; metin ölçüleri saklanır. Sonuçlar değişmez.
+- Paket temizliği: geliştirici araçları, test kütüphaneleri, AVIF / WebP çözücüler, Matplotlib örnekleri ve PDF yazı tipleri exe paketine girmez.
 - Word raporu boru malzemesini adıyla yazar (eski kayıtlarda da); P235 / S235 kaynakları yalnızca o çelikte listelenir; tarih yerel saattir.
 - Sadeleşen Word raporu: referans gemiler tek satırda ve bir kez.
 - Denetim araçları: Türkçe denetimi, Word denetimi, kaydet/aç denetimi, yerleşim ve performans ölçümleri, belge projeleri aracı.
 
 ## Doğrulama durumu
 
-Son program kodu `619b06d`. Tablodaki Windows sonuçları `1509099` kodundadır; sonraki değişiklik yalnızca Word raporu ve yazılardır (tablonun altına bakın). Kontrol tarihi 30.12.2026.
+Son program kodu bu kaydı içeren sürümdür (hız ve paket temizliği `619b06d` sonrasında eklendi). Tablodaki Windows sonuçları `1509099` kodundadır; sonraki değişiklik yalnızca Word raporu ve yazılardır (tablonun altına bakın). Kontrol tarihi 30.12.2026.
 
 | Kontrol | Nerede | Sonuç |
 |---|---|---|

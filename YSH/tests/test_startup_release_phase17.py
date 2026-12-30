@@ -74,7 +74,7 @@ def test_release_uses_runtime_hook_resources_and_excludes_build_probe() -> None:
     assert 'console=False' in source
     assert '"init.tcl"' in source and '"tk.tcl"' in source
     assert 'D243-package-probe' not in source.split('COLLECT(', 1)[1]
-    assert '"tests" not in module_path.parts' in source
+    assert 'not {"tests", "tools"} & set(' in source
     assert 'branding_resources' in source
 
 
