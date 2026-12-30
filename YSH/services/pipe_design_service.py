@@ -91,7 +91,7 @@ class PipeDesignService:
                 direct_stress=auxiliary_cuni_stress(material.designation,system_family,assumptions.cuni_stress_mpa)
                 if direct_stress is None:self._materials.validate_required_properties(material,"yield_strength_mpa")
                 wall.yield_strength_mpa=material.yield_strength_mpa
-                result.trace["material"]={"id":str(material.id),"designation":material.designation,"standard":material.standard,"source":material.source,"yield_strength_mpa":material.yield_strength_mpa}
+                result.trace["material"]={"id":str(material.id),"name":material.name,"designation":material.designation,"standard":material.standard,"source":material.source,"yield_strength_mpa":material.yield_strength_mpa}
             if diameter is not None:
                 selected_standard = standard_code or PipeSizeService.DEFAULT_STANDARD_CODE
                 sizes = self._pipe_sizes.get_pipe_sizes_for_standard(

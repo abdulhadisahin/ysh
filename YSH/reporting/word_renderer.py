@@ -288,7 +288,7 @@ def _write_head(doc, report, ui, tr):
     if report.project_name: identity.append((tr("report.project"),ui.plain(report.project_name)))
     if report.system_family: identity.append((tr("report.family"),tr("word.family."+report.system_family)))
     identity.append((tr("report.module"),ui.text(report.module)))
-    identity.append((tr("report.field.date"),report.created_at.strftime("%Y-%m-%d %H:%M")))
+    identity.append((tr("report.field.date"),report.created_at.astimezone().strftime("%Y-%m-%d %H:%M")))
     context_keys={tr("report.field.system"),tr("report.field.circuit"),tr("report.field.fluid")}
     identity.extend((ui.text(field.label),ui.plain(field.value)) for field in report.identification
                     if field.label in context_keys and field.value not in (None,""))
@@ -406,7 +406,7 @@ def _write_body(doc, report, ui, tr):
             doc.add_heading(tr("report.provenance"),1)
             _table(doc,(tr("report.source"),tr("word.source_detail")),rows,widths=(5.0,12.0))
     from reporting.reference_catalog import references_for
-    refs=references_for(report.module_code,report.system_family,uses_cuni_direct_stress(report))
+    refs=references_for(report.module_code,report.system_family,uses_cuni_direct_stress(report),uses_p235_steel(report))
     if refs:
         en=report.language=='en'
         doc.add_heading("References" if en else "Referanslar",1)
@@ -418,6 +418,11 @@ def _write_body(doc, report, ui, tr):
 def uses_cuni_direct_stress(report) -> bool:
     """Did this report's wall calculation take the CuNi10Fe direct allowable stress? (read from the frozen formula steps)"""
     return any(source.notes in ("pipe.cuni_direct_user", "pipe.cuni_direct_assumption") for step in report.formulas for source in step.sources)
+
+
+def uses_p235_steel(report) -> bool:
+    """Is the report's pipe the P235 / S235 carbon steel that the project's fuel document describes?"""
+    return any(grade in report.pipe_material.upper() for grade in ('P235', 'S235', 'ST37', '10216-1'))
 
 
 def _write_approval(doc, tr):
@@ -454,7 +459,7 @@ def _write_stage_head(doc, entry, ui, tr):
     report = entry.report
     title = doc.add_paragraph(style="Title"); title.add_run(f"{entry.tab} — {entry.stage}"); _banner(title)
     doc.add_heading(tr("word.combined.stage_info"), 1)
-    rows = [(tr("report.field.date"), report.created_at.strftime("%Y-%m-%d %H:%M"))]
+    rows = [(tr("report.field.date"), report.created_at.astimezone().strftime("%Y-%m-%d %H:%M"))]
     context_keys = {tr("report.field.system"), tr("report.field.circuit"), tr("report.field.fluid")}
     rows.extend((ui.text(field.label), ui.plain(field.value)) for field in report.identification
                 if field.label in context_keys and field.value not in (None, ""))

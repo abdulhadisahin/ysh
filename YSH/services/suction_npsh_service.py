@@ -114,7 +114,7 @@ class SuctionNPSHService:
         if value.material_id is not None:
             material = self._materials.get_material(value.material_id)
             roughness = material.roughness_mm
-            used_material = {"id":str(value.material_id),"designation":getattr(material,"designation",None),
+            used_material = {"id":str(value.material_id),"name":getattr(material,"name",None),"designation":getattr(material,"designation",None),
                              "standard":getattr(material,"standard",None),"source":getattr(material,"source",None),"roughness_mm":roughness}
             if roughness is None:
                 raise ValidationError(ValidationIssue("material_roughness_missing"))

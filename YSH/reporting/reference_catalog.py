@@ -22,6 +22,7 @@ class Reference:
     basis: str  # 'primary' | 'secondary'
     url: str = ''
     cuni_only: bool = False  # in a fuel report: printed only when the report's pipe is CuNi10Fe (a fuel project also uses steels)
+    p235_only: bool = False  # printed only when the report's pipe is P235 / S235 carbon steel, not for a stainless one
 
 
 REFERENCES = (
@@ -41,7 +42,7 @@ REFERENCES = (
     Reference(('pipe_design',), ALL, 'EN 10220:2002 / DIN EN 10220:2003-03', 'Dimension tables',
         'Dikişsiz/kaynaklı boru boyutları', 'Seamless/welded tube dimensions', 'secondary'),
     Reference(('pipe_design',), ('fuel',), 'EN 10216-1:2013', 'Table 1, Table 5',
-        'P235TR2 mekanik özellikleri', 'P235TR2 mechanical properties', 'secondary'),
+        'P235TR2 mekanik özellikleri', 'P235TR2 mechanical properties', 'secondary', p235_only=True),
     Reference(('discharge_head_loss', 'suction_npsh'), ALL, 'Hydraulic Institute Data Tool, Pipe Frictional Losses', 'Table 3.A.1 (2024-07-19)',
         'Mutlak pürüzlülük değerleri', 'Absolute roughness values', 'primary'),
     Reference(('discharge_head_loss', 'suction_npsh', 'transfer_pump'), ('fuel',), 'ISO 8217:2017 (DMA/DMZ/DMB)', 'Table 1 (distillates)',
@@ -83,10 +84,10 @@ REFERENCES = (
         'Yakıt hattında seçilen CuNi10Fe1Mn boru malzemesi (güncel baskı EN 12449:2023)', 'CuNi10Fe1Mn tube material chosen for the fuel line (current edition EN 12449:2023)',
         'secondary', '', True),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10216-1:2014 (EN 10216-1:2013)', 'P235TR2 (1.0255), P235TR1 (1.0254)',
-        'Yakıt borusu malzeme standardı (Rm = 360 N/mm²)', 'Fuel pipe material standard (Rm = 360 N/mm²)', 'secondary'),
+        'Yakıt borusu malzeme standardı (Rm = 360 N/mm²)', 'Fuel pipe material standard (Rm = 360 N/mm²)', 'secondary', p235_only=True),
     Reference(('pipe_design',), ('fuel',), 'TS EN 10025-2 (S235JR, 1.0038)', 'Malzeme tanımı',
         'P235TR2 bulunamazsa alternatif yapı çeliği (proje dokümanındaki atıf; dokümanda 2006 baskısı, yürürlükteki EN 10025-2:2019)',
-        'Alternative structural steel when P235TR2 is unavailable (project document citation; the cited 2006 edition is superseded, EN 10025-2:2019)', 'secondary'),
+        'Alternative structural steel when P235TR2 is unavailable (project document citation; the cited 2006 edition is superseded, EN 10025-2:2019)', 'secondary', p235_only=True),
     Reference(('pipe_design', 'discharge_head_loss'), ('seawater',), 'Proje yardımcı deniz suyu sistemi hesap dokümanı', 'Tablo 4',
         'Deniz suyu azami akış hızı 3 m/s (D243 ölçütü; CDA 3,5 ve Wärtsilä 4,5 m/s değerlerinden küçük olduğu için belge değeri esas alınır)',
         'Seawater maximum velocity 3 m/s (D243 criterion; the document value is used because it is lower than the CDA 3.5 and Wärtsilä 4.5 m/s figures)', 'secondary'),
@@ -108,7 +109,7 @@ REFERENCES = (
 )
 
 
-def references_for(module: str, family: str | None, uses_cuni: bool = False) -> tuple[Reference, ...]:
-    """The references of a module in a project family; the CuNi10Fe ones of a fuel report only when its pipe is CuNi10Fe."""
+def references_for(module: str, family: str | None, uses_cuni: bool = False, uses_p235: bool = False) -> tuple[Reference, ...]:
+    """The references of a module in a project family; those of one pipe material only when the report's pipe is that material."""
     return tuple(r for r in REFERENCES if module in r.modules and (family is None or family in r.families)
-                 and (not r.cuni_only or family != 'fuel' or uses_cuni))
+                 and (not r.cuni_only or family != 'fuel' or uses_cuni) and (not r.p235_only or uses_p235))

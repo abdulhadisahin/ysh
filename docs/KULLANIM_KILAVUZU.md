@@ -688,7 +688,8 @@ A4 `.docx` raporu üretir; kaydedeceğiniz klasörü ve dosya adını sorar. Rap
 şu bölümleri içerir: **Proje**, **Girdi Verileri**, **Kullanılan Katsayılar /
 Seçimler**, **Ana Sonuç** (ve diğer sonuçlar), **Hesap Adımları**, **Mühendislik
 Uyarıları**, **Kontroller ve Notlar**, **Kaynaklar ve Doğrulama** ve **Onay / İmza**
-alanı. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri elle
+alanı. **Girdi Verileri**nin ilk satırı **Boru malzemesi**dir (ör. AISI 316L (1.4404) ve standardı); Rp0,2 ya da pürüzlülük
+kütüphaneden değil elle girildiyse bu satır yazılmaz. Rapora bilgisayarınızdaki dosya yolları yazılmaz. Bir ara değeri elle
 değiştirdiyseniz (5.3) **Kullanılan Katsayılar / Seçimler**in ardına **Elle Değiştirilen
 Değerler** tablosu eklenir: parametre, sembol, hesaplanan değer, kullanılan değer ve birim.
 Hesap kabullerinden (4) biri varsayılandan farklıysa **Hesap Kabulleri** tablosu da eklenir: yalnızca farklı olan kabul,

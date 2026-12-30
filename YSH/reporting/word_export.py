@@ -9,7 +9,7 @@ def _safe_name(name):
 
 def default_word_filename(report):
     project=report.project_name or "Proje"
-    return _safe_name(f"D243_{project}_{report.module}_{report.created_at:%Y%m%d}")+'.docx'
+    return _safe_name(f"D243_{project}_{report.module}_{report.created_at.astimezone():%Y%m%d}")+'.docx'
 
 
 def default_combined_filename(project_name, created_at, label="Birlesik_Hesap_Raporu"):

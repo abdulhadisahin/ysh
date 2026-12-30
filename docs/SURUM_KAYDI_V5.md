@@ -21,6 +21,7 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 - Anlaşılır kural uyarıları (cümle, ondalık virgül, tek ifadeli referans aralığı); Pipe Design kimlik satırında devre adı çevirisi.
 - CuNi10Fe boru ölçüleri (EEMUA 234; 16 bar, yetmezse 20 bar) ve her malzemede Basma / Emme'ye aktarım.
 - Ana sonuçlar ekranda koyu sarı kutuda ve büyük yazıyla; eksi ya da yetersiz ENPY kırmızı.
+- Word raporu boru malzemesini adıyla yazar (eski kayıtlarda da); P235 / S235 kaynakları yalnızca o çelikte listelenir; tarih yerel saattir.
 - Sadeleşen Word raporu: referans gemiler tek satırda ve bir kez.
 - Denetim araçları: Türkçe denetimi, Word denetimi, kaydet/aç denetimi, yerleşim ve performans ölçümleri, belge projeleri aracı.
 
@@ -39,7 +40,8 @@ Son program kodu `1509099`; sonrasında yalnızca görüntüler (`28a4f01`) ve b
 | Tam test paketi | Linux, gerçek Tk 9 | 3631 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
 | Elle kontrol | Kullanıcı | tamam (29.12.2026); sonuç kutuları sonradan eklendi |
 
-- Tam paket bu kodda Windows'ta geçtiği için exe `-SkipTests` ile derlenebilir.
+- **`1509099`'dan sonra değişen (30.12.2026):** Word raporunda malzeme adı, referans seçimi ve yerel saat. Hesap kodu aynı. Linux'ta tam paket
+  Türkiye saatiyle çalıştırıldı (yalnızca bilinen 6 yazı tipi / pencere testi düştü), Word ve Türkçe denetimleri çıkış 0. Windows'ta ilgili testler etiketten önce çalıştırılır.
 - Testler, denetimler ve görüntü alımı gerçek `.db` dosyalarını değiştirmedi (7 dosya). `libraries.db`, programın kendisi açılınca şema 23'e geçti; yedeği alındı.
 - **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek

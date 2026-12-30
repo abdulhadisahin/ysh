@@ -21,6 +21,7 @@ from i18n.validation import render_validation_issue
 from i18n.translator import Translator
 from i18n.messages_tr import MESSAGES as _MESSAGE_KEYS  # TR/EN key sets are identical
 from i18n.catalog_text import fluid_display_name
+from i18n.material_label import material_label
 
 # Frozen rule nodes whose status says a rule is missing or lacks a verified source.
 RULE_STATUSES = ('SOURCE_REQUIRED', 'RULE_NOT_CONFIGURED', 'BLOCKED_APPLICABILITY')
@@ -106,6 +107,7 @@ class EngineeringReport:
     transfer_details: tuple[ReportField, ...] = ()
     manual_values: tuple[ReportManualValue, ...] = ()
     assumptions: tuple[ReportAssumption, ...] = ()
+    pipe_material: str = ''
 
     def to_json(self) -> str:
         """Serialize without display rounding or mutable references."""
@@ -135,6 +137,17 @@ def source_rows(source: SourceReference, language: str = 'tr') -> tuple[tuple[st
 OPERATOR_SIGNS = {'<=': '≤', '>=': '≥'}
 
 
+def frozen_material(snapshot: CalculationSnapshot) -> dict | None:
+    """The library material this calculation used (its Rp0,2 or its roughness); None when those values were typed by hand."""
+    return _find_frozen(snapshot.evidence['facts'], lambda key, value: key in ('used_material', 'material') and isinstance(value, dict)
+                        and (value.get('name') or value.get('designation')))
+
+
+def material_name(material: dict, tr=None) -> str:
+    """The name the screens show. Calculations saved before 30.12.2026 hold only the designation."""
+    return material_label(material.get('name') or material.get('designation'), material.get('designation'), tr)
+
+
 def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> EngineeringReport:
     """Transform frozen evidence only; this function has no service/repository dependencies."""
     tr = Translator(language).translate
@@ -154,6 +167,10 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
                                 (snapshot.context.system, snapshot.context.circuit, snapshot.context.fluid)):
         if reference:
             identification.append(ReportField(label, '', (reference.name_en or reference.name_tr) if language == 'en' else fluid_display_name(getattr(reference,'code',None), reference.name_tr)))
+    material = frozen_material(snapshot)
+    if material:
+        inputs.append(ReportField(tr('report.pipe_material'), '', material_name(material, tr), '',
+                                  str(material.get('standard') or material.get('source') or '')))
     for step in steps:
         for variable in step.variables:  # reference ships are printed once, as a table in their step
             row = ReportField((variable.context + ' · ' if variable.context else '') + tr(variable.terminology_key), variable.symbol, variable.value, variable.unit)
@@ -215,11 +232,6 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
             if {'name', 'quantity', 'k_coefficient'} <= node.keys():
                 selections.append(ReportField(tr('report.local_element')+': ' + node['name'], 'K', node['k_coefficient']))
                 selections.append(ReportField(tr('report.local_quantity')+': ' + node['name'], '', node['quantity']))
-            material = node.get('used_material')
-            if isinstance(material, dict):
-                for key, label in (('name', 'Malzeme'), ('standard', 'Malzeme standardı'), ('source', 'Malzeme kaynağı')):
-                    if material.get(key):
-                        selections.append(ReportField(label, '', str(material[key])))
             if 'source_type' in node:
                 try:
                     source = ReportSource(source_rows(decode(SourceReference, node), language))
@@ -311,7 +323,8 @@ def adapt_snapshot(snapshot: CalculationSnapshot, language: str = 'tr') -> Engin
     from reporting.presentation import finalize_report
     final=finalize_report(snapshot, report, language)
     return replace(final,transfer_graph=frozen_transfer_graph(snapshot),transfer_details=frozen_transfer_details(snapshot,language),
-                   manual_values=tuple(manual_values),assumptions=frozen_assumptions(snapshot,language))
+                   manual_values=tuple(manual_values),assumptions=frozen_assumptions(snapshot,language),
+                   pipe_material=material_name(material, tr) if material else '')
 
 
 def _find_frozen(node: object, accepts) -> object | None:
