@@ -143,15 +143,15 @@ komutlarıyla aynı pencereler). Düğmenin üzerine gelince açıklaması gör�
 süzülür. Bir projeyi **çift tıklayarak** ya da seçip **Enter**'a basarak açarsınız;
 **Delete** tuşu seçili projeyi silmek için onay ister.
 
-**Orta alan:** Açık projenin sistem ailesine ait hesap sekmeleri. En üstte
-"Proje: *ad* · *sistem ailesi*" satırı vardır.
+**Orta alan:** Açık projenin sistem türüne ait hesap sekmeleri. En üstte
+"Proje: *ad* · *sistem türü*" satırı vardır.
 
 **Alt çubuk:** Son işlemin durumunu yazar ("Proje başarıyla açıldı" gibi).
 
-### Sistem aileleri
+### Sistem türleri
 
-Bir proje oluşturulurken bir **sistem ailesi** seçilir ve sonradan değiştirilemez.
-Aile hangi hesap sekmelerinin görüneceğini belirler:
+Bir proje oluşturulurken bir **sistem türü** seçilir ve sonradan değiştirilemez.
+Sistem türü hangi hesap sekmelerinin görüneceğini belirler:
 
 | Aile | Sekmeler |
 | --- | --- |
@@ -170,8 +170,8 @@ seçmez**. Bunları siz seçer ya da girersiniz.
 
 1. **Dosya → Yeni Proje…** (ya da **Yeni** düğmesi).
 2. **Proje Adı**'nı yazın (zorunlu).
-3. **Sistem** (aile) seçin.
-4. **Akışkan / Yakıt** seçin. Liste yalnızca seçtiğiniz aileye uygun ve hidrolik
+3. **Sistem** türünü seçin.
+4. **Akışkan / Yakıt** seçin. Liste yalnızca seçtiğiniz sistem türüne uygun ve hidrolik
    hesapta kullanılabilecek akışkanları içerir. Yardımcı Deniz Suyu projesinde
    akışkan *Deniz Suyu* olarak sabittir. Akışkanı sonradan Proje ayarları'ndan
    değiştirebilirsiniz.
@@ -779,7 +779,7 @@ almak için Proje ayarları'ndaki **Kütüphaneyi Yenile** düğmesini ve ilgili
 - Malzemenin ve boru standardının **kaynağı**, Formül penceresinde ilgili adımın
   yanında da görünür.
 
-**Yakıt akışkanları.** Yakıt ailesinde **F-76, F-44, DMA, DMZ ve DMB** bulunur. Ağır
+**Yakıt akışkanları.** Yakıt sisteminde **F-76, F-44, DMA, DMZ ve DMB** bulunur. Ağır
 yakıt sınıfları (RMA 20, RME 180, RMG 380, RMK 500) yoğunluk verisi olmadığı için
 programdan çıkarılmıştır; yoğunluğunu kendiniz girerek hesaplarınızı yapabileceğiniz
 bir yakıt gerekirse kütüphaneye **Yeni** ile kendi akışkanınızı ekleyin.
