@@ -70,3 +70,6 @@ thickness `s=3.053865 mm`. A verified Excel workbook reports `3.35 mm`.
 That Excel formula or its governing minimum/standard-wall selection rule has
 not been supplied, so this is unresolved. The module must not be described as
 validated, and `3.35 mm` is not treated as a raw formula result.
+
+**Resolved 2026-12-30:** the workbook value includes the bend allowance (`R=750 mm`, `b=0.299098 mm`, `s=3.352963 mm`); with the
+same bend input the program gives the same result.

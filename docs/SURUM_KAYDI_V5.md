@@ -42,8 +42,9 @@ Son program kodu `d7ef79a`; sonrasında yalnızca görüntüler (`9216ee5`) ve b
 
 ## Bilinenler
 
-- Boru Tasarımı'nda Excel çalışma kitabı 273,05 mm, 16 bar, Rp0,2 190 MPa, B 1,8, v 1, c 1 mm için 3,35 mm, program 3,054 mm verir.
-  Fark Excel'in formülü görülmeden kapatılamaz; program formülü bilerek değiştirilmedi (doğrulanmamış bir sayıya ayarlanmaz).
+- Boru Tasarımı, Excel karşılaştırması (30.12.2026) **kapandı**: 273,05 mm için Excel'in 3,35 mm'si bükme payını içerir (R = 750 mm, b = 0,299 mm);
+  programın 3,054 mm'si bükme payı kapalıyken alınmıştı. Aynı girdilerle ikisi de 3,352963 mm verir. Çalışma kitabının 6 çap ve 6 et
+  kalınlığı satırı programla aynıdır. Program formülü değişmedi.
 - ENPY: kalan uyarı panelinde ENPYm = NPSHr "yetmiyor" sayılır; hesap katmanında ΔENPY = 0 uyarı üretmez. Gerçek sayılarla eşitlik pratikte
   olmaz; iki katman da testlerle bilerek sabittir.
 - Elle yazılan ve "Güncel Değil" işaretlenen ε'yu temizleyen ayrı bir düğme yoktur (görsel iş; taslak onayıyla V5 sonrasına bırakıldı).
