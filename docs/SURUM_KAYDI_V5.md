@@ -26,25 +26,25 @@ V4.5.0'dan bu yana yapılan her şeyin sürüm adıdır (hesap kabulleri, elle g
 
 ## Doğrulama durumu
 
-Son program kodu `d7ef79a`; sonrasında yalnızca görüntüler (`9216ee5`) ve belgeler değişti. Kontrol tarihi 29.12.2026.
+Son program kodu `1509099`; sonrasında yalnızca görüntüler (`28a4f01`) ve belgeler değişti. Kontrol tarihi 30.12.2026.
 
 | Kontrol | Nerede | Sonuç |
 |---|---|---|
-| İlgili testler (31 dosya + `regression`) | Windows | 537 geçti, düşen ve atlanan 0 |
-| Türkçe denetimi | Windows | çıkış 0, F=0, G=0 |
-| Word denetimi | Windows | çıkış 0, G=0, N=0, 14 belge |
-| Kılavuz görüntüleri | Windows | 20/20, hepsi gözle kontrol edildi |
-| Tam test paketi | Linux, gerçek Tk 9 (sanal ekran) | 3621 geçti, 6 düştü; bu 6 test önceki kodda da yalnızca orada düşüyor, Windows'ta geçti (3 dosyanın ikisi `a6321fb` kodunda) |
-| Elle kontrol | Kullanıcı | tamam; bulguları düzeltildi |
+| Tam test paketi | Windows | **3637 geçti**, düşen ve atlanan 0 (iki grup: 2806 + 831; yaklaşık 22 dk) |
+| Türkçe denetimi | Windows | çıkış 0 |
+| Word denetimi | Windows | çıkış 0, 14 belge |
+| Kaydet/aç denetimi | Windows | çıkış 0, bütün başlıklar 0 |
+| Yerleşim denetimi | Windows | çıkış 0, sorunlu senaryo 0 |
+| Kılavuz görüntüleri | Windows | 20/20, değişen 11 görüntü gözle kontrol edildi |
+| Tam test paketi | Linux, gerçek Tk 9 | 3631 geçti, 6 düştü (yazı tipi ve pencere yöneticisi; Windows'ta geçiyor) |
+| Elle kontrol | Kullanıcı | tamam (29.12.2026); sonuç kutuları sonradan eklendi |
 
-- **Tam test paketi Windows'ta bu sürümde çalıştırılmadı.** `-SkipTests` yalnızca bu bilinerek kullanılır.
+- Tam paket bu kodda Windows'ta geçtiği için exe `-SkipTests` ile derlenebilir.
 - Testler, denetimler ve görüntü alımı gerçek `.db` dosyalarını değiştirmedi (7 dosya). `libraries.db`, programın kendisi açılınca şema 23'e geçti; yedeği alındı.
 - **Hesap onayı (30.12.2026): verildi.** Boru Tasarımı, Transfer, Basma ve Emme/ENPY kullanıcının Excel çalışma kitabıyla karşılaştırıldı.
   Kalan fark sürtünme katsayısındandır (Excel Haaland, program Colebrook-White): basınçta %0,15, ENPY'de 0,017 m. Örnek
   `YSH/tools/excel_projesi.py` ile yeni proje olarak eklenir; araç başka projeye dokunmaz.
-- **Sonuç kutuları (30.12.2026), Linux, gerçek Tk 9:** tam paket 3631 geçti, 6 düştü. Doğru boyutlanan yazı tipiyle bu 6 testin 5'i geçti; kalan biri
-  pencere yöneticisi ister. Türkçe, Word, kaydet/aç ve yerleşim denetimleri çıkış 0. Hesap kodu değişmedi.
-- **Etiketten önce kalan:** aynı kodda Windows tam testi, denetimleri ve kılavuz görüntüleri. Etiket ve exe bundan sonra.
+- **Kalan:** kullanıcının onayıyla etiket `D243-V5.0.0` ve exe.
 
 ## Bilinenler
 
